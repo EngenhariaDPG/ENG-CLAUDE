@@ -1,0 +1,103 @@
+//! EngERP.exe — o **Eng ERP** (ADR 0040): a janela com as telas (`app/dist-erp`) e o núcleo do ERP
+//! no mesmo processo. Ao abrir, liga o PostgreSQL embutido do ERP; ao fechar, desliga com calma.
+//!
+//! Diferente do Eng Comercial, não há servidor à parte: as telas chamam o comando Tauri `chamar`,
+//! que vai direto para [`eng_erp_nucleo::App::chamar`]. Abrir de novo traz a janela aberta para a
+//! frente (um ERP por computador, porque o banco é um só).
+
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+use eng_erp_nucleo::App;
+use eng_protocolo::ErroApi;
+use serde_json::Value;
+use std::sync::Arc;
+use tauri::{Manager, RunEvent, State, WebviewUrl, WebviewWindowBuilder};
+
+/// A porta única das telas para o núcleo: `invoke('chamar', { cmd, args })`.
+#[tauri::command]
+async fn chamar(app: State<'_, Arc<App>>, cmd: String, args: Value) -> Result<Value, ErroApi> {
+    app.chamar(&cmd, args).await.map_err(|e| ErroApi::from(&e))
+}
+
+/// Log em arquivo: `%APPDATA%\eng-erp\logs\erp-AAAAMMDD.log`.
+fn iniciar_log() {
+    let pasta = eng_protocolo::pasta_config().join("logs");
+    if std::fs::create_dir_all(&pasta).is_err() {
+        return;
+    }
+    let nome = format!("erp-{}.log", chrono::Local::now().format("%Y%m%d"));
+    if let Ok(f) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(pasta.join(nome))
+    {
+        let _ = tracing_subscriber::fmt()
+            .with_env_filter(
+                tracing_subscriber::EnvFilter::try_from_env("ENG_LOG")
+                    .unwrap_or_else(|_| "info,sqlx=warn".into()),
+            )
+            .with_ansi(false)
+            .with_writer(std::sync::Mutex::new(f))
+            .try_init();
+    }
+}
+
+fn trazer_para_frente(app: &tauri::AppHandle) {
+    if let Some(j) = app.get_webview_window("main") {
+        let _ = j.unminimize();
+        let _ = j.show();
+        let _ = j.set_focus();
+    }
+}
+
+fn main() {
+    // antes de tudo: as pastas, as portas e o banco do ERP (não os do Comercial)
+    eng_erp_nucleo::usar_identidade_do_erp();
+    if std::env::args().any(|a| a == "--version") {
+        println!("Eng ERP {}", eng_erp_nucleo::VERSAO);
+        return;
+    }
+    iniciar_log();
+    // o runtime do Tauri com pilha maior (comandos chamam comandos)
+    let rt = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .thread_stack_size(8 * 1024 * 1024)
+        .build()
+        .expect("runtime do tokio");
+    tauri::async_runtime::set(rt.handle().clone());
+
+    let nucleo = Arc::new(App::new());
+    let partida = nucleo.clone();
+    let tauri_app = tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            trazer_para_frente(app)
+        }))
+        .plugin(tauri_plugin_opener::init())
+        .manage(nucleo.clone())
+        .invoke_handler(tauri::generate_handler![chamar])
+        .setup(move |app| {
+            WebviewWindowBuilder::new(app, "main", WebviewUrl::App("erp.html".into()))
+                .title("Eng ERP")
+                .inner_size(1366.0, 860.0)
+                .min_inner_size(1024.0, 640.0)
+                .center()
+                .maximized(true)
+                // o grafite do ERP já na abertura (sem clarão branco)
+                .background_color(tauri::window::Color(0x1a, 0x1c, 0x25, 0xff))
+                .build()?;
+            // liga o banco enquanto a janela carrega; as telas mostram a abertura até ficar pronto
+            tauri::async_runtime::spawn(async move {
+                App::ligar_tarefas(&partida);
+                partida.iniciar().await;
+            });
+            Ok(())
+        })
+        .build(tauri::generate_context!())
+        .unwrap_or_else(|e| panic!("erro ao iniciar o Eng ERP: {e}"));
+    tauri_app.run(move |_, evento| {
+        if let RunEvent::Exit = evento {
+            // fecha o banco com calma antes de sair
+            tauri::async_runtime::block_on(nucleo.encerrar());
+        }
+    });
+}

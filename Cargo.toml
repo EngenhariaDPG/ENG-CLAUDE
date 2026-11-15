@@ -1,0 +1,73 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/protocolo",
+    "crates/plataforma",
+    "crates/sistema",
+    "crates/base",
+    "crates/crm",
+    "crates/prospeccao",
+    "crates/assistente",
+    "crates/core",
+    "crates/servidor",
+    "crates/cli",
+    "crates/shell",
+    "apps/servidor",
+    "apps/comercial",
+    # Eng ERP (ADR 0040): outro produto, no mesmo repositório para usar a mesma base
+    "erp/crates/cadastro",
+    "erp/crates/catalogo",
+    "erp/crates/orcamento",
+    "erp/crates/contrato",
+    "erp/crates/os",
+    "erp/crates/complemento",
+    "erp/complementos/financeiro",
+    "erp/crates/nucleo",
+    "erp/crates/servidor",
+    "erp/apps/desktop",
+]
+
+[workspace.package]
+version = "2.37.0"
+edition = "2021"
+license = "Proprietary"
+authors = ["Eng. Denys Pinto Gonçalves"]
+
+[workspace.dependencies]
+eng-core = { path = "crates/core" }
+eng-protocolo = { path = "crates/protocolo" }
+eng-plataforma = { path = "crates/plataforma" }
+eng-sistema = { path = "crates/sistema" }
+eng-base = { path = "crates/base" }
+eng-crm = { path = "crates/crm" }
+eng-prospeccao = { path = "crates/prospeccao" }
+eng-assistente = { path = "crates/assistente" }
+eng-servidor = { path = "crates/servidor" }
+eng-shell = { path = "crates/shell" }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "macros", "migrate", "chrono", "rust_decimal", "json"] }
+base64 = "0.22"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "process", "fs", "net", "time"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", features = ["serde"] }
+quick-xml = "0.42"
+rust_decimal = { version = "1", features = ["serde", "maths"] }
+rust_decimal_macros = "1"
+thiserror = "2"
+anyhow = "1"
+toml = "0.8"
+dirs = "5"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+ts-rs = { version = "12", features = ["chrono-impl", "serde-json-impl", "no-serde-warnings"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true
+panic = "abort"
+
+# Etapa 7 da ADR 0022: todo item público documentado (a CI roda o clippy com -D warnings).
+[workspace.lints.rust]
+missing_docs = "warn"

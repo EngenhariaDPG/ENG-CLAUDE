@@ -1,0 +1,137 @@
+//! Clientes e fornecedores (`cadastro.parceiro` e os contatos em `cadastro.contato`).
+//!
+//! | Parte | Arquivo | O quê |
+//! | --- | --- | --- |
+//! | modelo | [`modelo`] | [`DadosParceiro`], [`Contato`] e as regras ([`conferir`]) |
+//! | repositório | [`repositorio`] | todo o SQL ([`Parceiros`]) |
+//! | serviço | este arquivo | listar, ver, salvar, arquivar e consultar o CNPJ |
+//!
+//! Uma tabela só para os dois papéis: muita empresa é cliente e fornecedora ao mesmo tempo.
+
+pub mod modelo;
+pub mod repositorio;
+
+pub use modelo::{conferir, dados_da_receita, Contato, DadosParceiro, TipoPessoa};
+pub use repositorio::{FiltroParceiros, Parceiros};
+
+use chrono::NaiveDateTime;
+use eng_plataforma::banco::{auditar, auditar_acao};
+use eng_plataforma::erro::{Erro, Resultado};
+use eng_sistema::cnpj::{self, DadosReceita};
+use eng_sistema::db::Db;
+use serde::Serialize;
+use ts_rs::TS;
+
+/// Um cliente ou fornecedor como a tela de edição o vê.
+#[derive(Debug, Clone, Serialize, PartialEq, TS)]
+pub struct Parceiro {
+    /// Id.
+    pub id: i64,
+    /// Os dados editáveis (com os contatos).
+    pub dados: DadosParceiro,
+    /// Quando foi arquivado (vazio = ativo).
+    pub arquivado_em: Option<NaiveDateTime>,
+    /// Quando foi cadastrado.
+    pub criado_em: NaiveDateTime,
+}
+
+/// Uma linha da lista de clientes e fornecedores.
+#[derive(Debug, Clone, Serialize, sqlx::FromRow, TS)]
+pub struct ResumoParceiro {
+    /// Id.
+    pub id: i64,
+    /// pj ou pf.
+    pub tipo_pessoa: String,
+    /// CNPJ ou CPF.
+    pub documento: Option<String>,
+    /// Razão social ou nome.
+    pub nome: String,
+    /// Nome fantasia.
+    pub nome_fantasia: Option<String>,
+    /// É cliente.
+    pub cliente: bool,
+    /// É fornecedor.
+    pub fornecedor: bool,
+    /// Telefone.
+    pub telefone: Option<String>,
+    /// E-mail.
+    pub email: Option<String>,
+    /// Cidade.
+    pub cidade: Option<String>,
+    /// UF.
+    pub uf: Option<String>,
+    /// Nome do contato principal.
+    pub contato_principal: Option<String>,
+    /// Quando foi arquivado.
+    pub arquivado_em: Option<NaiveDateTime>,
+}
+
+/// A consulta de um CNPJ na Receita, com o cadastro sugerido e o aviso se ele já existe aqui.
+#[derive(Debug, Clone, Serialize, TS)]
+pub struct ConsultaCnpj {
+    /// O que a Receita respondeu.
+    pub receita: DadosReceita,
+    /// O cadastro preenchido com esses dados (o usuário confere e salva).
+    pub sugestao: DadosParceiro,
+    /// Id e nome do cadastro que já tem esse CNPJ, se houver.
+    pub ja_cadastrado: Option<(i64, String)>,
+}
+
+/// A lista de clientes e fornecedores.
+pub async fn listar(db: &Db, filtro: &FiltroParceiros<'_>) -> Resultado<Vec<ResumoParceiro>> {
+    Parceiros::listar(db, filtro).await
+}
+
+/// Um cliente ou fornecedor com os contatos.
+pub async fn ver(db: &Db, id: i64) -> Resultado<Parceiro> {
+    Parceiros::buscar(db, id).await
+}
+
+/// Confere e grava (cria quando `id` é vazio), com os contatos, numa transação auditada com o
+/// antes e o depois. Recusa um CNPJ/CPF que já está em outro cadastro ativo.
+pub async fn salvar(db: &Db, id: Option<i64>, dados: DadosParceiro) -> Resultado<Parceiro> {
+    let d = conferir(dados)?;
+    if let Some(doc) = &d.documento {
+        if let Some((outro, nome)) = Parceiros::por_documento(db, doc).await? {
+            if Some(outro) != id {
+                return Err(Erro::validacao(
+                    "documento",
+                    format!("Esse documento já está no cadastro de {nome}"),
+                ));
+            }
+        }
+    }
+    let mut tx = db.begin().await?;
+    let antes = match id {
+        Some(id) => Some(Parceiros::travar(&mut tx, id).await?),
+        None => None,
+    };
+    let id = Parceiros::gravar(&mut tx, id, &d).await?;
+    Parceiros::gravar_contatos(&mut tx, id, &d.contatos).await?;
+    let depois = Parceiros::travar(&mut tx, id).await?;
+    let acao = if antes.is_some() { "editar" } else { "criar" };
+    auditar(&mut tx, "parceiro", id, acao, antes.as_ref(), Some(&depois)).await?;
+    tx.commit().await?;
+    Ok(depois)
+}
+
+/// Arquiva (sai das listas, nada é apagado) ou volta a ativar.
+pub async fn arquivar(db: &Db, id: i64, arquivar: bool) -> Resultado<Parceiro> {
+    let mut tx = db.begin().await?;
+    Parceiros::arquivar(&mut tx, id, arquivar).await?;
+    let acao = if arquivar { "arquivar" } else { "desarquivar" };
+    auditar_acao(&mut tx, "parceiro", id, acao).await?;
+    tx.commit().await?;
+    Parceiros::buscar(db, id).await
+}
+
+/// Consulta o CNPJ nas bases públicas da Receita e devolve o cadastro sugerido. Não grava nada.
+pub async fn consultar_cnpj(db: &Db, documento: &str) -> Resultado<ConsultaCnpj> {
+    let receita = cnpj::consultar(documento).await?;
+    let ja_cadastrado = Parceiros::por_documento(db, &receita.cnpj).await?;
+    Ok(ConsultaCnpj {
+        sugestao: dados_da_receita(&receita),
+        receita,
+        ja_cadastrado,
+    })
+}

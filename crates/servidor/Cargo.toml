@@ -1,0 +1,23 @@
+[package]
+name = "eng-servidor"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Eng Servidor: o núcleo rodando uma vez só, com a API local para os programas da suíte"
+
+[dependencies]
+eng-core.workspace = true
+eng-protocolo.workspace = true
+tokio = { workspace = true, features = ["signal"] }
+serde_json.workspace = true
+serde.workspace = true
+chrono.workspace = true
+tracing.workspace = true
+anyhow.workspace = true
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio", "query"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+
+[lints]
+workspace = true

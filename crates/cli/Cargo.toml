@@ -1,0 +1,32 @@
+[package]
+name = "eng-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "CLI do Eng (binário `eng`) e servidor local `eng serve`"
+
+[[bin]]
+name = "eng"
+path = "src/main.rs"
+
+[dependencies]
+eng-core.workspace = true
+eng-plataforma.workspace = true
+eng-servidor.workspace = true
+tokio = { workspace = true, features = ["signal"] }
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+clap = { version = "4", features = ["derive"] }
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
+rust-embed = { version = "8", features = ["debug-embed"] }
+mime_guess = "2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Globalization"] }
+
+[lints]
+workspace = true

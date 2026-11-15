@@ -1,0 +1,7 @@
+/* O CSS das telas do Financeiro: só as classes utilitárias que elas usam, com o tema do ERP (as cores
+   vêm das variáveis da janela do ERP; os componentes .btn, .card, .input, .tabela já estão nela). */
+@reference '../../app.css';
+@tailwind utilities;
+@source './';
+@source '../../lib/ui';
+@source '../../lib/kit';

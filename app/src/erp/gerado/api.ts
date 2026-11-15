@@ -1,0 +1,2890 @@
+// Gerado de `eng-erp-nucleo` (comandos tipados, ADR 0022). NÃO EDITE À MÃO:
+// ENG_GERAR_TIPOS=1 cargo test -p eng-erp-nucleo tipos_das_telas_em_dia
+
+export type Aceite = { 
+/**
+ * Qual opção (a posição na lista, a partir de 0).
+ */
+opcao: number, 
+/**
+ * Quem aceitou pelo cliente.
+ */
+por: string, 
+/**
+ * Quando (vazio = hoje).
+ */
+em: string | null, 
+/**
+ * Por onde.
+ */
+canal: CanalAceite, 
+/**
+ * Nº do pedido de compra ou outra referência.
+ */
+referencia: string | null, 
+/**
+ * Observação.
+ */
+obs: string | null, 
+/**
+ * O preço da opção aceita (gravado no aceite; não vem da tela).
+ */
+valor: string | null, };
+
+export type Aditivo = { 
+/**
+ * O que foi combinado e por quê (vai no termo aditivo).
+ */
+descricao: string, 
+/**
+ * Quando foi combinado (vazio = hoje).
+ */
+data: string | null, 
+/**
+ * A partir de quando vale o valor novo (vazio = hoje).
+ */
+a_partir_de: string | null, 
+/**
+ * Recorrente: o valor novo de cada período.
+ */
+novo_valor_periodo: string | null, 
+/**
+ * Um valor a mais, cobrado numa parcela própria (serviço extra).
+ */
+valor_adicional: string | null, 
+/**
+ * O vencimento dessa parcela (vazio = sem data ainda).
+ */
+vencimento_adicional: string | null, 
+/**
+ * O fim novo da vigência (mais tarde gera parcelas; mais cedo cancela as que sobram).
+ */
+novo_fim: string | null, 
+/**
+ * O escopo novo, inteiro (vazio = não muda).
+ */
+itens: Array<ItemContrato> | null, };
+
+export type AlteracaoGravada = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * `aditivo`, `reajuste` ou `renovacao`.
+ */
+tipo: string, 
+/**
+ * Número dentro do tipo (Aditivo nº 2).
+ */
+numero: number, 
+/**
+ * Quando foi combinado.
+ */
+data: string, 
+/**
+ * A partir de quando vale.
+ */
+a_partir_de: string, 
+/**
+ * O que mudou e por quê.
+ */
+descricao: string, 
+/**
+ * O pedido como foi feito.
+ */
+dados: unknown, 
+/**
+ * O contrato antes.
+ */
+antes: unknown, 
+/**
+ * O contrato depois.
+ */
+depois: unknown, };
+
+export type Apontamento = { 
+/**
+ * O dia (vazio = o da execução).
+ */
+data: string | null, 
+/**
+ * Quem trabalhou.
+ */
+quem: string, 
+/**
+ * O custo da hora usado (cadastro); o valor fica congelado em `valor_hora`.
+ */
+custo_hora_id: number | null, 
+/**
+ * Quantas horas.
+ */
+horas: string, 
+/**
+ * O valor da hora no dia em que foi apontado (custo interno; não sai no relatório).
+ */
+valor_hora: string | null, 
+/**
+ * O que fez.
+ */
+descricao: string | null, };
+
+export type ArquivoBackup = { 
+/**
+ * Nome do arquivo.
+ */
+nome: string, 
+/**
+ * Caminho completo.
+ */
+caminho: string, 
+/**
+ * Tamanho em bytes.
+ */
+bytes: number, 
+/**
+ * Feito pelo backup automático.
+ */
+automatico: boolean, 
+/**
+ * Dia do backup (pelo nome do arquivo)
+ */
+data: string | null, };
+
+export type Avisos = { 
+/**
+ * Recorrente perto do fim (dentro do aviso) ou já vencido: hora de renovar.
+ */
+renovar: boolean, 
+/**
+ * A vigência (ou o prazo do avulso) já passou.
+ */
+vencido: boolean, 
+/**
+ * A data-base do reajuste está perto (dentro do aviso) ou passou.
+ */
+reajustar: boolean, };
+
+export type BackupFazer = Record<symbol, never>;
+
+export type BackupListar = Record<symbol, never>;
+
+export type Backups = { 
+/**
+ * pasta dos backups
+ */
+pasta: string, 
+/**
+ * arquivos, do mais novo para o mais velho
+ */
+arquivos: Array<ArquivoBackup>, 
+/**
+ * o backup automático diário está ligado
+ */
+automatico: boolean, };
+
+export type CanalAceite = "assinatura" | "whatsapp" | "email" | "verbal" | "pedido_compra" | "outro";
+
+export type Cancelamento = { 
+/**
+ * O motivo (obrigatório).
+ */
+motivo: string, 
+/**
+ * Quando (vazio = hoje).
+ */
+em: string | null, };
+
+export type ClienteOrigem = { 
+/**
+ * O id do cliente no ERP.
+ */
+id: number, 
+/**
+ * Nome (fantasia, se tiver).
+ */
+nome: string, 
+/**
+ * CNPJ ou CPF.
+ */
+documento: string | null, };
+
+export type ComplementoLigar = Record<symbol, never>;
+
+export type ComplementoStatus = Record<symbol, never>;
+
+export type ComplementoTela = Record<symbol, never>;
+
+export type Conclusao = { 
+/**
+ * O dia da execução (vazio = hoje).
+ */
+executada_em: string | null, 
+/**
+ * Quem acompanhou ou recebeu pelo cliente (vai na assinatura do relatório).
+ */
+recebido_por: string | null, 
+/**
+ * O cargo dessa pessoa.
+ */
+cargo: string | null, };
+
+export type ConexaoVisivel = { 
+/**
+ * Servidor do banco.
+ */
+host: string, 
+/**
+ * Porta.
+ */
+porta: number, 
+/**
+ * Nome do banco.
+ */
+banco: string, };
+
+export type ConfigIa = { 
+/**
+ * Id do modelo instalado (ver `ia::modelos`). `None` = ainda não instalado.
+ */
+modelo: string | null, 
+/**
+ * "cpu", "vulkan" ou "cuda".
+ */
+backend: string | null, 
+/**
+ * Threads de CPU (0 = automático: metade dos núcleos).
+ */
+threads: number, 
+/**
+ * Tamanho do contexto em tokens.
+ */
+contexto: number, 
+/**
+ * Servidor compatível com OpenAI já existente (Ollama, LM Studio…). Se preenchido, não usa o llama.cpp embutido.
+ */
+url_externa: string | null, 
+/**
+ * Nome do modelo no servidor externo.
+ */
+modelo_externo: string | null, 
+/**
+ * Versão do llama.cpp a baixar.
+ */
+versao_llama: string, 
+/**
+ * Onde baixar o llama.cpp (releases do GitHub)
+ */
+url_llama: string, 
+/**
+ * Onde baixar os modelos (Hugging Face)
+ */
+url_modelos: string, 
+/**
+ * Modelos que você achou na busca do Hugging Face e adicionou (além da lista do Eng).
+ */
+modelos_hf: Array<ModeloHf>, 
+/**
+ * Usar o modelo e o motor que o outro produto (Eng Comercial ou Eng ERP) já baixou, em vez de
+ * baixar de novo (ADR 0040). Ligado por padrão.
+ */
+aproveitar_outros: boolean, };
+
+export type ConsultaCnpj = { 
+/**
+ * O que a Receita respondeu.
+ */
+receita: DadosReceita, 
+/**
+ * O cadastro preenchido com esses dados (o usuário confere e salva).
+ */
+sugestao: DadosParceiro, 
+/**
+ * Id e nome do cadastro que já tem esse CNPJ, se houver.
+ */
+ja_cadastrado: [number, string] | null, };
+
+export type Contato = { 
+/**
+ * Id do contato já gravado; vazio = contato novo.
+ */
+id: number | null, 
+/**
+ * Nome (obrigatório).
+ */
+nome: string, 
+/**
+ * Cargo ou função (síndico, gerente de manutenção…).
+ */
+cargo: string | null, 
+/**
+ * Telefone.
+ */
+telefone: string | null, 
+/**
+ * E-mail.
+ */
+email: string | null, 
+/**
+ * O contato principal (aparece primeiro; só um por cadastro).
+ */
+principal: boolean, };
+
+export type ContratoAditivo = { 
+/**
+ * Id do contrato.
+ */
+id: number, 
+/**
+ * O pedido.
+ */
+aditivo: Aditivo, };
+
+export type ContratoArquivar = { 
+/**
+ * Id do contrato.
+ */
+id: number, };
+
+export type ContratoAtivar = { 
+/**
+ * Id do contrato.
+ */
+id: number, };
+
+export type ContratoCompleto = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * Código (CTR-2026-0001).
+ */
+codigo: string, 
+/**
+ * Status.
+ */
+status: StatusContrato, 
+/**
+ * Os dados.
+ */
+dados: DadosContrato, 
+/**
+ * Nome do cliente.
+ */
+parceiro_nome: string, 
+/**
+ * Código do orçamento de origem.
+ */
+orcamento_codigo: string | null, 
+/**
+ * Quando foi ativado.
+ */
+ativado_em: string | null, 
+/**
+ * Como terminou.
+ */
+encerramento: Encerramento | null, 
+/**
+ * As parcelas gravadas (vazio no rascunho).
+ */
+parcelas: Array<Parcela>, 
+/**
+ * As parcelas que a ativação vai gerar (só no rascunho).
+ */
+previa: Array<NovaParcela>, 
+/**
+ * As contas.
+ */
+totais: TotaisContrato, 
+/**
+ * O histórico de aditivos, reajustes e renovações.
+ */
+alteracoes: Array<AlteracaoGravada>, 
+/**
+ * O que pede atenção.
+ */
+avisos: Avisos, };
+
+export type ContratoDoOrcamento = { 
+/**
+ * Id do orçamento aceito.
+ */
+orcamento_id: number, };
+
+export type ContratoDocumento = { 
+/**
+ * Id do contrato.
+ */
+id: number, 
+/**
+ * Id da alteração, para o termo dela (vazio = o contrato).
+ */
+alteracao_id?: number | null, };
+
+export type ContratoListar = { 
+/**
+ * Parte do código, do título ou do cliente.
+ */
+busca?: string | null, 
+/**
+ * Só este status (rascunho, ativo, encerrado, cancelado).
+ */
+status?: string | null, 
+/**
+ * Só o contrato feito deste orçamento.
+ */
+orcamento_id?: number | null, };
+
+export type ContratoNovo = Record<symbol, never>;
+
+export type ContratoPainel = Record<symbol, never>;
+
+export type ContratoPrevia = { 
+/**
+ * Os dados como estão na tela.
+ */
+dados: DadosContrato, };
+
+export type ContratoReajustar = { 
+/**
+ * Id do contrato.
+ */
+id: number, 
+/**
+ * O pedido.
+ */
+reajuste: Reajuste, };
+
+export type ContratoRenovar = { 
+/**
+ * Id do contrato.
+ */
+id: number, 
+/**
+ * O pedido.
+ */
+renovacao: Renovacao, };
+
+export type ContratoSalvar = { 
+/**
+ * Id; vazio = novo.
+ */
+id?: number | null, 
+/**
+ * Os dados.
+ */
+dados: DadosContrato, };
+
+export type ContratoTerminar = { 
+/**
+ * Id do contrato.
+ */
+id: number, 
+/**
+ * O pedido.
+ */
+encerramento: Encerramento, };
+
+export type ContratoVer = { 
+/**
+ * Id do contrato.
+ */
+id: number, };
+
+export type CustoHora = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * O valor da hora (calculado na própria).
+ */
+valor_hora: string, 
+/**
+ * Os dados editáveis.
+ */
+dados: DadosCustoHora, 
+/**
+ * Quando foi arquivado.
+ */
+arquivado_em: string | null, };
+
+export type CustoHoraArquivar = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * `true` arquiva; `false` volta a ativar.
+ */
+arquivar: boolean, };
+
+export type CustoHoraListar = { 
+/**
+ * Incluir os arquivados.
+ */
+arquivados?: boolean | null, };
+
+export type CustoHoraSalvar = { 
+/**
+ * Id; vazio = novo.
+ */
+id?: number | null, 
+/**
+ * Os dados.
+ */
+dados: DadosCustoHora, };
+
+export type CustoServico = { 
+/**
+ * As linhas com o custo de cada uma.
+ */
+linhas: Array<LinhaCusto>, 
+/**
+ * Soma das linhas.
+ */
+total: string, 
+/**
+ * Soma das horas de trabalho.
+ */
+horas: string, 
+/**
+ * (preço base − custo) ÷ preço base, em %; vazio sem preço base.
+ */
+margem_percentual: string | null, 
+/**
+ * O que merece atenção (custo da hora arquivado, ART sem taxa, preço abaixo do custo…).
+ */
+avisos: Array<string>, };
+
+export type DadosContrato = { 
+/**
+ * O cliente.
+ */
+parceiro_id: number, 
+/**
+ * A pessoa de contato do cliente.
+ */
+contato_id: number | null, 
+/**
+ * O orçamento aceito de onde veio.
+ */
+orcamento_id: number | null, 
+/**
+ * Título ("PMOC dos aparelhos do bloco B").
+ */
+titulo: string, 
+/**
+ * Avulso ou recorrente.
+ */
+tipo: TipoContrato, 
+/**
+ * Início da vigência.
+ */
+inicio: string | null, 
+/**
+ * Fim da vigência (obrigatório no recorrente; no avulso, o prazo previsto).
+ */
+fim: string | null, 
+/**
+ * Recorrente: o valor de cada período.
+ */
+valor_periodo: string | null, 
+/**
+ * Recorrente: o período, em meses (1 = mensal, 3 = trimestral…).
+ */
+periodicidade_meses: number, 
+/**
+ * Dia do vencimento (31 vira o último dia nos meses curtos).
+ */
+dia_vencimento: number, 
+/**
+ * Recorrente: vence no mês seguinte ao do serviço.
+ */
+vence_mes_seguinte: boolean, 
+/**
+ * O pagamento do avulso, ou as cobranças únicas do recorrente.
+ */
+parcelas_avulsas: Array<ParcelaPlano>, 
+/**
+ * O escopo.
+ */
+itens: Array<ItemContrato>, 
+/**
+ * O custo orçado (do orçamento aceito).
+ */
+custo_previsto: string | null, 
+/**
+ * Índice do reajuste anual.
+ */
+indice_reajuste: IndiceReajuste, 
+/**
+ * A próxima data-base do reajuste (vazia = um ano depois do início).
+ */
+proximo_reajuste: string | null, 
+/**
+ * Com quantos dias de antecedência avisar da renovação e do reajuste.
+ */
+aviso_dias: number, 
+/**
+ * Retenções na nota.
+ */
+retencoes: Retencoes, 
+/**
+ * Cláusulas a mais (entram no documento).
+ */
+condicoes: string | null, 
+/**
+ * Observações internas.
+ */
+observacoes: string | null, };
+
+export type DadosCustoHora = { 
+/**
+ * Nome ("Engenheiro — eu", "Técnico de refrigeração terceirizado").
+ */
+nome: string, 
+/**
+ * Própria ou de terceiro.
+ */
+tipo: TipoCustoHora, 
+/**
+ * Só na própria: o custo do mês.
+ */
+custo_mensal: string | null, 
+/**
+ * Só na própria: as horas vendáveis do mês.
+ */
+horas_mes: string | null, 
+/**
+ * O valor da hora. Na própria é calculado (o que vier é ignorado); na de terceiro, obrigatório.
+ */
+valor_hora: string | null, 
+/**
+ * A hora que entra sozinha nos serviços novos (só uma).
+ */
+padrao: boolean, 
+/**
+ * Observação (o que entrou na conta, por exemplo).
+ */
+observacao: string | null, };
+
+export type DadosOrcamento = { 
+/**
+ * O cliente (cadastro de Clientes e fornecedores).
+ */
+parceiro_id: number, 
+/**
+ * A pessoa que recebe a proposta (contato do cliente).
+ */
+contato_id: number | null, 
+/**
+ * Título ("PMOC dos aparelhos do bloco B").
+ */
+titulo: string, 
+/**
+ * Data do orçamento (vazia = hoje).
+ */
+data: string | null, 
+/**
+ * Vale por quantos dias.
+ */
+validade_dias: number, 
+/**
+ * % de imposto sobre o preço.
+ */
+impostos_percentual: string, 
+/**
+ * % de margem desejada sobre o preço (o preço sugerido sai daqui).
+ */
+margem_percentual: string, 
+/**
+ * Texto de abertura da proposta.
+ */
+apresentacao: string | null, 
+/**
+ * Condições de pagamento.
+ */
+condicoes_pagamento: string | null, 
+/**
+ * Prazo de execução.
+ */
+prazo_execucao: string | null, 
+/**
+ * Observações.
+ */
+observacoes: string | null, 
+/**
+ * As opções (pelo menos uma).
+ */
+opcoes: Array<OpcaoOrcamento>, };
+
+export type DadosOs = { 
+/**
+ * O cliente.
+ */
+parceiro_id: number, 
+/**
+ * A pessoa de contato.
+ */
+contato_id: number | null, 
+/**
+ * O contrato (gerada por ele ou OS a mais dele).
+ */
+contrato_id: number | null, 
+/**
+ * O orçamento aceito de onde veio.
+ */
+orcamento_id: number | null, 
+/**
+ * Título ("PMOC — nov/2026", "Vazamento na casa de máquinas").
+ */
+titulo: string, 
+/**
+ * O que foi pedido.
+ */
+descricao: string | null, 
+/**
+ * Quando (vazio = sem agenda ainda).
+ */
+data_prevista: string | null, 
+/**
+ * Hora (HH:MM).
+ */
+hora_prevista: string | null, 
+/**
+ * Onde (vazio = o endereço do cliente).
+ */
+local: string | null, 
+/**
+ * Quem vai (o técnico ou você).
+ */
+responsavel: string | null, 
+/**
+ * O checklist.
+ */
+checklist: Array<Verificacao>, 
+/**
+ * As horas trabalhadas.
+ */
+horas: Array<Apontamento>, 
+/**
+ * Os materiais usados.
+ */
+materiais: Array<Material>, 
+/**
+ * As fotos.
+ */
+fotos: Array<Foto>, 
+/**
+ * O que foi feito (vai no relatório).
+ */
+relato: string | null, 
+/**
+ * Os problemas encontrados.
+ */
+nao_conformidades: Array<NaoConformidade>, 
+/**
+ * Quanto cobrar quando concluir (OS avulsa ou do orçamento).
+ */
+valor_a_faturar: string | null, 
+/**
+ * Observações internas.
+ */
+observacoes: string | null, };
+
+export type DadosParceiro = { 
+/**
+ * Empresa ou pessoa.
+ */
+tipo_pessoa: TipoPessoa, 
+/**
+ * CNPJ (empresa) ou CPF (pessoa), só os números (e as letras do CNPJ novo).
+ */
+documento: string | null, 
+/**
+ * Razão social ou nome completo (obrigatório).
+ */
+nome: string, 
+/**
+ * Nome fantasia.
+ */
+nome_fantasia: string | null, 
+/**
+ * É cliente (compra os seus serviços).
+ */
+cliente: boolean, 
+/**
+ * É fornecedor (você compra dele).
+ */
+fornecedor: boolean, 
+/**
+ * Telefone geral.
+ */
+telefone: string | null, 
+/**
+ * E-mail geral.
+ */
+email: string | null, 
+/**
+ * Rua, número e complemento.
+ */
+endereco: string | null, 
+/**
+ * Bairro.
+ */
+bairro: string | null, 
+/**
+ * Cidade.
+ */
+cidade: string | null, 
+/**
+ * UF.
+ */
+uf: string | null, 
+/**
+ * CEP (só os 8 números).
+ */
+cep: string | null, 
+/**
+ * Observações livres.
+ */
+observacoes: string | null, 
+/**
+ * Situação na Receita da última consulta (ATIVA, BAIXADA…).
+ */
+situacao_receita: string | null, 
+/**
+ * As pessoas de contato.
+ */
+contatos: Array<Contato>, };
+
+export type DadosReceita = { 
+/**
+ * CNPJ.
+ */
+cnpj: string, 
+/**
+ * Razão social.
+ */
+razao_social: string, 
+/**
+ * Nome fantasia.
+ */
+nome_fantasia: string | null, 
+/**
+ * "ATIVA", "BAIXADA", "INAPTA", "SUSPENSA", "NULA"
+ */
+situacao: string | null, 
+/**
+ * Data da última mudança de situação.
+ */
+data_situacao: string | null, 
+/**
+ * Data de abertura na Receita.
+ */
+data_abertura: string | null, 
+/**
+ * "6422-1/00 — Bancos múltiplos, com carteira comercial"
+ */
+cnae: string | null, 
+/**
+ * Natureza jurídica (ex.: "206-2 — Sociedade Empresária Limitada")
+ */
+natureza_juridica: string | null, 
+/**
+ * Porte da empresa na Receita.
+ */
+porte: string | null, 
+/**
+ * Endereço (rua, número, complemento).
+ */
+endereco: string | null, 
+/**
+ * Bairro.
+ */
+bairro: string | null, 
+/**
+ * CEP.
+ */
+cep: string | null, 
+/**
+ * Cidade.
+ */
+cidade: string | null, 
+/**
+ * UF (sigla do estado).
+ */
+uf: string | null, 
+/**
+ * Telefone.
+ */
+telefone: string | null, 
+/**
+ * E-mail.
+ */
+email: string | null, 
+/**
+ * Sócios e administradores.
+ */
+socios: Array<Socio>, 
+/**
+ * Qual API respondeu.
+ */
+fonte: string, };
+
+export type DadosServico = { 
+/**
+ * Código curto que você escolhe (PMOC-M); único entre os ativos.
+ */
+codigo: string | null, 
+/**
+ * Nome (obrigatório).
+ */
+nome: string, 
+/**
+ * Descrição do escopo (vai para a proposta a partir da 0.3).
+ */
+descricao: string | null, 
+/**
+ * Categoria livre (HVAC, NR-13, Altura, Içamento…).
+ */
+categoria: string | null, 
+/**
+ * Como é cobrado.
+ */
+unidade: UnidadeServico, 
+/**
+ * Preço de tabela, sem impostos destacados.
+ */
+preco_base: string | null, 
+/**
+ * Precisa de ART.
+ */
+exige_art: boolean, 
+/**
+ * O documento entregue vale por N meses (vazio = não vence).
+ */
+validade_meses: number | null, 
+/**
+ * Serviço de contrato recorrente.
+ */
+recorrente: boolean, 
+/**
+ * De quantos em quantos meses (só no recorrente; 1 = mensal).
+ */
+periodicidade_meses: number | null, 
+/**
+ * O checklist da execução.
+ */
+checklist: Array<ItemChecklist>, 
+/**
+ * Os documentos que gera ou exige.
+ */
+documentos: Array<DocumentoServico>, 
+/**
+ * A composição padrão de custo.
+ */
+composicao: Array<ItemComposicao>, };
+
+export type DocumentoServico = { 
+/**
+ * Nome do documento.
+ */
+nome: string, 
+/**
+ * Gera ou exige.
+ */
+tipo: TipoDocumento, };
+
+export type Empresa = { 
+/**
+ * Razão social (obrigatória para salvar).
+ */
+razao_social: string, 
+/**
+ * Nome fantasia.
+ */
+nome_fantasia: string | null, 
+/**
+ * CNPJ (só os 14 dígitos).
+ */
+cnpj: string | null, 
+/**
+ * Número do registro no CREA (da empresa ou do responsável técnico).
+ */
+registro_crea: string | null, 
+/**
+ * Engenheiro responsável técnico (assina propostas e relatórios).
+ */
+responsavel_tecnico: string | null, 
+/**
+ * Telefone.
+ */
+telefone: string | null, 
+/**
+ * E-mail.
+ */
+email: string | null, 
+/**
+ * Endereço (rua, número, bairro).
+ */
+endereco: string | null, 
+/**
+ * Cidade.
+ */
+cidade: string | null, 
+/**
+ * UF (sigla do estado).
+ */
+uf: string | null, 
+/**
+ * Regime tributário.
+ */
+regime_tributario: RegimeTributario, 
+/**
+ * Anexo do Simples Nacional ("III" ou "V"); só no regime Simples.
+ */
+anexo_simples: string | null, 
+/**
+ * Alíquota do ISS do município, em %.
+ */
+aliquota_iss: string | null, 
+/**
+ * Texto do rodapé dos documentos (dados bancários, PIX, observações).
+ */
+texto_rodape: string | null, 
+/**
+ * Quanto de imposto sai do preço, em % (a alíquota efetiva que você paga sobre a nota). É a
+ * sugestão de cada orçamento novo.
+ */
+impostos_percentual: string | null, };
+
+export type EmpresaSalvar = { 
+/**
+ * Todos os dados da empresa.
+ */
+dados: Empresa, };
+
+export type EmpresaVer = Record<symbol, never>;
+
+export type Encerramento = { 
+/**
+ * Encerrado ou cancelado.
+ */
+status: StatusContrato, 
+/**
+ * Por quê.
+ */
+motivo: MotivoEncerramento, 
+/**
+ * Detalhes (obrigatório no "outro").
+ */
+obs: string | null, 
+/**
+ * A data (vazia = hoje); parcelas que vencem depois dela são canceladas.
+ */
+em: string | null, };
+
+export type Envio = { 
+/**
+ * O orçamento atualizado.
+ */
+orcamento: OrcamentoCompleto, 
+/**
+ * A mensagem para o WhatsApp ou o e-mail.
+ */
+mensagem: string, 
+/**
+ * Telefone do contato (ou do cliente) para o link do WhatsApp.
+ */
+telefone: string | null, 
+/**
+ * E-mail do contato (ou do cliente).
+ */
+email: string | null, };
+
+export type FinanceiroAFaturar = Record<symbol, never>;
+
+export type FinanceiroSincronizar = Record<symbol, never>;
+
+export type FinanceiroSituacao = { 
+/**
+ * As chaves (`parcela:12`, `os:5`).
+ */
+chaves: Array<string>, };
+
+export type Foto = { 
+/**
+ * O SHA-256 do arquivo no cofre.
+ */
+sha256: string, 
+/**
+ * A extensão (jpg, png, webp).
+ */
+extensao: string, 
+/**
+ * O que a foto mostra (vai no relatório).
+ */
+legenda: string | null, };
+
+export type Geracao = { 
+/**
+ * OS novas do cronograma.
+ */
+criadas: number, 
+/**
+ * OS abertas canceladas porque o contrato terminou.
+ */
+canceladas: number, };
+
+export type Gpu = { 
+/**
+ * Nome da placa.
+ */
+nome: string, 
+/**
+ * "nvidia", "amd", "intel" ou "outro".
+ */
+fabricante: string, 
+/**
+ * Memória de vídeo (MB)
+ */
+vram_mb: number, };
+
+export type Gravidade = "baixa" | "media" | "alta";
+
+export type Hardware = { 
+/**
+ * Memória RAM total (GB)
+ */
+ram_gb: number, 
+/**
+ * Memória RAM livre (GB)
+ */
+ram_livre_gb: number, 
+/**
+ * Núcleos físicos do processador.
+ */
+nucleos: number, 
+/**
+ * O processador tem AVX2 (variantes rápidas do llama.cpp)
+ */
+avx2: boolean, 
+/**
+ * Placas de vídeo.
+ */
+gpus: Array<Gpu>, 
+/**
+ * Sistema operacional.
+ */
+sistema: string, };
+
+export type IaCancelar = Record<symbol, never>;
+
+export type IaConfigurar = { 
+/**
+ * usar o modelo e o motor do Eng Comercial em vez de baixar de novo
+ */
+aproveitar_outros: boolean, 
+/**
+ * tamanho do contexto em tokens (1024 a 131072)
+ */
+contexto: number, 
+/**
+ * threads de CPU (0 = automático)
+ */
+threads: number, };
+
+export type IaDesligar = Record<symbol, never>;
+
+export type IaInstalar = { 
+/**
+ * modelo a instalar; vazio = o recomendado
+ */
+modelo?: string | null, 
+/**
+ * motor (cpu, vulkan, cuda); vazio = o recomendado
+ */
+backend?: string | null, };
+
+export type IaStatus = Record<symbol, never>;
+
+export type IaUsarDeOutro = { 
+/**
+ * id do modelo (um dos `de_outros` da situação da IA)
+ */
+modelo: string, };
+
+export type IndiceReajuste = "ipca" | "igpm" | "incc" | "inpc" | "nenhum";
+
+export type Instalacao = { 
+/**
+ * Motor e modelo prontos para ligar.
+ */
+instalado: boolean, 
+/**
+ * Modelo instalado.
+ */
+modelo: Modelo | null, 
+/**
+ * Motor instalado.
+ */
+backend: string | null, 
+/**
+ * Usa um servidor externo (Ollama, LM Studio…)
+ */
+externo: boolean, 
+/**
+ * Caminho do arquivo do modelo.
+ */
+caminho_modelo: string | null, 
+/**
+ * O produto de onde vem o modelo, quando ele foi baixado por outro ("Eng", "Eng ERP").
+ */
+modelo_de: string | null, 
+/**
+ * Caminho do `llama-server`
+ */
+executavel: string | null, 
+/**
+ * O que falta, quando não está pronto.
+ */
+problema: string | null, };
+
+export type ItemChecklist = { 
+/**
+ * O que conferir ou fazer.
+ */
+texto: string, 
+/**
+ * Não dá para concluir a OS sem marcar (a partir da 0.5).
+ */
+obrigatorio: boolean, };
+
+export type ItemComposicao = { 
+/**
+ * Tipo do custo.
+ */
+tipo: TipoItemCusto, 
+/**
+ * Descrição ("Horas de campo", "Deslocamento ida e volta").
+ */
+descricao: string, 
+/**
+ * Quantidade (horas, km, unidades).
+ */
+quantidade: string, 
+/**
+ * Unidade da quantidade (h, km, un).
+ */
+unidade: string | null, 
+/**
+ * Custo de uma unidade. Nas horas, só quando não usa um custo da hora do Cadastro.
+ */
+custo_unitario: string | null, 
+/**
+ * Nas horas: o custo da hora do Cadastro (o valor vem de lá e acompanha as mudanças).
+ */
+custo_hora_id: number | null, };
+
+export type ItemContrato = { 
+/**
+ * O serviço do catálogo (vazio = avulso). As OS da 0.5 puxam o checklist daqui.
+ */
+servico_id: number | null, 
+/**
+ * O que é (obrigatório).
+ */
+descricao: string, 
+/**
+ * O escopo detalhado.
+ */
+detalhe: string | null, 
+/**
+ * Quantidade.
+ */
+quantidade: string, 
+/**
+ * Unidade ("mês", "visita", "un").
+ */
+unidade: string | null, 
+/**
+ * Preço de uma unidade (o combinado no aceite).
+ */
+preco_unitario: string | null, 
+/**
+ * Precisa de ART.
+ */
+exige_art: boolean, 
+/**
+ * Documentos que gera ou exige.
+ */
+documentos: Array<DocumentoServico>, 
+/**
+ * Serviço que se repete (gera as OS do período na 0.5).
+ */
+recorrente: boolean, 
+/**
+ * De quantos em quantos meses, no recorrente.
+ */
+periodicidade_meses: number | null, };
+
+export type ItemOrcamento = { 
+/**
+ * O serviço do catálogo de onde veio (vazio = avulso).
+ */
+servico_id: number | null, 
+/**
+ * O que vai na proposta (obrigatório).
+ */
+descricao: string, 
+/**
+ * O escopo detalhado do item (vai na proposta).
+ */
+detalhe: string | null, 
+/**
+ * Quantidade (meses, visitas, unidades…).
+ */
+quantidade: string, 
+/**
+ * Unidade para a proposta ("mês", "visita", "un").
+ */
+unidade: string | null, 
+/**
+ * A composição de custo de UMA unidade, com o custo de cada linha já congelado.
+ */
+composicao: Array<ItemComposicao>, 
+/**
+ * Preço de uma unidade escolhido por você; vazio = o sugerido pela margem e impostos.
+ */
+preco_unitario: string | null, 
+/**
+ * Precisa de ART.
+ */
+exige_art: boolean, 
+/**
+ * Documentos que gera ou exige (vão na proposta).
+ */
+documentos: Array<DocumentoServico>, 
+/**
+ * Serviço recorrente (o contrato da 0.4 gera as OS do período).
+ */
+recorrente: boolean, 
+/**
+ * De quantos em quantos meses, no recorrente.
+ */
+periodicidade_meses: number | null, };
+
+export type LinhaCusto = { 
+/**
+ * Descrição da linha.
+ */
+descricao: string, 
+/**
+ * Custo de uma unidade usado na conta.
+ */
+custo_unitario: string, 
+/**
+ * Quantidade × custo unitário.
+ */
+total: string, };
+
+export type Material = { 
+/**
+ * O quê.
+ */
+descricao: string, 
+/**
+ * Quanto.
+ */
+quantidade: string, 
+/**
+ * Unidade ("un", "m", "kg").
+ */
+unidade: string | null, 
+/**
+ * Custo de uma unidade (interno; não sai no relatório).
+ */
+custo_unitario: string | null, };
+
+export type Modelo = { 
+/**
+ * Identificador no banco ("hf:dono/repositorio/arquivo.gguf" para os do Hugging Face).
+ */
+id: string, 
+/**
+ * Nome para a tela.
+ */
+nome: string, 
+/**
+ * Família (Llama, Qwen, Gemma…), para agrupar na tela.
+ */
+familia: string, 
+/**
+ * Repositório no Hugging Face.
+ */
+repo: string, 
+/**
+ * Arquivo GGUF no repositório.
+ */
+arquivo: string, 
+/**
+ * Tamanho aproximado do download.
+ */
+tamanho_bytes: number, 
+/**
+ * Memória livre necessária para rodar (GB).
+ */
+memoria_gb: number, 
+/**
+ * Para que computador ele serve.
+ */
+descricao: string, 
+/**
+ * "lista" (conferido pelo Eng) ou "hugging_face" (você adicionou).
+ */
+origem: string, };
+
+export type ModeloDeOutro = { 
+/**
+ * O modelo (os do Hugging Face vêm com o id que este produto passa a usar).
+ */
+modelo: Modelo, 
+/**
+ * Nome do produto que baixou ("Eng", "Eng ERP").
+ */
+produto: string, 
+/**
+ * Caminho do arquivo.
+ */
+caminho: string, };
+
+export type ModeloHf = { 
+/**
+ * Repositório ("dono/nome").
+ */
+repo: string, 
+/**
+ * Caminho do arquivo GGUF no repositório.
+ */
+arquivo: string, 
+/**
+ * Tamanho do arquivo (conferido no Hugging Face ao adicionar).
+ */
+tamanho_bytes: number, };
+
+export type MotivoEncerramento = "concluido" | "fim_da_vigencia" | "pedido_do_cliente" | "inadimplencia" | "outro";
+
+export type MotivoRecusa = "preco" | "prazo" | "concorrente" | "desistiu" | "sem_resposta" | "outro";
+
+export type NaoConformidade = { 
+/**
+ * O que está errado.
+ */
+descricao: string, 
+/**
+ * O tamanho do problema.
+ */
+gravidade: Gravidade, 
+/**
+ * O que fazer.
+ */
+recomendacao: string | null, };
+
+export type NovaParcela = { 
+/**
+ * O que é ("PMOC do bloco B — nov/2026", "Entrada").
+ */
+descricao: string, 
+/**
+ * O mês do serviço (só nas do período do recorrente).
+ */
+competencia: string | null, 
+/**
+ * Vencimento (vazio = sem data ainda).
+ */
+vencimento: string | null, 
+/**
+ * Valor.
+ */
+valor: string, };
+
+export type OpcaoOrcamento = { 
+/**
+ * Nome da opção (com uma opção só, pode ficar vazio).
+ */
+nome: string, 
+/**
+ * A que você recomenda (destacada na proposta; só uma).
+ */
+recomendada: boolean, 
+/**
+ * Os itens.
+ */
+itens: Array<ItemOrcamento>, };
+
+export type OrcamentoAceitar = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * Opção, quem, quando e por onde.
+ */
+aceite: Aceite, };
+
+export type OrcamentoArquivar = { 
+/**
+ * Id.
+ */
+id: number, };
+
+export type OrcamentoCalcular = { 
+/**
+ * Os dados como estão na tela.
+ */
+dados: DadosOrcamento, };
+
+export type OrcamentoCompleto = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * Código (ORC-2026-0001).
+ */
+codigo: string, 
+/**
+ * Revisão.
+ */
+revisao: number, 
+/**
+ * Status.
+ */
+status: StatusOrcamento, 
+/**
+ * Enviado e passou da validade sem resposta.
+ */
+vencido: boolean, 
+/**
+ * Válido até.
+ */
+valido_ate: string, 
+/**
+ * Os dados editáveis.
+ */
+dados: DadosOrcamento, 
+/**
+ * A conta de cada opção.
+ */
+totais: Array<TotaisOpcao>, 
+/**
+ * Nome do cliente.
+ */
+parceiro_nome: string, 
+/**
+ * Quando foi enviado.
+ */
+enviado_em: string | null, 
+/**
+ * O aceite.
+ */
+aceite: Aceite | null, 
+/**
+ * A recusa.
+ */
+recusa: Recusa | null, 
+/**
+ * Todas as revisões deste código (a mais nova primeiro).
+ */
+revisoes: Array<Revisao>, 
+/**
+ * A revisão que substituiu esta.
+ */
+substituido_por: number | null, };
+
+export type OrcamentoDocumento = { 
+/**
+ * Id.
+ */
+id: number, };
+
+export type OrcamentoEnviar = { 
+/**
+ * Id.
+ */
+id: number, };
+
+export type OrcamentoItemDoCatalogo = { 
+/**
+ * Id do serviço no catálogo.
+ */
+servico_id: number, };
+
+export type OrcamentoListar = { 
+/**
+ * Parte do código, do título ou do cliente.
+ */
+busca?: string | null, 
+/**
+ * Só este status (rascunho, enviado, aceito, recusado, substituido).
+ */
+status?: string | null, };
+
+export type OrcamentoNovo = Record<symbol, never>;
+
+export type OrcamentoRecusar = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * Motivo e observação.
+ */
+recusa: Recusa, };
+
+export type OrcamentoRevisar = { 
+/**
+ * Id.
+ */
+id: number, };
+
+export type OrcamentoSalvar = { 
+/**
+ * Id; vazio = novo.
+ */
+id?: number | null, 
+/**
+ * Os dados.
+ */
+dados: DadosOrcamento, };
+
+export type OrcamentoVer = { 
+/**
+ * Id.
+ */
+id: number, };
+
+export type Origem = { 
+/**
+ * A chave que não muda (`parcela:12`, `os:5`).
+ */
+chave: string, 
+/**
+ * O código no ERP para mostrar (CTR-2026-0001, OS-2026-0003).
+ */
+referencia: string, 
+/**
+ * O que é ("PMOC do bloco B — nov/2026").
+ */
+descricao: string, 
+/**
+ * O cliente.
+ */
+cliente: ClienteOrigem, 
+/**
+ * O vencimento.
+ */
+vencimento: string, 
+/**
+ * O valor.
+ */
+valor: string, 
+/**
+ * O % retido na nota pelo cliente (do contrato), para o líquido previsto.
+ */
+retencoes_percentual: string, };
+
+export type OrigemOs = "contrato" | "orcamento" | "avulsa";
+
+export type OsCancelar = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * O motivo.
+ */
+cancelamento: Cancelamento, };
+
+export type OsChecklistDoServico = { 
+/**
+ * Id do serviço.
+ */
+servico_id: number, };
+
+export type OsCompleta = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * Código (OS-2026-0001).
+ */
+codigo: string, 
+/**
+ * De onde veio.
+ */
+origem: OrigemOs, 
+/**
+ * Status.
+ */
+status: StatusOs, 
+/**
+ * Os dados.
+ */
+dados: DadosOs, 
+/**
+ * O mês do período (geradas pelo contrato).
+ */
+competencia: string | null, 
+/**
+ * Nome do cliente.
+ */
+parceiro_nome: string, 
+/**
+ * Código do contrato.
+ */
+contrato_codigo: string | null, 
+/**
+ * Código do orçamento.
+ */
+orcamento_codigo: string | null, 
+/**
+ * A conclusão.
+ */
+conclusao: Conclusao | null, 
+/**
+ * O cancelamento.
+ */
+cancelamento: Cancelamento | null, 
+/**
+ * Custo realizado (horas + materiais; só para você).
+ */
+custo: string, 
+/**
+ * Total de horas apontadas.
+ */
+horas: string, 
+/**
+ * O que falta para concluir.
+ */
+pendencias: Array<string>, 
+/**
+ * Pendente e com a data prevista já passada.
+ */
+atrasada: boolean, };
+
+export type OsConcluir = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * Quando e quem recebeu.
+ */
+conclusao: Conclusao, };
+
+export type OsDoContrato = { 
+/**
+ * Id do contrato.
+ */
+contrato_id: number, };
+
+export type OsDoOrcamento = { 
+/**
+ * Id do orçamento aceito.
+ */
+orcamento_id: number, };
+
+export type OsFoto = { 
+/**
+ * O SHA-256 da foto.
+ */
+sha256: string, 
+/**
+ * A extensão.
+ */
+extensao: string, };
+
+export type OsFotoAnexar = { 
+/**
+ * Id da OS.
+ */
+id: number, 
+/**
+ * Nome do arquivo (para a extensão).
+ */
+nome: string, 
+/**
+ * O conteúdo em base64 (pode vir como `data:`).
+ */
+conteudo: string, 
+/**
+ * O que a foto mostra.
+ */
+legenda?: string | null, };
+
+export type OsGerar = Record<symbol, never>;
+
+export type OsIniciar = { 
+/**
+ * Id da OS.
+ */
+id: number, };
+
+export type OsListar = { 
+/**
+ * Parte do código, do título ou do cliente.
+ */
+busca?: string | null, 
+/**
+ * Um status, ou `pendentes` (aberta e em execução).
+ */
+status?: string | null, 
+/**
+ * Só as do contrato.
+ */
+contrato_id?: number | null, 
+/**
+ * Só as do orçamento.
+ */
+orcamento_id?: number | null, 
+/**
+ * Só as previstas até este dia.
+ */
+ate?: string | null, };
+
+export type OsNova = Record<symbol, never>;
+
+export type OsPainel = Record<symbol, never>;
+
+export type OsReabrir = { 
+/**
+ * Id da OS.
+ */
+id: number, };
+
+export type OsRelatorio = { 
+/**
+ * Id da OS.
+ */
+id: number, };
+
+export type OsSalvar = { 
+/**
+ * Id; vazio = nova.
+ */
+id?: number | null, 
+/**
+ * Os dados.
+ */
+dados: DadosOs, };
+
+export type OsVer = { 
+/**
+ * Id da OS.
+ */
+id: number, };
+
+export type Painel = { 
+/**
+ * Contratos ativos.
+ */
+ativos: number, 
+/**
+ * Recorrentes a renovar (perto do fim ou vencidos).
+ */
+a_renovar: number, 
+/**
+ * Com reajuste perto ou atrasado.
+ */
+a_reajustar: number, 
+/**
+ * Parcelas previstas já vencidas (a cobrar): quantas e quanto.
+ */
+vencidas: number, 
+/**
+ * Total das vencidas.
+ */
+vencidas_valor: string, 
+/**
+ * Parcelas que vencem nos próximos 30 dias: quantas e quanto.
+ */
+proximas: number, 
+/**
+ * Total das próximas.
+ */
+proximas_valor: string, };
+
+export type PainelOs = { 
+/**
+ * Pendentes previstas para hoje.
+ */
+hoje: number, 
+/**
+ * Pendentes com a data já passada.
+ */
+atrasadas: number, 
+/**
+ * Pendentes nos próximos 7 dias (sem hoje).
+ */
+proximos_7: number, 
+/**
+ * Concluídas com valor a faturar.
+ */
+a_faturar: number, 
+/**
+ * Quanto.
+ */
+a_faturar_valor: string, };
+
+export type Parceiro = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * Os dados editáveis (com os contatos).
+ */
+dados: DadosParceiro, 
+/**
+ * Quando foi arquivado (vazio = ativo).
+ */
+arquivado_em: string | null, 
+/**
+ * Quando foi cadastrado.
+ */
+criado_em: string, };
+
+export type ParceiroArquivar = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * `true` arquiva; `false` volta a ativar.
+ */
+arquivar: boolean, };
+
+export type ParceiroConsultarCnpj = { 
+/**
+ * O CNPJ, com ou sem pontuação.
+ */
+cnpj: string, };
+
+export type ParceiroListar = { 
+/**
+ * Parte do nome, do nome fantasia ou do CNPJ/CPF.
+ */
+busca?: string | null, 
+/**
+ * `cliente`, `fornecedor` ou vazio (os dois).
+ */
+papel?: string | null, 
+/**
+ * Os arquivados no lugar dos ativos.
+ */
+arquivados?: boolean | null, };
+
+export type ParceiroSalvar = { 
+/**
+ * Id do cadastro; vazio = novo.
+ */
+id?: number | null, 
+/**
+ * Os dados, com os contatos.
+ */
+dados: DadosParceiro, };
+
+export type ParceiroVer = { 
+/**
+ * Id.
+ */
+id: number, };
+
+export type Parcela = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * O que é.
+ */
+descricao: string, 
+/**
+ * O mês do serviço (só nas do período do recorrente).
+ */
+competencia: string | null, 
+/**
+ * Vencimento (vazio = sem data ainda).
+ */
+vencimento: string | null, 
+/**
+ * Valor.
+ */
+valor: string, 
+/**
+ * `prevista` ou `cancelada` (o Financeiro acrescenta `faturada` e `paga`).
+ */
+status: string, 
+/**
+ * De onde veio: `contrato`, `aditivo` ou `renovacao`.
+ */
+origem: string, };
+
+export type ParcelaPlano = { 
+/**
+ * O que é ("Entrada", "Na entrega").
+ */
+descricao: string, 
+/**
+ * Valor.
+ */
+valor: string, 
+/**
+ * Vencimento (vazio = sem data ainda, como "na entrega").
+ */
+vencimento: string | null, };
+
+export type Previa = { 
+/**
+ * As parcelas.
+ */
+parcelas: Array<NovaParcela>, 
+/**
+ * As contas.
+ */
+totais: TotaisContrato, };
+
+export type Progresso = { 
+/**
+ * `true` enquanto o trabalho está rodando
+ */
+ativo: boolean, 
+/**
+ * o que está sendo feito ("Importando a base da Receita: MG")
+ */
+titulo: string, 
+/**
+ * etapa atual ("Baixando Estabelecimentos3.zip")
+ */
+etapa: string, 
+/**
+ * quanto da etapa já foi feito
+ */
+feito: number, 
+/**
+ * tamanho da etapa (0 = sem medida)
+ */
+total: number, 
+/**
+ * unidade de `feito` e `total` ("bytes", "linhas", "itens")
+ */
+unidade: string, 
+/**
+ * erro que interrompeu o último trabalho
+ */
+erro: string | null, 
+/**
+ * quando começou
+ */
+iniciado_em: string | null, 
+/**
+ * quando terminou
+ */
+concluido_em: string | null, 
+/**
+ * resumo final ("1.234.567 estabelecimentos importados")
+ */
+resultado: string | null, };
+
+export type Reajuste = { 
+/**
+ * O índice usado (vazio = o do contrato).
+ */
+indice: IndiceReajuste | null, 
+/**
+ * O % acumulado (pode ser negativo, como o IGP-M em alguns anos).
+ */
+percentual: string, 
+/**
+ * A partir de quando vale (vazio = a data-base do contrato).
+ */
+a_partir_de: string | null, 
+/**
+ * Observação (o período do índice, por exemplo).
+ */
+obs: string | null, };
+
+export type Recomendacao = { 
+/**
+ * Id do modelo recomendado.
+ */
+modelo: string, 
+/**
+ * Motor: `cpu`, `vulkan` ou `cuda`
+ */
+backend: string, 
+/**
+ * Por que esta escolha, para a tela.
+ */
+motivo: string, };
+
+export type Recusa = { 
+/**
+ * Motivo.
+ */
+motivo: MotivoRecusa, 
+/**
+ * Observação (o que o cliente disse).
+ */
+obs: string | null, 
+/**
+ * Quando (vazio = hoje).
+ */
+em: string | null, };
+
+export type RegimeTributario = "mei" | "simples" | "presumido" | "real";
+
+export type Renovacao = { 
+/**
+ * O fim novo (vazio = 12 meses depois do fim atual).
+ */
+novo_fim: string | null, 
+/**
+ * Reajuste aplicado no novo período (em %, vazio = sem reajuste).
+ */
+reajuste: string | null, 
+/**
+ * Observação.
+ */
+obs: string | null, };
+
+export type ResultadoSincronizacao = { 
+/**
+ * Títulos novos.
+ */
+criados: number, 
+/**
+ * Títulos acertados (valor, vencimento ou descrição mudaram).
+ */
+atualizados: number, 
+/**
+ * Títulos cancelados.
+ */
+cancelados: number, };
+
+export type ResumoContrato = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * Código.
+ */
+codigo: string, 
+/**
+ * Título.
+ */
+titulo: string, 
+/**
+ * Avulso ou recorrente.
+ */
+tipo: TipoContrato, 
+/**
+ * Status.
+ */
+status: StatusContrato, 
+/**
+ * Cliente.
+ */
+parceiro_nome: string, 
+/**
+ * Início.
+ */
+inicio: string, 
+/**
+ * Fim.
+ */
+fim: string | null, 
+/**
+ * Recorrente: o valor do período; avulso: o total combinado.
+ */
+valor: string, 
+/**
+ * O período, em meses (recorrente).
+ */
+periodicidade_meses: number, 
+/**
+ * O que pede atenção.
+ */
+avisos: Avisos, };
+
+export type ResumoOrcamento = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * Código.
+ */
+codigo: string, 
+/**
+ * Revisão.
+ */
+revisao: number, 
+/**
+ * Título.
+ */
+titulo: string, 
+/**
+ * Status.
+ */
+status: StatusOrcamento, 
+/**
+ * Enviado e vencido.
+ */
+vencido: boolean, 
+/**
+ * Cliente.
+ */
+parceiro_nome: string, 
+/**
+ * Data.
+ */
+data: string, 
+/**
+ * Válido até.
+ */
+valido_ate: string, 
+/**
+ * O valor: o aceito; senão o da opção recomendada (ou da primeira).
+ */
+valor: string, 
+/**
+ * Quantas opções.
+ */
+opcoes: number, };
+
+export type ResumoOs = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * Código.
+ */
+codigo: string, 
+/**
+ * Título.
+ */
+titulo: string, 
+/**
+ * De onde veio.
+ */
+origem: OrigemOs, 
+/**
+ * Status.
+ */
+status: StatusOs, 
+/**
+ * Cliente.
+ */
+parceiro_nome: string, 
+/**
+ * Contrato.
+ */
+contrato_codigo: string | null, 
+/**
+ * Quando.
+ */
+data_prevista: string | null, 
+/**
+ * Hora.
+ */
+hora_prevista: string | null, 
+/**
+ * Quem vai.
+ */
+responsavel: string | null, 
+/**
+ * Pendente e atrasada.
+ */
+atrasada: boolean, 
+/**
+ * Quanto cobrar.
+ */
+valor_a_faturar: string | null, };
+
+export type ResumoParceiro = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * pj ou pf.
+ */
+tipo_pessoa: string, 
+/**
+ * CNPJ ou CPF.
+ */
+documento: string | null, 
+/**
+ * Razão social ou nome.
+ */
+nome: string, 
+/**
+ * Nome fantasia.
+ */
+nome_fantasia: string | null, 
+/**
+ * É cliente.
+ */
+cliente: boolean, 
+/**
+ * É fornecedor.
+ */
+fornecedor: boolean, 
+/**
+ * Telefone.
+ */
+telefone: string | null, 
+/**
+ * E-mail.
+ */
+email: string | null, 
+/**
+ * Cidade.
+ */
+cidade: string | null, 
+/**
+ * UF.
+ */
+uf: string | null, 
+/**
+ * Nome do contato principal.
+ */
+contato_principal: string | null, 
+/**
+ * Quando foi arquivado.
+ */
+arquivado_em: string | null, };
+
+export type ResumoServico = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * Código.
+ */
+codigo: string | null, 
+/**
+ * Nome.
+ */
+nome: string, 
+/**
+ * Categoria.
+ */
+categoria: string | null, 
+/**
+ * Como é cobrado.
+ */
+unidade: UnidadeServico, 
+/**
+ * Preço base.
+ */
+preco_base: string | null, 
+/**
+ * Custo pela composição.
+ */
+custo: string, 
+/**
+ * Margem sobre o preço base, em %.
+ */
+margem_percentual: string | null, 
+/**
+ * Exige ART.
+ */
+exige_art: boolean, 
+/**
+ * Recorrente.
+ */
+recorrente: boolean, 
+/**
+ * Quantos avisos o custo tem (ART sem taxa, preço abaixo do custo…).
+ */
+avisos: number, 
+/**
+ * Quando foi arquivado.
+ */
+arquivado_em: string | null, };
+
+export type Retencoes = { 
+/**
+ * ISS retido pelo tomador (2 a 5 %).
+ */
+iss: string | null, 
+/**
+ * INSS (11 % na cessão de mão de obra).
+ */
+inss: string | null, 
+/**
+ * IR na fonte (1,5 % em serviços profissionais).
+ */
+ir: string | null, 
+/**
+ * PIS, COFINS e CSLL na fonte (4,65 %).
+ */
+pcc: string | null, };
+
+export type Revisao = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * Número da revisão.
+ */
+revisao: number, 
+/**
+ * Status.
+ */
+status: string, };
+
+export type Servico = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * Os dados editáveis.
+ */
+dados: DadosServico, 
+/**
+ * O custo pela composição, com os valores atuais das horas.
+ */
+custo: CustoServico, 
+/**
+ * Quando foi arquivado.
+ */
+arquivado_em: string | null, };
+
+export type ServicoArquivar = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * `true` arquiva; `false` volta a ativar.
+ */
+arquivar: boolean, };
+
+export type ServicoCusto = { 
+/**
+ * Os dados como estão na tela.
+ */
+dados: DadosServico, };
+
+export type ServicoListar = { 
+/**
+ * Parte do nome, do código ou da categoria.
+ */
+busca?: string | null, 
+/**
+ * Os arquivados no lugar dos ativos.
+ */
+arquivados?: boolean | null, };
+
+export type ServicoModelos = Record<symbol, never>;
+
+export type ServicoSalvar = { 
+/**
+ * Id; vazio = novo.
+ */
+id?: number | null, 
+/**
+ * Os dados, com checklist, documentos e composição.
+ */
+dados: DadosServico, };
+
+export type ServicoVer = { 
+/**
+ * Id.
+ */
+id: number, };
+
+export type SistemaAbrir = { 
+/**
+ * O endereço.
+ */
+url: string, };
+
+export type SistemaAbrirPasta = { 
+/**
+ * Caminho completo.
+ */
+caminho: string, };
+
+export type SistemaStatus = Record<symbol, never>;
+
+export type SituacaoComplemento = { 
+/**
+ * A pasta dele existe.
+ */
+instalado: boolean, 
+/**
+ * Está ligado e respondendo.
+ */
+ligado: boolean, 
+/**
+ * A versão (do manifesto).
+ */
+versao: string | null, 
+/**
+ * Por que não ligou.
+ */
+erro: string | null, 
+/**
+ * Traz telas para a janela do ERP.
+ */
+telas: boolean, };
+
+export type SituacaoDisco = { 
+/**
+ * Pasta medida.
+ */
+pasta: string, 
+/**
+ * Bytes livres.
+ */
+livre: number, 
+/**
+ * "ok", "baixo", "critico"
+ */
+nivel: string, 
+/**
+ * Aviso para a tela, quando o espaço está baixo.
+ */
+mensagem: string | null, };
+
+export type SituacaoItem = "pendente" | "ok" | "nao_ok" | "nao_se_aplica";
+
+export type SituacaoOrigem = { 
+/**
+ * A chave da origem.
+ */
+chave: string, 
+/**
+ * `aberto`, `parcial`, `pago` ou `cancelado`.
+ */
+status: string, 
+/**
+ * Quanto já entrou.
+ */
+recebido: string, 
+/**
+ * Quando entrou a última baixa.
+ */
+recebido_em: string | null, };
+
+export type Socio = { 
+/**
+ * Nome.
+ */
+nome: string, 
+/**
+ * Qualificação na sociedade (administrador, sócio…)
+ */
+qualificacao: string | null, };
+
+export type StatusContrato = "rascunho" | "ativo" | "encerrado" | "cancelado";
+
+export type StatusErp = { 
+/**
+ * Versão do Eng ERP.
+ */
+versao: string, 
+/**
+ * Ligando o banco agora.
+ */
+iniciando: boolean, 
+/**
+ * Etapa da partida.
+ */
+etapa: string | null, 
+/**
+ * O banco está conectado.
+ */
+conectado: boolean, 
+/**
+ * Por que o banco não ligou.
+ */
+erro: string | null, 
+/**
+ * A conexão (sem a senha).
+ */
+conexao: ConexaoVisivel | null, 
+/**
+ * Espaço livre no disco do banco.
+ */
+disco: SituacaoDisco | null, 
+/**
+ * Pasta dos arquivos do ERP (backups, documentos).
+ */
+pasta_arquivos: string, };
+
+export type StatusIa = { 
+/**
+ * o que este computador tem (memória, processador, placa de vídeo)
+ */
+hardware: Hardware, 
+/**
+ * modelo e motor recomendados para ele
+ */
+recomendacao: Recomendacao, 
+/**
+ * modelos que o Eng sabe instalar
+ */
+modelos: Array<Modelo>, 
+/**
+ * modelos que o outro produto (Eng Comercial ou Eng ERP) já baixou e que este pode usar sem
+ * baixar de novo
+ */
+de_outros: Array<ModeloDeOutro>, 
+/**
+ * o que está instalado
+ */
+instalacao: Instalacao, 
+/**
+ * o servidor da IA está ligado agora
+ */
+ligado: boolean, 
+/**
+ * o que a IA ligada tem de diferente do configurado (contexto reduzido por falta de memória)
+ */
+aviso: string | null, 
+/**
+ * instalação em andamento (ou a última)
+ */
+tarefa: Progresso, 
+/**
+ * configuração da IA
+ */
+config: ConfigIa, };
+
+export type StatusOrcamento = "rascunho" | "enviado" | "aceito" | "recusado" | "substituido";
+
+export type StatusOs = "aberta" | "em_execucao" | "concluida" | "cancelada";
+
+export type TelaComplemento = { 
+/**
+ * O módulo JavaScript (exporta `montar(elemento, contexto)`).
+ */
+js: string, 
+/**
+ * O CSS.
+ */
+css: string | null, };
+
+export type TipoContrato = "avulso" | "recorrente";
+
+export type TipoCustoHora = "proprio" | "terceiro";
+
+export type TipoDocumento = "gera" | "exige";
+
+export type TipoItemCusto = "hora" | "deslocamento" | "material" | "equipamento" | "terceiro" | "art" | "outro";
+
+export type TipoPessoa = "pj" | "pf";
+
+export type TotaisContrato = { 
+/**
+ * Soma das parcelas previstas (no rascunho, da prévia).
+ */
+total: string, 
+/**
+ * O total menos as retenções na nota.
+ */
+liquido: string, 
+/**
+ * Previstas com vencimento antes de hoje (a cobrar; o Financeiro dá baixa na 0.6).
+ */
+vencido: string, 
+/**
+ * Previstas de hoje em diante (e as sem data).
+ */
+a_vencer: string, 
+/**
+ * O valor aceito no orçamento de origem (para comparar com o total).
+ */
+valor_aceite: string | null, };
+
+export type TotaisItem = { 
+/**
+ * Custo de uma unidade (pela composição).
+ */
+custo_unitario: string, 
+/**
+ * Preço sugerido de uma unidade (margem e impostos do orçamento).
+ */
+preco_sugerido: string, 
+/**
+ * Preço mínimo de uma unidade (só paga custo e impostos).
+ */
+preco_minimo: string, 
+/**
+ * Preço de uma unidade que vale (o escolhido ou o sugerido).
+ */
+preco_unitario: string, 
+/**
+ * Custo do item (custo unitário × quantidade).
+ */
+custo_total: string, 
+/**
+ * Preço do item (preço unitário × quantidade).
+ */
+preco_total: string, 
+/**
+ * O preço escolhido está abaixo do mínimo (dá prejuízo).
+ */
+abaixo_do_minimo: boolean, };
+
+export type TotaisOpcao = { 
+/**
+ * A conta de cada item, na ordem.
+ */
+itens: Array<TotaisItem>, 
+/**
+ * Custo da opção.
+ */
+custo: string, 
+/**
+ * Preço da opção (o que o cliente paga).
+ */
+preco: string, 
+/**
+ * Imposto sobre o preço.
+ */
+impostos: string, 
+/**
+ * Lucro: preço − imposto − custo.
+ */
+lucro: string, 
+/**
+ * Lucro ÷ preço, em % (vazio sem preço).
+ */
+margem_percentual: string | null, 
+/**
+ * Horas de trabalho da opção.
+ */
+horas: string, 
+/**
+ * O que merece atenção (item abaixo do mínimo, item sem custo, ART sem taxa…).
+ */
+avisos: Array<string>, };
+
+export type UnidadeServico = "servico" | "mes" | "visita" | "hora" | "metro" | "metro_quadrado" | "ponto" | "unidade";
+
+export type Verificacao = { 
+/**
+ * O que conferir ou fazer.
+ */
+texto: string, 
+/**
+ * Não dá para concluir com ele pendente.
+ */
+obrigatorio: boolean, 
+/**
+ * Como ficou.
+ */
+situacao: SituacaoItem, 
+/**
+ * Observação (a medição, o que foi visto).
+ */
+obs: string | null, 
+/**
+ * O serviço do catálogo de onde veio (para agrupar no relatório).
+ */
+servico: string | null, };
+
+/** Cada comando tipado: o que a tela manda e o que volta. */
+export interface Comandos {
+  backup_fazer: { entrada: BackupFazer; saida: Backups };
+  backup_listar: { entrada: BackupListar; saida: Backups };
+  complemento_ligar: { entrada: ComplementoLigar; saida: SituacaoComplemento };
+  complemento_status: { entrada: ComplementoStatus; saida: SituacaoComplemento };
+  complemento_tela: { entrada: ComplementoTela; saida: TelaComplemento };
+  contrato_aditivo: { entrada: ContratoAditivo; saida: ContratoCompleto };
+  contrato_arquivar: { entrada: ContratoArquivar; saida: null };
+  contrato_ativar: { entrada: ContratoAtivar; saida: ContratoCompleto };
+  contrato_do_orcamento: { entrada: ContratoDoOrcamento; saida: DadosContrato };
+  contrato_documento: { entrada: ContratoDocumento; saida: string };
+  contrato_listar: { entrada: ContratoListar; saida: Array<ResumoContrato> };
+  contrato_novo: { entrada: ContratoNovo; saida: DadosContrato };
+  contrato_painel: { entrada: ContratoPainel; saida: Painel };
+  contrato_previa: { entrada: ContratoPrevia; saida: Previa };
+  contrato_reajustar: { entrada: ContratoReajustar; saida: ContratoCompleto };
+  contrato_renovar: { entrada: ContratoRenovar; saida: ContratoCompleto };
+  contrato_salvar: { entrada: ContratoSalvar; saida: ContratoCompleto };
+  contrato_terminar: { entrada: ContratoTerminar; saida: ContratoCompleto };
+  contrato_ver: { entrada: ContratoVer; saida: ContratoCompleto };
+  custo_hora_arquivar: { entrada: CustoHoraArquivar; saida: CustoHora };
+  custo_hora_listar: { entrada: CustoHoraListar; saida: Array<CustoHora> };
+  custo_hora_salvar: { entrada: CustoHoraSalvar; saida: CustoHora };
+  empresa_salvar: { entrada: EmpresaSalvar; saida: Empresa };
+  empresa_ver: { entrada: EmpresaVer; saida: Empresa };
+  financeiro_a_faturar: { entrada: FinanceiroAFaturar; saida: Array<Origem> };
+  financeiro_sincronizar: { entrada: FinanceiroSincronizar; saida: ResultadoSincronizacao };
+  financeiro_situacao: { entrada: FinanceiroSituacao; saida: Array<SituacaoOrigem> };
+  ia_cancelar: { entrada: IaCancelar; saida: StatusIa };
+  ia_configurar: { entrada: IaConfigurar; saida: StatusIa };
+  ia_desligar: { entrada: IaDesligar; saida: StatusIa };
+  ia_instalar: { entrada: IaInstalar; saida: StatusIa };
+  ia_status: { entrada: IaStatus; saida: StatusIa };
+  ia_usar_de_outro: { entrada: IaUsarDeOutro; saida: StatusIa };
+  orcamento_aceitar: { entrada: OrcamentoAceitar; saida: OrcamentoCompleto };
+  orcamento_arquivar: { entrada: OrcamentoArquivar; saida: null };
+  orcamento_calcular: { entrada: OrcamentoCalcular; saida: Array<TotaisOpcao> };
+  orcamento_documento: { entrada: OrcamentoDocumento; saida: string };
+  orcamento_enviar: { entrada: OrcamentoEnviar; saida: Envio };
+  orcamento_item_do_catalogo: { entrada: OrcamentoItemDoCatalogo; saida: ItemOrcamento };
+  orcamento_listar: { entrada: OrcamentoListar; saida: Array<ResumoOrcamento> };
+  orcamento_novo: { entrada: OrcamentoNovo; saida: DadosOrcamento };
+  orcamento_recusar: { entrada: OrcamentoRecusar; saida: OrcamentoCompleto };
+  orcamento_revisar: { entrada: OrcamentoRevisar; saida: OrcamentoCompleto };
+  orcamento_salvar: { entrada: OrcamentoSalvar; saida: OrcamentoCompleto };
+  orcamento_ver: { entrada: OrcamentoVer; saida: OrcamentoCompleto };
+  os_cancelar: { entrada: OsCancelar; saida: OsCompleta };
+  os_checklist_do_servico: { entrada: OsChecklistDoServico; saida: Array<Verificacao> };
+  os_concluir: { entrada: OsConcluir; saida: OsCompleta };
+  os_do_contrato: { entrada: OsDoContrato; saida: DadosOs };
+  os_do_orcamento: { entrada: OsDoOrcamento; saida: DadosOs };
+  os_foto: { entrada: OsFoto; saida: string };
+  os_foto_anexar: { entrada: OsFotoAnexar; saida: OsCompleta };
+  os_gerar: { entrada: OsGerar; saida: Geracao };
+  os_iniciar: { entrada: OsIniciar; saida: OsCompleta };
+  os_listar: { entrada: OsListar; saida: Array<ResumoOs> };
+  os_nova: { entrada: OsNova; saida: DadosOs };
+  os_painel: { entrada: OsPainel; saida: PainelOs };
+  os_reabrir: { entrada: OsReabrir; saida: OsCompleta };
+  os_relatorio: { entrada: OsRelatorio; saida: string };
+  os_salvar: { entrada: OsSalvar; saida: OsCompleta };
+  os_ver: { entrada: OsVer; saida: OsCompleta };
+  parceiro_arquivar: { entrada: ParceiroArquivar; saida: Parceiro };
+  parceiro_consultar_cnpj: { entrada: ParceiroConsultarCnpj; saida: ConsultaCnpj };
+  parceiro_listar: { entrada: ParceiroListar; saida: Array<ResumoParceiro> };
+  parceiro_salvar: { entrada: ParceiroSalvar; saida: Parceiro };
+  parceiro_ver: { entrada: ParceiroVer; saida: Parceiro };
+  servico_arquivar: { entrada: ServicoArquivar; saida: Servico };
+  servico_custo: { entrada: ServicoCusto; saida: CustoServico };
+  servico_listar: { entrada: ServicoListar; saida: Array<ResumoServico> };
+  servico_modelos: { entrada: ServicoModelos; saida: Array<DadosServico> };
+  servico_salvar: { entrada: ServicoSalvar; saida: Servico };
+  servico_ver: { entrada: ServicoVer; saida: Servico };
+  sistema_abrir: { entrada: SistemaAbrir; saida: null };
+  sistema_abrir_pasta: { entrada: SistemaAbrirPasta; saida: null };
+  sistema_status: { entrada: SistemaStatus; saida: StatusErp };
+}

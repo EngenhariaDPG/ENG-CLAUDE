@@ -1,0 +1,36 @@
+[package]
+name = "eng-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Domínio, regras de negócio e acesso a dados do Eng"
+
+[dependencies]
+eng-protocolo.workspace = true
+eng-plataforma.workspace = true
+eng-sistema.workspace = true
+eng-base.workspace = true
+eng-crm.workspace = true
+eng-prospeccao.workspace = true
+eng-assistente.workspace = true
+ts-rs.workspace = true
+sqlx.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+rust_decimal.workspace = true
+tracing.workspace = true
+csv = "1"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+eng-prospeccao = { workspace = true, features = ["teste"] }
+rust_decimal_macros.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Threading"] }
+
+[lints]
+workspace = true

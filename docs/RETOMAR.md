@@ -1,0 +1,331 @@
+# Onde parou (13/11/2026)
+
+## Eng ERP 0.1 — fundação (ADR 0040), ramo `erp-0.1`
+- Produto à parte em `erp/` (ler `erp/LEIA-ME.md`). Identidade: `eng_protocolo::identidade` (`COMERCIAL`, `ERP`,
+  `definir`, `atual`); o ERP chama `eng_erp_nucleo::usar_identidade_do_erp()` no começo de cada `main`.
+- Base comum mexida (Comercial sem mudança de comportamento): `db::conectar_com` + `Esquema`; pastas/portas/banco pela
+  identidade (`servidor_postgres::porta_padrao`, `caminho_config`, `pasta_base`); IA: `achar_modelo`,
+  `achar_executavel`, `modelos_dos_outros`, `usar_modelo_de_outro`, `ConfigIa::aproveitar_outros`, `PainelIa`
+  (`ia/painel.rs`, usado pelo core e pelo ERP; comando novo `ia_usar_de_outro` nos dois). `Erro::status_http`.
+- Front: `$lib/canal.ts` (canal sem tipos), `$lib/api.ts` (tipos do Comercial), `src/erp/api.ts` (tipos do ERP,
+  `src/erp/gerado/api.ts`); `casar` genérico; `Abertura` e `MenuSuperior` configuráveis; `ModelosDeOutros.svelte`.
+  ERP: `erp.html`, `src/erp/{App.svelte,rotas.ts,tema.css,ui/Icone.svelte,telas/}`; `pnpm build:erp` → `dist-erp`.
+- ERP: migração `erp/migrations/0001_fundacao.sql` (plataforma + `cadastro.empresa`), `eng-erp-cadastro`
+  (`empresa::conferir`), `eng-erp-nucleo` (`App`, `comandos::registro`, `modulos`, `tests/banco.rs`), `eng-erp-servidor`
+  (`eng-erp serve|componentes instalar|db parar`), `erp/apps/desktop` (`EngERP.exe`, núcleo no processo).
+- Instalador: `erp/instalador/{erp.nsi,build-windows.sh,gerar_imagens.py}` → `dist-windows-erp/`.
+- **0.2 (E1)**: migração `0002_cadastros_catalogo.sql`; `eng-erp-cadastro::{parceiro, custo_hora}`; crate novo
+  `eng-erp-catalogo` (`servico::{modelo, custo, modelos, repositorio}`); `eng_sistema::cnpj` (saiu do eng-base);
+  `campos::validar_cpf`; testes `erp/crates/nucleo/tests/{comum, cadastros.rs}`; telas `app/src/erp/telas/{Parceiros,
+  Parceiro, CustosHora, Catalogo, Servico}.svelte` + `servico.ts`. Em objeto reativo do Svelte use `$state.snapshot`,
+  não `structuredClone` (quebra). O CNPJ de exemplo 11.222.333/0001-81 é de uma empresa real: na evidência use dados
+  fictícios digitados, não a consulta.
+- **0.3 (E2)**: migração `0003_orcamentos.sql` (+ `empresa.impostos_percentual`); crate `eng-erp-orcamento`
+  (`modelo`, `calculo`, `aceite`, `documento`, `repositorio`, `servico`, `comandos`); `catalogo::custo_composicao`;
+  `eng_sistema::abrir` (link/pasta, comum); comandos do ERP `sistema_abrir`/`sistema_abrir_pasta`; testes
+  `tests/orcamentos.rs`; telas `Orcamentos.svelte`, `Orcamento.svelte`, `telas/orcamento/*` (ItensOpcao, ResumoOpcao,
+  Proposta, EnvioModal, RespostaModal, comum.ts). Proposta = HTML no iframe + "Salvar como PDF" (como no Comercial).
+- **0.4 (E3)**: migração `0004_contratos.sql` (contrato, alteracao, parcela); crate `eng-erp-contrato` (`modelo`,
+  `parcelas`, `origem`, `alteracao`, `mudancas`, `documento`, `repositorio`, `servico`, `comandos`); testes
+  `tests/contratos.rs`; telas `Contratos.svelte`, `Contrato.svelte`, `telas/contrato/*` (Escopo, Pagamento, Parcelas,
+  Totais, AlteracaoModal, EncerrarModal, comum.ts); `ui/DocumentoModal.svelte` (proposta e contrato); "Gerar contrato"
+  no orçamento aceito; painel de contratos no Início. Índice do reajuste é digitado (link da Calculadora do Cidadão).
+- **0.5 (E4)**: migração `0005_ordens_servico.sql` (os.ordem); crate `eng-erp-os` (`modelo`, `agenda`, `geracao`,
+  `fotos`, `relatorio`, `repositorio`, `servico`, `comandos`); `App::ligar_tarefas` gera as OS dos contratos uma vez
+  por dia; testes `tests/os.rs`; telas `OrdensServico.svelte`, `OrdemServico.svelte`, `telas/os/*` (Checklist,
+  Apontamentos, Fotos, Constatacoes, FimModal, comum.ts); grupo "Executar" no menu; botões no contrato e no
+  orçamento; OS no Início. Fotos: base64 da tela (reduzidas no navegador) → cofre (`eng_sistema::arquivos`).
+- **0.6 + Financeiro 1.0 (E5)**: ADR 0041; `erp/crates/complemento` (mensagens, origens, manifesto assinado, ferramenta
+  `eng-erp-assinar`; `CHAVE_PUBLICA`); `erp/complementos/financeiro` (lib + programa `eng-erp-financeiro`, migrações
+  próprias, títulos, baixas, contas, categorias, despesas fixas, fluxo, sincronia); núcleo `complementos/` (achar,
+  conferir, usuário próprio no banco, processo, repasse `fin_*`, origens) e comandos `complemento_*`/`financeiro_*`;
+  telas `app/src/complementos/financeiro` (`pnpm build:financeiro`), `erp/telas/Financeiro.svelte` (monta o módulo do
+  pacote), parcela "recebida" no contrato; instalador `erp/instalador/financeiro.nsi`. **Chave privada fora do repo**
+  (a desta sessão: `/tmp/claude-0/segredos/chave-complementos-eng-erp.key`, entregue ao Denys).
+- Próximo: Financeiro 1.1 (OFX, DRE, impostos e retenções com data de início, pacote do contador) e E6 (0.7) — a
+  conversa com o Comercial, "Orçar no ERP", importação do Eng Gestão, preparo do Eng Projetos. Pendente no Comercial
+  (2.38): a desinstalação dele pergunta se apaga a IA sem saber do ERP.
+
+## 2.37.0 — integração com o Eng ERP (ADR 0039)
+- Domínio: `crm/src/integracao/` (`contrato.rs` = contrato v1; `mod.rs` = avisos lidos da auditoria, `eventos`,
+  `confirmar`, fotos, `situacao`; `entrada.rs` = avisos do ERP: contrato/OS/fatura → carteira, agenda, atividade;
+  `repositorio.rs`). Migração 0026 (`crm.erp_aviso`). Parâmetros `erp_confirmado_ate`, `erp_ultimo_contato`.
+- Core: `api/integracao.rs` (`IntegracaoTela`, `EstadoPorta`, métodos `integracao_*` que a porta chama); comandos
+  `integracao_ver/salvar/nova_chave/refazer` em `comandos/sistema.rs`; item `funcao_erp` no quadro.
+- Servidor: `eng-servidor/src/integracao.rs` (rotas `/integracao/v1/*` com `Authorization: Bearer`, `vigiar` abre e
+  fecha a porta pela configuração a cada 3 s; chamado no `rodar` e no `eng serve`). `ConfigIntegracao` em
+  `sistema/config.rs`.
+- Tela `sistema/ConfigIntegracao.svelte` (`#integracao`). Documento `docs/integracao/eng-erp-v1.md`. Teste
+  `integracao_com_o_erp` (ERP simulado).
+- Próximo: o Eng ERP (produto à parte, instalador próprio): contratos, orçamentos, OS, contas a pagar e a receber,
+  falando com o Comercial pelo contrato v1. Esperar o Denys dizer quando começar.
+
+## 2.36.0 — persona, manual de vendas e correções (ADR 0038)
+- Persona: `prospeccao/src/persona/` (`Persona::texto_para_ia`, `objecoes`, `linhas`), comandos em
+  `prospeccao/src/comandos/treino.rs` (`persona_*`, `campanha_persona`, `manual_vendas_*`, `correcao_*`);
+  `campanha::cadencia::definir_persona`; `campanha.persona_id` + `persona_nome` no SELECT. Telas
+  `prospeccao/telas/Personas.svelte`, `PersonaCampanha.svelte`.
+- Treino: `prospeccao/src/treino/` (manual em `parametros` "manual_vendas", padrão em `manual_padrao.md`; `trecho_para`
+  por canal; `registrar` chamado por `campanha::mensagem_salvar` quando `lead_mensagem.pela_ia`; `exemplos` → 3 do
+  canal). `fila/mensagens.rs`: `Treino::carregar`/`pedido` montam o pedido à IA. Roteiro: `roteiro::objecoes`,
+  `perguntas_da_persona`. Tela `prospeccao/ConfigTreino.svelte` (seção `#treino` das Configurações).
+- Migração 0025. Teste de integração `persona_e_correcoes_das_mensagens`.
+
+## 2.35.0 — o que está ligado e Google sem API (ADR 0037)
+- Quadro: `crates/core/src/api/ligado.rs` (`funcao_*` puras e testadas; `App::funcoes_ligadas` junta as situações),
+  comando `sistema_ligado`; tela `sistema/QuadroLigado.svelte` no topo de `Configuracoes.svelte`. Fila: comando
+  `fila_pausar` (`App::pausar_fila`), botões em `prospeccao/StatusFila.svelte`.
+- Pesquisa: `ConfigCampanhas` ganhou `buscador` ("google" padrão), `mostrar_navegador`, `resultados_lidos`, `ler_maps`.
+  `Pesquisador::buscar` usa o Google só com navegador; verificação sem janela → DuckDuckGo por 20 min
+  (`google_bloqueado_ate`); `esperar_google` (20 s + acaso). `navegador::Navegador::abrir_com_janela` e
+  `avaliar_com_espera` (repete o script até ficar pronto: dá tempo de resolver a verificação na janela).
+  `pesquisa/google.rs`: `ler_primeiros` (fonte "resultado"; contato só com o CNPJ, `trecho_da_empresa`) e
+  `lugares_no_maps` (lista → lugar; resultado único → `pid` pela busca `tbm=map` da própria página). O lugar vai para
+  `campanha_lead.maps` por `validacao::maps_da_pagina` (formato do Places API, `info_do_lugar`).
+  Os seletores do Maps foram conferidos na página real; os da busca do Google não (o Google pede verificação ao IP
+  do servidor de build) — se o Denys disser que o Google não traz resultados, começar por `SCRIPT_BUSCA`.
+- Probabilidade: `Estagio::probabilidade_com_nota`, `oportunidade.nota_qualificacao` (migração 0024 com a carga),
+  `Oportunidades::gravar_nota` (chamada por `qualificacao::salvar`), `gravar_estagio` lê a nota; a previsão usa a
+  coluna `probabilidade`.
+- Tarefas: regras `revisao_comercial`/`questionario_uso` em `REGRAS_RESOLVIDAS`; `cnpj::nome_curto` e
+  `varredura::curto` nos títulos.
+- Próximo: 2.36 (persona da campanha, manual de vendas editável, IA aprendendo com as correções das mensagens).
+
+## 2.34.0 — menu no topo
+- O menu lateral saiu do `App.svelte`: `lib/ui/MenuSuperior.svelte` desenha os grupos de `GRUPOS_MENU`
+  (`lib/roteador.ts`); cada rota com `menu` diz o seu `grupo`; `menuPorGrupo(mostrar)` em `modulos/rotas.ts` filtra
+  pelo programa. As telas usam `w-full px-6 py-5` (não mais `mx-auto max-w-*`).
+
+## 2.33.0 — números por canal e satisfação (ADR 0036)
+- `crates/prospeccao/src/vendas/canais/` (`canal_da_origem`, `montar`, `repartir_meta`, `por_canal`; SQL em
+  `canais/repositorio.rs` com `SQL_CANAL`); `vendas::revisao` (canais, recorrente) e `previsao` (renovações) em
+  `vendas/metas.rs`. Tela: `prospeccao/NumerosPorCanal.svelte` dentro de `telas/Vendas.svelte`.
+- Carteira: `depoimento_autorizado` (migração 0023), `avaliar(.., autorizou)`, NPS no `ResumoCarteira`,
+  `Carteira::depoimentos`; telas `crm/telas/Carteira.svelte` e `crm/EditarItemCarteira.svelte`.
+- O documento de estratégia (Claude Docs) está atualizado até a 2.33; o que falta lá depende de decisão do Denys.
+
+## 2.32.0 — cadência e roteiro de ligação (ADR 0035)
+- `crates/prospeccao/src/campanha/cadencia.rs` (validar, `toque_de_hoje`, `tipo_da_tarefa`, `salvar`) e
+  `crates/prospeccao/src/roteiro.rs` (`abertura`, `OBJECOES`, `roteiro`; módulo próprio porque lê campanha, Raio-X e
+  validação sem fechar ciclo); coluna `campanha.cadencia` (migração 0022). Comandos `campanha_cadencia_salvar`
+  e `lead_roteiro`. Agenda: `varredura::prospeccao::followup_leads` cria o toque do dia; regras `followup_lead` e
+  `ligar_lead` fecham quando o lead responde ou nasce uma tarefa de toque mais nova.
+- Telas: `prospeccao/CadenciaCampanha.svelte` (na campanha), `prospeccao/RoteiroLigacao.svelte` (no lead; abre sozinho
+  com `?ligar=1&tarefa=N`, link do botão "Roteiro" em `base/ListaTarefas.svelte`).
+
+## 2.31.0 — opções na proposta e checklist de início (ADR 0034)
+- `crates/crm/src/proposta/opcoes.rs` (validar, totais, menor soma, conferir envio, `dos_pacotes`) e `inicio.rs`
+  (passos padrão, `salvar`, `pendencias`); colunas em `proposta`/`proposta_item` (migração 0021). O total da proposta
+  sai do `Propostas::recalcular` (SQL lê a opção recomendada no JSON). Aceite: `opcoes::conferir_escolha` e
+  `Itens::total_da_opcao`; carteira filtra pela `aceite_opcao` em `carteira/repositorio.rs`.
+- Agenda: `varredura::comercial::inicio_das_vendas` + regra `inicio_venda`; mensagem `inicio_venda` com `{pendencias}`
+  lido na hora (`ApoioMensagens::pendencias_inicio`). Telas: `crm/OpcoesProposta.svelte`, `crm/InicioProposta.svelte`,
+  `AceiteProposta.svelte` (escolha da opção), `telas/PropostaVer.svelte`.
+
+## 2.30.1 — site e e-mail do contador
+- O e-mail da Receita costuma ser do contador. `pesquisa::site_do_email(email, alvo)` recusa domínio de contabilidade
+  (`parece_contabilidade`, salvo `e_contabilidade(alvo)`); domínio que não lembra o nome (`dominio_confere`) só vale se
+  o texto do site falar da empresa (`texto_confere`), em `Pesquisador::ler_site_achado`.
+- Raio-X: `raio_x::entrada::sem_contador` tira site, páginas, redes, blocos da busca e e-mail do contador (também do
+  Raio-X antigo reaproveitado) e põe o aviso em "Atenção". Validação: `validacao::do_contador` (site e páginas) e o
+  e-mail do escritório sempre "suspeito_contador".
+
+## 2.30.0 — parceiros e editais (ADR 0033)
+- As quatro fases do documento "Eng como apoiador de vendas" estão feitas (2.27 a 2.30). Decisões ainda abertas no
+  documento: endereço do Eng na internet (abertura e aceite online), juntar o Radar de Licitações separado.
+- Parceiros: `crates/crm/src/parceiro/` e `comandos/parceiro.rs`; `oportunidade.parceiro_id` (migração 0020) no
+  `crm/` (modelo, repositório, `conferir_parceiro`). Tarefa `agradecer_parceiro` em `core/varredura/carteira.rs`;
+  mensagem com `para_o_parceiro` em `mensagens/mod.rs`.
+- Editais: `crates/prospeccao/src/editais/` (busca no PNCP, `ler_pagina`, `casar`, interesse) e
+  `comandos/editais.rs`; a busca em segundo plano é `App::editais_buscar` (comandos `edital_buscar`/`edital_busca` no
+  núcleo). Teste de rede: `cargo test -p eng-core --lib editais_rede_pncp -- --ignored` (2.821 editais de MG em 2 min,
+  06/11/2026). Telas `crm/telas/Parceiros.svelte` e `prospeccao/telas/Licitacoes.svelte`.
+
+## 2.29.0 — qualificação (ADR 0032)
+- `crates/crm/src/qualificacao/` (modelo com a nota e as respostas às objeções, repositório, serviço) e
+  `comandos/qualificacao.rs` (`qualificacao_ver`, `_salvar`, `_objecao`); tabela `crm.qualificacao` (migração 0019).
+- Tela: `crm/QualificacaoOportunidade.svelte` dentro de `OportunidadeVer.svelte`. Margem mínima:
+  `ConfigVendas.margem_minima_pct` e o aviso em `crm/ComposicaoPreco.svelte`.
+- Ficaram para depois: opções na mesma proposta e checklist de início depois do aceite.
+
+## 2.28.0 — entradas (ADR 0031)
+- `crates/crm/src/entrada/` (modelo com `ler_formulario`, repositório, serviço) e `comandos/entrada.rs`
+  (`entrada_*`); tabelas `crm.entrada` e `crm.custo_canal` (migração 0018). Reação `entrada::ao_concluir_tarefa`
+  (tarefa `responder_entrada`) em `core/reacoes`; condição de resolvida em `varredura/repositorio.rs`.
+- E-mail: `ConfigEmail.formulario_remetentes`/`formulario_assunto` e `eh_formulario`; `email::registrar_formulario`
+  em `prospeccao/src/email/respostas.rs` (a leitura baixa o corpo dos e-mails do formulário junto com as respostas).
+- Mensagens: modelo `responder_entrada` e `campos_da_entrada` (`{escritorio}` novo). Telas `crm/telas/Entradas.svelte`
+  (rota `/entradas`, Alt+7), `crm/FormEntrada.svelte`, `crm/ConverterEntrada.svelte`, `crm/CustosCanal.svelte`.
+
+## 2.27.0 — carteira (ADR 0030)
+- `crates/crm/src/carteira/` (modelo, repositório, serviço) e `comandos/carteira.rs` (`carteira_*`); tabela
+  `crm.carteira_item` (migração 0017). O CRM avisa `crm::OportunidadeGanha` em `op_transicao`; a reação
+  `carteira::ao_ganhar_oportunidade` está em `core/reacoes`. `crm::op_criar_tx` cria oportunidade dentro de outra
+  transação (renovação).
+- Agenda: `core/varredura/carteira.rs` (renovação, pós-entrega, relacionados) com as leituras em
+  `varredura/repositorio.rs` e as condições de "resolvido" (só as tarefas com `origem_tipo` da carteira). Modelos de
+  mensagem `renovacao`, `pedir_indicacao`, `proximo_servico` em `mensagens/mod.rs` (campos `{vencimento}`, `{servico}`
+  e `{servicos}` vêm do `contexto` da tarefa).
+- Telas: `crm/telas/Carteira.svelte` (rota `/carteira`, Alt+6), `crm/EditarItemCarteira.svelte`,
+  `crm/CarteiraDaEmpresa.svelte` (aba da ficha).
+
+## 2.26.0 — trabalho em lote na campanha (ADR 0029)
+- O Denys pediu (06/11) que o Eng apoie a venda inteira; ordem no documento "Eng como apoiador de vendas: etapas,
+  situação atual e estratégia" (Claude Docs): fase 1 carteira e recorrência, 2 atração, 3 qualificação e proposta,
+  4 parcerias e licitações. Decisões abertas no fim do documento.
+- Lote: `crates/prospeccao/src/campanha/lote.rs` (`executar_lote`, `grupos_de_erro`, `exportar_csv`); filtros em
+  `FiltroLead` (`leads.rs`) e o WHERE em `repositorio/do_lead.rs` (`filtrar_leads` + `SQL_TIPO_DO_ERRO`). Comandos
+  `campanha_lote` e `campanha_exportar` (core, ligam a fila / usam a pasta), `campanha_erros` (prospecção) e
+  `campanha_validar` com `filtro`. Telas: `FiltrosLeads.svelte` e `LoteLeads.svelte` dentro de `CampanhaVer.svelte`.
+
+## 2.25.0 — tabela de obrigações (ADR 0028)
+- `eng_crm::catalogo::nr4` (Anexo I da NR-4 gerado do PDF oficial de 2023; refazer quando o MTE publicar o novo) e
+  `eng_crm::catalogo::exigencias` (regras em `crm.exigencia_cnae`, migração 0016; SQL em `catalogo/repositorio.rs`).
+- Raio-X: `raio_x/obrigacoes.rs` monta as evidências `nr4` e `obrigacoes` (no lead, em `entrada_lead`; na empresa, em
+  `gerar_empresa`). Tela `app/src/modulos/crm/telas/Exigencias.svelte` (rota `/config/obrigacoes`).
+- Próximas etapas do documento das fontes: buscas dirigidas (Google/Bing), vagas e área do prédio (OpenStreetMap),
+  Querido Diário, e as bases como filtro de público das campanhas; TCE-MG e DJEN quando o computador do Denys estiver
+  ligado à sessão.
+
+## 2.24.0 — mais fontes no dossiê e modelos do Hugging Face (ADR 0027)
+- Fontes por consulta em `crates/prospeccao/src/dossie/`: `licitacoes.rs` (PNCP pelo Compras.gov, janelas de 365 dias),
+  `bndes.rs` (CKAN; filtro JSON com espaços, `*` codificado), `djen.rs` (Comunica PJe; 403 fora do Brasil), `redes.rs`
+  (Instagram `web_profile_info` e Facebook pelo navegador `navegador_redes`, opção `campanhas.redes_com_login`).
+- Bases em lote em `dossie/bases/` (PGFN, SIF, Semad; migração 0015; tarefa `tarefa_bases`; comandos `bases_*`); ficam
+  fora do backup diário. Evidência `risco` vai para "Atenção" e nunca vira necessidade.
+- IA: `crates/sistema/src/ia/modelos.rs` (lista de 12 e `ia.modelos_hf`; comandos `ia_hf_buscar`, `ia_hf_arquivos`,
+  `ia_hf_adicionar`). Testes de rede: `cargo test -- --ignored dossie_rede` e `hugging_face_real`.
+- Falta validar no computador do Denys: DJEN, Instagram/Facebook com login, TCE-MG (ver os arquivos para importar os
+  licitantes).
+
+## 2.23.0 — dossiê da empresa (ADR 0026)
+- Pesquisa de empresas: `crates/prospeccao/src/dossie/` (Maps pelo navegador com `fetch` no `robots.txt` do Google;
+  CNES por município em `crm.cnes_estabelecimento`; autocompletar; links). O Raio-X (`raio_x/`) guarda evidências,
+  necessidades, consultas e links no JSONB; temas em `eng_crm::catalogo::temas`; `servico_catalogo.temas` (migração 0014).
+- Teste de rede: `ENG_TESTE_NAVEGADOR=<chrome> cargo test -p eng-core --lib dossie_rede -- --ignored` (Maps, CNES e
+  autocompletar de verdade; passou em 05/11/2026).
+- O documento das fontes está no Claude Docs: "Fontes de dados livres para a pesquisa de empresas do Eng".
+
+## 2.22.0 — Eng só Comercial (ADR 0025)
+- O Denys (04/11) descontinuou tudo menos o Comercial (o técnico ele faz no AFFiNE; a gestão não teria uso). Ficam o
+  Eng Comercial (`apps/comercial`, binário `Eng.exe`, atalho "Eng" abre direto no Painel), o Eng Servidor, a CLI e o
+  Prumo. Saíram os crates financeiro, documentos, projetos, contratos, equipamentos, campo, automacao, engp-*,
+  bi-engine e os apps lancador, tecnico, gestao, fluxos, project, bi e `android/`.
+- Dados: as tabelas ficam no banco, intactas (`DESCONTINUADOS` em `crates/sistema/src/modulos.rs`); a tabela
+  `arquivo` (cofre) passou para `plataforma` (migração 0013), dona `eng-sistema` (`arquivos::Arquivos`).
+- Aceite: só fecha a venda (`crm::proposta::aceite::aceitar`: comprovante no cofre, valor fechado, oportunidade ganha).
+- Instalador: `PROGRAMAS_ANTIGOS` apaga EngComercial/EngTecnico/EngGestao/EngProject/EngFluxos/EngBI e os atalhos.
+- Etapa 7 parte 3 (tamanho) fechada no que sobrou: todos os crates em `CRATES_LIMPAS`.
+- O histórico abaixo fala de módulos que não existem mais: é história, o código está no Git até a 2.21.
+
+
+Branches: `v2.7.1` (entregue), `v2.8` (Prumo, 2.8.0 — incorporada na 2.9; o instalador 2.8 não chegou a ser
+entregue: a 2.9 já leva o Prumo), `v2.9` (2.9.0 — entregue: proposta técnica-comercial, contrato e aditivos, Eng
+Project), `v2.10` (2.10.0/2.10.1 — Eng BI, Prumo na barra), `v2.11` (2.11.0 — assistente da proposta ganha, Eng Fluxos),
+`v2.12` (2.12.0 — Raio-X de oportunidades).
+
+## 2.9.0 (branch v2.9)
+- Proposta: migração 0009, `proposta.rs`, `precificacao.rs`, `aditivos.rs`, telas `PropostaVer.svelte`
+  (Documento / Composição do preço / Negociação), `lib/proposta/*`. ADR 0017.
+- Projeto: aba "Contrato e aditivos" (`lib/projeto/ContratoProjeto.svelte`) e "Cronograma"
+  (`lib/projeto/CronogramaProjeto.svelte`); botão "Abrir cronograma" na faixa.
+- Eng Project: `crates/engp-core`, `crates/engp-io`, `apps/project` (EngProject.exe, ícone em
+  `apps/project/icons`, gerado por `tools/gerar_icones.py`); `cronograma.rs` monta o `<código>.engp` na pasta do
+  projeto e lê o resumo. ADR 0018. Instalador: `scripts/build-windows.sh` (-p engp-app) e `installer/eng.nsi`.
+- Verificado: pnpm check/test/build, clippy -D warnings, cargo test (123 no núcleo), auditoria SQL (74 ok),
+  telas no navegador com dados de demonstração (`/tmp/claude-0/demo26/dados29.py`).
+- Falta validar no Windows real: abrir o Eng Project pelo projeto; Prumo com a IA do Denys.
+
+## 2.10.0 — Eng BI (branch v2.10)
+- `crates/core/src/bi.rs` (`bi_dados`: Empresas, Oportunidades, Propostas, Projetos, Títulos, Horas, OS — só leitura),
+  `crates/bi-engine` (motor do RustBI), `apps/bi` (EngBI.exe; `eng.rs` monta Calendário, relacionamentos, 29 medidas
+  e páginas de exemplo opcionais; janela "Dados do Eng" para escolher as tabelas; o relatório começa em branco e fica em `%APPDATA%\eng\bi\Eng.rbix`). ADR 0019.
+- Botão "Eng BI" (`app/src/lib/ui/BotaoBi.svelte`) em Vendas, Financeiro e Projetos.
+- Capturas: `ENG_BI_DADOS=<json> RUSTBI_SCREENSHOT=<png> RUSTBI_PAGE=<n> xvfb-run EngBI` (dados de demonstração em
+  `/tmp/claude-0/demo26/bi_demo.py`).
+- Denys (22/10): "o usuário cria o BI conforme precisar, mas os dados do Eng podem ser usados no BI". Falta: Windows real.
+
+## 2.11.0 — Assistente "proposta ganha" e Eng Fluxos (branch v2.11)
+- `proposta::aceitar` aceita o plano (título, serviços, fases, parcelas, OS, cronograma); `AssistenteGanha.svelte`,
+  `GanharOportunidade.svelte` (funil e oportunidade).
+- Eng Fluxos: migração 0010 (`automacao.fluxo`, `fluxo_execucao`, `auditoria.origem`), `fluxos.rs`, execução em
+  `api.rs` (`volta_fluxos`, `fluxo_rodar_um`, `fluxo_testar`; `fluxo_rodar` fica em `chamar`, fora do despacho, por
+  causa da pilha), `App::ligar_fluxos` no Eng Servidor e no `eng serve`, `apps/fluxos`, telas `Fluxos.svelte` e
+  `FluxoVer.svelte`. ADR 0020.
+
+## 2.12.0 — Raio-X de oportunidades (branch v2.12)
+- Migração 0011 (`crm.radar_fonte`, `radar_noticia`, `radar_sugestao`), `radar.rs` (buscas, feeds RSS/Atom com
+  quick-xml 0.42, regras, IA local nas 12 melhores, sugestões dos dados do Eng, aceitar/descartar), comandos `radar_*`,
+  tarefa de fundo `volta_radar` (6 h) em `App::ligar_fluxos`. Telas: `lib/radar/PainelRadar.svelte` (cartão do
+  Painel), `CartaoSugestao.svelte`, `rotas/Radar.svelte` (`/radar`, Eng Comercial). ADR 0021.
+- Demonstração com feed local: `/tmp/claude-0/demo212/` (feed.xml servido em :8899, `dados.py`).
+- Perguntado ao Denys quais fontes de notícia acompanha (sem resposta): cadastrar como fontes RSS quando ele disser.
+
+## Refatoração para a 3.0 (ADR 0022) — branch v2.13
+- Denys (28/10): antes de vender, o código precisa de modularidade, documentação, hierarquia e otimização; **até a
+  3.0 só correções, nenhuma função nova**. Auditoria no doc "Eng 3.0 — auditoria do código e arquitetura-alvo".
+- 2.13.0 (etapa 1): `crates/plataforma` (eng-plataforma), núcleo reexporta `erro`/`db`, utilitários únicos, trait
+  `Estado` em 7 entidades, `tools/metricas.py --conferir` na CI (base em `tools/metricas-base.json`; `--gravar`
+  quando melhorar). Guia: `docs/DESENVOLVIMENTO.md`.
+- 2.13.1: legado do MySQL removido (ADR 0023) — o Denys nunca usou a 1.6.
+- 2.14.0 (etapa 2): todos os comandos tipados (`crates/core/src/comandos/`, um arquivo por assunto), tipos das telas
+  gerados (`ENG_GERAR_TIPOS=1 cargo test -p eng-core tipos_das_telas_em_dia`), `chamar_comando`/`Args` removidos,
+  tarefas do `App` em `api/prospeccao.rs` e `api/sistema.rs`.
+- 2.15.0 (etapa 3): `eng_plataforma::tarefa` (`TarefaDeFundo`, `Agendador`, `Trabalho::rodar`), tarefas em
+  `crates/core/src/tarefas/`, ligadas por `App::ligar_tarefas` (Eng Servidor e `eng serve`). `api.rs` com 480 linhas.
+- 2.16.0 (etapa 4): `eng_plataforma::evento` (eventos na transação de quem avisa), reações em
+  `crates/core/src/reacoes/` (instaladas no `App::new` e no `BancoTeste::novo`), visões em `crates/core/src/visoes/`,
+  módulos neutros `contato`, `calendario`, `publico`, `eng_plataforma::dinheiro`. Ciclos do núcleo: 0 (catraca).
+- 2.17.0 (etapa 5, parte 1): um crate por módulo (`crates/<módulo>`, mapa em `MODULES.md`); `eng-core` junta e
+  reexporta. Mover arquivo entre crates: `/tmp/claude-0/etapa5/mover.py` (mapa em `mapa.py`) reescreve `crate::x` para
+  `eng_<crate>::x`. A métrica de ciclos agora pega ciclos de qualquer tamanho (a 2.16 só via pares).
+- 2.18.0 (etapa 5, partes 2 e 3): cada módulo vira pasta
+  `crates/<crate>/src/<modulo>/{mod.rs (serviço), modelo.rs, repositorio.rs}`; o repositório é um tipo
+  (`Titulos`, `Documentos`…) que implementa `eng_plataforma::Repositorio` (TABELA, NOME, APELIDO, SELECT → `buscar`,
+  `travar` com FOR UPDATE, `arquivar` prontos) e tem os outros SQL como métodos. O serviço mantém os nomes públicos de
+  antes (`financeiro::buscar`, `empresa::empresa_tx`…), então quem chama não muda. SQL em tabela de módulo de cima
+  (que o crate não pode chamar) fica no repositório como leitura de apoio, documentada. Feitos: financeiro, equipamentos, documentos,
+  base inteiro, projetos inteiro (projeto, os, horas, entregáveis em submódulos, cronograma). Eventos novos nesta
+  parte: `TarefaConcluida` (→ crm, obrigacoes), `SetorMudou` (→ vendas), `ItemDaListaRenomeado` (→ ativo,
+  financeiro). Regra adotada: só o dono grava na tabela; leitura de tabela de outro módulo em SELECT/JOIN pode ficar
+  no repositório (apoio); gravação em tabela alheia vira chamada à API do dono (crate de baixo) ou evento (de cima).
+  Depois: crm inteiro (crm, catálogo, aditivos + termo.rs, proposta em aceite/modelos/impressão; canais de aceite em
+  `aditivos::modelo`), contratos inteiro (contratos + geracao.rs, obrigações, futuro). Migração 0012: vencimento de
+  obrigação arquivado em vez de apagado (índice único parcial). `tools/auditar_sql.py` resolve `Self::SELECT`.
+  Depois: campo, fluxos (com `eng_sistema::parametros`, dono da tabela `parametro`), varredura
+  (LeiturasDaVarredura; tarefas resolvidas por `agenda::concluir_varias`), bi, busca, visões,
+  plataforma (`banco/` com Sequencias e Auditoria) e manutenção. Testes que deixavam banco temporário corrigidos.
+  Prospecção inteira: publico, pesquisa, mensagens, vendas (repositórios Motivos, Segmentos, Hipoteses; evento
+  `PilotoCriado` → vendas), campanha (`campanha::Leads` é a API de gravação do lead para fila, validação, e-mail e
+  Raio-X), raio_x, fila (sem SQL), receita (`BaseDaReceita`, espelho que pode apagar), validação (`ContatosDoLead`,
+  dona de `lead_contato`), radar (`Sugestoes`/`FontesDoRadar` com Repositorio, `Noticias`) e e-mail (`Envios`,
+  `Recebidos`). `eng_sistema::parametros::somar` (contador atômico; o auditor de SQL pegou o tipo errado).
+  **`sql_fora_de_repositorio` 658 → 0**; ligações 231; 211 testes.
+- Correção na mesma branch: IA local que não cabe na memória (`failed to allocate buffer for kv cache`, relatado pelo
+  Denys em 30/10) liga com metade do contexto até 2048 e avisa em Configurações → IA (`StatusIa.aviso`).
+- Mudanças de comportamento a pôr no CHANGELOG da versão: mais auditoria (catálogo, agenda, fluxos…); vencimento
+  de obrigação arquivado em vez de apagado; OS do contrato cancelada pela transição de estado; piloto → hipótese por
+  evento; fontes/site/contatos da coleta numa transação só; arquivar fonte do radar já arquivada avisa; correção da IA.
+- Parte 3: 251 comandos nos crates (`crates/<módulo>/src/comandos/`, `impl<C: Contexto> Comando<C>`,
+  `eng_sistema::contexto::Contexto` implementado pelo `App`); 64 no núcleo (precisam do `App` ou de visões). Feito
+  com `/tmp/claude-0/etapa5p3/{analisar,gerar}.py` (classifica cada comando pelo que usa). Tipos comuns em
+  `eng_plataforma::comando`. **Versão 2.18.0** (etapa 5 completa).
+- 2.19.0 (etapa 6): `app/src/modulos/<módulo>/` (telas em `telas/`), `rotas.ts` por módulo + `$lib/roteador` (teste
+  `modulos/rotas.test.ts` fixa as rotas da 2.18), `$lib/kit` (`Formulario`, `FormModal`, `recusar`) em 55 janelas.
+  Ferramentas: `/tmp/claude-0/etapa6_mover.py`, `etapa6_kit.py`, `etapa6_kit2.py`; conferência no navegador em
+  `/tmp/claude-0/etapa6/conferir.py` (Vite em :5173 contra o `eng serve` de demonstração). Achado: o duplo clique em
+  Salvar gravava dois registros na 2.18 (corrigido).
+- 2.20.0 (etapa 7, parte 1): documentação 100%. `[workspace.lints.rust] missing_docs = "warn"` + `[lints] workspace
+  = true` em todo crate; clippy `-D warnings` reprova. `enum_texto!` documenta `TODOS`/`as_str`/`de_texto`; o `///` do
+  tipo vai dentro da macro. Ferramenta usada: `/tmp/claude-0/etapa7/docs.py` (`checar`, `listar`, `aplicar`).
+  `contratos/modelo.rs` dividido em `consultas.rs`. Guia do desenvolvedor completo (§5 documentação, §7 catraca, §8
+  versão e entrega, §9 programas à parte).
+- 2.21.0 (etapa 7, parte 2): Eng Project e Eng BI no padrão de tamanho, em `CRATES_LIMPAS`. Conferência de
+  comportamento em `/tmp/claude-0/etapa7b/`: `ouro.sh` compara `velho/` (código de antes, commit 9f5eccb) com o de agora
+  (cronograma, MSPDI, DAX, consultas); `cap/tour.sh BIN SAIDA ROTEIRO` captura as telas no Xvfb (cliques por
+  python-xlib, relógio fixo com libfaketime) e `cap/comparar.sh` compara; roteiros `cap/projeto.txt`, `cap/bi.txt`,
+  `cap/bieng.txt`. Scripts de divisão: `grupos.py` (guias da faixa), `extrai_ok.py` (aplicar das janelas).
+- Regra do Denys (31/10): projeto só de contrato, contrato só de venda fechada (ADR 0024). `projeto::criar_tx` exige
+  proposta aceita; `contratos::criar` exige a proposta com o serviço; `contrato_vendas` lista as vendas sem contrato.
+- Próximo: até a 3.0 só correções (ADR 0022). Os pedidos de 22/10 (tela inicial com OS, contratos e dinheiro; GED,
+  Qualidade, DRE) caíram com a ADR 0025.

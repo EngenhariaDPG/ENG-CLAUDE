@@ -1,0 +1,33 @@
+[package]
+name = "eng-erp-nucleo"
+version = "0.6.0"
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Eng ERP — o núcleo: liga os módulos, o banco (migrações do ERP), a IA local e despacha os comandos das telas"
+
+[dependencies]
+eng-plataforma.workspace = true
+eng-protocolo.workspace = true
+eng-sistema.workspace = true
+eng-erp-cadastro = { path = "../cadastro" }
+eng-erp-catalogo = { path = "../catalogo" }
+eng-erp-orcamento = { path = "../orcamento" }
+eng-erp-contrato = { path = "../contrato" }
+eng-erp-os = { path = "../os" }
+eng-erp-complemento = { path = "../complemento" }
+getrandom = "0.2"
+sqlx.workspace = true
+tokio = { workspace = true, features = ["io-util", "process"] }
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+tracing.workspace = true
+ts-rs.workspace = true
+
+[dev-dependencies]
+eng-erp-financeiro = { path = "../../complementos/financeiro" }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+
+[lints]
+workspace = true

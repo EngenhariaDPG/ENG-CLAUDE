@@ -1,0 +1,24 @@
+[package]
+name = "eng-crm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Módulo CRM do Eng (funil, catálogo, preço, propostas, parcelas e aditivos)"
+
+[dependencies]
+tracing.workspace = true
+eng-plataforma.workspace = true
+eng-sistema.workspace = true
+eng-base.workspace = true
+sqlx.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+rust_decimal.workspace = true
+ts-rs.workspace = true
+
+[dev-dependencies]
+rust_decimal_macros.workspace = true
+
+[lints]
+workspace = true

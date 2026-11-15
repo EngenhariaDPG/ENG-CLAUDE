@@ -1,0 +1,17 @@
+{
+  "comandos_sem_tipo": 0,
+  "arquivos_grandes": [],
+  "funcoes_longas": 0,
+  "maior_funcao": 80,
+  "pub_sem_doc": 0,
+  "sql_fora_de_repositorio": 0,
+  "ciclos_nucleo": 0,
+  "ligacoes_nucleo": 216,
+  "telas_fora_de_modulo": [],
+  "rodapes_a_mao": [
+    "modulos/crm/AceiteProposta.svelte",
+    "modulos/crm/FormPerda.svelte",
+    "modulos/prospeccao/telas/Vendas.svelte"
+  ],
+  "rotas_fora_da_tabela": 0
+}

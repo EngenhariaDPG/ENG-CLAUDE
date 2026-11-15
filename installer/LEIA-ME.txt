@@ -1,0 +1,48 @@
+Eng — clientes, vendas e prospecção para o escritório de engenharia
+=====================================================================
+
+INSTALAÇÃO E ATUALIZAÇÃO
+- Rode Eng-<versão>-setup.exe. Com o Eng já instalado, rode o novo por cima (não desinstale antes): ele só
+  atualiza e mantém dados, configurações, IA e atalhos.
+- O atalho "Eng" abre o Eng Comercial, com o painel do dia na primeira tela.
+- Desde a 2.22 o Eng é só o Comercial. Os programas Eng Técnico, Eng Gestão, Eng Project, Eng BI, Eng Fluxos
+  e o app Eng Campo saíram (o instalador apaga os programas e os atalhos). Os dados deles continuam no banco,
+  intactos, mas sem telas.
+- Não precisa instalar banco de dados: o instalador baixa o PostgreSQL (versão mais nova) e o Eng cuida dele.
+  A instalação precisa de internet. Sem internet, o Eng baixa o banco quando abrir.
+- A IA local (Llama) não é instalada aqui: escolha o modelo em Configurações → IA local.
+- O instalador confere o Microsoft Visual C++ Redistributable (exigido pelo PostgreSQL) e o WebView2.
+
+PRIMEIRA ABERTURA
+- O Eng prepara o banco de dados (cerca de 1 minuto, só na primeira vez), cria uma senha aleatória e já abre.
+- Depois vá em Configurações e preencha os dados do escritório (aparecem nas propostas).
+
+O QUE TEM NO ENG
+- Painel do dia: agenda, retornos vencidos, oportunidades sem próximo passo, e-mails de clientes e o Raio-X de
+  oportunidades.
+- Empresas e contatos (cadastro pelo CNPJ), agenda com tarefas automáticas, funil de oportunidades, propostas
+  (revisões, impressão em PDF e aceite), catálogo de serviços.
+- Prospecção: base da Receita, campanhas, fila com pesquisa na internet e IA local, validação dos contatos,
+  Raio-X do cliente, e-mail pelo Gmail, vendas (motivos, segmentos, hipóteses, pilotos, meta e previsão).
+- O aceite da proposta fecha a venda: a proposta fica aceita e a oportunidade, ganha.
+
+ONDE FICA CADA COISA
+- Dados do banco ....... %LOCALAPPDATA%\Eng\pg-dados   (copie esta pasta só com o Eng fechado)
+- Senha do banco ....... %LOCALAPPDATA%\Eng\pg-credencial.toml e %APPDATA%\eng\eng.toml
+- Logs do Eng .......... %APPDATA%\eng\logs\
+- IA local ............. %LOCALAPPDATA%\Eng\ia   (llama.cpp + modelo; o desinstalador pergunta se apaga)
+- Backups .............. Documentos\Eng\backups\  (automático todo dia; 14 diários + 1 mensal)
+- Diagnóstico .......... Configurações → Sistema → Gerar diagnóstico (zip sem senhas, para suporte)
+- Linha de comando ..... cli\eng.exe painel   |   cli\eng.exe agenda hoje   |   cli\eng.exe vendas revisao
+
+Desinstalar o Eng NÃO apaga os dados. Para apagar de vez, remova a pasta %LOCALAPPDATA%\Eng.
+
+ATALHOS
+Ctrl+K ou /  busca global e comandos     N  novo registro na tela atual
+Alt+1..0     muda de tela (1 Painel, 2 Agenda, 3 Empresas, 4 Funil, 5 Propostas, 9 Campanhas, 0 Vendas)
+Ctrl+Enter   salva o formulário          Esc  fecha
+← →          lead anterior / próximo (na tela do lead)
+
+Proposta em PDF: abra a proposta → "Imprimir / PDF" → impressora "Microsoft Print to PDF".
+
+O PostgreSQL incluído é distribuído sob a licença PostgreSQL (permissiva, estilo BSD/MIT; veja pgsql\LICENCA-PostgreSQL.html).

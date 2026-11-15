@@ -1,0 +1,180 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { chamar, noDesktop } from './lib/api';
+  import { rota, ir } from './lib/rota.svelte';
+  import { pertence, programaAtual } from './lib/programas';
+  import { casar } from './lib/roteador';
+  import { ROTAS, atalhosDaPaleta, menu as menuDaTabela, menuPorGrupo } from './modulos/rotas';
+  import type { StatusSistema } from './lib/tipos';
+  import Icone from './lib/ui/Icone.svelte';
+  import MenuSuperior from './lib/ui/MenuSuperior.svelte';
+  import Paleta from './lib/ui/Paleta.svelte';
+  import Toasts from './lib/ui/Toasts.svelte';
+  import Abertura from './lib/ui/Abertura.svelte';
+  import Prumo from './lib/prumo/Prumo.svelte';
+  import BotaoPrumo from './lib/prumo/BotaoPrumo.svelte';
+  import Setup from './modulos/sistema/telas/Setup.svelte';
+
+  let status = $state<StatusSistema | null>(null);
+  let falhaInicial = $state<string | null>(null);
+  let paleta = $state(false);
+  let escuro = $state(document.documentElement.classList.contains('dark'));
+
+  let espera: ReturnType<typeof setTimeout> | undefined;
+  async function carregarStatus() {
+    clearTimeout(espera);
+    try {
+      status = await chamar('sistema_status');
+      falhaInicial = null;
+      // banco ainda ligando (PostgreSQL embutido): consulta de novo em 1 s; depois, a cada 15 s
+      // (o vigia do banco e o espaço em disco aparecem na faixa de aviso)
+      const religando = status.banco?.situacao === 'religando' || status.banco?.situacao === 'falhou';
+      espera = setTimeout(carregarStatus, status.iniciando ? 1000 : religando ? 3000 : 15000);
+    } catch (e) {
+      falhaInicial = (e as Error).message;
+    }
+  }
+  onMount(carregarStatus);
+
+  // programa desta janela (o Eng Comercial, ADR 0025; no navegador, tudo)
+  const prog = programaAtual();
+  // Prumo: botão flutuante só no painel; nas outras telas ele fica na barra superior (2.10.1)
+  const prumoFlutuante = $derived(rota.partes.length === 0);
+  onMount(() => {
+    const pedida = window.__ENG_ROTA__;
+    if (pedida) ir(pedida);
+    else if (rota.caminho === '/' && prog.inicio !== '/') ir(prog.inicio);
+    if (!noDesktop) return;
+    // o Eng foi aberto de novo com uma tela pedida (`--rota`): a janela aberta vai para ela
+    let parar: (() => void) | undefined;
+    import('@tauri-apps/api/event').then(({ listen }) =>
+      listen<string>('eng:rota', (e) => ir(e.payload)).then((f) => (parar = f)),
+    );
+    return () => parar?.();
+  });
+
+  // menu, teclas e seção acesa saem da tabela de rotas dos módulos (`modulos/*/rotas.ts`)
+  const menuCompleto = menuDaTabela().map((m) => ({ rota: m.caminho, rotulo: m.rotulo, icone: m.icone, tecla: m.tecla ?? '' }));
+  const menu = menuCompleto.filter((m) => pertence(prog, m.rota));
+  // menu do topo por grupos (2.34): só as telas deste programa
+  const grupos = menuPorGrupo((c) => pertence(prog, c));
+
+  const atual = $derived(status ? casar(ROTAS, rota.caminho, { status, recarregarStatus: carregarStatus }) : null);
+  const secao = $derived('/' + (atual?.rota.secao ?? rota.partes[0] ?? ''));
+  const iconePrograma = `/icones/${prog.id === 'comercial' ? 'comercial' : 'eng'}.png`;
+  const bancoOk = $derived(!status?.banco || status.banco.situacao === 'ok');
+  function ativo(r: string) {
+    return r === '/' ? secao === '/' : secao === r;
+  }
+
+
+  function alternarTema() {
+    escuro = !escuro;
+    document.documentElement.classList.toggle('dark', escuro);
+    try {
+      localStorage.setItem('eng-tema', escuro ? 'escuro' : 'claro');
+    } catch {
+      /* sem storage */
+    }
+  }
+
+  function emCampo(e: KeyboardEvent) {
+    const t = e.target as HTMLElement;
+    return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+  }
+
+  function tecla(e: KeyboardEvent) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      paleta = !paleta;
+      return;
+    }
+    if (paleta || emCampo(e) || document.querySelector('[role=dialog]')) return;
+    if (e.key === '/') {
+      e.preventDefault();
+      paleta = true;
+    } else if (e.altKey && /^[0-9]$/.test(e.key)) {
+      e.preventDefault();
+      const m = menu.find((x) => x.tecla === e.key);
+      if (m) ir(m.rota);
+    } else if (e.key.toLowerCase() === 'n' && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      // "N" = novo registro no contexto atual: cada tela escuta este evento
+      e.preventDefault();
+      window.dispatchEvent(new CustomEvent('eng:novo'));
+    }
+  }
+</script>
+
+<svelte:window onkeydown={tecla} />
+
+{#if falhaInicial}
+  <div class="flex h-full items-center justify-center p-8">
+    <div class="card max-w-md p-6 text-center">
+      <h1 class="mb-2 text-base font-semibold">Não consegui iniciar o Eng</h1>
+      <p class="mb-4 text-[13px] text-texto-2">{falhaInicial}</p>
+      <button class="btn btn-primario" onclick={carregarStatus}>Tentar de novo</button>
+    </div>
+  </div>
+{:else if !status}
+  <Abertura etapa="Falando com o Eng Servidor…" />
+{:else if status.iniciando}
+  <Abertura etapa={status.etapa ?? 'Iniciando…'} versao={status.versao} detalhe="O banco de dados roda neste computador e liga junto com o Eng." />
+{:else if !status.conectado}
+  <Setup {status} onconectado={carregarStatus} />
+{:else}
+  <div class="flex h-full flex-col">
+    <header class="relative z-30 flex h-11 shrink-0 items-center gap-3 border-b border-borda bg-barra px-3">
+      <a href="#/" class="flex shrink-0 items-center gap-2" title="Painel">
+        <img src={iconePrograma} alt="" class="h-5 w-5" />
+        <span class="text-[13px] font-semibold">{prog.nome}</span>
+      </a>
+      <span class="h-5 border-l border-borda"></span>
+      <MenuSuperior {grupos} ativo={ativo} />
+      <div class="ml-auto"></div>
+      <button class="flex h-7 w-full max-w-64 min-w-36 items-center gap-2 rounded-[2px] border border-borda bg-superficie px-2 text-[12px] text-texto-3 hover:border-acento/50"
+        onclick={() => (paleta = true)}>
+        <Icone nome="busca" tamanho={13} />
+        <span class="flex-1 truncate text-left">Buscar comando, empresa, proposta…</span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+      {#if !prumoFlutuante}<BotaoPrumo />{/if}
+      <button class="btn btn-fantasma btn-sm" onclick={alternarTema} aria-label="Alternar tema" title={escuro ? 'Tema claro (papel)' : 'Tema grafite'}>
+        <Icone nome={escuro ? 'sol' : 'lua'} tamanho={14} />
+      </button>
+    </header>
+    <div class="flex min-h-0 flex-1">
+
+    <div class="flex min-w-0 flex-1 flex-col">
+      {#if status.banco?.situacao === 'religando' || status.banco?.situacao === 'falhou'}
+        <div class="flex items-center gap-2 border-b border-perigo/30 bg-perigo-suave px-4 py-2 text-[13px] text-perigo" role="alert">
+          {#if status.banco.situacao === 'religando'}<span class="inline-block h-3 w-3 animate-spin rounded-full border-2 border-perigo/30 border-t-perigo"></span>{/if}
+          {status.banco.mensagem ?? 'O banco de dados parou.'}
+        </div>
+      {:else if status.disco && status.disco.nivel !== 'ok'}
+        <div class="border-b px-4 py-2 text-[13px] {status.disco.nivel === 'critico' ? 'border-perigo/30 bg-perigo-suave text-perigo' : 'border-alerta/30 bg-alerta-suave text-alerta'}" role="alert">
+          {status.disco.mensagem}
+        </div>
+      {/if}
+      <main class="min-h-0 flex-1 overflow-y-auto">
+        {#key rota.caminho.split('?')[0]}
+          {#if atual}
+            {@const Tela = atual.rota.tela}
+            <Tela {...atual.props} />
+          {:else}
+            <div class="p-8 text-texto-2">Página não encontrada. <a class="link" href="#/">Voltar ao painel</a></div>
+          {/if}
+        {/key}
+      </main>
+    </div>
+    </div>
+    <footer class="flex h-6 shrink-0 items-center gap-4 overflow-hidden border-t border-borda bg-barra px-3 font-mono text-[11px] whitespace-nowrap text-texto-3">
+      <span><span class={bancoOk ? 'text-ok' : 'text-perigo'}>●</span> {bancoOk ? 'Servidor ok' : 'Banco parado'}</span>
+      <span class="hidden sm:inline">Banco {status.conexao?.banco}@{status.conexao?.host}</span>
+      <span class="hidden md:inline"><span class="kbd">N</span> novo · <span class="kbd">/</span> busca · <span class="kbd">Alt 0–9</span> telas</span>
+      <span class="ml-auto">{prog.nome} {status.versao}</span>
+    </footer>
+  </div>
+  <Paleta bind:aberto={paleta} atalhos={atalhosDaPaleta()} />
+{/if}
+{#if !falhaInicial && status?.conectado && !status.iniciando}<Prumo flutuante={prumoFlutuante} />{/if}
+<Toasts />

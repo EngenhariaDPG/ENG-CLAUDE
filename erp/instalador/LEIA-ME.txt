@@ -1,0 +1,13 @@
+Eng ERP — orçamentos, contratos, ordens de serviço e financeiro para empresas de engenharia.
+
+Onde fica cada coisa neste computador:
+  Programa ........ %LOCALAPPDATA%\Programs\Eng ERP (EngERP.exe)
+  Dados ........... %LOCALAPPDATA%\Eng ERP (banco de dados, IA local, cofre de arquivos)
+  Configuração .... %APPDATA%\eng-erp\eng-erp.toml (e os registros em logs\)
+  Backups ......... Documentos\Eng ERP\backups
+
+O Eng ERP é separado do Eng Comercial: cada um tem o seu banco. Se os dois estiverem instalados,
+o ERP pode usar o mesmo modelo de IA que o Comercial já baixou (Configurações → IA local), sem
+baixar de novo.
+
+Desinstalar não apaga os dados nem a configuração.

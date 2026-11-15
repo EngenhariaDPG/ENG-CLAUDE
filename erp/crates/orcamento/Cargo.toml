@@ -1,0 +1,25 @@
+[package]
+name = "eng-erp-orcamento"
+version = "0.6.0"
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Eng ERP — módulo Orçamento: orçamento com custo, margem e impostos, opções, proposta para imprimir, envio, revisões, aceite e recusa"
+
+[dependencies]
+eng-plataforma.workspace = true
+eng-sistema.workspace = true
+eng-erp-cadastro = { path = "../cadastro" }
+eng-erp-catalogo = { path = "../catalogo" }
+sqlx.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rust_decimal.workspace = true
+chrono.workspace = true
+ts-rs.workspace = true
+
+[dev-dependencies]
+rust_decimal_macros.workspace = true
+
+[lints]
+workspace = true

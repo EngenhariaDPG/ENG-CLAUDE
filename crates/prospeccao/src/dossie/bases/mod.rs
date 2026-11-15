@@ -1,0 +1,190 @@
+//! Bases públicas em lote (ADR 0027): baixadas inteiras, guardadas no PostgreSQL como a base da
+//! Receita e cruzadas pelo CNPJ na hora do Raio-X, sem depender da internet.
+//!
+//! | Base | Arquivo | Origem | Tamanho | Atualização |
+//! | --- | --- | --- | --- | --- |
+//! | Dívida ativa da União (PGFN) | [`pgfn`] | `dadosabertos.pgfn.gov.br`, zips por trimestre | 100 MB (FGTS + previdenciária); 1,4 GB a não previdenciária, opcional | trimestral |
+//! | Inspeção federal (SIF/MAPA) | [`sif`] | `dados.agricultura.gov.br`, CSV | 17 MB | mensal |
+//! | Licenças ambientais de MG (Semad) | [`semad`] | GeoServer da IDE-Sisema (WFS, JSON) | 20 MB | mensal |
+//!
+//! Cada importação apaga e regrava a cópia daquela base numa transação: é cache de dado público,
+//! não registro do escritório (sem auditoria nem arquivamento, como a Receita).
+
+pub mod pgfn;
+pub mod repositorio;
+pub mod semad;
+pub mod sif;
+
+use chrono::NaiveDateTime;
+use eng_plataforma::erro::{Erro, Resultado};
+use eng_plataforma::tarefa::Trabalho;
+use eng_sistema::db::Db;
+use repositorio::Bases;
+use serde::Serialize;
+use std::path::PathBuf;
+use ts_rs::TS;
+
+/// Uma base pública que o Eng sabe importar, com a situação da cópia local.
+#[derive(Debug, Clone, Serialize, TS)]
+pub struct BasePublica {
+    /// Código ("pgfn", "sif", "semad").
+    pub fonte: String,
+    /// Nome para a tela.
+    pub nome: String,
+    /// O que ela diz sobre a empresa e que serviço indica.
+    pub descricao: String,
+    /// Tamanho aproximado do download.
+    pub download_bytes: u64,
+    /// Quando foi importada (`None` = nunca).
+    pub importado_em: Option<NaiveDateTime>,
+    /// Registros guardados.
+    pub registros: i64,
+    /// Versão importada (trimestre, data do arquivo).
+    pub referencia: Option<String>,
+}
+
+/// As bases, na ordem da tela.
+const BASES: [(&str, &str, &str, u64); 3] = [
+    (
+        "pgfn",
+        "Dívida ativa da União (PGFN)",
+        "Empresas com dívida de FGTS e previdenciária inscrita na União (e, se você marcar, a não previdenciária). É sinal de risco: pedir pagamento antecipado ou não propor.",
+        100_000_000,
+    ),
+    (
+        "sif",
+        "Inspeção federal de alimentos (SIF/MAPA)",
+        "Frigoríficos, laticínios, entrepostos de pescado, ovos e mel registrados no Ministério da Agricultura: caldeira (NR-13), câmara fria e amônia (NR-36).",
+        17_000_000,
+    ),
+    (
+        "semad",
+        "Licenças ambientais de MG (Semad)",
+        "Empreendimentos licenciados em Minas Gerais, com atividade, classe e validade da licença: indústria por tipo e porte, postos e tanques de combustível.",
+        20_000_000,
+    ),
+];
+
+/// Pasta dos downloads das bases (apagados depois de importar).
+pub fn pasta() -> PathBuf {
+    eng_sistema::servidor_postgres::pasta_base().join("bases")
+}
+
+/// As bases e a situação de cada uma.
+pub async fn situacao(db: &Db) -> Resultado<Vec<BasePublica>> {
+    let importadas = Bases::listar(db).await?;
+    Ok(BASES
+        .iter()
+        .map(|(fonte, nome, descricao, bytes)| {
+            let i = importadas.iter().find(|b| b.fonte == *fonte);
+            BasePublica {
+                fonte: (*fonte).into(),
+                nome: (*nome).into(),
+                descricao: (*descricao).into(),
+                download_bytes: *bytes,
+                importado_em: i.map(|b| b.importado_em),
+                registros: i.map(|b| b.registros).unwrap_or(0),
+                referencia: i.and_then(|b| b.referencia.clone()),
+            }
+        })
+        .collect())
+}
+
+/// Confere os códigos das bases pedidas.
+pub fn validar(fontes: &[String]) -> Resultado<Vec<String>> {
+    let v: Vec<String> = BASES
+        .iter()
+        .filter(|(f, ..)| fontes.iter().any(|x| x == f))
+        .map(|(f, ..)| (*f).to_string())
+        .collect();
+    if v.is_empty() {
+        return Err(Erro::validacao("fontes", "Escolha pelo menos uma base"));
+    }
+    Ok(v)
+}
+
+/// Importa as bases pedidas, uma depois da outra. `ufs` limita a PGFN (vazia = o país todo).
+pub async fn importar(
+    db: &Db,
+    fontes: &[String],
+    ufs: &[String],
+    nao_previdenciaria: bool,
+    t: &Trabalho,
+) -> Resultado<String> {
+    let mut feitos = Vec::new();
+    for f in fontes {
+        if t.cancelado() {
+            return Err(Erro::Regra("Importação cancelada".into()));
+        }
+        let n = match f.as_str() {
+            "pgfn" => pgfn::importar(db, ufs, nao_previdenciaria, t).await?,
+            "sif" => sif::importar(db, t).await?,
+            "semad" => semad::importar(db, t).await?,
+            _ => continue,
+        };
+        feitos.push(format!(
+            "{}: {} registros",
+            BASES.iter().find(|b| b.0 == f).map(|b| b.1).unwrap_or(f),
+            eng_plataforma::dinheiro::milhar(n)
+        ));
+    }
+    Ok(feitos.join("; "))
+}
+
+/// Baixa um arquivo para a pasta das bases, com retomada e a barra de progresso.
+pub(crate) async fn baixar(url: &str, nome: &str, t: &Trabalho) -> Resultado<PathBuf> {
+    let destino = pasta().join(nome);
+    let total = eng_sistema::ia::tamanho_remoto(url).await.unwrap_or(0);
+    eng_sistema::disco::exigir(
+        &eng_sistema::servidor_postgres::pasta_base(),
+        total.saturating_mul(3),
+        "baixar a base pública",
+    )?;
+    t.etapa(format!("Baixando {nome}"), total, "bytes");
+    let _ = std::fs::remove_file(&destino);
+    eng_sistema::ia::baixar(url, &destino, t).await?;
+    Ok(destino)
+}
+
+/// Texto latin1 (os CSVs do governo vêm assim) sem espaços nas pontas.
+pub(crate) fn latin1(b: &[u8]) -> String {
+    b.iter()
+        .map(|&c| c as char)
+        .collect::<String>()
+        .trim()
+        .to_string()
+}
+
+/// Conserta texto UTF-8 que foi lido como latin1 e gravado de novo ("VALENÃA" → "VALENÇA").
+pub(crate) fn consertar_utf8(s: &str) -> String {
+    if !s.contains('Ã') && !s.contains('Â') {
+        return s.to_string();
+    }
+    let bytes: Option<Vec<u8>> = s.chars().map(|c| u8::try_from(u32::from(c)).ok()).collect();
+    bytes
+        .and_then(|b| String::from_utf8(b).ok())
+        .unwrap_or_else(|| s.to_string())
+}
+
+/// Lê a data "dd/mm/aaaa" dos arquivos do governo.
+pub(crate) fn ler_data_br(s: &str) -> Option<chrono::NaiveDate> {
+    chrono::NaiveDate::parse_from_str(s.trim(), "%d/%m/%Y").ok()
+}
+
+#[cfg(test)]
+mod testes {
+    use super::*;
+
+    #[test]
+    fn conserta_texto_e_datas() {
+        assert_eq!(consertar_utf8("VALEN\u{c3}\u{87}A"), "VALENÇA");
+        assert_eq!(consertar_utf8("São Paulo"), "São Paulo");
+        assert_eq!(latin1(b"  JO\xc3O "), "JOÃO");
+        assert_eq!(
+            ler_data_br("05/03/2031"),
+            chrono::NaiveDate::from_ymd_opt(2031, 3, 5)
+        );
+        assert!(validar(&["semad".into(), "x".into()]).unwrap() == vec!["semad"]);
+        assert!(validar(&[]).is_err());
+    }
+}

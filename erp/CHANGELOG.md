@@ -1,0 +1,120 @@
+# Changelog do Eng ERP
+
+## 0.6.0 — 2026-11-14
+
+**O mecanismo do complemento Financeiro** (etapa E5, ADR 0041). O complemento em si é o **Eng ERP Financeiro 1.0**,
+com instalador próprio (changelog em `erp/complementos/financeiro/CHANGELOG.md`).
+
+- Menu **Financeiro** (Alt+7). Com o complemento instalado, as telas dele abrem aqui dentro. Sem ele, a tela mostra
+  **o que está a faturar** (parcelas previstas dos contratos e OS concluídas com valor) e o convite para instalar.
+- O ERP só liga complemento **assinado**: confere a assinatura do pacote e cada arquivo dele; pacote mexido não liga e
+  a tela diz por quê ("Tentar de novo" depois de reinstalar).
+- O complemento entra no banco com um **usuário próprio**, só com o schema dele: não lê nem grava contrato, OS ou
+  cadastro. O ERP manda o que cobrar ao ligar e a cada 10 minutos.
+- No **contrato**, a parcela que o Financeiro já recebeu aparece como **recebida** (ou recebida em parte).
+- Por baixo: o kit de formulários aceita o tratamento de erro de quem o usa (as telas do complemento usam o do ERP).
+
+## 0.5.0 — 2026-11-14
+
+**Ordens de serviço** (etapa E4).
+
+- **Executar → Ordens de serviço** (Alt+6): a agenda do que falta fazer (até hoje, nos próximos 7 dias ou todas),
+  as concluídas e as canceladas, com as atrasadas em destaque.
+- **O contrato recorrente gera as OS sozinho** (o cronograma de visitas do PMOC): uma por serviço recorrente a cada
+  período do serviço (mensal, trimestral…), até 30 dias à frente, uma vez por dia com o programa aberto, ao ativar ou
+  mudar o contrato e pelo botão "Gerar as do período". A mesma OS nunca sai duas vezes; a que você cancelar não
+  volta; as abertas de um contrato encerrado ou cancelado são canceladas.
+- **Gerar OS** no orçamento aceito (serviço avulso, sem contrato), já com o valor aceito **a faturar**; **Nova OS** no
+  contrato (um chamado, a implantação) e OS avulsa em branco.
+- **Na OS**: data, hora, local e quem vai; o **checklist do catálogo** item a item (OK, Não OK, N/A e a medição),
+  com item à mão ou o checklist de outro serviço; **horas** (com o valor da hora congelado no dia) e **materiais**;
+  **fotos** (reduzidas antes de mandar, guardadas no cofre de arquivos, com legenda); **o que foi feito** e as
+  **não conformidades** com a gravidade e a recomendação. Ao lado, só para você, o custo realizado.
+- **Iniciar, concluir** (precisa do checklist obrigatório marcado e do relato; registra quem recebeu pelo cliente),
+  **reabrir** e **cancelar** com o motivo.
+- **Relatório** para imprimir ou salvar em PDF: o pedido, o checklist com a situação de cada item, o que foi feito,
+  as não conformidades, os materiais e as horas, as fotos e as assinaturas. Nunca mostra custo; antes de concluir
+  sai como rascunho.
+- **Início**: OS de hoje, atrasadas e concluídas a faturar. O contrato mostra as OS dele.
+
+## 0.4.0 — 2026-11-14
+
+**Contratos** (etapa E3).
+
+- **Vender → Contratos** (Alt+5): a lista por status (ativos, rascunhos, encerrados, cancelados) com a vigência, o
+  valor e os avisos (**renovar**, **reajuste**, vigência vencida); no topo, quanto os recorrentes ativos somam por mês.
+- **Gerar contrato** no orçamento aceito: o escopo vem da opção aceita e o pagamento sai sugerido. Sem serviço
+  recorrente, vira **avulso** (uma parcela do valor aceito, que você divide: "Dividir em N parcelas"); com serviço
+  recorrente (PMOC, manutenção, RT mensal), vira **recorrente**: o valor do mês, a vigência e a implantação como
+  cobrança única. Dá para fazer um contrato direto também ("Novo contrato").
+- **Pagamento**: no recorrente, o valor de cada período (mensal, bimestral, trimestral, semestral ou anual), o dia do
+  vencimento e se vence no mês seguinte ao serviço; nos dois tipos, as parcelas combinadas (com data ou "na
+  entrega"). A **prévia das parcelas** acompanha a edição, com o total, o líquido depois das **retenções na nota**
+  (ISS, INSS, IR, PIS/COFINS/CSLL) e o aviso quando o total não bate com o aceite do orçamento.
+- **Ativar** grava as parcelas previstas. Daí em diante o contrato muda só por:
+  - **Aditivo**: valor novo do período a partir de um mês, valor a mais numa parcela própria, fim novo (mais tarde
+    gera as parcelas que faltam; mais cedo cancela as que sobram) ou escopo novo;
+  - **Reajuste** pelo índice (IPCA, IGP-M, INCC ou INPC): você digita o acumulado (há o atalho para a Calculadora do
+    Cidadão do Banco Central) e as parcelas desde a data-base mudam; a data-base anda um ano;
+  - **Renovar** com um clique (mais 12 meses, ou o fim que escolher), com reajuste junto se quiser;
+  - **Encerrar** (cumprido) ou **cancelar** (com o motivo): as parcelas que sobram deixam de valer.
+- **Documento**: o contrato de prestação de serviços (partes, objeto, vigência, preço e pagamento, reajuste,
+  obrigações, rescisão, foro) e o **termo** de cada aditivo, reajuste e renovação, para imprimir ou salvar em PDF.
+  É um modelo de referência: confira as cláusulas com o seu advogado. Nunca mostra custo.
+- **Início**: contratos ativos (e quantos a renovar ou reajustar), parcelas a cobrar e as dos próximos 30 dias.
+- As parcelas são o que deve ser cobrado; quem fatura e dá baixa é o complemento Financeiro (0.6).
+
+## 0.3.0 — 2026-11-14
+
+**Orçamentos e propostas** (etapa E2).
+
+- **Vender → Orçamentos** (Alt+4): a lista por status (rascunhos, enviados, aceitos, recusados) com o valor, a validade
+  (vencido aparece) e o total esperando resposta.
+- **Orçamento**: cliente e contato (aos cuidados de), título, validade, **impostos e margem**. Os itens vêm do catálogo
+  com a composição de custo e o **valor da hora congelado** no dia (mudar o custo da hora depois não mexe no orçamento),
+  ou são avulsos. Cada item mostra o custo, o **preço sugerido** (custo ÷ (1 − impostos − margem)), o preço que vale
+  (o seu ou o sugerido) e avisa quando fica **abaixo do mínimo** (dá prejuízo). Ao lado, a conta só para você: preço,
+  impostos, custo, lucro e a margem de verdade.
+- **Opções lado a lado** (ex.: Básica e Completa), uma recomendada.
+- **Proposta** para imprimir ou **salvar em PDF**: dados da empresa, cliente, itens e totais de cada opção, o que você
+  entrega e o que precisa do cliente, a nota da ART, condições, validade e as assinaturas. **Nunca mostra custo nem
+  margem.**
+- **Enviar**: marca como enviado e abre a mensagem pronta para o **WhatsApp** ou o **e-mail** do contato (o PDF você
+  anexa; o Eng não manda nada sozinho).
+- **Aceitou / Recusou**: qual opção, quem, quando e por onde; ou o motivo da recusa. **Nova revisão** para mudar um
+  orçamento já enviado (a anterior fica guardada como substituída).
+- **Dados da empresa** ganharam "Impostos sobre o preço (%)", a sugestão de cada orçamento novo.
+
+## 0.2.0 — 2026-11-14
+
+**Cadastros e catálogo** (etapa E1): o que o orçamento da 0.3 vai usar.
+
+- **Clientes e fornecedores** (Cadastros → Clientes e fornecedores, Alt+2): empresa (CNPJ) ou pessoa (CPF), conferidos
+  pelos dígitos; cliente, fornecedor ou os dois; endereço, observações e as **pessoas de contato** (uma principal).
+  **"Buscar na Receita"** preenche os dados públicos do CNPJ e avisa se ele já está cadastrado. Busca por nome, nome
+  fantasia ou pedaço do CNPJ/CPF; abas Todos, Clientes e Fornecedores; arquivar sem apagar.
+- **Custo da hora** (Cadastros → Custo da hora): o seu é calculado — quanto o mês custa ÷ as horas que você vende — e
+  o de terceiro é o valor que ele cobra. Um deles é o padrão e entra sozinho nas horas dos serviços.
+- **Catálogo de serviços** (Cadastros → Catálogo, Alt+3): cada serviço com código, categoria, forma de cobrança,
+  preço base, ART, validade do documento, recorrência, **checklist da execução**, **documentos** que gera ou exige e a
+  **composição padrão de custo** (horas pelo custo da hora, deslocamento, material, equipamento, terceiro, taxa da
+  ART). O custo e a margem sobre o preço base são recalculados enquanto você edita, com avisos (ART sem taxa, preço
+  abaixo do custo, custo da hora arquivado). Mudou o custo da hora, mudou o custo de todos os serviços que a usam.
+- **Modelos prontos** para começar: PMOC mensal, inspeção de vaso de pressão (NR-13), linha de vida (NR-35), plano de
+  rigging, laudo técnico e visita técnica — checklist geral e custos em zero para você ajustar.
+- **Início** com os novos primeiros passos (custo da hora, catálogo, clientes).
+
+## 0.1.0 — 2026-11-13
+
+**A fundação** (etapa E0, ADR 0040): o programa instala, abre, liga o banco próprio e guarda os dados da empresa.
+
+- **Programa próprio**: `EngERP.exe`, com instalador, pastas, banco (PostgreSQL embutido, baixado na instalação) e
+  configuração separados do Eng Comercial — os dois convivem no mesmo computador sem um mexer no outro.
+- **Mesmo estilo do Comercial**, com a paleta índigo e os ícones do ERP; tema grafite ou claro.
+- **Início** com os primeiros passos (dados da empresa, IA local, backup) e o que vem nas próximas versões.
+- **Cadastros → Dados da empresa**: razão social, CNPJ (conferido), CREA, responsável técnico, contato, endereço,
+  regime tributário, anexo do Simples (III ou V), ISS do município (2 % a 5 %) e o rodapé dos documentos. Toda
+  gravação fica na auditoria.
+- **Configurações → IA local**: usa o modelo e o motor que o Eng Comercial já baixou, sem baixar de novo nem copiar
+  ("Usar este"); ou instala um próprio. Opções de contexto e núcleos.
+- **Configurações → Backup**: automático uma vez por dia com o programa aberto, e "Fazer backup agora".

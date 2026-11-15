@@ -1,0 +1,27 @@
+/* Eng ERP (ADR 0040): o mesmo estilo do Eng Comercial, com outra paleta — acento índigo e um grafite
+   puxado para o azul — para não confundir os dois programas abertos lado a lado. Só as cores mudam:
+   tipografia, espaçamentos e componentes são os do `app.css`. */
+
+:root {
+  --fundo: #eceef4;
+  --superficie: #fbfbfd;
+  --superficie-2: #f1f2f7;
+  --borda: #d7d9e4;
+  --borda-forte: #c0c4d4;
+  --acento: #3f4fc4;
+  --acento-forte: #2f3c9e;
+  --acento-suave: #e2e5fb;
+  --barra: #e2e4ee;
+}
+
+:root.dark {
+  --fundo: #1a1c25;
+  --superficie: #21232e;
+  --superficie-2: #292c38;
+  --borda: #343849;
+  --borda-forte: #464b60;
+  --acento: #8b98ff;
+  --acento-forte: #aeb7ff;
+  --acento-suave: #262c55;
+  --barra: #15161d;
+}

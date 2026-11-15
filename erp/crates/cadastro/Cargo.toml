@@ -1,0 +1,23 @@
+[package]
+name = "eng-erp-cadastro"
+version = "0.6.0"
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Eng ERP — módulo Cadastro: os dados da própria empresa (e, na 0.2, clientes, fornecedores e custo da hora)"
+
+[dependencies]
+eng-plataforma.workspace = true
+eng-sistema.workspace = true
+sqlx.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rust_decimal.workspace = true
+chrono.workspace = true
+ts-rs.workspace = true
+
+[dev-dependencies]
+rust_decimal_macros.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,23 @@
+[package]
+name = "eng-servidor-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "EngServidor.exe — roda em segundo plano (sem janela) e serve os programas da suíte"
+
+[[bin]]
+name = "EngServidor"
+path = "src/main.rs"
+
+[dependencies]
+eng-core.workspace = true
+eng-protocolo.workspace = true
+eng-servidor.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+chrono.workspace = true
+anyhow.workspace = true
+
+[lints]
+workspace = true

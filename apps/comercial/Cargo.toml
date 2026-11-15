@@ -1,0 +1,24 @@
+[package]
+name = "eng-comercial"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Eng Comercial — Clientes, vendas e prospecção: empresas, contatos, agenda, funil, propostas, campanhas e e-mail (programa da suíte Eng)"
+
+[[bin]]
+name = "Eng"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+eng-shell.workspace = true
+tauri = { version = "2", features = [] }
+
+[features]
+# build de release: embute o frontend no executável
+custom-protocol = ["tauri/custom-protocol"]
+
+[lints]
+workspace = true
