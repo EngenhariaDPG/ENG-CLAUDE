@@ -120,132 +120,135 @@ fn autorizado(cab: &HeaderMap) -> bool {
     cab.get("authorization").and_then(|v| v.to_str().ok()) == Some("Bearer chave-teste")
 }
 
+/// `GET /info`: quem é o Eng CRM (só com a chave certa).
+async fn info(cab: HeaderMap) -> Result<Json<InfoV1>, StatusCode> {
+    if !autorizado(&cab) {
+        return Err(StatusCode::UNAUTHORIZED);
+    }
+    Ok(Json(InfoV1 {
+        produto: "Eng CRM".into(),
+        versao: "2.38.0".into(),
+        contrato: "1".into(),
+        escritorio: "Engenharia Exemplo".into(),
+        cnpj: None,
+        ultimo_seq: 10,
+    }))
+}
+
+/// `GET /clientes`: um cliente e um contato de prospecção, numa página só.
+async fn clientes(Query(q): Query<HashMap<String, i64>>) -> Json<Vec<ClienteV1>> {
+    Json(if q.get("depois_id").copied().unwrap_or(0) == 0 {
+        vec![
+            cliente(12, "Condomínio Exemplo", true),
+            cliente(13, "Prospecção Exemplo", false),
+        ]
+    } else {
+        vec![]
+    })
+}
+
+/// `GET /eventos`: os avisos depois de `depois`.
+async fn eventos(
+    State(e): State<Estado>,
+    Query(q): Query<HashMap<String, i64>>,
+) -> Json<EventosV1> {
+    let depois = q.get("depois").copied().unwrap_or(0);
+    let c = e.lock().unwrap();
+    let eventos: Vec<EventoV1> = c
+        .eventos
+        .iter()
+        .filter(|x| x.seq > depois)
+        .cloned()
+        .collect();
+    let ate_seq = c
+        .eventos
+        .iter()
+        .map(|x| x.seq)
+        .max()
+        .unwrap_or(depois)
+        .max(depois);
+    Json(EventosV1 {
+        eventos,
+        ate_seq,
+        mais: false,
+    })
+}
+
+/// `GET /legado`: um contrato ativo e uma conta em aberto do Gestão antigo.
+async fn legado_do_gestao() -> Json<LegadoV1> {
+    Json(LegadoV1 {
+        contratos: vec![ContratoLegadoV1 {
+            id_eng: 1,
+            codigo: "CT-0001".into(),
+            cliente_id_eng: 12,
+            servico_nome: Some("PMOC".into()),
+            objeto: "Manutenção do bloco A".into(),
+            valor_mensal: dec("700"),
+            dia_vencimento: 5,
+            inicio: d(2025, 3, 1),
+            fim: d(2027, 2, 28),
+            status: "ativo".into(),
+            reajuste_indice: "ipca".into(),
+            observacoes: None,
+        }],
+        titulos: vec![TituloLegadoV1 {
+            id_eng: 9,
+            codigo: "TIT-0009".into(),
+            tipo: "receber".into(),
+            descricao: "PMOC out/2026".into(),
+            contraparte: None,
+            cliente_id_eng: Some(12),
+            competencia: Some("2026-10".into()),
+            valor: dec("700"),
+            vencimento: d(2026, 11, 5),
+            pago_em: None,
+            valor_pago: None,
+            status: "aberto".into(),
+            nota_numero: None,
+        }],
+        clientes: vec![cliente(12, "Condomínio Exemplo", true)],
+    })
+}
+
+/// `POST /avisos`: guarda o que o ERP mandou; o repetido volta como "repetido".
+async fn avisos(
+    State(e): State<Estado>,
+    Json(l): Json<Vec<AvisoErpV1>>,
+) -> Json<Vec<RecebimentoV1>> {
+    let mut c = e.lock().unwrap();
+    let r = l
+        .iter()
+        .map(|a| RecebimentoV1 {
+            id: a.id.clone(),
+            situacao: if c.recebidos.iter().any(|x| x.id == a.id) {
+                "repetido"
+            } else {
+                "recebido"
+            }
+            .into(),
+            texto: String::new(),
+        })
+        .collect();
+    c.recebidos.extend(l);
+    Json(r)
+}
+
 /// Sobe o Eng CRM simulado numa porta livre; devolve o endereço.
 async fn subir(estado: Estado) -> String {
     let rotas = Router::new()
-        .route(
-            "/integracao/v1/info",
-            get(|cab: HeaderMap| async move {
-                if !autorizado(&cab) {
-                    return Err(StatusCode::UNAUTHORIZED);
-                }
-                Ok(Json(InfoV1 {
-                    produto: "Eng CRM".into(),
-                    versao: "2.38.0".into(),
-                    contrato: "1".into(),
-                    escritorio: "Engenharia Exemplo".into(),
-                    cnpj: None,
-                    ultimo_seq: 10,
-                }))
-            }),
-        )
-        .route(
-            "/integracao/v1/clientes",
-            get(|Query(q): Query<HashMap<String, i64>>| async move {
-                let l = if q.get("depois_id").copied().unwrap_or(0) == 0 {
-                    vec![
-                        cliente(12, "Condomínio Exemplo", true),
-                        cliente(13, "Prospecção Exemplo", false),
-                    ]
-                } else {
-                    vec![]
-                };
-                Json(l)
-            }),
-        )
+        .route("/integracao/v1/info", get(info))
+        .route("/integracao/v1/clientes", get(clientes))
         .route(
             "/integracao/v1/servicos",
             get(|| async { Json(vec![servico_pmoc()]) }),
         )
-        .route(
-            "/integracao/v1/eventos",
-            get(
-                |State(e): State<Estado>, Query(q): Query<HashMap<String, i64>>| async move {
-                    let depois = q.get("depois").copied().unwrap_or(0);
-                    let c = e.lock().unwrap();
-                    let eventos: Vec<EventoV1> = c
-                        .eventos
-                        .iter()
-                        .filter(|x| x.seq > depois)
-                        .cloned()
-                        .collect();
-                    let ate_seq = c
-                        .eventos
-                        .iter()
-                        .map(|x| x.seq)
-                        .max()
-                        .unwrap_or(depois)
-                        .max(depois);
-                    Json(EventosV1 {
-                        eventos,
-                        ate_seq,
-                        mais: false,
-                    })
-                },
-            ),
-        )
+        .route("/integracao/v1/eventos", get(eventos))
         .route(
             "/integracao/v1/confirmar",
             post(|| async { Json(json!({})) }),
         )
-        .route(
-            "/integracao/v1/legado",
-            get(|| async {
-                Json(LegadoV1 {
-                    contratos: vec![ContratoLegadoV1 {
-                        id_eng: 1,
-                        codigo: "CT-0001".into(),
-                        cliente_id_eng: 12,
-                        servico_nome: Some("PMOC".into()),
-                        objeto: "Manutenção do bloco A".into(),
-                        valor_mensal: dec("700"),
-                        dia_vencimento: 5,
-                        inicio: d(2025, 3, 1),
-                        fim: d(2027, 2, 28),
-                        status: "ativo".into(),
-                        reajuste_indice: "ipca".into(),
-                        observacoes: None,
-                    }],
-                    titulos: vec![TituloLegadoV1 {
-                        id_eng: 9,
-                        codigo: "TIT-0009".into(),
-                        tipo: "receber".into(),
-                        descricao: "PMOC out/2026".into(),
-                        contraparte: None,
-                        cliente_id_eng: Some(12),
-                        competencia: Some("2026-10".into()),
-                        valor: dec("700"),
-                        vencimento: d(2026, 11, 5),
-                        pago_em: None,
-                        valor_pago: None,
-                        status: "aberto".into(),
-                        nota_numero: None,
-                    }],
-                    clientes: vec![cliente(12, "Condomínio Exemplo", true)],
-                })
-            }),
-        )
-        .route(
-            "/integracao/v1/avisos",
-            post(
-                |State(e): State<Estado>, Json(l): Json<Vec<AvisoErpV1>>| async move {
-                    let mut c = e.lock().unwrap();
-                    let r: Vec<RecebimentoV1> = l
-                        .iter()
-                        .map(|a| {
-                            let repetido = c.recebidos.iter().any(|x| x.id == a.id);
-                            RecebimentoV1 {
-                                id: a.id.clone(),
-                                situacao: if repetido { "repetido" } else { "recebido" }.into(),
-                                texto: String::new(),
-                            }
-                        })
-                        .collect();
-                    c.recebidos.extend(l);
-                    Json(r)
-                },
-            ),
-        )
+        .route("/integracao/v1/legado", get(legado_do_gestao))
+        .route("/integracao/v1/avisos", post(avisos))
         .with_state(estado);
     let ouvinte = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let porta = ouvinte.local_addr().unwrap().port();
@@ -307,22 +310,16 @@ async fn ligar_e_carregar(db: &eng_sistema::db::Db, crm: &Estado, endereco: &str
     assert_eq!(t.pendentes, 2);
 }
 
-#[tokio::test]
-async fn conversa_com_o_eng_crm() {
-    let Some((_app, db, cfg)) = comum::app_de_teste().await else {
-        return;
-    };
-    let crm: Estado = Arc::default();
-    let endereco = subir(crm.clone()).await;
-    ligar_e_carregar(&db, &crm, &endereco).await;
-    let t = servico::tela(&db).await.unwrap();
+/// A venda vira contrato e o pedido vira orçamento; os dois voltam como aviso ao Eng CRM.
+async fn contrato_e_proposta_voltam(db: &eng_sistema::db::Db, crm: &Estado) {
+    let t = servico::tela(db).await.unwrap();
     let id_de = |tipo: &str| t.entradas.iter().find(|e| e.tipo == tipo).unwrap().id;
 
     // a venda vira contrato rascunho; ativo, volta como aviso com o cliente e a oportunidade
-    let contrato = acoes::criar_contrato(&db, id_de("venda"), d(2026, 11, 15))
+    let contrato = acoes::criar_contrato(db, id_de("venda"), d(2026, 11, 15))
         .await
         .unwrap();
-    let c = eng_erp_contrato::servico::ver(&db, contrato).await.unwrap();
+    let c = eng_erp_contrato::servico::ver(db, contrato).await.unwrap();
     assert_eq!(
         (c.dados.valor_periodo, c.dados.parcelas_avulsas.len()),
         (Some(dec("900")), 1)
@@ -331,14 +328,14 @@ async fn conversa_com_o_eng_crm() {
         c.dados.itens[0].servico_id.is_some(),
         "o serviço do catálogo veio do Eng CRM"
     );
-    eng_erp_contrato::servico::ativar(&db, contrato)
+    eng_erp_contrato::servico::ativar(db, contrato)
         .await
         .unwrap();
 
     // o pedido vira orçamento com o serviço do catálogo; enviado, volta como proposta
-    let orc = acoes::criar_orcamento(&db, id_de("orcar")).await.unwrap();
-    eng_erp_orcamento::servico::enviar(&db, orc).await.unwrap();
-    let c = sincronia::conversar(&db, &[], d(2026, 11, 15))
+    let orc = acoes::criar_orcamento(db, id_de("orcar")).await.unwrap();
+    eng_erp_orcamento::servico::enviar(db, orc).await.unwrap();
+    let c = sincronia::conversar(db, &[], d(2026, 11, 15))
         .await
         .unwrap();
     assert_eq!((c.avisos_novos, c.enviados), (2, 2));
@@ -360,7 +357,10 @@ async fn conversa_com_o_eng_crm() {
         (Some("enviada"), Some(58))
     );
     assert!(proposta.dados["valor"].as_str().is_some(), "{proposta:?}");
+}
 
+/// A venda de uma oportunidade orçada no ERP se resolve sozinha; conversar de novo não duplica.
+async fn venda_orcada_se_resolve(db: &eng_sistema::db::Db, crm: &Estado) {
     // a venda da oportunidade orçada aqui chega e se resolve sozinha; de novo, nada duplica
     crm.lock().unwrap().eventos.push(evento(
         21,
@@ -372,11 +372,11 @@ async fn conversa_com_o_eng_crm() {
         })
         .unwrap(),
     ));
-    let c = sincronia::conversar(&db, &[], d(2026, 11, 15))
+    let c = sincronia::conversar(db, &[], d(2026, 11, 15))
         .await
         .unwrap();
     assert_eq!((c.lidos, c.avisos_novos), (1, 0));
-    let t = servico::tela(&db).await.unwrap();
+    let t = servico::tela(db).await.unwrap();
     let v58 = t
         .entradas
         .iter()
@@ -385,25 +385,41 @@ async fn conversa_com_o_eng_crm() {
     assert_eq!(v58.resolucao.as_deref(), Some("ja_orcado"));
     assert_eq!(t.pendentes, 0);
     assert!(
-        acoes::descartar(&db, v58.id, "x").await.is_err(),
+        acoes::descartar(db, v58.id, "x").await.is_err(),
         "resolvido não se resolve de novo"
     );
+}
 
+/// O Gestão antigo: contrato ativo vira rascunho; importar de novo não repete.
+async fn gestao_antigo(db: &eng_sistema::db::Db) {
     // o Gestão antigo: o contrato ativo vira rascunho a partir do mês que vem; a conta em aberto fica pronta
-    let l = sincronia::ler_legado(&db).await.unwrap();
-    let mut r = legado::importar_contratos(&db, &l, d(2026, 11, 15))
+    let l = sincronia::ler_legado(db).await.unwrap();
+    let mut r = legado::importar_contratos(db, &l, d(2026, 11, 15))
         .await
         .unwrap();
     assert_eq!(r.contratos, 1);
-    let titulos = legado::titulos_a_importar(&db, &l, &mut r).await.unwrap();
+    let titulos = legado::titulos_a_importar(db, &l, &mut r).await.unwrap();
     assert_eq!(titulos.len(), 1);
-    let de_novo = legado::importar_contratos(&db, &l, d(2026, 11, 15))
+    let de_novo = legado::importar_contratos(db, &l, d(2026, 11, 15))
         .await
         .unwrap();
     assert_eq!((de_novo.contratos, de_novo.repetidos), (0, 1));
-    assert!(Integracao::vinculo(&db, "legado_contrato", 1)
+    assert!(Integracao::vinculo(db, "legado_contrato", 1)
         .await
         .unwrap()
         .is_some());
+}
+
+#[tokio::test]
+async fn conversa_com_o_eng_crm() {
+    let Some((_app, db, cfg)) = comum::app_de_teste().await else {
+        return;
+    };
+    let crm: Estado = Arc::default();
+    let endereco = subir(crm.clone()).await;
+    ligar_e_carregar(&db, &crm, &endereco).await;
+    contrato_e_proposta_voltam(&db, &crm).await;
+    venda_orcada_se_resolve(&db, &crm).await;
+    gestao_antigo(&db).await;
     comum::apagar_banco(&cfg).await;
 }
