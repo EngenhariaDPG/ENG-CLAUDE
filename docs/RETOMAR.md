@@ -14,6 +14,14 @@
   `pnpm build:financeiro`, `eng-erp-assinar assinar <pasta> <chave> financeiro <versão> eng-erp-financeiro.exe
   telas/financeiro.js telas/financeiro.css` e `makensis -DVERSAO=<v> -DORIGEM=<pasta> erp/instalador/financeiro.nsi`.
 
+## Publicar os instaladores (links do README)
+- `scripts/publicar-instaladores.sh <Eng-x-setup.exe> <EngERP-x-setup.exe> <EngERPFinanceiro-x-setup.exe>`: força o
+  ramo `instaladores` com um commit só (nomes fixos `EngCRM-setup.exe`, `EngERP-setup.exe`,
+  `EngERPFinanceiro-setup.exe` e o `VERSOES.md`). Releases do GitHub não são permitidas nesta sessão (403).
+  Rodar a cada versão entregue.
+- 0.9 (revisão): scripts `/tmp/claude-0/e2e9/{revisao.py,modais.py}` (perdem-se se o contêiner reiniciar; a lógica está
+  descrita no ROADMAP do ERP, E7.5).
+
 ## Eng ERP 0.8 + Financeiro 1.2 (E7, ADR 0044)
 - Prumo: motor `crates/assistente` com `Perfil` (`PERFIL_CRM`); o do ERP em `erp/crates/nucleo/src/prumo/`
   (`ferramentas.rs` 18 ferramentas, `traducao.rs`, `mod.rs` com `executar`), comandos em `src/comandos/prumo.rs`,
