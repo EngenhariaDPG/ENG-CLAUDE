@@ -41,6 +41,11 @@ impl Modulo<App> for Plataforma {
         r.registrar::<super::crm::CrmImportarLegado>(Self::NOME);
         r.registrar::<super::prumo::AssistentePasso>(Self::NOME);
         r.registrar::<super::prumo::AssistenteExecutar>(Self::NOME);
+        r.registrar::<super::sugestoes::SugestaoItens>(Self::NOME);
+        r.registrar::<super::sugestoes::SugestaoApresentacao>(Self::NOME);
+        r.registrar::<super::sugestoes::SugestaoRelato>(Self::NOME);
+        r.registrar::<super::sugestoes::SugestaoResumoContrato>(Self::NOME);
+        r.registrar::<super::sugestoes::SugestaoNota>(Self::NOME);
     }
 }
 

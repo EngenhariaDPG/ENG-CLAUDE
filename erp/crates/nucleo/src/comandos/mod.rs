@@ -8,6 +8,7 @@
 pub mod crm;
 pub mod prumo;
 pub mod sistema;
+pub mod sugestoes;
 
 use crate::app::App;
 use eng_plataforma::comando::Registro;

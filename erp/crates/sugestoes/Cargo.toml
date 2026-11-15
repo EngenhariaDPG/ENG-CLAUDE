@@ -1,0 +1,29 @@
+[package]
+name = "eng-erp-sugestoes"
+version = "0.7.1"
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Eng ERP — as sugestões da IA local (0.8): itens do orçamento pelo pedido, texto da proposta, relato da OS, resumo do contrato e leitura da nota fiscal. Tudo é sugestão: a pessoa confere e grava"
+
+[dependencies]
+eng-plataforma.workspace = true
+eng-sistema.workspace = true
+eng-erp-catalogo = { path = "../catalogo" }
+eng-erp-orcamento = { path = "../orcamento" }
+eng-erp-contrato = { path = "../contrato" }
+eng-erp-os = { path = "../os" }
+serde.workspace = true
+serde_json.workspace = true
+rust_decimal.workspace = true
+chrono.workspace = true
+ts-rs.workspace = true
+quick-xml.workspace = true
+pdf-extract = "0.7"
+
+[dev-dependencies]
+rust_decimal_macros.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+
+[lints]
+workspace = true

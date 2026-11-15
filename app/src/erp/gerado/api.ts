@@ -774,6 +774,40 @@ padrao: boolean,
  */
 observacao: string | null, };
 
+export type DadosNota = { 
+/**
+ * Quem emitiu (razão social).
+ */
+emitente: string | null, 
+/**
+ * CNPJ (ou CPF) de quem emitiu, só os dígitos.
+ */
+documento: string | null, 
+/**
+ * Número da nota.
+ */
+numero: string | null, 
+/**
+ * Data de emissão.
+ */
+emissao: string | null, 
+/**
+ * Vencimento (a primeira duplicata).
+ */
+vencimento: string | null, 
+/**
+ * Valor (o líquido, quando a nota diz).
+ */
+valor: string | null, 
+/**
+ * O que foi vendido ou prestado (o primeiro item ou a discriminação).
+ */
+descricao: string | null, 
+/**
+ * De onde veio: `xml` ou `pdf`.
+ */
+origem: string, };
+
 export type DadosOrcamento = { 
 /**
  * O cliente (cadastro de Clientes e fornecedores).
@@ -1586,6 +1620,24 @@ recorrente: boolean,
  * De quantos em quantos meses, no recorrente.
  */
 periodicidade_meses: number | null, };
+
+export type ItemSugerido = { 
+/**
+ * O serviço do catálogo.
+ */
+servico_id: number, 
+/**
+ * O nome do serviço.
+ */
+nome: string, 
+/**
+ * A quantidade.
+ */
+quantidade: string, 
+/**
+ * Por que (o trecho do pedido que levou a ele).
+ */
+motivo: string | null, };
 
 export type JsonValue = number | string | boolean | Array<JsonValue> | { [key in string]: JsonValue } | null;
 
@@ -2995,6 +3047,54 @@ export type StatusOrcamento = "rascunho" | "enviado" | "aceito" | "recusado" | "
 
 export type StatusOs = "aberta" | "em_execucao" | "concluida" | "cancelada";
 
+export type Sugestao<T> = { 
+/**
+ * O que se sugere.
+ */
+valor: T, 
+/**
+ * Feita pela IA (falso: pelo caminho sem IA).
+ */
+com_ia: boolean, 
+/**
+ * O que a tela deve dizer (IA não instalada, a IA falhou…).
+ */
+aviso: string | null, };
+
+export type SugestaoApresentacao = { 
+/**
+ * O orçamento.
+ */
+id: number, };
+
+export type SugestaoItens = { 
+/**
+ * O pedido, como o cliente escreveu.
+ */
+pedido: string, };
+
+export type SugestaoNota = { 
+/**
+ * O nome do arquivo.
+ */
+nome: string, 
+/**
+ * O conteúdo em base64.
+ */
+conteudo: string, };
+
+export type SugestaoRelato = { 
+/**
+ * A OS.
+ */
+id: number, };
+
+export type SugestaoResumoContrato = { 
+/**
+ * O contrato.
+ */
+id: number, };
+
 export type TelaComplemento = { 
 /**
  * O módulo JavaScript (exporta `montar(elemento, contexto)`).
@@ -3235,4 +3335,9 @@ export interface Comandos {
   sistema_abrir: { entrada: SistemaAbrir; saida: null };
   sistema_abrir_pasta: { entrada: SistemaAbrirPasta; saida: null };
   sistema_status: { entrada: SistemaStatus; saida: StatusErp };
+  sugestao_apresentacao: { entrada: SugestaoApresentacao; saida: Sugestao<string> };
+  sugestao_itens: { entrada: SugestaoItens; saida: Sugestao<Array<ItemSugerido>> };
+  sugestao_nota: { entrada: SugestaoNota; saida: Sugestao<DadosNota> };
+  sugestao_relato: { entrada: SugestaoRelato; saida: Sugestao<string> };
+  sugestao_resumo_contrato: { entrada: SugestaoResumoContrato; saida: Sugestao<string> };
 }

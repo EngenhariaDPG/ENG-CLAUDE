@@ -17,6 +17,11 @@ fn acao(f: &str, args: Value) -> Value {
 
 #[tokio::test]
 async fn prumo_no_erp() {
+    // configuração só deste teste: sem IA, qualquer que seja a da máquina
+    let config =
+        std::env::temp_dir().join(format!("eng-erp-teste-prumo-{}.toml", std::process::id()));
+    std::fs::remove_file(&config).ok();
+    std::env::set_var("ENG_CONFIG", &config);
     let Some((app, db, cfg)) = comum::app_de_teste().await else {
         return;
     };
