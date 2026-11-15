@@ -20,7 +20,7 @@ ADR 0040 (o Eng ERP como produto), ADR 0041 (o complemento Financeiro).
      não se perdem), mas pedidos de mais de 30 dias antes da primeira conversa ficam de fora: o antigo já foi feito
      ou está no Gestão. Achado no teste de ponta a ponta com os dois programas.
    - **Caixa de entrada**: venda, perda e o novo `orcar` ("Orçar no ERP" na oportunidade). **Nada vira documento
-     sozinho**: a venda vira contrato (rascunho) ou OS, o pedido vira orçamento (rascunho), a perda é "Ciente" —
+     sozinho**: a venda vira contrato (rascunho) ou OS, o pedido vira orçamento (rascunho; o serviço sem preço no catálogo começa pelo valor estimado), a perda é "Ciente" —
      sempre por um clique do engenheiro. A venda de uma oportunidade orçada no ERP se resolve sozinha (`ja_orcado`).
    - **Avisos de volta**, só dos clientes ligados: `proposta` (novo: enviada/aceita/recusada move a oportunidade no
      funil do CRM), `contrato`, `os`, `fatura` (atrasada, e paga depois de atrasar — a situação vem do Financeiro).
