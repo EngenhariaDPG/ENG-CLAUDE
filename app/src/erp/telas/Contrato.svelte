@@ -25,6 +25,7 @@
   import SugestaoTexto from '../ui/SugestaoTexto.svelte';
   import { INDICES, MOTIVOS_FIM, STATUS, TIPOS, porPeriodo, type TipoMudanca } from './contrato/comum';
   import { STATUS as STATUS_OS } from './os/comum';
+  import DocumentosDe from '../ui/DocumentosDe.svelte';
 
   let { id, orcamento }: { id?: number; orcamento?: number } = $props();
 
@@ -293,6 +294,8 @@
         {#if c}<div class="card px-4 py-3"><div class="mb-2 text-[12px] font-medium text-texto-2">Resumo</div><SugestaoTexto cmd="sugestao_resumo_contrato" id={c.id} rotulo="Resumir o contrato" /></div>{/if}
       </aside>
     </div>
+    <!-- os documentos dele: ART, laudos, projetos, o assinado (GED, 1.1) -->
+    {#if c}<div class="mt-4"><DocumentosDe alvo="contrato" id={c.id} nome={`${c.codigo} · ${c.parceiro_nome}`} /></div>{/if}
   {/if}
 </div>
 

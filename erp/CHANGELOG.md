@@ -1,5 +1,25 @@
 # Changelog do Eng ERP
 
+## 1.1.0 — 2026-11-15
+
+**Documentos (GED)** (etapa E9, ADR 0046), pedido do Denys: a gestão documental da empresa dentro do ERP.
+
+- **Documentos** (no menu, Alt+0): ART, laudos, projetos, memoriais, planos (PMOC, rigging), contratos e propostas
+  assinados, certificados, licenças e certidões, notas e fotos. Cada um com a ficha — tipo, título, número, emissão,
+  **vale até** e de quem é (a empresa, um cliente ou fornecedor, um contrato, uma OS ou um orçamento) — e o arquivo
+  (PDF, DWG, foto, planilha, qualquer um que não seja programa).
+- **Revisões:** "Nova revisão" anexa o arquivo corrigido; a nova passa a valer e a antiga fica guardada. Nada se apaga:
+  o documento que não serve mais é arquivado e pode voltar.
+- **Ver, abrir e mostrar na pasta:** o PDF e a foto abrem dentro do ERP; o resto abre no programa do computador (o DWG
+  no CAD). Os arquivos ficam no computador, fora do banco, e entram no backup.
+- **Validade:** "vence em breve" 30 dias antes e "vencido" depois, na lista e num quadro novo do Início.
+- **O que falta:** o cliente, o contrato, a OS e o orçamento ganharam o quadro Documentos. No contrato, na OS e no
+  orçamento ele mostra o que os serviços pedem (os documentos que o serviço gera ou exige no catálogo e a ART) — ✓ o que
+  está anexado, ○ o que falta, com "Anexar" já com o nome e o tipo.
+- **Busca** por título, número, código, nome do arquivo ou cliente (com ou sem acento) e filtros por tipo e validade.
+- **Prumo:** "quais laudos vencem este mês?", "documentos vencidos" e "abrir os documentos".
+- O Início não mostra mais o quadro "Nas próximas versões" (a próxima etapa espera a decisão do Denys).
+
 ## 1.0.0 — 2026-11-15
 
 **A primeira versão completa do Eng ERP** (etapa E8, ADR 0045): orçamento, contrato, OS, financeiro (complemento),

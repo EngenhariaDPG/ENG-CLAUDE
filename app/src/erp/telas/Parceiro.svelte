@@ -12,6 +12,7 @@
   import Campo from '$lib/ui/Campo.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
   import Confirmar from '$lib/ui/Confirmar.svelte';
+  import DocumentosDe from '../ui/DocumentosDe.svelte';
 
   let { id }: { id?: number } = $props();
 
@@ -163,6 +164,8 @@
         <button class="btn btn-primario ml-auto" disabled={form.salvando}>{form.salvando ? 'Salvando…' : 'Salvar'}</button>
       </div>
     </form>
+    <!-- os documentos dele: ART, laudos, projetos, o assinado (GED, 1.1) -->
+    {#if p}<div class="mt-4"><DocumentosDe alvo="parceiro" id={p.id} nome={p.dados.nome} /></div>{/if}
   {/if}
 </div>
 <Confirmar bind:aberto={confirmarArquivo} titulo="Arquivar o cadastro?" texto="Ele sai das listas, mas nada é apagado: dá para ver em “Ver arquivados” e reativar quando quiser." rotulo="Arquivar" onconfirmar={arquivar} />

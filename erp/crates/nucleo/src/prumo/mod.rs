@@ -17,7 +17,7 @@ const MANUAL: &str = include_str!("../../../../MANUAL.md");
 /// O Prumo do Eng ERP.
 pub const PERFIL_ERP: Perfil = Perfil {
     programa: "Eng ERP",
-    cuida_de: "clientes e fornecedores, catálogo de serviços, orçamentos, contratos, ordens de serviço, financeiro e os pedidos do Eng CRM",
+    cuida_de: "clientes e fornecedores, catálogo de serviços, orçamentos, contratos, ordens de serviço, documentos (ART, laudos, projetos, validade), financeiro e os pedidos do Eng CRM",
     ferramentas: ferramentas::FERRAMENTAS,
     manual: MANUAL,
     traduzir: traducao::comando,

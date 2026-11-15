@@ -1,7 +1,7 @@
 # Manual do Eng ERP
 
 O Eng ERP cuida da execução e do dinheiro da empresa de engenharia: clientes e fornecedores, catálogo de serviços,
-orçamentos, contratos, ordens de serviço (OS) e, com o complemento, o financeiro. Ele conversa com o Eng CRM, onde
+orçamentos, contratos, ordens de serviço (OS), documentos (ART, laudos, projetos) e, com o complemento, o financeiro. Ele conversa com o Eng CRM, onde
 ficam a prospecção e o funil de vendas. Este manual é também o que o Prumo consulta para tirar dúvidas.
 
 ## Instalar e atualizar
@@ -84,6 +84,28 @@ O relatório da OS (A4, para imprimir ou salvar em PDF) leva o pedido, o checkli
 conformidades, os materiais, as horas, as fotos e as assinaturas. O custo da OS (horas e materiais) é só para você e
 não sai no relatório.
 
+## Documentos (GED)
+
+Documentos (Alt+0) guarda as ART, os laudos, os projetos, os memoriais, os planos (PMOC, rigging), os contratos e as
+propostas assinados, os certificados, as licenças e certidões (CREA, alvará), as notas e as fotos. Cada documento tem
+uma ficha — tipo, título, número, data de emissão, **vale até** e de quem é: a própria empresa, um cliente ou
+fornecedor, um contrato, uma OS ou um orçamento — e o arquivo (PDF, DWG, foto, planilha, qualquer um).
+
+"Novo documento" abre a ficha; "Escolher arquivo…" anexa. Dá para cadastrar a ficha agora (o número da ART, por
+exemplo) e anexar o arquivo depois. No documento, **Nova revisão** anexa o arquivo corrigido: a revisão nova passa a
+valer e a antiga continua guardada. "Ver" mostra o PDF ou a foto dentro do ERP; "Abrir" abre no programa do computador
+(o DWG no programa de CAD); "Mostrar na pasta" abre o Explorador no arquivo. Os arquivos ficam no computador, fora do
+banco de dados, e entram no backup.
+
+A validade avisa 30 dias antes ("vence em breve") e depois ("vencido"), na lista e no Início. A lista acha por parte do
+título, do número, do código, do nome do arquivo ou do cliente, com ou sem acento, e filtra pelo tipo e pela validade.
+Documento que não serve mais: "Arquivar" (sai das listas e dos avisos; nada é apagado).
+
+O cliente, o contrato, a OS e o orçamento têm o quadro **Documentos** na própria tela. No contrato, na OS e no
+orçamento, ele mostra o que os serviços pedem (os documentos que o serviço gera ou exige no catálogo, e a ART quando o
+item exige ART): ✓ o que já está anexado, ○ o que falta, com "Anexar" já com o nome. No cliente aparecem também os
+documentos dos contratos, das OS e dos orçamentos dele.
+
 ## Financeiro
 
 O Financeiro é um complemento com instalador próprio (Eng ERP Financeiro). Sem ele, a tela Financeiro mostra o que
@@ -111,7 +133,8 @@ O caminho de um serviço, do pedido do cliente até o dinheiro na conta:
    reajuste, veja a prévia das parcelas e clique em "Ativar".
 6. **Execução:** Executar → Ordens de serviço. O contrato recorrente gera as OS sozinho ("Gerar as do período"). Na
    OS, "Iniciar", marque o checklist, aponte as horas e os materiais, tire as fotos, escreva o que foi feito (ou
-   "Sugerir o relato") e "Concluir". O relatório sai em PDF para o cliente.
+   "Sugerir o relato") e "Concluir". O relatório sai em PDF para o cliente. A ART, o laudo e o que mais o serviço
+   gera vão no quadro Documentos do contrato ou da OS (ele mostra o que falta).
 7. **Cobrança:** com o Financeiro, as parcelas do contrato e as OS concluídas com valor viram contas a receber
    sozinhas. Lance a nota emitida no título, registre o pagamento ("Receber" no título) ou importe o extrato do banco em Conciliação. O que
    atrasar aparece em Cobrança, com a mensagem pronta.
@@ -142,7 +165,8 @@ Sistema → Configurações → IA local: escolha e baixe o modelo, que roda nes
 Eng CRM já baixou um modelo, "Usar este" aproveita o mesmo arquivo, sem baixar de novo.
 
 O Prumo (Ctrl+J ou o botão na barra de cima) tira dúvidas sobre o ERP e faz coisas por você: procura clientes,
-orçamentos, contratos e OS, mostra os resumos, cadastra e edita clientes, gera as OS do período e abre a tela certa.
+orçamentos, contratos, OS e documentos ("quais laudos vencem este mês?"), mostra os resumos, cadastra e edita
+clientes, gera as OS do período e abre a tela certa.
 Antes de gravar ou arquivar, ele mostra o que vai fazer e espera você confirmar.
 
 ## Ajuda
@@ -172,4 +196,5 @@ A sugestão parte do que está **salvo**: salve antes de pedir.
 ## Backup
 
 Sistema → Configurações → Backup: o backup automático roda uma vez por dia com o programa aberto, e "Fazer backup
-agora" faz na hora. Os arquivos ficam em Documentos\Eng ERP\backups.
+agora" faz na hora. Os arquivos ficam em Documentos\Eng ERP\backups. Os arquivos anexados (documentos e fotos das OS)
+vão junto, na pasta "arquivos" do backup.

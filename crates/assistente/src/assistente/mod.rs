@@ -272,6 +272,15 @@ const CHAVES: &[&str] = &[
     "valido_ate",
     "atrasada",
     "contrato_codigo",
+    // do Eng ERP (1.1): documentos — a ficha, de quem é, a validade e o painel
+    "dados",
+    "numero",
+    "validade",
+    "alvo_nome",
+    "arquivo",
+    "vencidos",
+    "vencendo",
+    "lista",
 ];
 
 fn reduzir(v: &Value, nivel: usize) -> Value {

@@ -5,7 +5,9 @@
   import PopupGestao from '../ui/PopupGestao.svelte';
   import { onMount } from 'svelte';
   import { chamar, tratarErro } from '../api';
-  import type { Backups, CustoHora, Empresa, Painel, PainelOs, ResumoParceiro, ResumoServico, StatusIa } from '../gerado/api';
+  import type { Backups, CustoHora, Empresa, Painel, PainelDocumentos, PainelOs, ResumoParceiro, ResumoServico, StatusIa } from '../gerado/api';
+  import Badge from '$lib/ui/Badge.svelte';
+  import { deQuem, SITUACAO, tipoCurto } from './documentos/comum';
   import { data as dataBr, moeda } from '$lib/formato';
   import { ir } from '$lib/rota.svelte';
   import Kpi from '$lib/ui/Kpi.svelte';
@@ -19,6 +21,8 @@
   let clientes = $state<ResumoParceiro[]>([]);
   let painel = $state<Painel | null>(null);
   let painelOs = $state<PainelOs | null>(null);
+  /** Os documentos vencidos e os que vencem em 30 dias (1.1). */
+  let docs = $state<PainelDocumentos | null>(null);
   /** O que o Eng CRM mandou e ainda espera alguém (null: integração desligada). */
   let doCrm = $state<number | null>(null);
 
@@ -32,7 +36,7 @@
         chamar('parceiro_listar', { papel: 'cliente' }),
       ]);
       ia = await chamar('ia_status');
-      [painel, painelOs] = await Promise.all([chamar('contrato_painel'), chamar('os_painel')]);
+      [painel, painelOs, docs] = await Promise.all([chamar('contrato_painel'), chamar('os_painel'), chamar('documento_painel')]);
       const crm = await chamar('integracao_ver');
       doCrm = crm.conexao.ligada ? crm.pendentes : null;
     } catch (e) {
@@ -100,9 +104,8 @@
     },
   ]);
 
-  const PROXIMAS = [
-    ['1.1', 'Documentos (GED): ART, projetos, laudos e contratos assinados com validade e revisões'],
-  ];
+  /** O que vem depois (vazio: o quadro some). */
+  const PROXIMAS: [string, string][] = [];
 </script>
 
 <!-- o Eng Gestão antigo: pergunta uma vez só, com a integração ligada e nada importado (1.0) -->
@@ -119,6 +122,26 @@
       <span>{doCrm === 1 ? 'venda ou pedido de orçamento chegou' : 'vendas ou pedidos de orçamento chegaram'} do Eng CRM e espera{doCrm === 1 ? '' : 'm'} você.</span>
       <span class="ml-auto btn btn-sm">Ver</span>
     </a>
+  {/if}
+  {#if docs && docs.lista.length}
+    <!-- ART, laudos, licenças vencidos ou vencendo em 30 dias (1.1) -->
+    <section class="card">
+      <div class="card-titulo">
+        Documentos: {docs.vencidos ? `${docs.vencidos} vencido${docs.vencidos === 1 ? '' : 's'}` : ''}{docs.vencidos && docs.vencendo ? ' · ' : ''}{docs.vencendo ? `${docs.vencendo} vence${docs.vencendo === 1 ? '' : 'm'} em 30 dias` : ''}
+        <a class="btn btn-sm ml-auto" href="#/documentos">Ver todos</a>
+      </div>
+      <div class="divide-y divide-borda text-[13px]">
+        {#each docs.lista.slice(0, 6) as d (d.id)}
+          <a class="flex items-center gap-3 px-4 py-2 hover:bg-superficie-2" href="#/documentos/{d.id}">
+            <span class="w-12 shrink-0 text-[12px] text-texto-3">{tipoCurto(d.dados.tipo)}</span>
+            <span class="font-medium">{d.dados.titulo}</span>
+            <span class="text-[12px] text-texto-3">{deQuem(d)}</span>
+            <span class="ml-auto whitespace-nowrap text-[12px]">{dataBr(d.dados.validade)}</span>
+            <Badge texto={SITUACAO[d.situacao][0]} tom={SITUACAO[d.situacao][1]} />
+          </a>
+        {/each}
+      </div>
+    </section>
   {/if}
   {#if painelOs && (painelOs.hoje || painelOs.atrasadas || painelOs.proximos_7 || painelOs.a_faturar)}
     <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -155,12 +178,12 @@
     </div>
   </section>
 
-  <section class="card">
+  {#if PROXIMAS.length}<section class="card">
     <div class="card-titulo">Nas próximas versões</div>
     <div class="divide-y divide-borda text-[13px]">
       {#each PROXIMAS as [v, texto] (v)}
         <div class="flex gap-3 px-4 py-2"><span class="w-10 shrink-0 font-mono text-texto-3">{v}</span><span class="text-texto-2">{texto}</span></div>
       {/each}
     </div>
-  </section>
+  </section>{/if}
 </div>

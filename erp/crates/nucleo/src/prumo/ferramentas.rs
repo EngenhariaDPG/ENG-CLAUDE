@@ -21,6 +21,8 @@ pub const TELAS: &[(&str, &str)] = &[
     ("eng_crm", "/crm"),
     ("empresa", "/empresa"),
     ("configuracoes", "/config"),
+    ("documentos", "/documentos"),
+    ("documento", "/documentos/{id}"),
 ];
 
 const NOMES_TELAS: &[&str] = &[
@@ -39,11 +41,29 @@ const NOMES_TELAS: &[&str] = &[
     "eng_crm",
     "empresa",
     "configuracoes",
+    "documentos",
+    "documento",
 ];
 
 const ST_ORCAMENTO: &[&str] = &["rascunho", "enviado", "aceito", "recusado"];
 const ST_CONTRATO: &[&str] = &["rascunho", "ativo", "encerrado", "cancelado"];
 const ST_OS: &[&str] = &["aberta", "em_execucao", "concluida", "cancelada"];
+/// Os tipos de documento (os mesmos de `eng_erp_documentos::modelo::TipoDeDocumento`).
+const TIPOS_DOC: &[&str] = &[
+    "art",
+    "laudo",
+    "projeto",
+    "memorial",
+    "relatorio",
+    "plano",
+    "contrato_assinado",
+    "certificado",
+    "licenca",
+    "nota",
+    "foto",
+    "outro",
+];
+const ST_DOC: &[&str] = &["vencido", "vencendo", "valido", "sem_validade"];
 const BUSCA: &str = "parte do nome, do código ou do CNPJ; vazio = todos";
 
 /// As ferramentas do ERP.
@@ -131,6 +151,24 @@ pub const FERRAMENTAS: &[Ferramenta] = &[
         campos: &[],
     },
     Ferramenta {
+        nome: "listar_documentos",
+        titulo: "Documentos",
+        descricao: "lista os documentos (ART, laudos, projetos, certidões…): tipo, título, número, de quem é, validade e situação (vencido, vencendo em 30 dias, válido)",
+        perigo: Perigo::Consulta,
+        campos: &[
+            c("busca", "Busca", Texto, false, "parte do título, do número, do cliente ou do arquivo; vazio = todos"),
+            c("tipo", "Tipo", Escolha(TIPOS_DOC), false, ""),
+            c("situacao", "Validade", Escolha(ST_DOC), false, "vencendo = vence nos próximos 30 dias"),
+        ],
+    },
+    Ferramenta {
+        nome: "documentos_vencendo",
+        titulo: "Documentos a vencer",
+        descricao: "os documentos vencidos e os que vencem nos próximos 30 dias",
+        perigo: Perigo::Consulta,
+        campos: &[],
+    },
+    Ferramenta {
         nome: "listar_servicos",
         titulo: "Catálogo de serviços",
         descricao: "os serviços do catálogo (nome, preço base, se é recorrente)",
@@ -147,11 +185,11 @@ pub const FERRAMENTAS: &[Ferramenta] = &[
     Ferramenta {
         nome: "abrir_tela",
         titulo: "Abrir tela",
-        descricao: "abre uma tela do Eng ERP (com id quando é um registro: cliente, orcamento, contrato, ordem_de_servico, servico)",
+        descricao: "abre uma tela do Eng ERP (com id quando é um registro: cliente, orcamento, contrato, ordem_de_servico, servico, documento)",
         perigo: Perigo::Consulta,
         campos: &[
             c("tela", "Tela", Escolha(NOMES_TELAS), true, ""),
-            c("id", "Registro", Id, false, "só para cliente, orcamento, contrato, ordem_de_servico e servico"),
+            c("id", "Registro", Id, false, "só para cliente, orcamento, contrato, ordem_de_servico, servico e documento"),
         ],
     },
     Ferramenta {

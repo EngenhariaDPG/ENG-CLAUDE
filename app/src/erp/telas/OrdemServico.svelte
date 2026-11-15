@@ -20,6 +20,7 @@
   import FimModal from './os/FimModal.svelte';
   import Fotos from './os/Fotos.svelte';
   import { ORIGENS, STATUS } from './os/comum';
+  import DocumentosDe from '../ui/DocumentosDe.svelte';
 
   let { id, contrato, orcamento }: { id?: number; contrato?: number; orcamento?: number } = $props();
 
@@ -212,6 +213,8 @@
         {/if}
       </aside>
     </div>
+    <!-- os documentos dele: ART, laudos, projetos, o assinado (GED, 1.1) -->
+    {#if os}<div class="mt-4"><DocumentosDe alvo="os" id={os.id} nome={`${os.codigo} · ${os.dados.titulo}`} /></div>{/if}
   {/if}
 </div>
 

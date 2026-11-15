@@ -22,6 +22,7 @@
   import ResumoOpcao from './orcamento/ResumoOpcao.svelte';
   import { CANAIS, MOTIVOS, STATUS } from './orcamento/comum';
   import SugestaoTexto from '../ui/SugestaoTexto.svelte';
+  import DocumentosDe from '../ui/DocumentosDe.svelte';
 
   let { id }: { id?: number } = $props();
 
@@ -242,6 +243,8 @@
         {/if}
       </aside>
     </div>
+    <!-- os documentos dele: ART, laudos, projetos, o assinado (GED, 1.1) -->
+    {#if o}<div class="mt-4"><DocumentosDe alvo="orcamento" id={o.id} nome={`${o.codigo} · ${o.dados.titulo}`} /></div>{/if}
   {/if}
 </div>
 

@@ -77,6 +77,7 @@ async fn prumo_no_erp() {
     assert_eq!(r["tela"].as_str(), Some(format!("/clientes/{id}").as_str()));
     let r = exec(acao("resumo_os", json!({}))).await.unwrap();
     assert!(r["texto"].as_str().is_some());
+    documentos_pelo_prumo(&app).await;
     exec(acao("arquivar_cliente", json!({ "id": id })))
         .await
         .unwrap();
@@ -94,4 +95,36 @@ async fn prumo_no_erp() {
             .is_err()
     );
     comum::apagar_banco(&cfg).await;
+}
+
+/// Documentos (1.1): "quais licenças vencem este mês?", o painel e a tela.
+async fn documentos_pelo_prumo(app: &eng_erp_nucleo::App) {
+    let exec = |a: Value| app.chamar("assistente_executar", json!({ "acao": a }));
+    let vence = eng_sistema::db::hoje() + chrono::Days::new(12);
+    app.chamar(
+        "documento_salvar",
+        json!({ "dados": { "tipo": "licenca", "titulo": "Certidão do CREA",
+        "alvo": "empresa", "validade": vence } }),
+    )
+    .await
+    .unwrap();
+    let r = exec(acao(
+        "listar_documentos",
+        json!({ "tipo": "licenca", "situacao": "vencendo" }),
+    ))
+    .await
+    .unwrap();
+    assert!(
+        r["texto"].as_str().unwrap().contains("Certidão do CREA"),
+        "{r}"
+    );
+    let r = exec(acao("documentos_vencendo", json!({}))).await.unwrap();
+    assert!(
+        r["texto"].as_str().unwrap().contains("Certidão do CREA"),
+        "{r}"
+    );
+    let r = exec(acao("abrir_tela", json!({ "tela": "documentos" })))
+        .await
+        .unwrap();
+    assert_eq!(r["tela"].as_str(), Some("/documentos"));
 }

@@ -19,12 +19,15 @@ import OrdemServico from './telas/OrdemServico.svelte';
 import Financeiro from './telas/Financeiro.svelte';
 import EngCrm from './telas/EngCrm.svelte';
 import Ajuda from './telas/Ajuda.svelte';
+import Documentos from './telas/Documentos.svelte';
+import Documento from './telas/Documento.svelte';
 
 /** Os grupos do menu do topo do ERP, na ordem (crescem a cada versão: Vender, Executar, Financeiro…). */
 export const GRUPOS = [
   ['inicio', 'Início'],
   ['vender', 'Vender'],
   ['executar', 'Executar'],
+  ['documentos', 'Documentos'],
   ['financeiro', 'Financeiro'],
   ['cadastros', 'Cadastros'],
   ['sistema', 'Sistema'],
@@ -38,7 +41,7 @@ export interface RotaErp extends RotaBase {
   menu?: { grupo: GrupoErp; rotulo: string; icone: string; tecla?: string; ordem: number };
 }
 
-/** Todas as rotas do ERP (0.6: orçamentos, contratos, ordens de serviço, o Financeiro, cadastros e catálogo). */
+/** Todas as rotas do ERP (1.1: orçamentos, contratos, ordens de serviço, documentos, o Financeiro, cadastros e catálogo). */
 export const ROTAS: RotaErp[] = [
   { padrao: '/', tela: Inicio, menu: { grupo: 'inicio', rotulo: 'Início', icone: 'inicio', tecla: '1', ordem: 10 } },
   { padrao: '/orcamentos', tela: Orcamentos, menu: { grupo: 'vender', rotulo: 'Orçamentos', icone: 'orcamento', tecla: '4', ordem: 100 } },
@@ -54,6 +57,8 @@ export const ROTAS: RotaErp[] = [
   { padrao: '/os/do-contrato/:contrato', tela: OrdemServico, props: (p) => ({ contrato: Number(p.contrato) }) },
   { padrao: '/os/do-orcamento/:orcamento', tela: OrdemServico, props: (p) => ({ orcamento: Number(p.orcamento) }) },
   { padrao: '/os/:id', tela: OrdemServico },
+  { padrao: '/documentos', tela: Documentos, menu: { grupo: 'documentos', rotulo: 'Documentos', icone: 'documentos', tecla: '0', ordem: 160 } },
+  { padrao: '/documentos/:id', tela: Documento },
   { padrao: '/financeiro', tela: Financeiro, menu: { grupo: 'financeiro', rotulo: 'Financeiro', icone: 'financeiro', tecla: '7', ordem: 170 } },
   { padrao: '/clientes', tela: Parceiros, menu: { grupo: 'cadastros', rotulo: 'Clientes e fornecedores', icone: 'clientes', tecla: '2', ordem: 200 } },
   { padrao: '/clientes/novo', tela: Parceiro },
