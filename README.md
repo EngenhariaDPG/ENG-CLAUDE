@@ -1,18 +1,51 @@
-# Eng — clientes, vendas e prospecção para o escritório de engenharia de um homem só
+# Eng — a suíte de programas do escritório de engenharia
 
-Programa desktop para Windows que cuida do lado comercial de um escritório de engenharia:
-**lead → oportunidade → proposta (com revisões) → aceite**, com a **agenda** do escritório (tudo o que o Eng não faz
-sozinho vira tarefa com data), **campanhas de prospecção** (base da Receita + pesquisa na internet + IA local), e-mail
-pelo Gmail no ritmo seguro e um **sistema de vendas** com método: motivos de compra, segmentos, hipóteses, pilotos,
-meta e previsão. Nada depende só da IA: tudo funciona à mão nos mesmos campos.
-Roda no seu computador, sem nuvem, com os dados num PostgreSQL local.
+Três programas para Windows que cuidam de tudo o que não é a engenharia em si: **vender**, **executar e cobrar** e,
+depois, **organizar os projetos**. Cada um é instalado à parte, roda no próprio computador (sem nuvem, com o banco de
+dados junto) e eles conversam entre si. A IA local é opcional e só sugere: tudo funciona à mão.
 
-Desde a 2.22 o Eng é **só o Eng Comercial** (ADR 0025). Técnico, Gestão, Fluxos, Project, BI e o Eng Campo saíram;
-os dados deles continuam no banco. O código deles está no Git até a 2.21.
+## ⬇️ Baixar os instaladores mais recentes
 
-- Núcleo em Rust (crates de domínio em `crates/`, juntados pelo `eng-core`): regras de negócio, estados e auditoria.
-- App desktop em Tauri 2 + Svelte 5 (`app/`): telas, atalhos de teclado, impressão de propostas.
-- CLI `eng` (`crates/cli`): os mesmos comandos no terminal e o modo `eng serve` (app no navegador).
+| Programa | Instalador | O que é |
+| --- | --- | --- |
+| **Eng CRM** | [**Baixar o Eng CRM**](https://github.com/muitozika12/ENG-CLAUDE/raw/instaladores/EngCRM-setup.exe) | clientes, funil de vendas, propostas e prospecção |
+| **Eng ERP** | [**Baixar o Eng ERP**](https://github.com/muitozika12/ENG-CLAUDE/raw/instaladores/EngERP-setup.exe) | orçamentos, contratos, ordens de serviço e financeiro |
+| **Eng ERP Financeiro** (complemento) | [**Baixar o Financeiro**](https://github.com/muitozika12/ENG-CLAUDE/raw/instaladores/EngERPFinanceiro-setup.exe) | contas, impostos, conciliação e DRE dentro do Eng ERP |
+
+As versões de cada um estão em [VERSOES.md](https://github.com/muitozika12/ENG-CLAUDE/blob/instaladores/VERSOES.md). Sempre dá para instalar
+por cima: o instalador atualiza a instalação que já existe e não mexe nos dados. Os links levam sempre ao instalador
+mais novo (o repositório é privado: é preciso estar logado no GitHub com acesso a ele).
+
+## Os três programas
+
+**Eng CRM** (antigo Eng Comercial, versão 2.x). É onde o escritório vende. Guarda os clientes e os contatos, leva cada
+oportunidade pelo funil até a proposta e o aceite, organiza a agenda do que fazer e quando, e prospecta empresas novas
+(base da Receita, pesquisa na internet e a IA local montando a abordagem). Tem o Prumo, o assistente que tira dúvidas
+e opera o programa conversando. Quando a venda fecha, ela vai para o Eng ERP.
+
+**Eng ERP** (versão 0.x, a caminho da 1.0). É onde o escritório executa e recebe. Cadastra clientes, fornecedores e o
+catálogo de serviços com o custo de cada um (horas, deslocamento, materiais, ART); faz o orçamento com margem e preço
+mínimo e a proposta em PDF; transforma a venda em contrato avulso ou recorrente (PMOC, manutenção, RT), com parcelas,
+reajuste, aditivos e renovação; gera e acompanha as ordens de serviço com checklist, horas, materiais, fotos e o
+relatório para o cliente. Com o complemento **Financeiro**, cuida das contas a pagar e a receber, da conciliação pelo
+extrato do banco, dos impostos do regime, da cobrança e do DRE. Recebe as vendas do Eng CRM e avisa de volta o que
+aconteceu, e também tem o Prumo e as sugestões da IA (itens do orçamento, textos da proposta, relato da OS, leitura
+da nota fiscal).
+
+**Eng Projetos** (planejado). Vai ser o espaço dos projetos de engenharia: os documentos, memoriais, cálculos, quadros
+e anotações de cada projeto num só lugar, feito sobre o motor do AFFiNE (um editor de documentos e quadros de código
+aberto). Vai conversar com o Eng ERP — o projeto ligado ao contrato e às ordens de serviço do mesmo cliente. O ERP já
+está preparado para isso.
+
+## Onde estão as coisas neste repositório
+
+| Pasta | O quê | Para ler primeiro |
+| --- | --- | --- |
+| `crates/`, `app/src/modulos`, `installer/` | o Eng CRM | este README (abaixo), `ARCHITECTURE.md`, `MODULES.md` |
+| `erp/`, `app/src/erp`, `app/src/complementos` | o Eng ERP e o complemento Financeiro | `erp/LEIA-ME.md`, `erp/ROADMAP.md`, `erp/MANUAL.md` |
+| `docs/decisoes/` | por que as coisas são assim (ADRs) | `docs/RETOMAR.md` para retomar o trabalho |
+
+O resto deste README é o do **Eng CRM**.
 
 ---
 
