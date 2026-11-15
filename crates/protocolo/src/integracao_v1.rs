@@ -17,7 +17,7 @@ pub const VERSAO_CONTRATO: &str = "1";
 /// O que o Comercial diz de si (`GET /integracao/v1/info`).
 #[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq)]
 pub struct InfoV1 {
-    /// "Eng Comercial".
+    /// "Eng CRM" (o antigo Eng Comercial, até a 2.37).
     pub produto: String,
     /// Versão do Eng (2.37.0…).
     pub versao: String,

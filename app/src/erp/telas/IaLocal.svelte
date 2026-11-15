@@ -121,7 +121,7 @@
       </div>
 
       <form class="grade-form border-t border-borda pt-3" onsubmit={(e) => { e.preventDefault(); salvarOpcoes(); }}>
-        <label class="inteiro flex items-center gap-2"><input type="checkbox" bind:checked={opcoes.aproveitar_outros} /> Aproveitar o modelo e o motor que o Eng Comercial já baixou (não baixa de novo)</label>
+        <label class="inteiro flex items-center gap-2"><input type="checkbox" bind:checked={opcoes.aproveitar_outros} /> Aproveitar o modelo e o motor que o Eng CRM já baixou (não baixa de novo)</label>
         <Campo rotulo="Contexto (tokens)" dica="Quanto texto a IA lê de uma vez"><input class="input" type="number" min="1024" step="1024" bind:value={opcoes.contexto} /></Campo>
         <Campo rotulo="Núcleos usados" dica="0 = automático"><input class="input" type="number" min="0" bind:value={opcoes.threads} /></Campo>
         <div class="inteiro flex justify-end"><button class="btn">Salvar opções</button></div>

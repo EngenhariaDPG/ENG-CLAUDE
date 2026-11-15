@@ -157,7 +157,8 @@ pub struct Programa {
 /// "Eng" abre, com o painel do dia na primeira tela.
 pub const PROGRAMAS: &[Programa] = &[Programa {
     id: "comercial",
-    nome: "Eng",
+    // 2.38: o Comercial passa a se chamar Eng CRM (título da janela); o exe continua Eng.exe
+    nome: "Eng CRM",
     descricao:
         "Clientes e vendas: empresas, contatos, agenda, funil, propostas, campanhas e e-mail.",
     exe: "Eng",

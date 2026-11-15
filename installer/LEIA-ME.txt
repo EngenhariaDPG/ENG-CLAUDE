@@ -4,7 +4,7 @@ Eng — clientes, vendas e prospecção para o escritório de engenharia
 INSTALAÇÃO E ATUALIZAÇÃO
 - Rode Eng-<versão>-setup.exe. Com o Eng já instalado, rode o novo por cima (não desinstale antes): ele só
   atualiza e mantém dados, configurações, IA e atalhos.
-- O atalho "Eng" abre o Eng Comercial, com o painel do dia na primeira tela.
+- O atalho "Eng CRM" abre o Eng CRM (o antigo Eng Comercial), com o painel do dia na primeira tela.
 - Desde a 2.22 o Eng é só o Comercial. Os programas Eng Técnico, Eng Gestão, Eng Project, Eng BI, Eng Fluxos
   e o app Eng Campo saíram (o instalador apaga os programas e os atalhos). Os dados deles continuam no banco,
   intactos, mas sem telas.

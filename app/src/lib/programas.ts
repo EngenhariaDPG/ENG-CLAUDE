@@ -26,7 +26,7 @@ export interface Programa {
 export const PROGRAMAS: Programa[] = [
   {
     id: 'comercial',
-    nome: 'Eng',
+    nome: 'Eng CRM',
     descricao: 'Clientes e vendas',
     inicio: '/',
     secoes: ['', 'empresas', 'agenda', 'cadastros', 'funil', 'radar', 'oportunidades', 'propostas', 'carteira', 'entradas', 'parceiros', 'licitacoes', 'vendas', 'campanhas', 'personas', 'leads', 'email', 'config/servicos', 'config/obrigacoes'],

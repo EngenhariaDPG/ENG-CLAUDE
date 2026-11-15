@@ -39,7 +39,7 @@ const ULTIMO_CONTATO: &str = "erp_ultimo_contato";
 pub async fn info(db: &Db, versao: &str) -> Resultado<InfoV1> {
     let esc = eng_base::escritorio::ver(db).await?;
     Ok(InfoV1 {
-        produto: "Eng Comercial".into(),
+        produto: "Eng CRM".into(),
         versao: versao.into(),
         contrato: VERSAO_CONTRATO.into(),
         escritorio: esc

@@ -39,6 +39,19 @@
     }
   }
   onMount(carregar);
+  // "Orçar no ERP" (2.38): só aparece com a integração com o Eng ERP ligada
+  let comErp = $state(false);
+  onMount(async () => {
+    try {
+      comErp = (await chamar('integracao_ver', {})).config.ativo;
+    } catch {
+      comErp = false;
+    }
+  });
+  async function orcarNoErp() {
+    await executar('integracao_orcar', { oportunidade_id: id }, 'Pedido enviado: o Eng ERP abre o orçamento na próxima conversa');
+    carregar();
+  }
   $effect(() => aoNovo(() => (atividade = true)));
 
   const aberta = $derived(o ? o.estagio !== 'ganha' && o.estagio !== 'perdida' : false);
@@ -75,6 +88,7 @@
         <button class="btn" onclick={() => (atividade = true)}>Registrar atividade</button>
         {#if aberta}
           <button class="btn btn-perigo" onclick={() => (perda = true)}>Marcar como perdida</button>
+          {#if comErp}<button class="btn" title="O Eng ERP abre um orçamento com este cliente e serviço" onclick={orcarNoErp}>Orçar no ERP</button>{/if}
           <button class="btn btn-primario" onclick={novaProposta}>Nova proposta</button>
         {:else}
           <button class="btn" onclick={reabrir}>Reabrir</button>

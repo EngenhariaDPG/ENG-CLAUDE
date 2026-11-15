@@ -5,7 +5,7 @@
     etapa = 'Ligando o Eng…',
     versao = '',
     detalhe = '',
-    nome = 'Eng',
+    nome = 'Eng CRM',
     subtitulo = 'Clientes · Propostas · Prospecção',
     icone = '/icone.svg',
     cor = '#2fa4d9',

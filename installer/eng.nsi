@@ -31,7 +31,9 @@ Unicode true
 !define WEBVIEW2_URL "https://go.microsoft.com/fwlink/p/?LinkId=2124703"
 !define CHAVE "Software\Microsoft\Windows\CurrentVersion\Uninstall\Eng"
 
-Name "Eng ${VERSAO}"
+; 2.38: o Comercial passa a se chamar Eng CRM na tela, no atalho e na lista de programas; a identidade
+; (pasta, registro, chave de desinstalação, Eng.exe) continua a mesma: é atualização da mesma instalação
+Name "Eng CRM ${VERSAO}"
 OutFile "Eng-${VERSAO}-setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\Eng"
 InstallDirRegKey HKCU "Software\Eng" "InstallDir"
@@ -70,7 +72,7 @@ Var Auto            ; 1 = chamado pelo Eng (atualização automática)
 !insertmacro MUI_LANGUAGE "PortugueseBR"
 
 VIProductVersion "${VERSAO}.0"
-VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "ProductName" "Eng"
+VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "ProductName" "Eng CRM"
 VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "FileDescription" "Instalador do Eng"
 VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "FileVersion" "${VERSAO}"
 VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "LegalCopyright" "Eng. Denys Pinto Gonçalves"
@@ -128,7 +130,6 @@ FunctionEnd
   Delete "$INSTDIR\EngPrazos.exe"
   Delete "$INSTDIR\EngPainel.exe"
   Delete "$SMPROGRAMS\Eng\Eng Base.lnk"
-  Delete "$SMPROGRAMS\Eng\Eng CRM.lnk"
   Delete "$SMPROGRAMS\Eng\Eng Projetos.lnk"
   Delete "$SMPROGRAMS\Eng\Eng Financeiro.lnk"
   Delete "$SMPROGRAMS\Eng\Eng Prazos.lnk"
@@ -347,22 +348,26 @@ Section "Eng (programa, servidor e banco de dados)" SecPrincipal
   CreateDirectory "$SMPROGRAMS\Eng"
   Delete "$SMPROGRAMS\Eng\Eng.lnk"
   Delete "$SMPROGRAMS\Eng\Desinstalar Eng.lnk"
-  CreateShortcut "$SMPROGRAMS\Eng\Eng.lnk" "$INSTDIR\Eng.exe" "" "$INSTDIR\Eng.exe" 0
+  Delete "$SMPROGRAMS\Eng\Eng CRM.lnk"
+  Delete "$SMPROGRAMS\Eng\Desinstalar Eng CRM.lnk"
+  CreateShortcut "$SMPROGRAMS\Eng\Eng CRM.lnk" "$INSTDIR\Eng.exe" "" "$INSTDIR\Eng.exe" 0
   ; o Eng Servidor (banco e tarefas de fundo) liga junto com o Windows
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Eng Servidor" "$\"$INSTDIR\EngServidor.exe$\""
-  CreateShortcut "$SMPROGRAMS\Eng\Desinstalar Eng.lnk" "$INSTDIR\Desinstalar.exe" "" "$INSTDIR\Desinstalar.exe" 0
+  CreateShortcut "$SMPROGRAMS\Eng\Desinstalar Eng CRM.lnk" "$INSTDIR\Desinstalar.exe" "" "$INSTDIR\Desinstalar.exe" 0
   ; atalho na área de trabalho: criado na primeira instalação; na atualização, refeito só se ainda existir
   ; (se você apagou, continua apagado)
   ${If} $Modo == "instalar"
   ${OrIf} ${FileExists} "$DESKTOP\Eng.lnk"
+  ${OrIf} ${FileExists} "$DESKTOP\Eng CRM.lnk"
     Delete "$DESKTOP\Eng.lnk"
-    CreateShortcut "$DESKTOP\Eng.lnk" "$INSTDIR\Eng.exe" "" "$INSTDIR\Eng.exe" 0
+    Delete "$DESKTOP\Eng CRM.lnk"
+    CreateShortcut "$DESKTOP\Eng CRM.lnk" "$INSTDIR\Eng.exe" "" "$INSTDIR\Eng.exe" 0
   ${EndIf}
 
   WriteUninstaller "$INSTDIR\Desinstalar.exe"
   WriteRegStr HKCU "Software\Eng" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "Software\Eng" "Versao" "${VERSAO}"
-  WriteRegStr HKCU "${CHAVE}" "DisplayName" "Eng"
+  WriteRegStr HKCU "${CHAVE}" "DisplayName" "Eng CRM"
   WriteRegStr HKCU "${CHAVE}" "DisplayVersion" "${VERSAO}"
   WriteRegStr HKCU "${CHAVE}" "Publisher" "Eng. Denys Pinto Gonçalves"
   WriteRegStr HKCU "${CHAVE}" "DisplayIcon" "$INSTDIR\Eng.exe"
@@ -474,8 +479,11 @@ Section "Uninstall"
   RMDir "$INSTDIR"
   Delete "$SMPROGRAMS\Eng\Eng.lnk"
   Delete "$SMPROGRAMS\Eng\Desinstalar Eng.lnk"
+  Delete "$SMPROGRAMS\Eng\Eng CRM.lnk"
+  Delete "$SMPROGRAMS\Eng\Desinstalar Eng CRM.lnk"
   RMDir "$SMPROGRAMS\Eng"
   Delete "$DESKTOP\Eng.lnk"
+  Delete "$DESKTOP\Eng CRM.lnk"
   DeleteRegKey HKCU "${CHAVE}"
   DeleteRegKey HKCU "Software\Eng"
 SectionEnd

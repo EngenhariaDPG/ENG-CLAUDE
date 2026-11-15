@@ -79,7 +79,7 @@
       texto: ia?.instalacao.instalado
         ? `${ia.instalacao.modelo?.nome ?? 'Instalada'}${ia.instalacao.modelo_de ? ` · arquivo do ${ia.instalacao.modelo_de}` : ''}`
         : ia?.de_outros.length
-          ? 'O Eng Comercial já baixou um modelo: dá para usar o mesmo, sem baixar de novo.'
+          ? 'O Eng CRM já baixou um modelo: dá para usar o mesmo, sem baixar de novo.'
           : 'Só sugere: tudo funciona à mão sem ela.',
       link: '#/config',
       acao: ia?.instalacao.instalado ? 'Ver' : 'Configurar',
