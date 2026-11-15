@@ -5725,3 +5725,82 @@ async fn cadencia_e_roteiro_de_ligacao() {
     assert_eq!(n, 0);
     b.fim().await;
 }
+
+/// Comercial 2.38 (ADR 0043): "Orçar no ERP" vira o aviso `orcar` com o cliente, o serviço e as
+/// notas; a proposta feita no ERP move a oportunidade (enviada → estágio Proposta com o valor;
+/// aceita → ganha; recusada → perdida); o Gestão antigo é lido sem erro.
+#[tokio::test]
+async fn integracao_com_o_erp_proposta_no_erp() {
+    use eng_crm::integracao::{self as integ, entrada, AvisoErpV1};
+    let b = banco!();
+    let db = &b.db;
+    let inicio = integ::info(db, "teste").await.unwrap().ultimo_seq;
+    let e = empresa(db, "Condomínio Exemplo").await;
+    let pmoc = id_servico(db, "Plano de rigging").await;
+    let nova = |titulo: &'static str| async move {
+        crm::op_criar(
+            db,
+            DadosOportunidade {
+                origem_comercial: Some(crate::crm::OrigemComercial::Indicacao),
+                empresa_id: e.id,
+                titulo: titulo.into(),
+                servico_id: Some(pmoc),
+                valor_estimado: Some(dec!(1000)),
+                ..Default::default()
+            },
+        )
+        .await
+        .unwrap()
+    };
+    let op = nova("PMOC do bloco B").await;
+    integ::pedir_orcamento(db, op.id).await.unwrap();
+    sqlx::query("UPDATE auditoria SET criado_em = criado_em - INTERVAL '10 seconds'")
+        .execute(db)
+        .await
+        .unwrap();
+    let ev = integ::eventos(db, inicio, 200).await.unwrap();
+    let orcar = ev
+        .eventos
+        .iter()
+        .find(|x| x.tipo == "orcar")
+        .expect("aviso orcar");
+    let o: integ::OportunidadeV1 = serde_json::from_value(orcar.dados.clone().unwrap()).unwrap();
+    assert_eq!(
+        (o.oportunidade_id_eng, o.cliente.id_eng, o.servico_id_eng),
+        (op.id, e.id, Some(pmoc))
+    );
+    let aviso = |id: &str, status: &str, op: i64, valor: Option<&str>| AvisoErpV1 {
+        id: id.into(),
+        tipo: "proposta".into(),
+        ocorrido_em: None,
+        dados: serde_json::json!({ "id_erp": "1", "numero": "ORC-2026-0001 rev. 1", "cliente_id_eng": e.id,
+            "oportunidade_id_eng": op, "status": status, "valor": valor, "motivo": "preço" }),
+    };
+    let r = entrada::receber(db, vec![aviso("p1", "enviada", op.id, Some("1850.00"))])
+        .await
+        .unwrap();
+    assert_eq!(r[0].situacao, "recebido", "{}", r[0].texto);
+    let agora = crm::op_buscar(db, op.id).await.unwrap();
+    assert_eq!(
+        (agora.estagio.as_str(), agora.valor_estimado),
+        ("proposta", dec!(1850.00))
+    );
+    entrada::receber(db, vec![aviso("p2", "aceita", op.id, Some("1850.00"))])
+        .await
+        .unwrap();
+    assert_eq!(crm::op_buscar(db, op.id).await.unwrap().estagio, "ganha");
+    let outra = nova("Laudo da caldeira").await;
+    entrada::receber(db, vec![aviso("p3", "recusada", outra.id, None)])
+        .await
+        .unwrap();
+    assert_eq!(
+        crm::op_buscar(db, outra.id).await.unwrap().estagio,
+        "perdida"
+    );
+    assert!(
+        integ::pedir_orcamento(db, outra.id).await.is_err(),
+        "perdida não se orça"
+    );
+    let l = integ::legado(db).await.unwrap();
+    assert!(l.contratos.is_empty() && l.titulos.is_empty());
+}

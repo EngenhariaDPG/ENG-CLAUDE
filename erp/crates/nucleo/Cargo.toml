@@ -27,7 +27,13 @@ tracing.workspace = true
 ts-rs.workspace = true
 
 [dev-dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio", "query"] }
+rust_decimal.workspace = true
 eng-erp-financeiro = { path = "../../complementos/financeiro" }
+eng-erp-integracao = { path = "../integracao" }
+eng-erp-contrato = { path = "../contrato" }
+eng-erp-orcamento = { path = "../orcamento" }
+chrono.workspace = true
 tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
 
 [lints]

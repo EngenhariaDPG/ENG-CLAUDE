@@ -41,7 +41,11 @@ async fn carga_inicial(db: &Db, cli: &ClienteCrm, ultimo_seq: i64) -> Resultado<
             break;
         };
         for c in &pagina {
-            n += entrada::cliente(db, c).await?.is_some() as usize;
+            // um cliente com problema não para a carga: fica no registro
+            match entrada::cliente(db, c).await {
+                Ok(id) => n += id.is_some() as usize,
+                Err(e) => tracing::warn!("cliente {} do Eng CRM: {e}", c.id_eng),
+            }
         }
         depois = maior;
     }

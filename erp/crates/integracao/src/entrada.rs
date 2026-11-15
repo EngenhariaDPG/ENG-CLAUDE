@@ -47,7 +47,21 @@ pub async fn cliente(db: &Db, c: &ClienteV1) -> Resultado<Option<i64>> {
         }
         return Ok(id);
     }
-    let p = parceiro::salvar(db, id, dados).await?;
+    let p = match parceiro::salvar(db, id, dados.clone()).await {
+        // CNPJ inválido no Eng CRM não impede o cadastro: entra sem o documento
+        Err(Erro::Validacao { campo, .. }) if campo == "documento" => {
+            parceiro::salvar(
+                db,
+                id,
+                eng_erp_cadastro::parceiro::modelo::DadosParceiro {
+                    documento: None,
+                    ..dados
+                },
+            )
+            .await?
+        }
+        outro => outro?,
+    };
     Integracao::vincular(db, "cliente", c.id_eng, p.id).await?;
     Ok(Some(p.id))
 }
