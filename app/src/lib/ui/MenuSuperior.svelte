@@ -80,13 +80,13 @@
         </button>
         {#if aberto === g.id}
           <div role="menu" aria-label={g.rotulo}
-            class="absolute top-full left-0 z-40 mt-1 min-w-56 rounded-[3px] border border-borda bg-superficie p-1 shadow-lg">
+            class="absolute top-full left-0 z-40 mt-1 w-max min-w-56 rounded-[3px] border border-borda bg-superficie p-1 shadow-lg">
             {#each g.itens as i (i.caminho)}
               <a role="menuitem" href={'#' + i.caminho} onclick={fechar}
                 class="flex h-8 items-center gap-2.5 rounded-[2px] px-2.5 text-[13px] outline-none
                   {ativo(i.caminho) ? 'bg-acento-suave text-texto' : 'text-texto-2 hover:bg-superficie-2 hover:text-texto focus:bg-superficie-2 focus:text-texto'}">
                 <Icone nome={i.icone} tamanho={15} />
-                <span class="flex-1">{i.rotulo}</span>
+                <span class="flex-1 whitespace-nowrap">{i.rotulo}</span>
                 {#if i.tecla}<span class="kbd">Alt {i.tecla}</span>{/if}
               </a>
             {/each}

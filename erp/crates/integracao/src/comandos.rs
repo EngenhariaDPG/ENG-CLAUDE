@@ -21,6 +21,7 @@ impl<C: Contexto> Modulo<C> for ModuloIntegracao {
         let n = <Self as Modulo<C>>::NOME;
         r.registrar::<IntegracaoVer>(n);
         r.registrar::<IntegracaoSalvar>(n);
+        r.registrar::<IntegracaoLigarLocal>(n);
         r.registrar::<IntegracaoCriarContrato>(n);
         r.registrar::<IntegracaoCriarOs>(n);
         r.registrar::<IntegracaoCriarOrcamento>(n);
@@ -53,6 +54,18 @@ impl<C: Contexto> Comando<C> for IntegracaoSalvar {
     type Saida = TelaIntegracao;
     async fn executar(self, app: &C) -> Resultado<Self::Saida> {
         servico::salvar(&app.db().await?, self.dados).await
+    }
+}
+
+/// Liga ao Eng CRM deste computador, sem copiar endereço e chave.
+#[derive(Debug, Deserialize, TS)]
+pub struct IntegracaoLigarLocal {}
+
+impl<C: Contexto> Comando<C> for IntegracaoLigarLocal {
+    const NOME: &'static str = "integracao_ligar_local";
+    type Saida = TelaIntegracao;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        servico::ligar_local(&app.db().await?).await
     }
 }
 

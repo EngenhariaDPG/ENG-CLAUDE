@@ -1631,6 +1631,7 @@ name = "eng-erp-integracao"
 version = "0.8.0"
 dependencies = [
  "chrono",
+ "dirs 5.0.1",
  "eng-erp-cadastro",
  "eng-erp-catalogo",
  "eng-erp-complemento",
@@ -1647,6 +1648,7 @@ dependencies = [
  "serde_json",
  "sqlx",
  "tokio",
+ "toml 0.8.23",
  "tracing",
  "ts-rs",
 ]

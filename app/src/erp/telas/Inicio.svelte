@@ -20,6 +20,8 @@
   let painelOs = $state<PainelOs | null>(null);
   /** O que o Eng CRM mandou e ainda espera alguém (null: integração desligada). */
   let doCrm = $state<number | null>(null);
+  /** O Eng CRM deste computador ainda não ligado ao ERP (o card leva à tela Do Eng CRM). */
+  let crmSolto = $state(false);
 
   onMount(async () => {
     try {
@@ -34,6 +36,7 @@
       [painel, painelOs] = await Promise.all([chamar('contrato_painel'), chamar('os_painel')]);
       const crm = await chamar('integracao_ver');
       doCrm = crm.conexao.ligada ? crm.pendentes : null;
+      crmSolto = !crm.conexao.ligada && !!crm.crm_local;
     } catch (e) {
       tratarErro(e);
     }
@@ -110,6 +113,12 @@
     <p class="text-[13px] text-texto-2">Orçamentos, contratos, ordens de serviço e financeiro da sua empresa de engenharia. Comece pelos passos abaixo.</p>
   </div>
 
+  {#if crmSolto}
+    <a class="card flex items-center gap-3 px-4 py-3 text-[13px] hover:bg-superficie-2" href="#/crm">
+      <span>O <b>Eng CRM</b> está neste computador e ainda não está ligado ao ERP: ligue para trazer os clientes e os serviços dele.</span>
+      <span class="ml-auto btn btn-sm">Ligar</span>
+    </a>
+  {/if}
   {#if doCrm}
     <a class="card flex items-center gap-3 px-4 py-3 text-[13px] hover:bg-superficie-2" href="#/crm">
       <span class="font-semibold">{doCrm}</span>

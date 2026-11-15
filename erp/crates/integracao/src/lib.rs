@@ -28,3 +28,4 @@ pub mod repositorio;
 pub mod saida;
 pub mod servico;
 pub mod sincronia;
+pub mod vizinho;

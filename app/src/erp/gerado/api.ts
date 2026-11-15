@@ -582,6 +582,16 @@ export type CrmConversar = Record<symbol, never>;
 
 export type CrmImportarLegado = Record<symbol, never>;
 
+export type CrmLocal = { 
+/**
+ * A porta de integração está aberta no Eng CRM.
+ */
+porta_aberta: boolean, 
+/**
+ * O endereço para o ERP chamar.
+ */
+endereco: string, };
+
 export type CustoHora = { 
 /**
  * Id.
@@ -1482,6 +1492,8 @@ id: number,
  * Por quê (na perda, pode ficar vazio).
  */
 motivo: string, };
+
+export type IntegracaoLigarLocal = Record<symbol, never>;
 
 export type IntegracaoReenviar = { 
 /**
@@ -3125,7 +3137,11 @@ pendentes: number,
 /**
  * Os últimos avisos mandados.
  */
-saidas: Array<Saida>, };
+saidas: Array<Saida>, 
+/**
+ * O Eng CRM deste computador, se houver (para ligar sem copiar endereço e chave).
+ */
+crm_local: CrmLocal | null, };
 
 export type TipoContrato = "avulso" | "recorrente";
 
@@ -3290,6 +3306,7 @@ export interface Comandos {
   integracao_criar_orcamento: { entrada: IntegracaoCriarOrcamento; saida: number };
   integracao_criar_os: { entrada: IntegracaoCriarOs; saida: number };
   integracao_descartar: { entrada: IntegracaoDescartar; saida: TelaIntegracao };
+  integracao_ligar_local: { entrada: IntegracaoLigarLocal; saida: TelaIntegracao };
   integracao_reenviar: { entrada: IntegracaoReenviar; saida: TelaIntegracao };
   integracao_salvar: { entrada: IntegracaoSalvar; saida: TelaIntegracao };
   integracao_ver: { entrada: IntegracaoVer; saida: TelaIntegracao };

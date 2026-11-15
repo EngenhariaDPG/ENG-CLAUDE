@@ -39,6 +39,16 @@
       if (ligada) await conversar();
     }
   }
+  /** Liga ao Eng CRM deste computador (o ERP lê o endereço e a chave da configuração dele). */
+  async function ligarLocal() {
+    ocupado = true;
+    const r = await executar('integracao_ligar_local', {}, 'Ligado ao Eng CRM deste computador');
+    ocupado = false;
+    if (r) {
+      t = r;
+      await conversar();
+    }
+  }
   async function conversar() {
     ocupado = true;
     const c = await executar('crm_conversar', {});
@@ -89,6 +99,18 @@
   {#if !t}
     <Carregando />
   {:else}
+    <!-- o Eng CRM deste computador: ligar sem copiar nada, ou dizer onde abrir a porta (0.8) -->
+    {#if t.crm_local && !t.conexao.ligada}
+      <section class="card flex flex-wrap items-center gap-3 border-acento/40 px-4 py-3 text-[13px]">
+        {#if t.crm_local.porta_aberta}
+          <span class="flex-1">Achei o <b>Eng CRM neste computador</b>, com a porta de integração aberta. Ligue e os clientes e os serviços dele vêm para cá.</span>
+          <button class="btn btn-primario" disabled={ocupado} onclick={ligarLocal}>{ocupado ? 'Ligando…' : 'Ligar ao Eng CRM deste computador'}</button>
+        {:else}
+          <span class="flex-1">O <b>Eng CRM está neste computador</b>, mas a porta de integração está fechada. No Eng CRM: <b>Configurações → Integração com o Eng ERP → abrir a porta</b>. Depois o ERP liga sozinho em até um minuto (ou clique aqui).</span>
+          <button class="btn" disabled={ocupado} onclick={ligarLocal}>Tentar de novo</button>
+        {/if}
+      </section>
+    {/if}
     <section class="card">
       <div class="card-titulo">Conexão</div>
       <div class="grid gap-3 p-4 text-[13px] sm:grid-cols-[1fr_1fr_auto]">
