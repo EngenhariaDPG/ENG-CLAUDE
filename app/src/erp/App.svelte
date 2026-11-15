@@ -68,6 +68,12 @@
   }
 
   function tecla(e: KeyboardEvent) {
+    // F1: a Ajuda (o manual do ERP), de qualquer tela
+    if (e.key === 'F1') {
+      e.preventDefault();
+      ir('/ajuda');
+      return;
+    }
     if (!e.altKey || !/^[0-9]$/.test(e.key) || document.querySelector('[role=dialog]')) return;
     const a = atalhos.find((x) => x.tecla === e.key);
     if (a) {

@@ -18,6 +18,7 @@ import OrdensServico from './telas/OrdensServico.svelte';
 import OrdemServico from './telas/OrdemServico.svelte';
 import Financeiro from './telas/Financeiro.svelte';
 import EngCrm from './telas/EngCrm.svelte';
+import Ajuda from './telas/Ajuda.svelte';
 
 /** Os grupos do menu do topo do ERP, na ordem (crescem a cada versão: Vender, Executar, Financeiro…). */
 export const GRUPOS = [
@@ -63,6 +64,7 @@ export const ROTAS: RotaErp[] = [
   { padrao: '/custo-hora', tela: CustosHora, menu: { grupo: 'cadastros', rotulo: 'Custo da hora', icone: 'financeiro', ordem: 400 } },
   { padrao: '/empresa', tela: Empresa, menu: { grupo: 'cadastros', rotulo: 'Dados da empresa', icone: 'empresa', tecla: '8', ordem: 800 } },
   { padrao: '/config', tela: Configuracoes, menu: { grupo: 'sistema', rotulo: 'Configurações', icone: 'config', tecla: '9', ordem: 900 } },
+  { padrao: '/ajuda', tela: Ajuda, menu: { grupo: 'sistema', rotulo: 'Ajuda (F1)', icone: 'ajuda', ordem: 950 } },
 ];
 
 /** O menu do topo: os grupos na ordem, cada um com as suas telas (grupo vazio sai). */
