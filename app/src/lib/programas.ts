@@ -37,7 +37,7 @@ export const PROGRAMAS: Programa[] = [
 const COMPARTILHADAS = ['config'];
 
 /** Fora das janelas da suíte (navegador, `eng serve`): todas as telas numa janela só. */
-const TUDO: Programa = { id: 'tudo', nome: 'Eng', descricao: 'Todas as telas', inicio: '/', secoes: [] };
+const TUDO: Programa = { id: 'tudo', nome: 'Eng CRM', descricao: 'Todas as telas', inicio: '/', secoes: [] };
 
 export function programa(id: string | undefined): Programa {
   return PROGRAMAS.find((p) => p.id === id) ?? TUDO;

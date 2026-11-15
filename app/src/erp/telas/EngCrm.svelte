@@ -105,7 +105,7 @@
           {/if}
         </div>
         <p class="text-[12px] text-texto-3 sm:col-span-3">
-          {#if t.conexao.ultima_conversa_em}Última conversa {dataHora(t.conexao.ultima_conversa_em)} com {t.conexao.escritorio ?? 'o Eng CRM'} (versão {t.conexao.versao_crm ?? '—'}).{:else}No Eng CRM: Configurações → Integração com o Eng ERP → abrir a porta; copie o endereço e a chave para cá.{/if}
+          {#if t.conexao.ultima_conversa_em}Última conversa {dataHora(t.conexao.ultima_conversa_em)} com {t.conexao.escritorio || 'o Eng CRM'} (versão {t.conexao.versao_crm ?? '—'}).{:else}No Eng CRM: Configurações → Integração com o Eng ERP → abrir a porta; copie o endereço e a chave para cá.{/if}
           Com a integração ligada, o ERP conversa a cada minuto: traz clientes e serviços, recebe as vendas e os pedidos de orçamento e avisa o que acontece aqui.
         </p>
         {#if t.conexao.ultimo_erro}<p class="rounded-[2px] border border-alerta/30 bg-alerta-suave px-3 py-2 text-[12px] text-alerta sm:col-span-3">{t.conexao.ultimo_erro}</p>{/if}
@@ -170,7 +170,8 @@
         <div class="font-medium">Dados do antigo Eng Gestão</div>
         <p class="mt-1 text-[12px] text-texto-2">
           Os contratos ativos viram contratos em rascunho, continuando do mês que vem (confira e ative); as contas em aberto vão para o Financeiro.
-          Importar de novo não repete nada.{#if t.conexao.legado_importado_em} Importado em {dataHora(t.conexao.legado_importado_em)}.{/if}
+          Importar de novo não repete nada.
+          {#if t.conexao.legado_importado_em}<span>Importado em {dataHora(t.conexao.legado_importado_em)}.</span>{/if}
         </p>
         <button class="btn mt-2" disabled={ocupado} onclick={importarGestao}>Importar do Eng Gestão</button>
         {#if legado}

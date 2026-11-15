@@ -16,6 +16,9 @@ ADR 0040 (o Eng ERP como produto), ADR 0041 (o complemento Financeiro).
    - **Carga inicial**: clientes (só os marcados como cliente ou fornecedor; contato de prospecção fica no CRM) e
      serviços. O cliente é achado pelo vínculo ou pelo CNPJ; campos que só o ERP tem não são apagados. Um cliente
      com dado inválido não para a carga (é anotado e o resto segue).
+   - **A primeira leitura vai desde o começo** dos avisos (o "Orçar no ERP" e a venda feitos antes de ligar o ERP
+     não se perdem), mas pedidos de mais de 30 dias antes da primeira conversa ficam de fora: o antigo já foi feito
+     ou está no Gestão. Achado no teste de ponta a ponta com os dois programas.
    - **Caixa de entrada**: venda, perda e o novo `orcar` ("Orçar no ERP" na oportunidade). **Nada vira documento
      sozinho**: a venda vira contrato (rascunho) ou OS, o pedido vira orçamento (rascunho), a perda é "Ciente" —
      sempre por um clique do engenheiro. A venda de uma oportunidade orçada no ERP se resolve sozinha (`ja_orcado`).

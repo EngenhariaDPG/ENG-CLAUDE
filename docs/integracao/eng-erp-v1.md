@@ -32,6 +32,10 @@ Na 2.38/0.7 entraram, sem quebrar o v1 (campos e tipos novos são opcionais): o 
 3. `GET /integracao/v1/servicos` → o catálogo (`ServicoV1`).
 4. `GET /integracao/v1/vendas?desde=AAAA-MM-DD` → as vendas fechadas desde a data (`VendaV1`; padrão: 1 ano).
 
+O ERP 0.7 não usa o `GET /vendas`: depois da carga ele lê os avisos **desde o começo** (`depois=0`), para não
+perder o que foi vendido ou pedido antes de ligar o ERP, e deixa de fora venda, perda e `orcar` de mais de 30 dias
+antes da primeira conversa (`sincronia::antigo_demais`). Cadastro (cliente, serviço) sempre entra.
+
 ### 2. Depois (avisos)
 
 `GET /integracao/v1/eventos?depois=<seq>&limite=200` → `{ eventos: [EventoV1], ate_seq, mais }`.

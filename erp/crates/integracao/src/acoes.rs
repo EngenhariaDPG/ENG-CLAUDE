@@ -125,7 +125,7 @@ pub async fn criar_orcamento(db: &Db, id: i64) -> Resultado<i64> {
         Some(s) => Integracao::vinculo(db, "servico", s).await?,
         None => None,
     };
-    let item = match servico {
+    let mut item = match servico {
         Some(s) => eng_erp_orcamento::servico::item_do_catalogo(db, s).await?,
         None => ItemOrcamento {
             descricao: o.servico_nome.clone().unwrap_or_else(|| o.titulo.clone()),
@@ -134,6 +134,10 @@ pub async fn criar_orcamento(db: &Db, id: i64) -> Resultado<i64> {
             ..Default::default()
         },
     };
+    // serviço sem preço no catálogo: começa pelo valor estimado da oportunidade (o engenheiro ajusta)
+    if item.preco_unitario.is_none_or(|p| p.is_zero()) {
+        item.preco_unitario = o.valor_estimado;
+    }
     d.opcoes = vec![OpcaoOrcamento {
         nome: "Proposta".into(),
         recomendada: true,

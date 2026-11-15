@@ -47,7 +47,7 @@
 <div class="flex min-h-full items-center justify-center p-6">
   {#if !manual}
   <div class="card w-full max-w-lg p-6">
-    <div class="mb-3 flex items-center gap-2"><img src="/icone.svg" alt="" class="h-8 w-8" /><span class="text-lg font-semibold">Eng</span></div>
+    <div class="mb-3 flex items-center gap-2"><img src="/icone.svg" alt="" class="h-8 w-8" /><span class="text-lg font-semibold">Eng CRM</span></div>
     <h1 class="text-base font-semibold">Não consegui ligar o banco de dados</h1>
     {#if status.erro}
       <p class="mt-3 rounded-[2px] border border-perigo/30 bg-perigo-suave px-3 py-2 text-[13px] leading-relaxed text-perigo">{status.erro}</p>
@@ -61,7 +61,7 @@
   {:else}
   <div class="card w-full max-w-lg">
     <div class="border-b border-borda px-6 py-5">
-      <div class="mb-3 flex items-center gap-2"><img src="/icone.svg" alt="" class="h-8 w-8" /><span class="text-lg font-semibold">Eng</span></div>
+      <div class="mb-3 flex items-center gap-2"><img src="/icone.svg" alt="" class="h-8 w-8" /><span class="text-lg font-semibold">Eng CRM</span></div>
       <h1 class="text-base font-semibold">Conectar ao PostgreSQL</h1>
       <p class="mt-1 text-[13px] text-texto-2">
         O Eng guarda tudo num PostgreSQL (versão 14 ou mais nova). Informe a conexão; o banco é criado e preparado automaticamente.
