@@ -19,8 +19,7 @@
   ramo `instaladores` com um commit só (nomes fixos `EngCRM-setup.exe`, `EngERP-setup.exe`,
   `EngERPFinanceiro-setup.exe` e o `VERSOES.md`). Releases do GitHub não são permitidas nesta sessão (403).
   Rodar a cada versão entregue.
-- 0.9 (revisão): scripts `/tmp/claude-0/e2e9/{revisao.py,modais.py}` (perdem-se se o contêiner reiniciar; a lógica está
-  descrita no ROADMAP do ERP, E7.5).
+- Pontos a pontas e revisão das telas: `tools/ponta_a_ponta/` (LEIA-ME lá).
 
 ## Eng ERP 0.8 + Financeiro 1.2 (E7, ADR 0044)
 - Prumo: motor `crates/assistente` com `Perfil` (`PERFIL_CRM`); o do ERP em `erp/crates/nucleo/src/prumo/`
