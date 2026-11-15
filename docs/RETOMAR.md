@@ -1,4 +1,29 @@
-# Onde parou (13/11/2026)
+# Onde parou (15/11/2026)
+
+## O código mora no GitHub: `muitozika12/eng-claude` (privado), ramo `main`
+- Em 15/11 o espaço de trabalho na nuvem reiniciou e levou a cópia local e o trabalho não salvo. O repositório foi
+  refeito a partir do `eng-erp-0.6.0-fonte.zip` entregue (sem o histórico antigo) e enviado ao GitHub. **Toda versão
+  vai para lá (commit + push) antes da entrega.** A chave privada dos complementos nunca entra no repositório (fica com
+  o Denys; o build lê de `ENG_CHAVE_COMPLEMENTOS`).
+- Ambiente do zero (Ubuntu): `apt-get install pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev
+  librsvg2-dev libssl-dev libsoup-3.0-dev mingw-w64 nsis zip p7zip-full`; `rustup target add x86_64-pc-windows-gnu`;
+  Wine para conferir o instalador: `dpkg --add-architecture i386 && apt-get update && apt-get install wine64 wine32:i386`
+  e um prefixo novo com `wineboot -i`; PostgreSQL: `pg_ctlcluster 16 main start` e a senha do `postgres` em `eng`
+  (`ENG_TEST_PG='postgres:eng@127.0.0.1:5432'`); `cd app && pnpm install --frozen-lockfile`.
+- Só o complemento: `cargo build --release --target x86_64-pc-windows-gnu -p eng-erp-financeiro`, telas com
+  `pnpm build:financeiro`, `eng-erp-assinar assinar <pasta> <chave> financeiro <versão> eng-erp-financeiro.exe
+  telas/financeiro.js telas/financeiro.css` e `makensis -DVERSAO=<v> -DORIGEM=<pasta> erp/instalador/financeiro.nsi`.
+
+## Eng ERP Financeiro 1.1 (ADR 0042)
+- Regras fiscais como dados com data de início (`regime`, `faixa_simples`, `tributo`, `retencao`, `receita_anterior`);
+  `src/fiscal/` (modelo, apuração, retenções, serviço), `src/conciliacao/` (OFX, sugestões, serviço),
+  `src/relatorios/` (DRE, cobrança), `src/anexos.rs`, `src/contador.rs`; comandos em `src/comandos/{fiscal,
+  conciliacao,relatorios}.rs`; teste com banco `tests/fiscal.rs`. Telas: `Conciliacao`, `Cobranca`, `Impostos`
+  (+ `telas/impostos/*`), `Dre`, `Contador`; anexos no `TituloDetalhe`, retenções no `TituloForm`, "folha" na categoria.
+- Funciona com o ERP 0.6.0 sem mudança. Pendente para o ERP 0.7: mandar a competência da parcela na origem (hoje o
+  Financeiro usa o mês do vencimento) e os custos das OS (resultado por contrato).
+- O Comercial vai virar o **Eng CRM** (pedido do Denys em 15/11): troca de nome na tela, no atalho e no instalador,
+  sem mudar a identidade do programa (continua atualização da mesma instalação).
 
 ## Eng ERP 0.1 — fundação (ADR 0040), ramo `erp-0.1`
 - Produto à parte em `erp/` (ler `erp/LEIA-ME.md`). Identidade: `eng_protocolo::identidade` (`COMERCIAL`, `ERP`,
