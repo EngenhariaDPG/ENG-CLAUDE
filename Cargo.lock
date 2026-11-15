@@ -1603,6 +1603,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "eng-erp-documentos"
+version = "1.0.0"
+dependencies = [
+ "base64 0.22.1",
+ "chrono",
+ "eng-erp-catalogo",
+ "eng-erp-contrato",
+ "eng-erp-orcamento",
+ "eng-erp-os",
+ "eng-plataforma",
+ "eng-sistema",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "tokio",
+ "ts-rs",
+]
+
+[[package]]
 name = "eng-erp-financeiro"
 version = "1.2.1"
 dependencies = [
@@ -1663,6 +1682,7 @@ dependencies = [
  "eng-erp-catalogo",
  "eng-erp-complemento",
  "eng-erp-contrato",
+ "eng-erp-documentos",
  "eng-erp-financeiro",
  "eng-erp-integracao",
  "eng-erp-orcamento",

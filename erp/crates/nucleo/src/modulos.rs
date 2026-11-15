@@ -18,8 +18,8 @@ pub struct Modulo {
     pub comandos: &'static [&'static str],
 }
 
-/// Os módulos do Eng ERP (0.7: Plataforma, Cadastro, Catálogo, Orçamento, Contrato, Ordens de serviço,
-/// Integração com o Eng CRM).
+/// Os módulos do Eng ERP (1.1: Plataforma, Cadastro, Catálogo, Orçamento, Contrato, Ordens de serviço,
+/// Integração com o Eng CRM, Documentos).
 pub const MODULOS: &[Modulo] = &[
     Modulo {
         id: "plataforma",
@@ -79,6 +79,13 @@ pub const MODULOS: &[Modulo] = &[
         schema: "integracao",
         tabelas: &["conexao", "vinculo", "entrada", "saida"],
         comandos: &["integracao"],
+    },
+    Modulo {
+        id: "documento",
+        nome: "Documentos",
+        schema: "documento",
+        tabelas: &["documento", "revisao"],
+        comandos: &["documento"],
     },
 ];
 

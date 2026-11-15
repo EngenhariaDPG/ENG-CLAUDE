@@ -26,6 +26,7 @@ pub fn registro() -> &'static Registro<App> {
         r.modulo::<eng_erp_contrato::comandos::Contrato>();
         r.modulo::<eng_erp_os::comandos::OrdensServico>();
         r.modulo::<eng_erp_integracao::comandos::ModuloIntegracao>();
+        r.modulo::<eng_erp_documentos::comandos::ModuloDocumentos>();
         r
     });
     &REGISTRO

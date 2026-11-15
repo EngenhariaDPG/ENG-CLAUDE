@@ -53,3 +53,39 @@ pub fn pasta(caminho: &str) -> Resultado<()> {
     r.map(|_| ())
         .map_err(|e| Erro::Regra(format!("Não consegui abrir a pasta: {e}")))
 }
+
+/// Extensões que nunca são abertas pelo Eng (programas e atalhos), mesmo que estejam no cofre.
+const PERIGOSAS: &[&str] = &[
+    "exe", "bat", "cmd", "com", "msi", "ps1", "vbs", "js", "scr", "lnk", "hta", "pif", "reg",
+];
+
+/// Abre um arquivo (a cópia preparada de um documento) no programa padrão do Windows: o PDF no
+/// leitor, o DWG no programa de CAD, a foto no visualizador. Programas e atalhos são recusados.
+pub fn arquivo(caminho: &str) -> Resultado<()> {
+    let p = std::path::Path::new(caminho);
+    if !p.is_file() {
+        return Err(Erro::validacao("caminho", "Arquivo não encontrado"));
+    }
+    let ext = p
+        .extension()
+        .map(|e| e.to_string_lossy().to_ascii_lowercase())
+        .unwrap_or_default();
+    if PERIGOSAS.contains(&ext.as_str()) {
+        return Err(Erro::validacao(
+            "caminho",
+            "Este tipo de arquivo não é aberto pelo Eng",
+        ));
+    }
+    #[cfg(windows)]
+    let r = {
+        use std::os::windows::process::CommandExt;
+        std::process::Command::new("rundll32")
+            .args(["url.dll,FileProtocolHandler", caminho])
+            .creation_flags(0x0800_0000)
+            .spawn()
+    };
+    #[cfg(not(windows))]
+    let r = std::process::Command::new("xdg-open").arg(p).spawn();
+    r.map(|_| ())
+        .map_err(|e| Erro::Regra(format!("Não consegui abrir o arquivo: {e}")))
+}

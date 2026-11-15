@@ -1,0 +1,25 @@
+[package]
+name = "eng-erp-documentos"
+version = "1.0.0"
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Eng ERP — documentos (GED): ART, laudos, projetos, contratos assinados e outros arquivos com ficha, validade e revisões, ligados à empresa, ao cliente, ao contrato, à OS ou ao orçamento"
+
+[dependencies]
+eng-plataforma.workspace = true
+eng-sistema.workspace = true
+eng-erp-catalogo = { path = "../catalogo" }
+eng-erp-contrato = { path = "../contrato" }
+eng-erp-orcamento = { path = "../orcamento" }
+eng-erp-os = { path = "../os" }
+sqlx.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+ts-rs.workspace = true
+tokio.workspace = true
+base64.workspace = true
+
+[lints]
+workspace = true

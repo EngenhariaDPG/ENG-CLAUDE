@@ -113,6 +113,8 @@ antes: unknown,
  */
 depois: unknown, };
 
+export type AlvoDocumento = "empresa" | "parceiro" | "contrato" | "os" | "orcamento";
+
 export type Apontamento = { 
 /**
  * O dia (vazio = o da execução).
@@ -160,6 +162,24 @@ automatico: boolean,
  * Dia do backup (pelo nome do arquivo)
  */
 data: string | null, };
+
+export type ArquivoNovo = { 
+/**
+ * O caminho no computador (programa instalado).
+ */
+caminho?: string | null, 
+/**
+ * O nome do arquivo (com `conteudo`).
+ */
+nome?: string | null, 
+/**
+ * O conteúdo em base64 (com ou sem o prefixo `data:`).
+ */
+conteudo?: string | null, 
+/**
+ * O que mudou nesta revisão.
+ */
+observacao?: string | null, };
 
 export type AssistenteExecutar = { 
 /**
@@ -389,6 +409,20 @@ email: string | null,
  * O contato principal (aparece primeiro; só um por cadastro).
  */
 principal: boolean, };
+
+export type ConteudoArquivo = { 
+/**
+ * O nome original.
+ */
+nome: string, 
+/**
+ * O tipo (application/pdf, image/png…).
+ */
+tipo: string, 
+/**
+ * O conteúdo em base64.
+ */
+conteudo: string, };
 
 export type ContratoAditivo = { 
 /**
@@ -782,6 +816,40 @@ padrao: boolean,
  */
 observacao: string | null, };
 
+export type DadosDocumento = { 
+/**
+ * O tipo.
+ */
+tipo: TipoDeDocumento, 
+/**
+ * O título ("ART do PMOC do bloco B", "Laudo NR-13 da caldeira 2").
+ */
+titulo: string, 
+/**
+ * O número (da ART, do laudo, da nota…).
+ */
+numero: string | null, 
+/**
+ * A data de emissão.
+ */
+emitido_em: string | null, 
+/**
+ * Vale até (vazio = não vence).
+ */
+validade: string | null, 
+/**
+ * A quem pertence.
+ */
+alvo: AlvoDocumento, 
+/**
+ * O id do cliente, contrato, OS ou orçamento (vazio para a empresa).
+ */
+alvo_id: number | null, 
+/**
+ * Observações.
+ */
+observacoes: string | null, };
+
 export type DadosNota = { 
 /**
  * Quem emitiu (razão social).
@@ -1134,6 +1202,126 @@ documentos: Array<DocumentoServico>,
  */
 composicao: Array<ItemComposicao>, };
 
+export type DocumentoAbrir = { 
+/**
+ * Id da revisão.
+ */
+revisao_id: number, 
+/**
+ * Mostrar na pasta em vez de abrir.
+ */
+pasta?: boolean | null, };
+
+export type DocumentoAnexar = { 
+/**
+ * O documento; vazio = novo (com `dados`).
+ */
+id?: number | null, 
+/**
+ * A ficha do documento novo.
+ */
+dados?: DadosDocumento | null, 
+/**
+ * O arquivo.
+ */
+arquivo: ArquivoNovo, };
+
+export type DocumentoArquivar = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * `true` arquiva; `false` desarquiva.
+ */
+arquivar: boolean, };
+
+export type DocumentoCompleto = { 
+/**
+ * O resumo.
+ */
+resumo: ResumoDocumento, 
+/**
+ * As revisões, da mais nova (a que vale) para a mais velha.
+ */
+revisoes: Array<RevisaoDocumento>, };
+
+export type DocumentoConteudo = { 
+/**
+ * Id da revisão.
+ */
+revisao_id: number, };
+
+export type DocumentoListar = { 
+/**
+ * Parte do título, do número, do código, do arquivo ou de quem é.
+ */
+busca?: string | null, 
+/**
+ * Um tipo (art, laudo…).
+ */
+tipo?: string | null, 
+/**
+ * De quem (empresa, parceiro, contrato, os, orcamento).
+ */
+alvo?: string | null, 
+/**
+ * O id de quem.
+ */
+alvo_id?: number | null, 
+/**
+ * Tudo do cliente (os dele e os dos seus contratos, OS e orçamentos).
+ */
+parceiro_id?: number | null, 
+/**
+ * `vencido`, `vencendo`, `valido` ou `sem_validade`.
+ */
+situacao?: string | null, 
+/**
+ * Só os arquivados.
+ */
+arquivados?: boolean | null, };
+
+export type DocumentoPainel = Record<symbol, never>;
+
+export type DocumentoPedido = { 
+/**
+ * O nome como o catálogo diz ("ART", "Laudo NR-13").
+ */
+nome: string, 
+/**
+ * `gera` (o serviço entrega) ou `exige` (precisa ter antes).
+ */
+tipo: string, 
+/**
+ * O serviço que pede.
+ */
+servico: string, 
+/**
+ * O documento anexado que atende, se houver (id).
+ */
+documento_id: number | null, };
+
+export type DocumentoPendentes = { 
+/**
+ * Contrato, OS ou orçamento.
+ */
+alvo: AlvoDocumento, 
+/**
+ * O id.
+ */
+id: number, };
+
+export type DocumentoSalvar = { 
+/**
+ * Id; vazio = novo.
+ */
+id?: number | null, 
+/**
+ * A ficha.
+ */
+dados: DadosDocumento, };
+
 export type DocumentoServico = { 
 /**
  * Nome do documento.
@@ -1143,6 +1331,12 @@ nome: string,
  * Gera ou exige.
  */
 tipo: TipoDocumento, };
+
+export type DocumentoVer = { 
+/**
+ * Id.
+ */
+id: number, };
 
 export type Empresa = { 
 /**
@@ -2206,6 +2400,20 @@ proximas: number,
  */
 proximas_valor: string, };
 
+export type PainelDocumentos = { 
+/**
+ * Quantos vencidos.
+ */
+vencidos: number, 
+/**
+ * Quantos vencem nos próximos 30 dias.
+ */
+vencendo: number, 
+/**
+ * Os que pedem atenção (vencidos e vencendo), os que vencem primeiro no alto.
+ */
+lista: Array<ResumoDocumento>, };
+
 export type PainelOs = { 
 /**
  * Pendentes previstas para hoje.
@@ -2582,6 +2790,40 @@ periodicidade_meses: number,
  */
 avisos: Avisos, };
 
+export type ResumoDocumento = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * Código (DOC-2026-0001).
+ */
+codigo: string, 
+/**
+ * A ficha.
+ */
+dados: DadosDocumento, 
+/**
+ * `valido`, `vencendo` (30 dias), `vencido` ou `sem_validade`.
+ */
+situacao: string, 
+/**
+ * De quem é, para mostrar ("CTR-2026-0003 · Condomínio Exemplo"); vazio = a empresa.
+ */
+alvo_nome: string | null, 
+/**
+ * Quantas revisões.
+ */
+revisoes: number, 
+/**
+ * O nome do arquivo que vale.
+ */
+arquivo: string | null, 
+/**
+ * Arquivado.
+ */
+arquivado: boolean, };
+
 export type ResumoLegado = { 
 /**
  * Clientes cadastrados ou atualizados.
@@ -2839,6 +3081,40 @@ revisao: number,
  * Status.
  */
 status: string, };
+
+export type RevisaoDocumento = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * Número (1, 2, 3…; a maior é a que vale).
+ */
+revisao: number, 
+/**
+ * O SHA-256 do arquivo no cofre.
+ */
+sha256: string, 
+/**
+ * A extensão.
+ */
+extensao: string, 
+/**
+ * O nome original do arquivo.
+ */
+nome_arquivo: string, 
+/**
+ * Tamanho em bytes.
+ */
+tamanho: number, 
+/**
+ * O que mudou nesta revisão.
+ */
+observacao: string | null, 
+/**
+ * Quando foi anexada.
+ */
+criado_em: string, };
 
 export type Saida = { 
 /**
@@ -3183,6 +3459,8 @@ export type TipoContrato = "avulso" | "recorrente";
 
 export type TipoCustoHora = "proprio" | "terceiro";
 
+export type TipoDeDocumento = "art" | "laudo" | "projeto" | "memorial" | "relatorio" | "plano" | "contrato_assinado" | "certificado" | "licenca" | "nota" | "foto" | "outro";
+
 export type TipoDocumento = "gera" | "exige";
 
 export type TipoItemCusto = "hora" | "deslocamento" | "material" | "equipamento" | "terceiro" | "art" | "outro";
@@ -3328,6 +3606,15 @@ export interface Comandos {
   custo_hora_arquivar: { entrada: CustoHoraArquivar; saida: CustoHora };
   custo_hora_listar: { entrada: CustoHoraListar; saida: Array<CustoHora> };
   custo_hora_salvar: { entrada: CustoHoraSalvar; saida: CustoHora };
+  documento_abrir: { entrada: DocumentoAbrir; saida: null };
+  documento_anexar: { entrada: DocumentoAnexar; saida: DocumentoCompleto };
+  documento_arquivar: { entrada: DocumentoArquivar; saida: DocumentoCompleto };
+  documento_conteudo: { entrada: DocumentoConteudo; saida: ConteudoArquivo };
+  documento_listar: { entrada: DocumentoListar; saida: Array<ResumoDocumento> };
+  documento_painel: { entrada: DocumentoPainel; saida: PainelDocumentos };
+  documento_pendentes: { entrada: DocumentoPendentes; saida: Array<DocumentoPedido> };
+  documento_salvar: { entrada: DocumentoSalvar; saida: DocumentoCompleto };
+  documento_ver: { entrada: DocumentoVer; saida: DocumentoCompleto };
   empresa_salvar: { entrada: EmpresaSalvar; saida: Empresa };
   empresa_ver: { entrada: EmpresaVer; saida: Empresa };
   financeiro_a_faturar: { entrada: FinanceiroAFaturar; saida: Array<Origem> };

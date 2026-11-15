@@ -6,7 +6,7 @@
 //! usa este servidor: a janela chama o núcleo direto (ADR 0040).
 
 use axum::body::Bytes;
-use axum::extract::{Path, State};
+use axum::extract::{DefaultBodyLimit, Path, State};
 use axum::http::{header, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
 use axum::routing::post;
@@ -81,6 +81,8 @@ async fn telas(uri: Uri) -> Response {
 pub fn rotas(app: Arc<App>) -> Router {
     Router::new()
         .route("/api/{cmd}", post(api))
+        // os documentos (1.1) chegam em base64 no corpo: até 100 MB de arquivo (o padrão era 2 MB)
+        .layer(DefaultBodyLimit::max(140 * 1024 * 1024))
         .with_state(app)
         .fallback(telas)
 }
