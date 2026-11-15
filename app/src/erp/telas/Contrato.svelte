@@ -22,6 +22,7 @@
   import Pagamento from './contrato/Pagamento.svelte';
   import Parcelas from './contrato/Parcelas.svelte';
   import Totais from './contrato/Totais.svelte';
+  import SugestaoTexto from '../ui/SugestaoTexto.svelte';
   import { INDICES, MOTIVOS_FIM, STATUS, TIPOS, porPeriodo, type TipoMudanca } from './contrato/comum';
   import { STATUS as STATUS_OS } from './os/comum';
 
@@ -271,6 +272,8 @@
 
       <aside class="space-y-3 lg:sticky lg:top-4 lg:self-start">
         <Totais {totais} dados={d} rascunho={editavel} />
+        <!-- o resumo do contrato salvo, para ler de relance ou mandar ao cliente (0.8) -->
+        {#if c}<div class="card px-4 py-3"><div class="mb-2 text-[12px] font-medium text-texto-2">Resumo</div><SugestaoTexto cmd="sugestao_resumo_contrato" id={c.id} rotulo="Resumir o contrato" /></div>{/if}
       </aside>
     </div>
   {/if}

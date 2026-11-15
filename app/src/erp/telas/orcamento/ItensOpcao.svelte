@@ -8,6 +8,7 @@
   import CampoValor from '$lib/ui/CampoValor.svelte';
   import { TIPOS_CUSTO } from '../servico';
   import { itemAvulso } from './comum';
+  import SugerirItens from './SugerirItens.svelte';
 
   let {
     opcao = $bindable(),
@@ -18,6 +19,7 @@
 
   let aberto = $state<number | null>(null);
   let escolhido = $state('');
+  let sugerindo = $state(false);
 
   /** Traz o serviço do catálogo como item novo (composição com a hora de hoje congelada). */
   async function doCatalogo() {
@@ -95,5 +97,7 @@
     </select>
     <button type="button" class="btn" disabled={!escolhido} onclick={doCatalogo}>+ Do catálogo</button>
     <button type="button" class="btn btn-fantasma" onclick={avulso}>+ Item avulso</button>
+    <button type="button" class="btn btn-fantasma ml-auto" onclick={() => (sugerindo = true)}>Sugerir pelo pedido…</button>
   </div>
+  <SugerirItens bind:aberto={sugerindo} onadicionar={(l) => opcao.itens.push(...l)} />
 {/if}

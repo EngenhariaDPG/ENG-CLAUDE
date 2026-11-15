@@ -4,17 +4,21 @@
   import type { NaoConformidade } from '../../gerado/api';
   import Campo from '$lib/ui/Campo.svelte';
   import { GRAVIDADES } from './comum';
+  import SugestaoTexto from '../../ui/SugestaoTexto.svelte';
 
   let {
     relato = $bindable(),
     naoConformidades = $bindable(),
     editavel,
-  }: { relato: string | null; naoConformidades: NaoConformidade[]; editavel: boolean } = $props();
+    osId = null,
+  }: { relato: string | null; naoConformidades: NaoConformidade[]; editavel: boolean; osId?: number | null } = $props();
 
   const nova = (): NaoConformidade => ({ descricao: '', gravidade: 'media', recomendacao: null });
 </script>
 
 <div class="p-4">
+  <!-- o relato sugerido parte do checklist, das horas, dos materiais e das não conformidades salvos (0.8) -->
+  {#if editavel}<div class="mb-2"><SugestaoTexto cmd="sugestao_relato" id={osId} rotulo="Sugerir o relato" dica="A partir do que está salvo: salve antes o checklist, as horas e os materiais" onusar={(t) => (relato = t)} /></div>{/if}
   <Campo rotulo="O que foi feito" obrigatorio dica="Vai no relatório para o cliente">
     <textarea class="input" rows="4" disabled={!editavel} value={relato ?? ''} oninput={(e) => (relato = e.currentTarget.value || null)} placeholder="Limpeza dos filtros e da bandeja; medições dentro do padrão, exceto…"></textarea>
   </Campo>

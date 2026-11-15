@@ -21,6 +21,7 @@
   import RespostaModal from './orcamento/RespostaModal.svelte';
   import ResumoOpcao from './orcamento/ResumoOpcao.svelte';
   import { CANAIS, MOTIVOS, STATUS } from './orcamento/comum';
+  import SugestaoTexto from '../ui/SugestaoTexto.svelte';
 
   let { id }: { id?: number } = $props();
 
@@ -215,6 +216,8 @@
         <fieldset class="card" disabled={!editavel}>
           <div class="card-titulo">Textos da proposta</div>
           <div class="grade-form p-4">
+            <!-- a apresentação sugerida parte do orçamento salvo: cliente, itens, preço, prazo e condições (0.8) -->
+            {#if editavel}<div class="inteiro"><SugestaoTexto cmd="sugestao_apresentacao" id={o?.id ?? null} rotulo="Sugerir a apresentação" dica="A partir do que está salvo: salve antes os itens, o prazo e as condições" onusar={(t) => d && (d.apresentacao = t)} /></div>{/if}
             <Campo rotulo="Apresentação" classe="inteiro"><textarea class="input" rows="3" bind:value={d.apresentacao} placeholder="Agradecemos a oportunidade…"></textarea></Campo>
             <Campo rotulo="Condições de pagamento"><textarea class="input" rows="2" bind:value={d.condicoes_pagamento} placeholder="50% no aceite e 50% na entrega"></textarea></Campo>
             <Campo rotulo="Prazo de execução"><textarea class="input" rows="2" bind:value={d.prazo_execucao} placeholder="10 dias úteis após o aceite"></textarea></Campo>

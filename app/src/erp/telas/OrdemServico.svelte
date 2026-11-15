@@ -168,7 +168,7 @@
 
         <section class="card">
           <div class="card-titulo">O que foi feito</div>
-          <Constatacoes bind:relato={d.relato} bind:naoConformidades={d.nao_conformidades} {editavel} />
+          <Constatacoes bind:relato={d.relato} bind:naoConformidades={d.nao_conformidades} {editavel} osId={os?.id ?? null} />
         </section>
 
         <section class="card">
