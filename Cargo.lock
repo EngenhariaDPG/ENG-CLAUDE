@@ -1521,7 +1521,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-cadastro"
-version = "0.8.0"
+version = "0.8.1"
 dependencies = [
  "chrono",
  "eng-plataforma",
@@ -1536,7 +1536,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-catalogo"
-version = "0.8.0"
+version = "0.8.1"
 dependencies = [
  "chrono",
  "eng-erp-cadastro",
@@ -1552,7 +1552,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-complemento"
-version = "0.8.0"
+version = "0.8.1"
 dependencies = [
  "chrono",
  "ed25519-dalek",
@@ -1568,7 +1568,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-contrato"
-version = "0.8.0"
+version = "0.8.1"
 dependencies = [
  "chrono",
  "eng-erp-cadastro",
@@ -1586,7 +1586,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-desktop"
-version = "0.8.0"
+version = "0.8.1"
 dependencies = [
  "chrono",
  "eng-erp-nucleo",
@@ -1628,10 +1628,9 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-integracao"
-version = "0.8.0"
+version = "0.8.1"
 dependencies = [
  "chrono",
- "dirs 5.0.1",
  "eng-erp-cadastro",
  "eng-erp-catalogo",
  "eng-erp-complemento",
@@ -1648,14 +1647,13 @@ dependencies = [
  "serde_json",
  "sqlx",
  "tokio",
- "toml 0.8.23",
  "tracing",
  "ts-rs",
 ]
 
 [[package]]
 name = "eng-erp-nucleo"
-version = "0.8.0"
+version = "0.8.1"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -1685,7 +1683,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-orcamento"
-version = "0.8.0"
+version = "0.8.1"
 dependencies = [
  "chrono",
  "eng-erp-cadastro",
@@ -1702,7 +1700,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-os"
-version = "0.8.0"
+version = "0.8.1"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -1723,7 +1721,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-servidor"
-version = "0.8.0"
+version = "0.8.1"
 dependencies = [
  "anyhow",
  "axum",
@@ -1740,7 +1738,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-sugestoes"
-version = "0.8.0"
+version = "0.8.1"
 dependencies = [
  "chrono",
  "eng-erp-catalogo",

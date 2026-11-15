@@ -1,5 +1,12 @@
 # Changelog do Eng ERP
 
+## 0.8.1 — 2026-11-15
+
+- **O instalador ensina a ligar ao Eng CRM** (pedido do Denys): a última tela, na instalação e em toda atualização,
+  mostra os dois passos — no Eng CRM, Configurações → Integração com o Eng ERP → abrir a porta; no ERP, Vender → Do
+  Eng CRM → colar o endereço e a chave → Ligar. Os clientes do CRM só vêm para o ERP depois disso.
+- O menu do topo não encavala mais os nomes longos (Clientes e fornecedores, Catálogo de serviços…).
+
 ## 0.8.0 — 2026-11-15
 
 **A IA local no ERP: o Prumo e as sugestões** (etapa E7, ADR 0044). A IA só sugere; nada grava sem você, e tudo

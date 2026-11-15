@@ -44,10 +44,6 @@ pub async fn apagar_banco(cfg: &ConfigConexao) {
 /// Um banco novo com as migrações do ERP e o `App` sobre ele (ou `None` sem `ENG_TEST_PG`).
 pub async fn app_de_teste() -> Option<(App, eng_sistema::db::Db, ConfigConexao)> {
     eng_erp_nucleo::usar_identidade_do_erp();
-    // o Eng CRM "deste computador" não entra nos testes (o ERP ligaria sozinho a ele)
-    if std::env::var_os("ENG_CRM_CONFIG").is_none() {
-        std::env::set_var("ENG_CRM_CONFIG", "/nao/existe/eng.toml");
-    }
     let Some(cfg) = conexao_de_teste() else {
         eprintln!("ENG_TEST_PG não definido; teste pulado");
         return None;

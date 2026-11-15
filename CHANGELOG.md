@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- O menu do topo não encavala mais os nomes longos (o mesmo componente do Eng ERP 0.8.1).
 - Por dentro: o motor do Prumo passou a servir dois programas (perfil do Eng CRM e do Eng ERP, ADR 0044). Para o
   Eng CRM nada muda: mesmas ferramentas, manual e telas.
 

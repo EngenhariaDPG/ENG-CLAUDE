@@ -39,10 +39,6 @@ async fn situacoes(app: &App, db: &Db) -> Vec<SituacaoOrigem> {
 /// Uma conversa com o Eng CRM (a tarefa de fundo chama a cada minuto).
 pub async fn conversar(app: &App) -> Resultado<Conversa> {
     let db = app.db().await?;
-    // nunca ligado e o Eng CRM deste computador com a porta aberta: liga sozinho (sem copiar nada)
-    if eng_erp_integracao::servico::ligar_sozinho(&db).await? {
-        tracing::info!("ligado sozinho ao Eng CRM deste computador");
-    }
     let s = situacoes(app, &db).await;
     sincronia::conversar(&db, &s, hoje()).await
 }
