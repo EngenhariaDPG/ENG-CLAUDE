@@ -48,7 +48,7 @@
   <div class="flex flex-wrap items-center gap-3">
     <h1 class="text-lg font-semibold">Clientes e fornecedores</h1>
     <div class="ml-auto flex items-center gap-2">
-      <input class="input w-72" placeholder="Buscar por nome, fantasia ou CNPJ/CPF" bind:value={busca} oninput={buscar} />
+      <input class="input w-96" placeholder="Buscar por nome, fantasia ou CNPJ/CPF" bind:value={busca} oninput={buscar} />
       <a class="btn btn-primario" href="#/clientes/novo">Novo</a>
     </div>
   </div>

@@ -21,7 +21,7 @@
 <div class="w-full px-6 py-5">
   <div class="mb-4 flex flex-wrap items-center gap-3">
     <h1 class="text-lg font-semibold">Ajuda</h1>
-    <input class="input w-80" type="search" bind:value={busca} placeholder="Procurar no manual (ex.: reajuste, nota, backup)" aria-label="Procurar no manual" />
+    <input class="input w-96" type="search" bind:value={busca} placeholder="Procurar no manual (ex.: reajuste, nota, backup)" aria-label="Procurar no manual" />
     <button class="btn ml-auto" onclick={alternarPrumo}>Perguntar ao Prumo (Ctrl+J)</button>
   </div>
   <div class="grid gap-4 lg:grid-cols-[260px_1fr]">

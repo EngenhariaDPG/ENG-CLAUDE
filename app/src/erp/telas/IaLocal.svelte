@@ -102,13 +102,13 @@
       </div>
 
       <div class="flex flex-wrap items-end gap-3">
-        <Campo rotulo="Modelo">
-          <select class="input w-80" bind:value={modelo} disabled={s.tarefa.ativo}>
+        <Campo rotulo="Modelo" classe="w-96">
+          <select class="input w-full" bind:value={modelo} disabled={s.tarefa.ativo}>
             {#each s.modelos as m (m.id)}<option value={m.id}>{m.nome} · {tamanho(m.tamanho_bytes)}{m.id === s.recomendacao.modelo ? ' (recomendado)' : ''}</option>{/each}
           </select>
         </Campo>
-        <Campo rotulo="Onde roda">
-          <select class="input w-64" bind:value={backend} disabled={s.tarefa.ativo}>
+        <Campo rotulo="Onde roda" classe="w-80">
+          <select class="input w-full" bind:value={backend} disabled={s.tarefa.ativo}>
             <option value="cpu">Processador (funciona sempre)</option>
             <option value="cuda">Placa NVIDIA (CUDA)</option>
             <option value="vulkan">Placa AMD/Intel/NVIDIA (Vulkan)</option>

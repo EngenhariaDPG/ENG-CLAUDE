@@ -32,7 +32,7 @@
     <Carregando />
   {:else}
     <table class="tabela">
-      <thead><tr><th></th><th class="text-right capitalize">{mesExtenso(mes)}</th><th class="text-right">No ano</th></tr></thead>
+      <thead><tr><th></th><th class="text-right">{mesExtenso(mes).replace(/^./, (c) => c.toUpperCase())}</th><th class="text-right">No ano</th></tr></thead>
       <tbody>
         {#each dre.linhas as l, i (i)}
           <tr class={estilo(l.nivel)}>

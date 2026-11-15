@@ -46,7 +46,7 @@
   <Abas {abas} bind:atual={status} />
   <div class="ml-auto flex items-center gap-2 pb-1">
     {#if total > 0}<span class="text-[12px] text-texto-2">Saldo: <b class="num">{moeda(total)}</b></span>{/if}
-    <input class="input w-64" placeholder="Buscar pessoa, descrição ou código" bind:value={busca} oninput={() => { clearTimeout(espera); espera = setTimeout(carregar, 300); }} />
+    <input class="input w-80" placeholder="Buscar pessoa, descrição ou código" bind:value={busca} oninput={() => { clearTimeout(espera); espera = setTimeout(carregar, 300); }} />
     <button class="btn btn-primario" onclick={() => (novo = true)}>{tipo === 'receber' ? 'Nova conta a receber' : 'Nova conta a pagar'}</button>
   </div>
 </div>

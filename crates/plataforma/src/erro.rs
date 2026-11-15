@@ -9,8 +9,9 @@ pub type Resultado<T> = Result<T, Erro>;
 /// Os erros que uma operação do Eng pode devolver.
 #[derive(Debug, thiserror::Error)]
 pub enum Erro {
-    /// Registro procurado não existe (ou está arquivado). O texto é o nome da entidade.
-    #[error("{0} não encontrado(a)")]
+    /// Registro procurado não existe (ou está arquivado). O texto é o nome da entidade. A mensagem
+    /// não depende do gênero do nome ("Ordem de serviço não encontrado(a)" ficava estranho; 0.9).
+    #[error("Não achei este registro ({0}); ele pode ter sido arquivado")]
     NaoEncontrado(String),
     /// Um campo do formulário está errado; `campo` diz qual (a tela destaca ele).
     #[error("{mensagem}")]

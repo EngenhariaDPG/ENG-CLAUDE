@@ -28,7 +28,7 @@
     <tbody>
       {#each tabelas.receitas_anteriores as r (r.mes)}
         <tr>
-          <td class="capitalize">{mesExtenso(r.mes.slice(0, 7))}</td>
+          <td>{mesExtenso(r.mes.slice(0, 7)).replace(/^./, (c) => c.toUpperCase())}</td>
           <td class="num text-right">{moeda(r.receita)}</td>
           <td class="num text-right">{moeda(r.folha)}</td>
           <td class="text-right"><button class="btn btn-sm" onclick={() => (editando = { mes: r.mes.slice(0, 7), receita: r.receita, folha: r.folha })}>Editar</button></td>

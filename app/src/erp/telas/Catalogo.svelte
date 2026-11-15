@@ -50,7 +50,7 @@
   <div class="flex flex-wrap items-center gap-3">
     <h1 class="text-lg font-semibold">Catálogo de serviços</h1>
     <div class="ml-auto flex items-center gap-2">
-      <input class="input w-64" placeholder="Buscar por nome, código ou categoria" bind:value={busca} oninput={() => { clearTimeout(espera); espera = setTimeout(carregar, 300); }} />
+      <input class="input w-80" placeholder="Buscar por nome, código ou categoria" bind:value={busca} oninput={() => { clearTimeout(espera); espera = setTimeout(carregar, 300); }} />
       <label class="flex items-center gap-2 text-[12px] text-texto-2"><input type="checkbox" bind:checked={arquivados} onchange={carregar} /> Arquivados</label>
       <button class="btn" onclick={abrirModelos}>Começar de um modelo</button>
       <a class="btn btn-primario" href="#/catalogo/novo">Novo</a>

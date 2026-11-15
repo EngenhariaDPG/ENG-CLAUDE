@@ -92,7 +92,8 @@
   // (enquanto falta algo obrigatório, fica a última prévia boa)
   let espera: ReturnType<typeof setTimeout> | undefined;
   $effect(() => {
-    const atual = d && editavel ? JSON.stringify(d) : null;
+    // sem cliente não há prévia (o servidor recusaria): espera escolher
+    const atual = d && editavel && d.parceiro_id ? JSON.stringify(d) : null;
     if (!atual) return;
     clearTimeout(espera);
     espera = setTimeout(
