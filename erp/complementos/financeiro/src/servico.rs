@@ -3,7 +3,9 @@
 
 use crate::fluxo::{self, MesFluxo, Movimento};
 use crate::modelo::{self, DadosTitulo, Motivo, NovaBaixa, TipoTitulo};
+use crate::repositorio::anexos::{Anexo, Anexos};
 use crate::repositorio::cadastros::Cadastros;
+use crate::repositorio::extrato::Extratos;
 use crate::repositorio::titulos::{Baixa, Baixas, Filtro, Titulo, Titulos};
 use chrono::NaiveDate;
 use eng_plataforma::banco::{auditar, proximo_codigo, Db, Tx};
@@ -27,6 +29,8 @@ pub struct TituloCompleto {
     pub vencido: bool,
     /// As baixas (as estornadas também).
     pub baixas: Vec<Baixa>,
+    /// As notas e documentos anexados (Financeiro 1.1).
+    pub anexos: Vec<Anexo>,
 }
 
 /// O resumo do financeiro.
@@ -49,6 +53,8 @@ pub struct Painel {
     pub pagar_30: Decimal,
     /// Quantas contas ativas (sem nenhuma, a baixa pede para cadastrar).
     pub contas: usize,
+    /// Títulos atrasados que precisam de contato de cobrança hoje (Financeiro 1.1).
+    pub cobrar_hoje: usize,
 }
 
 /// A lista de títulos.
@@ -73,6 +79,7 @@ pub async fn ver(db: &Db, id: i64, hoje: NaiveDate) -> Resultado<TituloCompleto>
             saldo
         },
         baixas: Baixas::listar(db, id).await?,
+        anexos: Anexos::listar(db, id).await?,
         titulo: t,
     })
 }
@@ -145,29 +152,36 @@ async fn recalcular(tx: &mut Tx<'_>, t: &Titulo) -> Resultado<()> {
 /// Dá baixa (total ou parcial) no título: vazia = o saldo inteiro, na conta padrão, hoje.
 pub async fn baixar(db: &Db, id: i64, b: NovaBaixa, hoje: NaiveDate) -> Resultado<TituloCompleto> {
     let mut tx = db.begin().await?;
-    let t = Titulos::travar(&mut tx, id).await?;
+    baixar_tx(&mut tx, id, b, hoje).await?;
+    tx.commit().await?;
+    ver(db, id, hoje).await
+}
+
+/// A baixa dentro de uma transação (a conciliação usa junto com a ligação ao extrato). Devolve o
+/// id da baixa.
+pub async fn baixar_tx(tx: &mut Tx<'_>, id: i64, b: NovaBaixa, hoje: NaiveDate) -> Resultado<i64> {
+    let t = Titulos::travar(tx, id).await?;
     if t.status == "cancelado" {
         return Err(Erro::Regra("O título está cancelado".into()));
     }
-    let (_, saldo, _) = modelo::situacao(t.valor, t.retencoes, &Baixas::ativas(&mut tx, id).await?);
+    let (_, saldo, _) = modelo::situacao(t.valor, t.retencoes, &Baixas::ativas(tx, id).await?);
     let b = modelo::conferir_baixa(b, saldo, hoje)?;
     let conta = match b.conta_id {
         Some(c) => c,
-        None => Cadastros::conta_padrao(&mut tx).await?.ok_or_else(|| {
+        None => Cadastros::conta_padrao(tx).await?.ok_or_else(|| {
             Erro::validacao("conta_id", "Cadastre uma conta (banco ou caixa) antes")
         })?,
     };
-    if !Cadastros::conta_ativa(&mut tx, conta).await? {
+    if !Cadastros::conta_ativa(tx, conta).await? {
         return Err(Erro::validacao(
             "conta_id",
             "Essa conta não existe ou está arquivada",
         ));
     }
-    let baixa = Baixas::inserir(&mut tx, id, conta, &b).await?;
-    recalcular(&mut tx, &t).await?;
-    auditar::<(), _>(&mut tx, "baixa", baixa, "criar", None, Some(&b)).await?;
-    tx.commit().await?;
-    ver(db, id, hoje).await
+    let baixa = Baixas::inserir(tx, id, conta, &b).await?;
+    recalcular(tx, &t).await?;
+    auditar::<(), _>(tx, "baixa", baixa, "criar", None, Some(&b)).await?;
+    Ok(baixa)
 }
 
 /// Estorna uma baixa (ela fica, marcada, com o motivo) e o título volta a ter saldo.
@@ -185,6 +199,8 @@ pub async fn estornar(
     }
     let t = Titulos::travar(&mut tx, titulo).await?;
     Baixas::estornar(&mut tx, baixa, &m.motivo).await?;
+    // o lançamento do extrato ligado a ela volta a pendente
+    Extratos::soltar_baixa(&mut tx, baixa).await?;
     recalcular(&mut tx, &t).await?;
     auditar::<(), _>(&mut tx, "baixa", baixa, "estornar", None, Some(&m)).await?;
     tx.commit().await?;
@@ -216,6 +232,7 @@ pub async fn painel(db: &Db, hoje: NaiveDate) -> Resultado<Painel> {
     let mut p = Painel {
         saldo_contas: contas.iter().map(|c| c.saldo).sum(),
         contas: contas.len(),
+        cobrar_hoje: crate::relatorios::servico::cobrar_hoje(db, hoje).await?,
         ..Default::default()
     };
     let limite = hoje + chrono::Duration::days(30);

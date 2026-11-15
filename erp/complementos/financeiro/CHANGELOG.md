@@ -1,5 +1,32 @@
 # Changelog do Eng ERP Financeiro
 
+## 1.1.0 — 2026-11-15
+
+Funciona com o Eng ERP 0.6.0 como está (o ERP não muda). As regras fiscais viram **dados com data de início**
+(ADR 0042): lei nova é uma linha nova na tela, sem programa novo.
+
+- **Impostos**: o regime da empresa a partir de um mês (Simples com anexo e fator R, ou lucro presumido; receita pela
+  competência ou pelo caixa); as **faixas do Simples** (Anexos III, IV e V da LC 123/2006, desde 2018); os
+  **tributos sobre a receita** do presumido (PIS, COFINS, ISS, IRPJ e CSLL com a presunção de 32 %, o adicional do
+  IRPJ e o acréscimo da LC 224/2025) e os de todo regime (a CBS e o IBS, quando vierem, entram como linha nova); a
+  **receita anterior** (os 12 meses de antes do programa). A **apuração do mês** mostra cada imposto com a memória
+  do cálculo e o vencimento, e o que os clientes retiveram; **lançar a pagar** cria uma conta por imposto (de novo
+  acerta o que mudou e não duplica).
+- **Retenções na nota** com data de início (ISS, INSS, IR e PIS/COFINS/CSLL; dispensada até o mínimo; o que não vale
+  para o Simples): no título a receber lançado à mão, "Calcular" preenche o retido com o detalhe.
+- **Conciliação pelo extrato OFX** (SGML ou XML, UTF-8 ou Windows-1252): importar de novo não repete; cada
+  lançamento com as sugestões (o título em aberto do mesmo valor e vencimento perto, ou a baixa já lançada) e um
+  clique para dar baixa, ligar, lançar um título novo já pago (a tarifa) ou pôr de lado; desfazer; estornar a baixa
+  volta o lançamento a pendente; o saldo do programa ao lado do saldo do banco.
+- **Cobrança**: os atrasados por cliente, quem cobrar hoje primeiro, a mensagem pronta para o WhatsApp e o e-mail
+  (pelo link), o registro de cada contato com o próximo combinado; o resumo avisa quantos cobrar hoje.
+- **DRE gerencial** do mês e do ano, pela competência ou pelo caixa, pelas linhas do plano de contas.
+- **Nota fiscal anexada** ao título (PDF, XML ou imagem, até 10 MB), aberta dentro do ERP.
+- **Pacote do contador**: pasta e .zip em Documentos\Eng ERP\Pacote do contador com receitas, despesas, movimento
+  das contas (e se o extrato comprovou), impostos com a memória, DRE e as notas anexadas; as planilhas abrem no Excel.
+- Plano de contas: categorias da **folha** (pró-labore, salários e encargos) para o fator R; "Pró-labore e
+  retiradas" vira "Distribuição de lucros e retiradas" (se não foi renomeada).
+
 ## 1.0.0 — 2026-11-14
 
 Primeira versão do complemento (ADR 0041), com o Eng ERP 0.6.

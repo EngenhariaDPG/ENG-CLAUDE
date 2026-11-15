@@ -12,11 +12,18 @@ use std::str::FromStr;
 use std::time::Duration;
 
 /// As migrações do complemento, em ordem: (versão, nome, SQL).
-pub const MIGRACOES: &[(i32, &str, &str)] = &[(
-    1,
-    "financeiro",
-    include_str!("../migrations/0001_financeiro.sql"),
-)];
+pub const MIGRACOES: &[(i32, &str, &str)] = &[
+    (
+        1,
+        "financeiro",
+        include_str!("../migrations/0001_financeiro.sql"),
+    ),
+    (
+        2,
+        "fiscal_conciliacao",
+        include_str!("../migrations/0002_fiscal_conciliacao.sql"),
+    ),
+];
 
 /// Conecta (fuso local, `search_path = financeiro`) e aplica as migrações que faltam.
 pub async fn conectar(cfg: &ConfigConexao) -> Resultado<Db> {

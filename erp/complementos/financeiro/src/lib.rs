@@ -1,7 +1,7 @@
 //! # eng-erp-financeiro
 //!
-//! O complemento **Financeiro** do Eng ERP (ADR 0041, versão 1.0): um programa sem janela que o ERP
-//! liga, com o banco no schema `financeiro` e as telas que abrem dentro do ERP.
+//! O complemento **Financeiro** do Eng ERP (ADR 0041): um programa sem janela que o ERP liga, com o
+//! banco no schema `financeiro` e as telas que abrem dentro do ERP.
 //!
 //! | Parte | Arquivo | O quê |
 //! | --- | --- | --- |
@@ -12,16 +12,26 @@
 //! | serviço | [`servico`] | títulos: lançar, baixar, estornar, cancelar, painel, fluxo |
 //! | cadastros | [`cadastros`] | contas, categorias e despesas fixas |
 //! | sincronia | [`sincronia`] | as origens que o ERP manda cobrar e a situação delas; as despesas fixas |
+//! | fiscal | [`fiscal`] | (1.1) regime, Simples, tributos e retenções como tabelas com data de início; a apuração |
+//! | conciliação | [`conciliacao`] | (1.1) o extrato OFX e a ligação de cada lançamento a uma baixa |
+//! | relatórios | [`relatorios`] | (1.1) o DRE gerencial e a cobrança dos atrasados |
+//! | anexos | [`anexos`] | (1.1) a nota fiscal e outros documentos anexados ao título |
+//! | contador | [`contador`] | (1.1) o pacote mensal para o contador (pasta e .zip) |
 //! | comandos | [`comandos`] | os comandos `fin_*` e o atendimento dos pedidos do ERP |
 //!
-//! Regras fiscais (impostos do regime, retenções com data de início), conciliação OFX, DRE e o pacote
-//! do contador chegam no Financeiro 1.1: mudar lei é atualizar só este complemento.
+//! Lei nova não pede programa novo: as regras fiscais são dados com data de início, que o usuário
+//! cadastra na tela (ver [`fiscal`]).
 
+pub mod anexos;
 pub mod banco;
 pub mod cadastros;
 pub mod comandos;
+pub mod conciliacao;
+pub mod contador;
+pub mod fiscal;
 pub mod fluxo;
 pub mod modelo;
+pub mod relatorios;
 pub mod repositorio;
 pub mod servico;
 pub mod sincronia;

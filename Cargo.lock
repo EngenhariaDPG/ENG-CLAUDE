@@ -1594,9 +1594,12 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-financeiro"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
+ "base64 0.22.1",
  "chrono",
+ "dirs 5.0.1",
+ "encoding_rs",
  "eng-erp-complemento",
  "eng-plataforma",
  "eng-sistema",
@@ -1604,11 +1607,13 @@ dependencies = [
  "rust_decimal_macros",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
  "sqlx",
  "tokio",
  "tracing",
  "tracing-subscriber",
  "ts-rs",
+ "zip",
 ]
 
 [[package]]

@@ -1,6 +1,7 @@
 <script lang="ts">
   // O plano de contas: as categorias de receita e de despesa, cada uma numa linha do DRE (o DRE
-  // gerencial chega no Financeiro 1.1). Vem com um plano de partida de escritório de engenharia.
+  // gerencial, na aba DRE). As de pró-labore, salários e encargos marcam "folha", que entra no fator
+  // R do Simples. Vem com um plano de partida de escritório de engenharia.
   import { onMount } from 'svelte';
   import type { Categoria, DadosCategoria } from '../gerado/api';
   import FormModal from '$lib/kit/FormModal.svelte';
@@ -31,7 +32,7 @@
   }, tratar);
 </script>
 
-<div class="flex justify-end"><button class="btn btn-primario" onclick={() => (editando = { id: null, d: { nome: '', tipo: 'despesa', grupo: 'despesas_operacionais' } })}>Nova categoria</button></div>
+<div class="flex justify-end"><button class="btn btn-primario" onclick={() => (editando = { id: null, d: { nome: '', tipo: 'despesa', grupo: 'despesas_operacionais', folha: false } })}>Nova categoria</button></div>
 <section class="card">
   {#if !lista}
     <Carregando />
@@ -43,8 +44,8 @@
           <tr>
             <td class="font-medium">{c.nome}</td>
             <td class="text-[12px]">{c.tipo === 'receita' ? 'Receita' : 'Despesa'}</td>
-            <td class="text-[12px]">{GRUPOS[c.grupo] ?? c.grupo}</td>
-            <td class="text-right whitespace-nowrap"><button class="btn btn-sm" onclick={() => (editando = { id: c.id, d: { nome: c.nome, tipo: c.tipo, grupo: c.grupo } })}>Editar</button> <button class="btn btn-fantasma btn-sm" onclick={() => arquivar(c)}>Arquivar</button></td>
+            <td class="text-[12px]">{GRUPOS[c.grupo] ?? c.grupo}{#if c.folha}<span class="ml-1 text-[11px] text-texto-3">· folha do fator R</span>{/if}</td>
+            <td class="text-right whitespace-nowrap"><button class="btn btn-sm" onclick={() => (editando = { id: c.id, d: { nome: c.nome, tipo: c.tipo, grupo: c.grupo, folha: c.folha } })}>Editar</button> <button class="btn btn-fantasma btn-sm" onclick={() => arquivar(c)}>Arquivar</button></td>
           </tr>
         {/each}
       </tbody>
@@ -57,5 +58,6 @@
     <Campo rotulo="Nome" obrigatorio classe="inteiro" erro={form.de('nome', 'Dê um nome')}><input class="input" bind:value={editando.d.nome} /></Campo>
     <Campo rotulo="Tipo"><select class="input" bind:value={editando.d.tipo}><option value="receita">Receita</option><option value="despesa">Despesa</option></select></Campo>
     <Campo rotulo="Linha do DRE" erro={form.de('grupo', 'Escolha')}><select class="input" bind:value={editando.d.grupo}>{#each Object.entries(GRUPOS) as [g, r] (g)}<option value={g}>{r}</option>{/each}</select></Campo>
+    {#if editando.d.tipo === 'despesa'}<label class="inteiro flex items-center gap-2 text-[13px]"><input type="checkbox" bind:checked={editando.d.folha} /> É folha (pró-labore, salários, encargos): entra no fator R do Simples</label>{/if}
   </FormModal>
 {/if}

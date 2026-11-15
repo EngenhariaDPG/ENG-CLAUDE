@@ -1,7 +1,7 @@
 <script lang="ts">
-  // O resumo: o saldo das contas, o que venceu e o que vence em 30 dias (a receber e a pagar) e o
-  // fluxo de caixa de dois meses atrás a três à frente — realizado no que passou, previsto daqui
-  // para frente (os atrasados entram no mês de hoje).
+  // O resumo: o saldo das contas, quantos atrasados cobrar hoje, o que venceu e o que vence em 30
+  // dias (a receber e a pagar) e o fluxo de caixa de dois meses atrás a três à frente — realizado
+  // no que passou, previsto daqui para frente (os atrasados entram no mês de hoje).
   import { onMount } from 'svelte';
   import type { MesFluxo, Painel } from '../gerado/api';
   import { moeda } from '$lib/formato';
@@ -32,6 +32,12 @@
     <div class="rounded-[2px] border border-alerta/30 bg-alerta-suave px-3 py-2 text-[13px] text-alerta">
       Cadastre uma conta (banco ou caixa) com o saldo de hoje: é por ela que entram e saem os pagamentos.
       <button class="link ml-1" onclick={() => onabrir('contas')}>Cadastrar</button>
+    </div>
+  {/if}
+  {#if painel.cobrar_hoje > 0}
+    <div class="rounded-[2px] border border-alerta/30 bg-alerta-suave px-3 py-2 text-[13px] text-alerta">
+      {painel.cobrar_hoje === 1 ? '1 título atrasado precisa' : `${painel.cobrar_hoje} títulos atrasados precisam`} de contato de cobrança hoje.
+      <button class="link ml-1" onclick={() => onabrir('cobranca')}>Cobrar</button>
     </div>
   {/if}
   <div class="grid grid-cols-2 gap-3 sm:grid-cols-5">

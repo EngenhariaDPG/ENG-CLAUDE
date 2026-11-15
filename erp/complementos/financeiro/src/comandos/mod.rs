@@ -1,6 +1,9 @@
 //! Os comandos `fin_*` (os mesmos comandos tipados do Eng) e o atendimento dos pedidos do ERP
-//! ([`atender`]). Os tipos das telas do complemento saem daqui
-//! (`app/src/complementos/financeiro/gerado/api.ts`, teste `tipos_das_telas_em_dia`).
+//! ([`atender`]). Aqui ficam os títulos, as baixas, os cadastros e a sincronia com o ERP; os do
+//! Financeiro 1.1 ficam em [`fiscal`] (impostos e retenções), [`conciliacao`] (extrato OFX) e
+//! [`relatorios`] (DRE, cobrança, notas anexadas e pacote do contador). Os tipos das telas do
+//! complemento saem daqui (`app/src/complementos/financeiro/gerado/api.ts`, teste
+//! `tipos_das_telas_em_dia`).
 
 use crate::cadastros;
 use crate::fluxo::MesFluxo;
@@ -74,6 +77,11 @@ macro_rules! comando {
     };
 }
 
+// os submódulos vêm depois da macro, para usá-la
+pub mod conciliacao;
+pub mod fiscal;
+pub mod relatorios;
+
 impl Modulo<Financeiro> for ModuloFinanceiro {
     const NOME: &'static str = "fin";
     fn comandos(r: &mut Registro<Financeiro>) {
@@ -97,6 +105,9 @@ impl Modulo<Financeiro> for ModuloFinanceiro {
         r.registrar::<FinRecorrenciaArquivar>(n);
         r.registrar::<FinSincronizar>(n);
         r.registrar::<FinSituacaoOrigens>(n);
+        fiscal::registrar(r);
+        conciliacao::registrar(r);
+        relatorios::registrar(r);
     }
 }
 

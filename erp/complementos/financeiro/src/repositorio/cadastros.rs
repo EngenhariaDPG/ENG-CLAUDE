@@ -46,6 +46,8 @@ pub struct Categoria {
     pub tipo: String,
     /// A linha do DRE.
     pub grupo: String,
+    /// Entra na folha do fator R.
+    pub folha: bool,
 }
 
 /// Uma despesa fixa.
@@ -152,7 +154,7 @@ impl Cadastros {
     /// As categorias ativas, receitas primeiro.
     pub async fn categorias(db: &Db) -> Resultado<Vec<Categoria>> {
         Ok(sqlx::query_as(
-            "SELECT id, nome, tipo, grupo FROM categoria WHERE arquivado_em IS NULL ORDER BY tipo DESC, grupo, nome",
+            "SELECT id, nome, tipo, grupo, folha FROM categoria WHERE arquivado_em IS NULL ORDER BY tipo DESC, grupo, nome",
         )
         .fetch_all(db)
         .await?)
@@ -165,14 +167,15 @@ impl Cadastros {
         d: &DadosCategoria,
     ) -> Resultado<i64> {
         let sql = match id {
-            Some(_) => "UPDATE categoria SET nome=$2, tipo=$3, grupo=$4 WHERE id=$1 AND arquivado_em IS NULL RETURNING id",
-            None => "INSERT INTO categoria (nome, tipo, grupo) SELECT $2,$3,$4 WHERE $1::bigint IS NULL RETURNING id",
+            Some(_) => "UPDATE categoria SET nome=$2, tipo=$3, grupo=$4, folha=$5 WHERE id=$1 AND arquivado_em IS NULL RETURNING id",
+            None => "INSERT INTO categoria (nome, tipo, grupo, folha) SELECT $2,$3,$4,$5 WHERE $1::bigint IS NULL RETURNING id",
         };
         sqlx::query_scalar(sql)
             .bind(id)
             .bind(&d.nome)
             .bind(&d.tipo)
             .bind(&d.grupo)
+            .bind(d.folha)
             .fetch_optional(&mut **tx)
             .await?
             .ok_or_else(|| Erro::NaoEncontrado("Categoria".into()))

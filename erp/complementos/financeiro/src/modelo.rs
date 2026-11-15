@@ -8,6 +8,7 @@ use eng_plataforma::enum_texto;
 use eng_plataforma::erro::{Erro, Resultado};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use ts_rs::TS;
 
 enum_texto! {
@@ -84,6 +85,10 @@ pub struct DadosTitulo {
     /// O que o cliente retém na nota.
     #[ts(type = "string")]
     pub retencoes: Decimal,
+    /// O detalhe das retenções (`{"iss": "50.00"}`), quando calculadas pelas regras (Financeiro 1.1);
+    /// com detalhe, `retencoes` é a soma dele.
+    #[ts(type = "Record<string, string> | null")]
+    pub retencoes_detalhe: Option<BTreeMap<String, Decimal>>,
     /// O número da nota fiscal emitida fora.
     pub documento_fiscal: Option<String>,
     /// Observações.
@@ -149,6 +154,8 @@ pub struct DadosCategoria {
     pub tipo: String,
     /// A linha do DRE (`receita_servicos`, `impostos`, `custo_servicos`…).
     pub grupo: String,
+    /// Entra na folha do fator R do Simples (pró-labore, salários e encargos).
+    pub folha: bool,
 }
 
 /// O que se edita numa despesa fixa.
@@ -229,6 +236,16 @@ pub fn conferir_titulo(mut d: DadosTitulo) -> Resultado<DadosTitulo> {
         .ok_or_else(|| Erro::validacao("vencimento", "Informe o vencimento"))?;
     if d.valor <= Decimal::ZERO {
         return Err(Erro::validacao("valor", "O valor é maior que zero"));
+    }
+    // com o detalhe, o total retido é a soma dele (sem as que ficaram em zero)
+    if let Some(det) = d.retencoes_detalhe.take() {
+        let det: BTreeMap<String, Decimal> = det
+            .into_iter()
+            .filter(|(_, v)| *v > Decimal::ZERO)
+            .map(|(k, v)| (k, dinheiro(v)))
+            .collect();
+        d.retencoes = det.values().copied().sum();
+        d.retencoes_detalhe = (!det.is_empty()).then_some(det);
     }
     if d.retencoes < Decimal::ZERO || d.retencoes >= d.valor {
         return Err(Erro::validacao(
@@ -351,6 +368,8 @@ pub fn conferir_categoria(mut d: DadosCategoria) -> Resultado<DadosCategoria> {
     if !GRUPOS.contains(&d.grupo.as_str()) {
         return Err(Erro::validacao("grupo", "Escolha a linha do DRE"));
     }
+    // só despesa entra na folha do fator R
+    d.folha = d.folha && d.tipo == "despesa";
     Ok(d)
 }
 
@@ -513,7 +532,8 @@ mod testes {
         assert!(conferir_categoria(DadosCategoria {
             nome: "X".into(),
             tipo: "receita".into(),
-            grupo: "lucro".into()
+            grupo: "lucro".into(),
+            ..Default::default()
         })
         .is_err());
         let r = DadosRecorrencia {

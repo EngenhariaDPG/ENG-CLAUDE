@@ -1,12 +1,14 @@
 <script lang="ts">
-  // Um título aberto: os dados, o que falta, as baixas (com estorno) e as ações (dar baixa, editar,
-  // cancelar). Fecha com Esc; a lista recarrega quando algo muda.
+  // Um título aberto: os dados, o que falta, as baixas (com estorno), as notas e documentos anexados
+  // (Financeiro 1.1: anexar o PDF ou XML da nota, abrir aqui mesmo, arquivar) e as ações (dar baixa,
+  // editar, cancelar). Fecha com Esc; a lista recarrega quando algo muda.
   import type { TituloCompleto } from '../gerado/api';
   import { data as dataBr, moeda } from '$lib/formato';
   import Badge from '$lib/ui/Badge.svelte';
   import Modal from '$lib/ui/Modal.svelte';
-  import { FORMAS, STATUS } from '../comum';
-  import { chamar, contexto } from '../contexto';
+  import { FORMAS, STATUS, base64 } from '../comum';
+  import { chamar, contexto, executar } from '../contexto';
+  import type { Anexo } from '../gerado/api';
   import BaixaForm from './BaixaForm.svelte';
   import MotivoForm from './MotivoForm.svelte';
   import TituloForm from './TituloForm.svelte';
@@ -18,6 +20,8 @@
   let editar = $state(false);
   let cancelar = $state(false);
   let estornar = $state<number | null>(null);
+  let arquivo: HTMLInputElement | undefined = $state();
+  let vendo = $state<{ nome: string; url: string } | null>(null);
 
   async function carregar() {
     if (id === null) return;
@@ -34,6 +38,27 @@
   function mudou(r: TituloCompleto) {
     t = r;
     onmudou();
+  }
+  async function anexar() {
+    const f = arquivo?.files?.[0];
+    if (!f || !t) return;
+    const r = await executar('fin_anexar', { titulo_id: t.titulo.id, nome: f.name, tipo: f.type || null, conteudo: await base64(f) }, 'Anexado');
+    if (arquivo) arquivo.value = '';
+    if (r) t.anexos = r;
+  }
+  /** Abre o anexo dentro do ERP (o PDF no visualizador da janela), por um endereço temporário. */
+  async function ver(a: Anexo) {
+    const c = await executar('fin_anexo_abrir', { id: a.id });
+    if (!c) return;
+    const bytes = Uint8Array.from(atob(c.conteudo), (x) => x.charCodeAt(0));
+    vendo = { nome: c.nome, url: URL.createObjectURL(new Blob([bytes], { type: c.tipo })) };
+  }
+  function fecharAnexo() {
+    if (vendo) URL.revokeObjectURL(vendo.url);
+    vendo = null;
+  }
+  async function arquivarAnexo(a: Anexo) {
+    if ((await executar('fin_anexo_arquivar', { id: a.id }, 'Anexo arquivado')) !== null && t) t.anexos = t.anexos.filter((x) => x.id !== a.id);
   }
   const forma = (f: string) => FORMAS.find((x) => x[0] === f)?.[1] ?? f;
   const ativo = $derived(!!t && t.titulo.status !== 'cancelado');
@@ -70,6 +95,21 @@
         {/each}
       </tbody>
     </table>
+    <div class="mt-4 flex items-center rotulo">Nota fiscal e documentos
+      <input bind:this={arquivo} type="file" accept=".pdf,.xml,.png,.jpg,.jpeg" class="hidden" onchange={anexar} aria-label="Arquivo da nota" />
+      <button class="btn btn-sm ml-auto normal-case" onclick={() => arquivo?.click()}>Anexar</button>
+    </div>
+    <ul class="text-[13px]">
+      {#each t.anexos as a (a.id)}
+        <li class="flex items-center gap-2 border-b border-borda py-1">
+          <button class="link" onclick={() => ver(a)}>{a.nome}</button>
+          <span class="text-[11px] text-texto-3">{Math.max(1, Math.round(a.tamanho / 1024))} KB · {dataBr(a.criado_em.slice(0, 10))}</span>
+          <button class="btn btn-fantasma btn-sm ml-auto" onclick={() => arquivarAnexo(a)}>Arquivar</button>
+        </li>
+      {:else}
+        <li class="py-1 text-[12px] text-texto-3">Nenhum anexo. Anexe o PDF ou o XML da nota emitida (vai no pacote do contador).</li>
+      {/each}
+    </ul>
   {/if}
   {#snippet rodape()}
     {#if t && ativo}
@@ -80,6 +120,16 @@
     <button class="btn" onclick={() => (id = null)}>Fechar</button>
   {/snippet}
 </Modal>
+
+{#if vendo}
+  <Modal bind:aberto={() => vendo !== null, (v) => { if (!v) fecharAnexo(); }} titulo={vendo.nome} largura="max-w-5xl">
+    {#if vendo.nome.toLowerCase().match(/\.(png|jpe?g)$/)}
+      <img src={vendo.url} alt={vendo.nome} class="mx-auto max-h-[75vh]" />
+    {:else}
+      <iframe src={vendo.url} title={vendo.nome} class="h-[75vh] w-full border border-borda"></iframe>
+    {/if}
+  </Modal>
+{/if}
 
 {#if t}
   <BaixaForm bind:aberto={baixar} {t} onfeito={mudou} />

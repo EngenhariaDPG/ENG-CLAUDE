@@ -7,6 +7,7 @@ use eng_plataforma::erro::{Erro, Resultado};
 use rust_decimal::Decimal;
 use serde::Serialize;
 use sqlx::types::Json;
+use std::collections::BTreeMap;
 use ts_rs::TS;
 
 /// Um título como está no banco, com o quitado pelas baixas que valem.
@@ -44,6 +45,9 @@ pub struct Titulo {
     /// O que o cliente retém.
     #[ts(type = "string")]
     pub retencoes: Decimal,
+    /// O detalhe das retenções, quando calculadas aqui.
+    #[ts(type = "Record<string, string> | null")]
+    pub retencoes_detalhe: Option<Json<BTreeMap<String, Decimal>>>,
     /// O que já foi quitado (baixas + descontos).
     #[ts(type = "string")]
     pub quitado: Decimal,
@@ -71,6 +75,7 @@ impl Titulo {
             vencimento: Some(self.vencimento),
             valor: self.valor,
             retencoes: self.retencoes,
+            retencoes_detalhe: self.retencoes_detalhe.as_ref().map(|j| j.0.clone()),
             documento_fiscal: self.documento_fiscal.clone(),
             observacoes: self.observacoes.clone(),
         })
@@ -111,7 +116,7 @@ pub struct Baixa {
 }
 
 const SELECT: &str = "SELECT t.id, t.codigo, t.tipo, t.status, t.origem, t.referencia, t.pessoa, t.pessoa_documento, \
-    t.descricao, t.categoria_id, c.nome AS categoria_nome, t.competencia, t.vencimento, t.valor, t.retencoes, \
+    t.descricao, t.categoria_id, c.nome AS categoria_nome, t.competencia, t.vencimento, t.valor, t.retencoes, t.retencoes_detalhe, \
     coalesce((SELECT sum(b.valor + b.desconto) FROM baixa b WHERE b.titulo_id = t.id AND b.estornada_em IS NULL), 0)::numeric(12,2) AS quitado, \
     (SELECT max(b.data) FROM baixa b WHERE b.titulo_id = t.id AND b.estornada_em IS NULL) AS ultima_baixa, \
     t.documento_fiscal, t.observacoes, t.cancelamento \
@@ -158,6 +163,16 @@ impl Titulos {
         .bind(f.de)
         .bind(f.ate)
         .bind(f.hoje)
+        .fetch_all(db)
+        .await?)
+    }
+
+    /// Os títulos de uma competência (todos os status), a receber primeiro, pelo código.
+    pub async fn da_competencia(db: &Db, comp: NaiveDate) -> Resultado<Vec<Titulo>> {
+        Ok(sqlx::query_as(&format!(
+            "{SELECT} WHERE t.competencia=$1 ORDER BY t.tipo DESC, t.codigo"
+        ))
+        .bind(comp)
         .fetch_all(db)
         .await?)
     }
@@ -211,7 +226,7 @@ impl Titulos {
     pub async fn atualizar(tx: &mut Tx<'_>, id: i64, d: &DadosTitulo) -> Resultado<()> {
         sqlx::query(
             "UPDATE titulo SET pessoa=$2, pessoa_documento=$3, descricao=$4, categoria_id=$5, competencia=$6, \
-             vencimento=$7, valor=$8, retencoes=$9, documento_fiscal=$10, observacoes=$11 WHERE id=$1",
+             vencimento=$7, valor=$8, retencoes=$9, documento_fiscal=$10, observacoes=$11, retencoes_detalhe=$12 WHERE id=$1",
         )
         .bind(id)
         .bind(&d.pessoa)
@@ -224,6 +239,7 @@ impl Titulos {
         .bind(d.retencoes)
         .bind(&d.documento_fiscal)
         .bind(&d.observacoes)
+        .bind(d.retencoes_detalhe.as_ref().map(Json))
         .execute(&mut **tx)
         .await?;
         Ok(())

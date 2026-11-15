@@ -57,3 +57,21 @@ export async function executar<K extends keyof Comandos>(
 
 /** O tratamento de erro do ERP, para o `Formulario` do kit. */
 export const tratar = (e: unknown) => contexto().tratarErro(e);
+
+/** Abre um link (WhatsApp, e-mail) pelo ERP; no navegador, numa aba nova. */
+export async function abrirLink(url: string) {
+  try {
+    await contexto().chamar('sistema_abrir', { url });
+  } catch {
+    window.open(url, '_blank', 'noopener');
+  }
+}
+
+/** Mostra o arquivo no Explorador do Windows, pelo ERP. */
+export async function mostrarArquivo(caminho: string) {
+  try {
+    await contexto().chamar('sistema_abrir_pasta', { caminho });
+  } catch (e) {
+    contexto().tratarErro(e);
+  }
+}

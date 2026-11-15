@@ -10,3 +10,7 @@ target-windows/
 __pycache__/
 *.key
 /erp/complementos/financeiro/telas/
+
+# saídas de build do app Android antigo (Eng Campo, descontinuado — ADR 0025)
+android/app/build/
+android/.gradle/
