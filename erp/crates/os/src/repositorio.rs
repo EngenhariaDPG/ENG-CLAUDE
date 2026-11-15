@@ -142,10 +142,42 @@ pub struct OsAFaturar {
     pub documento: Option<String>,
 }
 
+/// Uma OS concluída ou cancelada para o aviso ao Eng CRM (ERP 0.7, `eng-erp-integracao`).
+#[derive(Debug, Clone, sqlx::FromRow, PartialEq)]
+pub struct OsIntegracao {
+    /// Id.
+    pub id: i64,
+    /// Código.
+    pub codigo: String,
+    /// Título.
+    pub titulo: String,
+    /// Situação.
+    pub status: String,
+    /// O cliente.
+    pub parceiro_id: i64,
+    /// O contrato.
+    pub contrato_id: Option<i64>,
+    /// O orçamento.
+    pub orcamento_id: Option<i64>,
+    /// Quando foi concluída.
+    pub concluida_em: Option<NaiveDateTime>,
+}
+
 /// Todo o SQL da OS.
 pub struct Ordens;
 
 impl Ordens {
+    /// As OS concluídas ou canceladas dos clientes `parceiros` (aviso ao Eng CRM, 0.7).
+    pub async fn para_integracao(db: &Db, parceiros: &[i64]) -> Resultado<Vec<OsIntegracao>> {
+        Ok(sqlx::query_as(
+            "SELECT id, codigo, titulo, status, parceiro_id, contrato_id, orcamento_id, concluida_em FROM os.ordem \
+             WHERE parceiro_id = ANY($1) AND status IN ('concluida', 'cancelada') AND arquivado_em IS NULL ORDER BY id",
+        )
+        .bind(parceiros)
+        .fetch_all(db)
+        .await?)
+    }
+
     /// As OS (até 500), pela data prevista (as sem data no fim), sem as descartadas.
     pub async fn listar(db: &Db, f: &Filtro<'_>) -> Resultado<Vec<Linha>> {
         let busca = f.busca.map(str::trim).filter(|b| !b.is_empty());

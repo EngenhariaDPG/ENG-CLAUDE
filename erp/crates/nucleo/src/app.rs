@@ -230,6 +230,12 @@ impl App {
                         }
                     }
                 }
+                // a conversa com o Eng CRM (só faz algo com a integração ligada)
+                if app.db.read().await.is_some() {
+                    if let Err(e) = crate::comandos::crm::conversar(&app).await {
+                        tracing::warn!("Eng CRM: {e}");
+                    }
+                }
                 app.ia.desligar_se_ocioso(Duration::from_secs(600)).await;
                 let cfg = app.config().await;
                 let pronto = app.db.read().await.is_some();

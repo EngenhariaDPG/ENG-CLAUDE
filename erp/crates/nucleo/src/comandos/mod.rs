@@ -5,6 +5,7 @@
 //! contexto, e uma linha `r.modulo::<…>()` abaixo. Só o que precisa do [`App`] inteiro fica aqui
 //! ([`sistema`]).
 
+pub mod crm;
 pub mod sistema;
 
 use crate::app::App;
@@ -21,6 +22,7 @@ pub fn registro() -> &'static Registro<App> {
         r.modulo::<eng_erp_orcamento::comandos::Orcamento>();
         r.modulo::<eng_erp_contrato::comandos::Contrato>();
         r.modulo::<eng_erp_os::comandos::OrdensServico>();
+        r.modulo::<eng_erp_integracao::comandos::ModuloIntegracao>();
         r
     });
     &REGISTRO

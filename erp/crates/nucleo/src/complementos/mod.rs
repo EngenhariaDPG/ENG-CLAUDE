@@ -284,6 +284,7 @@ pub async fn origens(db: &Db) -> Resultado<Sincronizacao> {
                 vencimento,
                 valor: p.valor,
                 retencoes_percentual: p.retencoes.0.total(),
+                competencia: p.competencia,
             }),
             _ => {}
         }
@@ -306,6 +307,7 @@ pub async fn origens(db: &Db) -> Resultado<Sincronizacao> {
             vencimento,
             valor: o.valor_a_faturar,
             retencoes_percentual: Default::default(),
+            competencia: None,
         });
     }
     Ok(s)

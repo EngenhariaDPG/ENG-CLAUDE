@@ -125,10 +125,61 @@ const SELECT: &str = "SELECT c.id, c.codigo, c.status, c.parceiro_id, c.contato_
     coalesce(p.nome_fantasia, p.nome) AS parceiro_nome, o.codigo AS orcamento_codigo \
     FROM contrato c JOIN parceiro p ON p.id = c.parceiro_id LEFT JOIN orcamento o ON o.id = c.orcamento_id";
 
+/// Um contrato para o aviso ao Eng CRM (ERP 0.7, `eng-erp-integracao`).
+#[derive(Debug, Clone, sqlx::FromRow, PartialEq)]
+pub struct ContratoIntegracao {
+    /// Id.
+    pub id: i64,
+    /// Código.
+    pub codigo: String,
+    /// Título.
+    pub titulo: String,
+    /// Situação.
+    pub status: String,
+    /// O cliente.
+    pub parceiro_id: i64,
+    /// O orçamento de onde veio.
+    pub orcamento_id: Option<i64>,
+    /// Início.
+    pub inicio: Option<NaiveDate>,
+    /// Fim.
+    pub fim: Option<NaiveDate>,
+    /// Valor por período.
+    pub valor_periodo: Option<Decimal>,
+    /// Meses por período.
+    pub periodicidade_meses: i16,
+}
+
+/// Uma parcela prevista para o aviso de fatura ao Eng CRM (ERP 0.7).
+#[derive(Debug, Clone, sqlx::FromRow, PartialEq)]
+pub struct ParcelaIntegracao {
+    /// Id.
+    pub id: i64,
+    /// O contrato.
+    pub contrato_id: i64,
+    /// Descrição.
+    pub descricao: String,
+    /// Vencimento.
+    pub vencimento: Option<NaiveDate>,
+    /// Valor.
+    pub valor: Decimal,
+}
+
 /// Todo o SQL do contrato em si.
 pub struct Contratos;
 
 impl Contratos {
+    /// Os contratos que já saíram do rascunho dos clientes `parceiros` (aviso ao Eng CRM, 0.7).
+    pub async fn para_integracao(db: &Db, parceiros: &[i64]) -> Resultado<Vec<ContratoIntegracao>> {
+        Ok(sqlx::query_as(
+            "SELECT id, codigo, titulo, status, parceiro_id, orcamento_id, inicio, fim, valor_periodo, periodicidade_meses \
+             FROM contrato.contrato WHERE parceiro_id = ANY($1) AND status <> 'rascunho' AND arquivado_em IS NULL ORDER BY id",
+        )
+        .bind(parceiros)
+        .fetch_all(db)
+        .await?)
+    }
+
     /// Os contratos (até 500, os mais novos primeiro), sem os descartados. Filtra por status, pelo
     /// orçamento de origem e busca no código, título e cliente.
     pub async fn listar(
@@ -262,6 +313,8 @@ pub struct ParcelaCobranca {
     pub status: String,
     /// O que é.
     pub descricao: String,
+    /// O mês do serviço (dia 1), se houver.
+    pub competencia: Option<NaiveDate>,
     /// Vencimento (vazio = sem data ainda).
     pub vencimento: Option<NaiveDate>,
     /// Valor.
@@ -285,6 +338,17 @@ const SELECT_PARCELA: &str =
     "SELECT id, descricao, competencia, vencimento, valor, status, origem FROM parcela";
 
 impl Parcelas {
+    /// As parcelas previstas dos contratos `contratos` (aviso de fatura ao Eng CRM, 0.7).
+    pub async fn para_integracao(db: &Db, contratos: &[i64]) -> Resultado<Vec<ParcelaIntegracao>> {
+        Ok(sqlx::query_as(
+            "SELECT id, contrato_id, descricao, vencimento, valor FROM contrato.parcela \
+             WHERE contrato_id = ANY($1) AND status = 'prevista' ORDER BY vencimento, id",
+        )
+        .bind(contratos)
+        .fetch_all(db)
+        .await?)
+    }
+
     /// As parcelas do contrato: as sem data no fim, depois por vencimento.
     pub async fn listar(db: &Db, contrato_id: i64) -> Resultado<Vec<Parcela>> {
         Ok(sqlx::query_as(&format!(
@@ -325,7 +389,7 @@ impl Parcelas {
     /// Financeiro cobrar as previstas e cancelar as canceladas.
     pub async fn para_cobrar(db: &Db) -> Resultado<Vec<ParcelaCobranca>> {
         Ok(sqlx::query_as(
-            "SELECT x.id, x.status, x.descricao, x.vencimento, x.valor, c.codigo AS contrato_codigo, c.retencoes, \
+            "SELECT x.id, x.status, x.descricao, x.competencia, x.vencimento, x.valor, c.codigo AS contrato_codigo, c.retencoes, \
              c.parceiro_id, coalesce(p.nome_fantasia, p.nome) AS cliente, p.documento FROM parcela x \
              JOIN contrato c ON c.id = x.contrato_id JOIN parceiro p ON p.id = c.parceiro_id \
              WHERE c.status <> 'rascunho' AND c.arquivado_em IS NULL ORDER BY x.id",

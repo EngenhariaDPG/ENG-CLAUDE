@@ -21,6 +21,7 @@ members = [
     "erp/crates/contrato",
     "erp/crates/os",
     "erp/crates/complemento",
+    "erp/crates/integracao",
     "erp/complementos/financeiro",
     "erp/crates/nucleo",
     "erp/crates/servidor",

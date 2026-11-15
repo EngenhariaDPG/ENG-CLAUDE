@@ -25,7 +25,8 @@ fn titulo_da_origem(o: &Origem, categoria: Option<i64>) -> DadosTitulo {
         pessoa_documento: o.cliente.documento.clone(),
         descricao: o.descricao.chars().take(250).collect(),
         categoria_id: categoria,
-        competencia: Some(modelo::mes(o.vencimento)),
+        // o mês do serviço quando o ERP manda (0.7); senão, o do vencimento
+        competencia: Some(modelo::mes(o.competencia.unwrap_or(o.vencimento))),
         vencimento: Some(o.vencimento),
         valor: modelo::dinheiro(o.valor),
         retencoes: modelo::dinheiro(o.valor * o.retencoes_percentual / Decimal::ONE_HUNDRED),
@@ -33,11 +34,12 @@ fn titulo_da_origem(o: &Origem, categoria: Option<i64>) -> DadosTitulo {
     }
 }
 
-/// Mudou o que vem do ERP (valor, vencimento, descrição, retenções, cliente)?
+/// Mudou o que vem do ERP (valor, vencimento, competência, descrição, retenções, cliente)?
 fn mudou(t: &Titulo, d: &DadosTitulo) -> bool {
     t.valor != d.valor
         || t.retencoes != d.retencoes
         || Some(t.vencimento) != d.vencimento
+        || Some(t.competencia) != d.competencia
         || t.descricao != d.descricao
         || t.pessoa != d.pessoa
 }

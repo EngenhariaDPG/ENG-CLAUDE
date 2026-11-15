@@ -36,6 +36,8 @@ impl Modulo<App> for Plataforma {
         r.registrar::<FinanceiroSincronizar>(Self::NOME);
         r.registrar::<FinanceiroAFaturar>(Self::NOME);
         r.registrar::<FinanceiroSituacao>(Self::NOME);
+        r.registrar::<super::crm::CrmConversar>(Self::NOME);
+        r.registrar::<super::crm::CrmImportarLegado>(Self::NOME);
     }
 }
 

@@ -1,5 +1,12 @@
 # Changelog do Eng ERP Financeiro
 
+## 1.1.1 — 2026-11-15
+
+- Com o Eng ERP 0.7, a conta a receber de uma parcela de contrato fica na **competência do serviço** (o mês que o
+  contrato diz), não mais no mês do vencimento: a parcela de novembro que vence em dezembro conta para novembro na
+  apuração e no DRE. As que já estavam em aberto se acertam na próxima sincronização; as recebidas ficam como estão.
+  Com o ERP 0.6, nada muda.
+
 ## 1.1.0 — 2026-11-15
 
 Funciona com o Eng ERP 0.6.0 como está (o ERP não muda). As regras fiscais viram **dados com data de início**
