@@ -36,6 +36,7 @@ impl Modulo<App> for Sistema {
         r.registrar::<IntegracaoSalvar>(Self::NOME);
         r.registrar::<IntegracaoNovaChave>(Self::NOME);
         r.registrar::<IntegracaoRefazer>(Self::NOME);
+        r.registrar::<IntegracaoOrcar>(Self::NOME);
         r.registrar::<SistemaBackups>(Self::NOME);
         r.registrar::<SistemaBackup>(Self::NOME);
         r.registrar::<SistemaDiagnostico>(Self::NOME);
@@ -259,6 +260,27 @@ impl Comando<App> for IntegracaoRefazer {
     type Saida = eng_crm::integracao::AvisoRecebido;
     async fn executar(self, app: &App) -> Resultado<Self::Saida> {
         eng_crm::integracao::entrada::refazer(&app.db().await?, self.id).await
+    }
+}
+
+/// "Orçar no ERP" (2.38): pede ao Eng ERP um orçamento para a oportunidade aberta. Precisa da porta
+/// de integração ligada (o ERP busca o pedido na próxima conversa).
+#[derive(Debug, Deserialize, TS)]
+pub struct IntegracaoOrcar {
+    /// a oportunidade
+    pub oportunidade_id: i64,
+}
+
+impl Comando<App> for IntegracaoOrcar {
+    const NOME: &'static str = "integracao_orcar";
+    type Saida = ();
+    async fn executar(self, app: &App) -> Resultado<Self::Saida> {
+        if !app.integracao_tela().await?.config.ativo {
+            return Err(eng_plataforma::erro::Erro::Regra(
+                "Ligue a integração com o Eng ERP em Configurações antes de orçar por lá".into(),
+            ));
+        }
+        eng_crm::integracao::pedir_orcamento(&app.db().await?, self.oportunidade_id).await
     }
 }
 

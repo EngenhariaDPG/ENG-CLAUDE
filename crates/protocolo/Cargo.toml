@@ -7,6 +7,10 @@ description = "Contrato entre os programas da suíte Eng e o Eng Servidor (Camad
 
 [dependencies]
 serde.workspace = true
+chrono.workspace = true
+rust_decimal.workspace = true
+ts-rs.workspace = true
+sqlx.workspace = true
 serde_json.workspace = true
 toml.workspace = true
 dirs.workspace = true

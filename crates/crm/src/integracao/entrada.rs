@@ -7,16 +7,22 @@
 //! | OS concluída | os itens da venda ainda não entregues passam a entregues na data (a validade conta daí) |
 //! | fatura atrasada | tarefa de cobrança na agenda |
 //! | fatura paga | fecha a tarefa de cobrança, se houver |
+//! | proposta enviada (2.38) | a oportunidade aberta vai para o estágio Proposta (se estava antes) com o valor |
+//! | proposta aceita (2.38) | a oportunidade fica ganha pelo valor aceito (o ERP já tem o orçamento: a venda que volta é só aviso) |
+//! | proposta recusada (2.38) | a oportunidade fica perdida (motivo "outro", com o texto do ERP na nota) |
 //! | todos | uma nota na história do cliente |
 //!
 //! Aviso com erro (cliente não encontrado…) fica na tela da integração para refazer.
 
 use super::contrato::{
-    AvisoErpV1, ContratoErpV1, FaturaErpV1, OrigemErpV1, OsErpV1, RecebimentoV1,
+    AvisoErpV1, ContratoErpV1, FaturaErpV1, OrigemErpV1, OsErpV1, PropostaErpV1, RecebimentoV1,
 };
 use super::repositorio::{AvisoRecebido, Integracao};
 use crate::carteira::{self, DadosItemCarteira};
-use crate::crm::{atividade_registrar, NovaAtividade, TipoAtividade};
+use crate::crm::{
+    atividade_registrar, op_transicao, op_tx, op_valor_estimado_tx, Estagio, MotivoPerda,
+    NovaAtividade, TipoAtividade,
+};
 use eng_base::agenda::{self, NovaTarefa};
 use eng_plataforma::erro::{Erro, Resultado};
 use eng_plataforma::tempo::data_br;
@@ -85,6 +91,7 @@ async fn aplicar_e_anotar(
         "contrato" => contrato(db, de_json(dados)?).await,
         "os" => os(db, de_json(dados)?).await,
         "fatura" => fatura(db, linha, de_json(dados)?).await,
+        "proposta" => proposta(db, de_json(dados)?).await,
         _ => Ok((
             None,
             format!("Tipo \"{tipo}\" desconhecido: guardado sem efeito"),
@@ -268,4 +275,52 @@ async fn fatura(db: &Db, linha: i64, f: FaturaErpV1) -> Resultado<(Option<i64>, 
     }
     nota(db, empresa, op, &texto).await?;
     Ok((Some(empresa), texto))
+}
+
+/// A proposta feita no ERP para uma oportunidade daqui (2.38): leva a oportunidade aberta ao
+/// estágio que a proposta diz e anota na história do cliente.
+async fn proposta(db: &Db, p: PropostaErpV1) -> Resultado<(Option<i64>, String)> {
+    let (empresa, op) = cliente_da_origem(db, &p.origem).await?;
+    let valor = p
+        .valor
+        .map(|v| format!(" de {}", eng_plataforma::dinheiro::reais(v)))
+        .unwrap_or_default();
+    let mut texto = format!("proposta {} {}{valor}", p.numero, rotulo(&p.status));
+    if let Some(m) = p.motivo.as_deref().filter(|m| !m.trim().is_empty()) {
+        texto.push_str(&format!(" ({m})"));
+    }
+    if let Some(op) = op {
+        texto.push_str(&mover_pela_proposta(db, op, &p).await?);
+    }
+    nota(db, empresa, op, &texto).await?;
+    Ok((Some(empresa), texto))
+}
+
+/// O estágio da oportunidade pela proposta do ERP; devolve o que mudou, para a nota. Oportunidade
+/// já fechada (ganha ou perdida) fica como está.
+async fn mover_pela_proposta(db: &Db, op: i64, p: &PropostaErpV1) -> Resultado<String> {
+    let mut tx = db.begin().await?;
+    let o = op_tx(&mut tx, op).await?;
+    let atual = Estagio::de_texto(&o.estagio)?;
+    if !atual.aberto() {
+        return Ok(String::new());
+    }
+    if let Some(v) = p.valor.filter(|v| !v.is_zero()) {
+        op_valor_estimado_tx(&mut tx, op, v).await?;
+    }
+    let (para, motivo) = match p.status.as_str() {
+        "enviada" if atual.ordem() < Estagio::Proposta.ordem() => (Some(Estagio::Proposta), None),
+        "aceita" => (Some(Estagio::Ganha), None),
+        "recusada" => (Some(Estagio::Perdida), Some(MotivoPerda::Outro)),
+        _ => (None, None),
+    };
+    let mudou = match para {
+        Some(e) => {
+            op_transicao(&mut tx, op, e, motivo).await?;
+            format!("; oportunidade {} → {}", o.codigo, rotulo(e.as_str()))
+        }
+        None => String::new(),
+    };
+    tx.commit().await?;
+    Ok(mudou)
 }

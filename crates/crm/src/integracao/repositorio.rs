@@ -1,10 +1,12 @@
 //! Repositório da integração com o Eng ERP: todo o SQL (a fila de avisos lida da auditoria, as
 //! fotos do que o ERP pede e os avisos que o ERP manda, em `erp_aviso`).
 
-use super::contrato::{ClienteV1, ContatoV1, ItemVendaV1, PerdaV1, ServicoV1};
+use super::contrato::{
+    ClienteV1, ContatoV1, ContratoLegadoV1, ItemVendaV1, PerdaV1, ServicoV1, TituloLegadoV1,
+};
 use chrono::{NaiveDate, NaiveDateTime};
 use eng_plataforma::erro::Resultado;
-use eng_sistema::db::Db;
+use eng_sistema::db::{Db, Tx};
 use rust_decimal::Decimal;
 use serde_json::Value;
 use sqlx::FromRow;
@@ -27,6 +29,25 @@ pub struct LinhaAuditoria {
     pub valor_novo: Option<Value>,
     /// quando
     pub criado_em: NaiveDateTime,
+}
+
+/// A oportunidade a orçar no ERP (aviso `orcar`, 2.38).
+#[derive(Debug, Clone, sqlx::FromRow)]
+pub struct LinhaOrcar {
+    /// Id.
+    pub id: i64,
+    /// Código.
+    pub codigo: String,
+    /// Título.
+    pub titulo: String,
+    /// Empresa.
+    pub empresa_id: i64,
+    /// Serviço do catálogo.
+    pub servico_id: Option<i64>,
+    /// Nome do serviço.
+    pub servico_nome: Option<String>,
+    /// Valor estimado.
+    pub valor_estimado: rust_decimal::Decimal,
 }
 
 /// A venda (oportunidade e proposta aceita) para montar o aviso.
@@ -388,5 +409,63 @@ impl Integracao {
                 .fetch_one(db)
                 .await?,
         )
+    }
+
+    /// A oportunidade para o aviso `orcar` (2.38): (id, código, título, empresa, serviço, nome do
+    /// serviço, valor estimado).
+    pub async fn oportunidade_para_orcar(db: &Db, id: i64) -> Resultado<Option<LinhaOrcar>> {
+        Ok(sqlx::query_as(
+            "SELECT o.id, o.codigo, o.titulo, o.empresa_id, o.servico_id, s.nome AS servico_nome, o.valor_estimado \
+             FROM oportunidade o LEFT JOIN servico_catalogo s ON s.id = o.servico_id \
+             WHERE o.id=$1 AND o.arquivado_em IS NULL",
+        )
+        .bind(id)
+        .fetch_optional(db)
+        .await?)
+    }
+
+    /// As últimas notas da oportunidade (o que o cliente pediu), da mais nova à mais velha.
+    pub async fn notas_da_oportunidade(db: &Db, id: i64) -> Resultado<Vec<String>> {
+        Ok(sqlx::query_scalar(
+            "SELECT descricao FROM atividade WHERE oportunidade_id=$1 AND tipo='nota' AND arquivado_em IS NULL \
+             AND descricao NOT LIKE 'Eng ERP:%' ORDER BY data DESC, id DESC LIMIT 5",
+        )
+        .bind(id)
+        .fetch_all(db)
+        .await?)
+    }
+
+    /// Os contratos do antigo Eng Gestão (ADR 0043: só leitura, para o ERP importar).
+    pub async fn legado_contratos(db: &Db) -> Resultado<Vec<ContratoLegadoV1>> {
+        Ok(sqlx::query_as(
+            "SELECT c.id AS id_eng, c.codigo, c.empresa_id AS cliente_id_eng, s.nome AS servico_nome, c.objeto, \
+             c.valor_mensal, c.dia_vencimento, c.inicio, c.fim, c.status, c.reajuste_indice, c.observacoes \
+             FROM financeiro.contrato c LEFT JOIN servico_catalogo s ON s.id = c.servico_id \
+             WHERE c.arquivado_em IS NULL ORDER BY c.id",
+        )
+        .fetch_all(db)
+        .await?)
+    }
+
+    /// As contas do antigo Eng Gestão (ADR 0043: só leitura).
+    pub async fn legado_titulos(db: &Db) -> Resultado<Vec<TituloLegadoV1>> {
+        Ok(sqlx::query_as(
+            "SELECT id AS id_eng, codigo, tipo, descricao, contraparte, empresa_id AS cliente_id_eng, competencia, valor, \
+             vencimento, pago_em, valor_pago, status, nota_numero FROM financeiro.titulo \
+             WHERE arquivado_em IS NULL ORDER BY vencimento, id",
+        )
+        .fetch_all(db)
+        .await?)
+    }
+
+    /// A oportunidade existe, não está arquivada e está aberta (nem ganha nem perdida)?
+    pub async fn oportunidade_aberta(tx: &mut Tx<'_>, id: i64) -> Resultado<bool> {
+        Ok(sqlx::query_scalar(
+            "SELECT EXISTS (SELECT 1 FROM oportunidade WHERE id=$1 AND arquivado_em IS NULL \
+             AND estagio NOT IN ('ganha', 'perdida'))",
+        )
+        .bind(id)
+        .fetch_one(&mut **tx)
+        .await?)
     }
 }

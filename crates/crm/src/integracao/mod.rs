@@ -67,6 +67,8 @@ pub fn tipo_do_aviso(entidade: &str, acao: &str, novo: Option<&Value>) -> Option
     match entidade {
         "empresa" | "contato" => Some("cliente"),
         "servico_catalogo" => Some("servico"),
+        // o botão "Orçar no ERP" (2.38) grava esta ação na auditoria
+        "oportunidade" if acao == "orcar_erp" => Some("orcar"),
         "oportunidade" if acao == "estagio" => match novo.and_then(|v| v["estagio"].as_str()) {
             Some("ganha") => Some("venda"),
             Some("perdida") => Some("oportunidade_perdida"),
@@ -74,6 +76,68 @@ pub fn tipo_do_aviso(entidade: &str, acao: &str, novo: Option<&Value>) -> Option
         },
         _ => None,
     }
+}
+
+/// A oportunidade a orçar no ERP (aviso `orcar`, 2.38): o cliente, o serviço pedido, o valor
+/// estimado e as últimas notas (o que o cliente pediu).
+pub async fn orcar(db: &Db, oportunidade: i64) -> Resultado<Option<OportunidadeV1>> {
+    let Some(o) = Integracao::oportunidade_para_orcar(db, oportunidade).await? else {
+        return Ok(None);
+    };
+    let Some(cliente) = Integracao::cliente(db, o.empresa_id).await? else {
+        return Ok(None);
+    };
+    let notas = Integracao::notas_da_oportunidade(db, oportunidade).await?;
+    Ok(Some(OportunidadeV1 {
+        oportunidade_id_eng: o.id,
+        oportunidade_codigo: o.codigo,
+        titulo: o.titulo,
+        cliente,
+        servico_id_eng: o.servico_id,
+        servico_nome: o.servico_nome,
+        valor_estimado: (!o.valor_estimado.is_zero()).then_some(o.valor_estimado),
+        pedido: (!notas.is_empty()).then(|| notas.join("\n\n")),
+        pedido_em: None,
+    }))
+}
+
+/// Pede ao ERP um orçamento para a oportunidade (botão "Orçar no ERP", 2.38): grava a ação na
+/// auditoria, e o ERP a recebe como aviso `orcar` na próxima busca. A oportunidade tem de estar
+/// aberta.
+pub async fn pedir_orcamento(db: &Db, oportunidade: i64) -> Resultado<()> {
+    let mut tx = db.begin().await?;
+    let aberta = Integracao::oportunidade_aberta(&mut tx, oportunidade).await?;
+    if !aberta {
+        return Err(eng_plataforma::erro::Erro::Regra(
+            "Só oportunidade aberta pode ser orçada no ERP".into(),
+        ));
+    }
+    eng_sistema::db::auditar_acao(&mut tx, "oportunidade", oportunidade, "orcar_erp").await?;
+    tx.commit().await?;
+    Ok(())
+}
+
+/// O que sobrou do antigo Eng Gestão, para o ERP importar (ADR 0043): contratos, contas e os
+/// clientes citados.
+pub async fn legado(db: &Db) -> Resultado<LegadoV1> {
+    let contratos = Integracao::legado_contratos(db).await?;
+    let titulos = Integracao::legado_titulos(db).await?;
+    let mut ids: Vec<i64> = contratos
+        .iter()
+        .map(|c| c.cliente_id_eng)
+        .chain(titulos.iter().filter_map(|t| t.cliente_id_eng))
+        .collect();
+    ids.sort_unstable();
+    ids.dedup();
+    let mut clientes = Vec::new();
+    for id in ids {
+        clientes.extend(Integracao::cliente(db, id).await?);
+    }
+    Ok(LegadoV1 {
+        contratos,
+        titulos,
+        clientes,
+    })
 }
 
 /// A venda fechada (oportunidade ganha + proposta aceita), se a oportunidade estiver ganha.
@@ -121,6 +185,7 @@ async fn dados_do_aviso(db: &Db, tipo: &str, id: i64) -> Resultado<Option<Value>
         "servico" => Integracao::servico(db, id).await?.map(serde_json::to_value),
         "venda" => venda(db, id).await?.map(serde_json::to_value),
         "oportunidade_perdida" => Integracao::perda(db, id).await?.map(serde_json::to_value),
+        "orcar" => orcar(db, id).await?.map(serde_json::to_value),
         _ => None,
     };
     Ok(v.transpose().unwrap_or_default())

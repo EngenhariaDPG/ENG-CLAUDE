@@ -12,6 +12,7 @@
 //! O servidor só escuta em 127.0.0.1 e recusa pedidos sem o token.
 
 pub mod identidade;
+pub mod integracao_v1;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;

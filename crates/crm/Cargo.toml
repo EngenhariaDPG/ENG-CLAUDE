@@ -9,6 +9,7 @@ description = "Módulo CRM do Eng (funil, catálogo, preço, propostas, parcelas
 tracing.workspace = true
 eng-plataforma.workspace = true
 eng-sistema.workspace = true
+eng-protocolo.workspace = true
 eng-base.workspace = true
 sqlx.workspace = true
 serde.workspace = true

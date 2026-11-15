@@ -121,6 +121,13 @@ async fn vendas(State(app): State<Arc<App>>, cab: HeaderMap, Query(p): Query<Pag
     resposta(app.integracao_vendas(desde).await)
 }
 
+async fn legado(State(app): State<Arc<App>>, cab: HeaderMap) -> Response {
+    if !autorizado(&app, &cab).await {
+        return negado();
+    }
+    resposta(app.integracao_legado().await)
+}
+
 async fn avisos(State(app): State<Arc<App>>, cab: HeaderMap, Json(v): Json<Value>) -> Response {
     if !autorizado(&app, &cab).await {
         return negado();
@@ -150,6 +157,7 @@ pub fn rotas(app: Arc<App>) -> Router {
         .route("/integracao/v1/servicos", get(servicos))
         .route("/integracao/v1/vendas", get(vendas))
         .route("/integracao/v1/avisos", post(avisos))
+        .route("/integracao/v1/legado", get(legado))
         .with_state(app)
 }
 

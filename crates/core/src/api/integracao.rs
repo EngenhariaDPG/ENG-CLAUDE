@@ -161,6 +161,11 @@ impl App {
         integ::vendas_desde(&self.db().await?, desde).await
     }
 
+    /// `GET /integracao/v1/legado` (2.38, ADR 0043): o que sobrou do antigo Eng Gestão.
+    pub async fn integracao_legado(&self) -> Resultado<integ::LegadoV1> {
+        integ::legado(&self.db().await?).await
+    }
+
     /// `POST /integracao/v1/avisos`.
     pub async fn integracao_receber(
         &self,
