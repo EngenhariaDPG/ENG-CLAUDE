@@ -14,6 +14,21 @@
   `pnpm build:financeiro`, `eng-erp-assinar assinar <pasta> <chave> financeiro <versão> eng-erp-financeiro.exe
   telas/financeiro.js telas/financeiro.css` e `makensis -DVERSAO=<v> -DORIGEM=<pasta> erp/instalador/financeiro.nsi`.
 
+## Eng ERP 0.8 + Financeiro 1.2 (E7, ADR 0044)
+- Prumo: motor `crates/assistente` com `Perfil` (`PERFIL_CRM`); o do ERP em `erp/crates/nucleo/src/prumo/`
+  (`ferramentas.rs` 18 ferramentas, `traducao.rs`, `mod.rs` com `executar`), comandos em `src/comandos/prumo.rs`,
+  manual `erp/MANUAL.md`. A tela `app/src/lib/prumo/Prumo.svelte` recebe `programa`, `apresentacao`, `sugestoes`,
+  `chave` (ERP: `app/src/erp/App.svelte`).
+- Sugestões: crate `erp/crates/sugestoes` (LEIA-ME lá: `itens.rs`, `textos.rs`, `nota.rs` com `pdf-extract`);
+  comandos `sugestao_*` em `erp/crates/nucleo/src/comandos/sugestoes.rs`; telas `app/src/erp/ui/SugestaoTexto.svelte`,
+  `telas/orcamento/SugerirItens.svelte`, botões em Orcamento, os/Constatacoes, Contrato; Financeiro `TituloForm`
+  ("Ler a nota").
+- Testes: `erp/crates/nucleo/tests/{prumo,sugestoes}.rs` (IA falsa com axum; `ENG_CONFIG` próprio — nunca gravar na
+  config da máquina). Ponta a ponta: `/tmp/claude-0/e2e9/{t9.py,ia_falsa.py (porta 8797),nfe-exemplo.xml,nfse-exemplo.pdf}`
+  sobre o banco do e2e8 (o `eng-erp.toml` do e2e8 ganhou `[ia] url_externa`).
+- Telas do ERP na largura da janela desde a 0.7.1 (`w-full px-6 py-5`, como o CRM 2.34).
+- **Próximo: 1.0 (E8)** — manual completo, revisão de ponta a ponta, instalador final.
+
 ## Eng ERP 0.7 + Eng CRM 2.38 (E6, ADR 0043)
 - O Comercial virou **Eng CRM** (só o nome; identidade igual). Tipos do contrato v1 em `crates/protocolo/src/integracao_v1.rs`.
 - ERP: crate `erp/crates/integracao` (LEIA-ME lá): migração `erp/migrations/0006_integracao.sql`; `sincronia.rs` (conversa:
@@ -27,7 +42,6 @@
   integração 8794 com a chave no `eng.toml`; ERP `eng-erp serve :8799` com o Financeiro 1.1.1 assinado). Achou e corrigiu:
   pedido feito antes de ligar o ERP se perdia; orçamento sem preço no catálogo.
 - Ficou para depois (ADR 0043 §6): a porta própria do ERP para o Eng Projetos.
-- **Próximo: 0.8 (E7)** — o Prumo no ERP (pedido do Denys) e as sugestões da IA.
 - `app/node_modules` agora é instalação própria (`CI=true pnpm install --frozen-lockfile`), não mais link.
 
 ## Eng ERP Financeiro 1.1 (ADR 0042)
