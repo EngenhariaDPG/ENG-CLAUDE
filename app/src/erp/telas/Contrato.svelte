@@ -6,7 +6,7 @@
   // recorrente acompanha cada mudança). As regras ficam em `eng-erp-contrato`.
   import { onMount, untrack } from 'svelte';
   import { chamar, executar, tratarErro } from '../api';
-  import type { Contato, ContratoCompleto, DadosContrato, NovaParcela, ResumoOs, ResumoParceiro, TotaisContrato } from '../gerado/api';
+  import type { Contato, ContratoCompleto, DadosContrato, NovaParcela, ResultadoContrato, ResumoOs, ResumoParceiro, TotaisContrato } from '../gerado/api';
   import { Formulario } from '$lib/kit/formulario.svelte';
   import { data as dataBr, moeda } from '$lib/formato';
   import { ir } from '$lib/rota.svelte';
@@ -29,6 +29,8 @@
   let { id, orcamento }: { id?: number; orcamento?: number } = $props();
 
   let c = $state<ContratoCompleto | null>(null);
+  /** Faturado × custo das OS até hoje (1.0); só para contrato que já saiu do rascunho. */
+  let resultado = $state<ResultadoContrato | null>(null);
   let d = $state<DadosContrato | null>(null);
   let previa = $state<NovaParcela[]>([]);
   let totais = $state<TotaisContrato | null>(null);
@@ -63,6 +65,9 @@
     if (r.status !== 'rascunho') {
       chamar('os_listar', { contrato_id: r.id })
         .then((l) => (ordens = l))
+        .catch(() => {});
+      chamar('resultado_contrato', { id: r.id })
+        .then((x) => (resultado = x))
         .catch(() => {});
       chamar('financeiro_situacao', { chaves: r.parcelas.map((p) => `parcela:${p.id}`) })
         .then((l) => (recebidas = Object.fromEntries(l.map((s) => [Number(s.chave.split(':')[1]), s.status]))))
@@ -273,6 +278,17 @@
 
       <aside class="space-y-3 lg:sticky lg:top-4 lg:self-start">
         <Totais {totais} dados={d} rascunho={editavel} />
+        <!-- faturado × custo das OS até hoje (1.0): o contrato está dando lucro? -->
+        {#if resultado && c && c.status !== 'rascunho'}
+          <div class="card px-4 py-3 text-[13px]">
+            <div class="mb-2 text-[12px] font-medium text-texto-2">Resultado até hoje</div>
+            <div class="flex justify-between"><span>Faturado</span><span class="num">{moeda(resultado.faturado)}</span></div>
+            {#if resultado.recebido !== null}<div class="flex justify-between text-texto-2"><span>Recebido</span><span class="num">{moeda(resultado.recebido)}</span></div>{/if}
+            <div class="flex justify-between"><span>Custo das OS</span><span class="num">− {moeda(resultado.custo_os)}</span></div>
+            <div class="text-[11px] text-texto-3">{resultado.os_total} OS ({resultado.os_concluidas} concluídas) · {Number(resultado.horas).toLocaleString('pt-BR')} h</div>
+            <div class="mt-1 flex justify-between border-t border-borda pt-1 font-medium {Number(resultado.resultado) < 0 ? 'text-perigo' : ''}"><span>Resultado</span><span class="num">{moeda(resultado.resultado)}{resultado.margem !== null ? ` · ${Number(resultado.margem).toLocaleString('pt-BR')}%` : ''}</span></div>
+          </div>
+        {/if}
         <!-- o resumo do contrato salvo, para ler de relance ou mandar ao cliente (0.8) -->
         {#if c}<div class="card px-4 py-3"><div class="mb-2 text-[12px] font-medium text-texto-2">Resumo</div><SugestaoTexto cmd="sugestao_resumo_contrato" id={c.id} rotulo="Resumir o contrato" /></div>{/if}
       </aside>

@@ -7,6 +7,7 @@
 
 pub mod crm;
 pub mod prumo;
+pub mod resultado;
 pub mod sistema;
 pub mod sugestoes;
 

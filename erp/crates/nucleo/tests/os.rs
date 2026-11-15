@@ -353,3 +353,52 @@ async fn fotos_no_cofre_e_auditoria() {
     db.close().await;
     comum::apagar_banco(&cfg).await;
 }
+
+/// O resultado do contrato (1.0): o custo das OS (horas pelo custo da hora congelado e materiais)
+/// sai do faturado; a OS cancelada não conta.
+#[tokio::test]
+async fn resultado_do_contrato_desconta_o_custo_das_os() {
+    let Some((app, db, cfg)) = comum::app_de_teste().await else {
+        return;
+    };
+    let (hora, servico, cliente) = preparar(&app).await;
+    let id = contrato(&app, servico, cliente).await;
+    app.chamar("os_gerar", json!({})).await.unwrap();
+    let l = do_contrato(&app, id).await;
+    let pmoc = l
+        .iter()
+        .find(|o| o["titulo"].as_str().unwrap().starts_with("PMOC mensal"))
+        .unwrap();
+    let o = app
+        .chamar("os_ver", json!({ "id": pmoc["id"] }))
+        .await
+        .unwrap();
+    executar(&app, &o, hora).await;
+    let r = app
+        .chamar("resultado_contrato", json!({ "id": id }))
+        .await
+        .unwrap();
+    // 2 h × R$ 110 + 2 filtros × R$ 35
+    assert_eq!(r["custo_os"], "290.00", "{r}");
+    assert_eq!(r["horas"], "2", "{r}");
+    assert_eq!(r["os_total"].as_u64().unwrap() as usize, l.len());
+    assert!(r["recebido"].is_null(), "sem o Financeiro, sem recebido");
+    let visita = l
+        .iter()
+        .find(|o| o["titulo"].as_str().unwrap().starts_with("Visita"));
+    if let Some(v) = visita {
+        app.chamar(
+            "os_cancelar",
+            json!({ "id": v["id"], "cancelamento": { "motivo": "Cliente remarcou" } }),
+        )
+        .await
+        .unwrap();
+        let r2 = app
+            .chamar("resultado_contrato", json!({ "id": id }))
+            .await
+            .unwrap();
+        assert_eq!(r2["os_total"].as_u64().unwrap() as usize, l.len() - 1);
+    }
+    db.close().await;
+    comum::apagar_banco(&cfg).await;
+}

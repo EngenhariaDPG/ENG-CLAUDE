@@ -526,6 +526,12 @@ id: number,
  */
 renovacao: Renovacao, };
 
+export type ContratoResultado = { 
+/**
+ * O contrato.
+ */
+id: number, };
+
 export type ContratoSalvar = { 
 /**
  * Id; vazio = novo.
@@ -2470,6 +2476,40 @@ reajuste: string | null,
  */
 obs: string | null, };
 
+export type ResultadoContrato = { 
+/**
+ * Parcelas com vencimento até hoje (o que já devia ter sido cobrado).
+ */
+faturado: string, 
+/**
+ * Recebido dessas parcelas (vazio sem o Financeiro ligado).
+ */
+recebido: string | null, 
+/**
+ * Custo das OS do contrato que não foram canceladas (horas e materiais).
+ */
+custo_os: string, 
+/**
+ * Horas apontadas nessas OS.
+ */
+horas: string, 
+/**
+ * OS concluídas / todas as não canceladas.
+ */
+os_concluidas: number, 
+/**
+ * OS não canceladas.
+ */
+os_total: number, 
+/**
+ * Faturado − custo das OS.
+ */
+resultado: string, 
+/**
+ * Resultado ÷ faturado, em % (vazio sem faturamento).
+ */
+margem: string | null, };
+
 export type ResultadoSincronizacao = { 
 /**
  * Títulos novos.
@@ -3326,6 +3366,7 @@ export interface Comandos {
   parceiro_listar: { entrada: ParceiroListar; saida: Array<ResumoParceiro> };
   parceiro_salvar: { entrada: ParceiroSalvar; saida: Parceiro };
   parceiro_ver: { entrada: ParceiroVer; saida: Parceiro };
+  resultado_contrato: { entrada: ContratoResultado; saida: ResultadoContrato };
   servico_arquivar: { entrada: ServicoArquivar; saida: Servico };
   servico_custo: { entrada: ServicoCusto; saida: CustoServico };
   servico_listar: { entrada: ServicoListar; saida: Array<ResumoServico> };
