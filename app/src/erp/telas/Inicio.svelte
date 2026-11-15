@@ -18,6 +18,8 @@
   let clientes = $state<ResumoParceiro[]>([]);
   let painel = $state<Painel | null>(null);
   let painelOs = $state<PainelOs | null>(null);
+  /** O que o Eng CRM mandou e ainda espera alguém (null: integração desligada). */
+  let doCrm = $state<number | null>(null);
 
   onMount(async () => {
     try {
@@ -30,6 +32,8 @@
       ]);
       ia = await chamar('ia_status');
       [painel, painelOs] = await Promise.all([chamar('contrato_painel'), chamar('os_painel')]);
+      const crm = await chamar('integracao_ver');
+      doCrm = crm.conexao.ligada ? crm.pendentes : null;
     } catch (e) {
       tratarErro(e);
     }
@@ -96,8 +100,8 @@
   ]);
 
   const PROXIMAS = [
-    ['Fin. 1.1', 'No Financeiro: conciliação pelo extrato OFX, DRE, impostos do regime e o pacote do contador'],
-    ['0.7', 'A conversa com o Eng Comercial e os dados do antigo Eng Gestão'],
+    ['0.8', 'A IA sugerindo: orçamento, proposta, relatório de OS, leitura de nota e resumo de contrato'],
+    ['1.0', 'Manual, revisão de ponta a ponta e o instalador final'],
   ];
 </script>
 
@@ -107,6 +111,13 @@
     <p class="text-[13px] text-texto-2">Orçamentos, contratos, ordens de serviço e financeiro da sua empresa de engenharia. Comece pelos passos abaixo.</p>
   </div>
 
+  {#if doCrm}
+    <a class="card flex items-center gap-3 px-4 py-3 text-[13px] hover:bg-superficie-2" href="#/crm">
+      <span class="font-semibold">{doCrm}</span>
+      <span>{doCrm === 1 ? 'venda ou pedido de orçamento chegou' : 'vendas ou pedidos de orçamento chegaram'} do Eng CRM e espera{doCrm === 1 ? '' : 'm'} você.</span>
+      <span class="ml-auto btn btn-sm">Ver</span>
+    </a>
+  {/if}
   {#if painelOs && (painelOs.hoje || painelOs.atrasadas || painelOs.proximos_7 || painelOs.a_faturar)}
     <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
       <Kpi rotulo="OS de hoje" valor={String(painelOs.hoje)} detalhe={`${painelOs.proximos_7} nos próximos 7 dias`} onclick={() => ir('/os')} />

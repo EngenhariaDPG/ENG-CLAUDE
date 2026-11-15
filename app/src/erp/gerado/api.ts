@@ -229,6 +229,44 @@ recebido_por: string | null,
  */
 cargo: string | null, };
 
+export type Conexao = { 
+/**
+ * O endereço.
+ */
+endereco: string, 
+/**
+ * Conversando.
+ */
+ligada: boolean, 
+/**
+ * Até onde os avisos foram lidos.
+ */
+ultimo_seq: number, 
+/**
+ * Quando a carga inicial (clientes e catálogo) foi feita.
+ */
+carga_feita_em: string | null, 
+/**
+ * Quando o antigo Eng Gestão foi importado.
+ */
+legado_importado_em: string | null, 
+/**
+ * A última conversa que deu certo.
+ */
+ultima_conversa_em: string | null, 
+/**
+ * O último erro (vazio se a última conversa deu certo).
+ */
+ultimo_erro: string | null, 
+/**
+ * O nome do escritório no Eng CRM.
+ */
+escritorio: string | null, 
+/**
+ * A versão do Eng CRM.
+ */
+versao_crm: string | null, };
+
 export type ConexaoVisivel = { 
 /**
  * Servidor do banco.
@@ -492,6 +530,36 @@ export type ContratoVer = {
  */
 id: number, };
 
+export type Conversa = { 
+/**
+ * Conversou (a integração está ligada).
+ */
+conversou: boolean, 
+/**
+ * Clientes e serviços da carga inicial.
+ */
+carga: number, 
+/**
+ * Avisos do Eng CRM lidos.
+ */
+lidos: number, 
+/**
+ * Avisos novos do ERP postos na fila.
+ */
+avisos_novos: number, 
+/**
+ * Avisos do ERP entregues.
+ */
+enviados: number, 
+/**
+ * Os avisos do Eng CRM que deram erro aqui.
+ */
+erros: Array<string>, };
+
+export type CrmConversar = Record<symbol, never>;
+
+export type CrmImportarLegado = Record<symbol, never>;
+
 export type CustoHora = { 
 /**
  * Id.
@@ -557,6 +625,20 @@ margem_percentual: string | null,
  * O que merece atenção (custo da hora arquivado, ART sem taxa, preço abaixo do custo…).
  */
 avisos: Array<string>, };
+
+export type DadosConexao = { 
+/**
+ * O endereço que a tela do Eng CRM mostra (`http://computador:8794`).
+ */
+endereco: string, 
+/**
+ * A chave que a tela do Eng CRM mostra.
+ */
+chave: string, 
+/**
+ * Conversar (buscar e avisar a cada minuto).
+ */
+ligada: boolean, };
 
 export type DadosContrato = { 
 /**
@@ -1087,6 +1169,56 @@ obs: string | null,
  */
 em: string | null, };
 
+export type Entrada = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * `venda`, `perda` ou `orcar`.
+ */
+tipo: string, 
+/**
+ * A oportunidade no Eng CRM.
+ */
+oportunidade_id_eng: number, 
+/**
+ * O código da oportunidade.
+ */
+oportunidade_codigo: string, 
+/**
+ * O título.
+ */
+titulo: string, 
+/**
+ * O cliente.
+ */
+cliente: string, 
+/**
+ * O valor.
+ */
+valor: string | null, 
+/**
+ * O que veio (`VendaV1`, `PerdaV1` ou `OportunidadeV1`).
+ */
+dados: unknown, 
+/**
+ * Quando chegou (ou mudou).
+ */
+recebido_em: string, 
+/**
+ * Quando foi resolvido.
+ */
+resolvido_em: string | null, 
+/**
+ * O que virou (`contrato:12`, `os:5`, `orcamento:3`, `descartado`, `ja_orcado`).
+ */
+resolucao: string | null, 
+/**
+ * O texto da resolução.
+ */
+resolucao_texto: string | null, };
+
 export type Envio = { 
 /**
  * O orçamento atualizado.
@@ -1252,6 +1384,48 @@ executavel: string | null,
  * O que falta, quando não está pronto.
  */
 problema: string | null, };
+
+export type IntegracaoCriarContrato = { 
+/**
+ * O pedido.
+ */
+id: number, };
+
+export type IntegracaoCriarOrcamento = { 
+/**
+ * O pedido.
+ */
+id: number, };
+
+export type IntegracaoCriarOs = { 
+/**
+ * O pedido.
+ */
+id: number, };
+
+export type IntegracaoDescartar = { 
+/**
+ * O pedido.
+ */
+id: number, 
+/**
+ * Por quê (na perda, pode ficar vazio).
+ */
+motivo: string, };
+
+export type IntegracaoReenviar = { 
+/**
+ * O id do aviso.
+ */
+id: string, };
+
+export type IntegracaoSalvar = { 
+/**
+ * A conexão.
+ */
+dados: DadosConexao, };
+
+export type IntegracaoVer = Record<symbol, never>;
 
 export type ItemChecklist = { 
 /**
@@ -1695,7 +1869,12 @@ valor: string,
 /**
  * O % retido na nota pelo cliente (do contrato), para o líquido previsto.
  */
-retencoes_percentual: string, };
+retencoes_percentual: string, 
+/**
+ * O mês do serviço (dia 1), quando a origem sabe (a parcela do contrato, ERP 0.7). Sem ele, o
+ * Financeiro usa o mês do vencimento. Campo novo opcional: o Financeiro 1.1 o ignora.
+ */
+competencia?: string, };
 
 export type OrigemOs = "contrato" | "orcamento" | "avulsa";
 
@@ -2223,6 +2402,32 @@ periodicidade_meses: number,
  */
 avisos: Avisos, };
 
+export type ResumoLegado = { 
+/**
+ * Clientes cadastrados ou atualizados.
+ */
+clientes: number, 
+/**
+ * Contratos criados (rascunho).
+ */
+contratos: number, 
+/**
+ * Contratos deixados de fora (encerrados, cancelados ou já acabados), com o porquê.
+ */
+contratos_fora: Array<string>, 
+/**
+ * Contas em aberto levadas ao Financeiro.
+ */
+titulos: number, 
+/**
+ * Contas que não foram (pagas, canceladas, ou sem o Financeiro), quantas.
+ */
+titulos_fora: number, 
+/**
+ * Já importados antes (não repetem).
+ */
+repetidos: number, };
+
 export type ResumoOrcamento = { 
 /**
  * Id.
@@ -2454,6 +2659,40 @@ revisao: number,
  * Status.
  */
 status: string, };
+
+export type Saida = { 
+/**
+ * O id do aviso (contrato v1).
+ */
+id: string, 
+/**
+ * `proposta`, `contrato`, `os` ou `fatura`.
+ */
+tipo: string, 
+/**
+ * O código no ERP.
+ */
+referencia: string, 
+/**
+ * Os dados.
+ */
+dados: unknown, 
+/**
+ * Quando foi criado.
+ */
+criado_em: string, 
+/**
+ * Quando o Eng CRM recebeu.
+ */
+enviado_em: string | null, 
+/**
+ * `recebido`, `repetido` ou `erro`.
+ */
+situacao: string | null, 
+/**
+ * O texto do Eng CRM.
+ */
+texto: string | null, };
 
 export type Servico = { 
 /**
@@ -2690,6 +2929,28 @@ js: string,
  */
 css: string | null, };
 
+export type TelaIntegracao = { 
+/**
+ * A conexão.
+ */
+conexao: Conexao, 
+/**
+ * Já tem chave gravada (a chave não volta para a tela).
+ */
+tem_chave: boolean, 
+/**
+ * A caixa de entrada (pendentes primeiro).
+ */
+entradas: Array<Entrada>, 
+/**
+ * Pedidos pendentes.
+ */
+pendentes: number, 
+/**
+ * Os últimos avisos mandados.
+ */
+saidas: Array<Saida>, };
+
 export type TipoContrato = "avulso" | "recorrente";
 
 export type TipoCustoHora = "proprio" | "terceiro";
@@ -2831,6 +3092,8 @@ export interface Comandos {
   contrato_salvar: { entrada: ContratoSalvar; saida: ContratoCompleto };
   contrato_terminar: { entrada: ContratoTerminar; saida: ContratoCompleto };
   contrato_ver: { entrada: ContratoVer; saida: ContratoCompleto };
+  crm_conversar: { entrada: CrmConversar; saida: Conversa };
+  crm_importar_legado: { entrada: CrmImportarLegado; saida: ResumoLegado };
   custo_hora_arquivar: { entrada: CustoHoraArquivar; saida: CustoHora };
   custo_hora_listar: { entrada: CustoHoraListar; saida: Array<CustoHora> };
   custo_hora_salvar: { entrada: CustoHoraSalvar; saida: CustoHora };
@@ -2845,6 +3108,13 @@ export interface Comandos {
   ia_instalar: { entrada: IaInstalar; saida: StatusIa };
   ia_status: { entrada: IaStatus; saida: StatusIa };
   ia_usar_de_outro: { entrada: IaUsarDeOutro; saida: StatusIa };
+  integracao_criar_contrato: { entrada: IntegracaoCriarContrato; saida: number };
+  integracao_criar_orcamento: { entrada: IntegracaoCriarOrcamento; saida: number };
+  integracao_criar_os: { entrada: IntegracaoCriarOs; saida: number };
+  integracao_descartar: { entrada: IntegracaoDescartar; saida: TelaIntegracao };
+  integracao_reenviar: { entrada: IntegracaoReenviar; saida: TelaIntegracao };
+  integracao_salvar: { entrada: IntegracaoSalvar; saida: TelaIntegracao };
+  integracao_ver: { entrada: IntegracaoVer; saida: TelaIntegracao };
   orcamento_aceitar: { entrada: OrcamentoAceitar; saida: OrcamentoCompleto };
   orcamento_arquivar: { entrada: OrcamentoArquivar; saida: null };
   orcamento_calcular: { entrada: OrcamentoCalcular; saida: Array<TotaisOpcao> };

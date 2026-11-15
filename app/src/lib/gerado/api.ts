@@ -4746,6 +4746,12 @@ fechar: boolean, };
 
 export type IntegracaoNovaChave = Record<symbol, never>;
 
+export type IntegracaoOrcar = { 
+/**
+ * a oportunidade
+ */
+oportunidade_id: number, };
+
 export type IntegracaoRefazer = { 
 /**
  * id do aviso (na lista da tela)
@@ -10074,6 +10080,7 @@ export interface Comandos {
   ia_usar_de_outro: { entrada: IaUsarDeOutro; saida: StatusIa };
   importar_empresas: { entrada: ImportarEmpresas; saida: ResultadoImportacao };
   integracao_nova_chave: { entrada: IntegracaoNovaChave; saida: IntegracaoTela };
+  integracao_orcar: { entrada: IntegracaoOrcar; saida: null };
   integracao_refazer: { entrada: IntegracaoRefazer; saida: AvisoRecebido };
   integracao_salvar: { entrada: IntegracaoSalvar; saida: IntegracaoTela };
   integracao_ver: { entrada: IntegracaoVer; saida: IntegracaoTela };

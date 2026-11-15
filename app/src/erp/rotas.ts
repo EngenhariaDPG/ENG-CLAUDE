@@ -17,6 +17,7 @@ import Contrato from './telas/Contrato.svelte';
 import OrdensServico from './telas/OrdensServico.svelte';
 import OrdemServico from './telas/OrdemServico.svelte';
 import Financeiro from './telas/Financeiro.svelte';
+import EngCrm from './telas/EngCrm.svelte';
 
 /** Os grupos do menu do topo do ERP, na ordem (crescem a cada versão: Vender, Executar, Financeiro…). */
 export const GRUPOS = [
@@ -46,6 +47,7 @@ export const ROTAS: RotaErp[] = [
   { padrao: '/contratos/novo', tela: Contrato },
   { padrao: '/contratos/do-orcamento/:orcamento', tela: Contrato, props: (p) => ({ orcamento: Number(p.orcamento) }) },
   { padrao: '/contratos/:id', tela: Contrato },
+  { padrao: '/crm', tela: EngCrm, menu: { grupo: 'vender', rotulo: 'Do Eng CRM', icone: 'funil', ordem: 90 } },
   { padrao: '/os', tela: OrdensServico, menu: { grupo: 'executar', rotulo: 'Ordens de serviço', icone: 'os', tecla: '6', ordem: 150 } },
   { padrao: '/os/nova', tela: OrdemServico },
   { padrao: '/os/do-contrato/:contrato', tela: OrdemServico, props: (p) => ({ contrato: Number(p.contrato) }) },

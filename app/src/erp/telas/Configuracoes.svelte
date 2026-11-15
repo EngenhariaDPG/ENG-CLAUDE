@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Configurações do Eng ERP 0.1: a IA local e o backup. (Os dados da empresa têm tela própria, em
+  // Configurações do Eng ERP: a IA local, o atalho da integração com o Eng CRM (0.7) e o backup. (Os dados da empresa têm tela própria, em
   // Cadastros.)
   import { onMount } from 'svelte';
   import { chamar, executar, tratarErro } from '../api';
@@ -28,6 +28,13 @@
 <div class="mx-auto max-w-4xl space-y-4 p-5">
   <h1 class="text-lg font-semibold">Configurações</h1>
   <IaLocal />
+  <section class="card flex items-center gap-3 px-4 py-3 text-[13px]">
+    <div class="flex-1">
+      <div class="font-medium">Integração com o Eng CRM</div>
+      <div class="text-[12px] text-texto-2">Clientes e serviços vindos do CRM, vendas que viram contrato ou OS e avisos de volta.</div>
+    </div>
+    <a class="btn btn-sm" href="#/crm">Abrir</a>
+  </section>
   <section class="card" id="backup">
     <div class="card-titulo">Backup</div>
     {#if !b}

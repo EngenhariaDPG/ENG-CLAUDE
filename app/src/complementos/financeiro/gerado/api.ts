@@ -1373,7 +1373,12 @@ valor: string,
 /**
  * O % retido na nota pelo cliente (do contrato), para o líquido previsto.
  */
-retencoes_percentual: string, };
+retencoes_percentual: string, 
+/**
+ * O mês do serviço (dia 1), quando a origem sabe (a parcela do contrato, ERP 0.7). Sem ele, o
+ * Financeiro usa o mês do vencimento. Campo novo opcional: o Financeiro 1.1 o ignora.
+ */
+competencia?: string, };
 
 export type Pacote = { 
 /**
