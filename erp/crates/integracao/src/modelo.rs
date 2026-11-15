@@ -168,6 +168,27 @@ fn mes(d: NaiveDate) -> NaiveDate {
     d.with_day(1).unwrap_or(d)
 }
 
+/// A venda com itens: fechada no CRM sem itens de proposta (só o valor da oportunidade), vira um item
+/// com o valor da venda, para o rascunho do contrato abrir; o engenheiro ajusta (pedido do Denys, 1.0).
+fn com_itens(v: &VendaV1) -> VendaV1 {
+    if !(v.itens.iter().all(|i| i.subtotal.is_zero()) && v.valor > Decimal::ZERO) {
+        return v.clone();
+    }
+    VendaV1 {
+        itens: vec![ItemVendaV1 {
+            descricao: v.titulo.clone(),
+            quantidade: Decimal::ONE,
+            valor_unitario: v.valor,
+            subtotal: v.valor,
+            servico_id_eng: None,
+            servico_nome: None,
+            recorrente: false,
+            validade_meses: None,
+        }],
+        ..v.clone()
+    }
+}
+
 /// O contrato (rascunho) da venda fechada no Eng CRM: os itens recorrentes viram o valor mensal de um
 /// contrato de 12 meses começando no mês seguinte ao fechamento; os avulsos, parcelas para 30 dias. O
 /// engenheiro confere o rascunho e ativa. `servicos`: o id no ERP de cada serviço do Eng CRM.
@@ -179,27 +200,7 @@ pub fn contrato_da_venda(
     hoje: NaiveDate,
 ) -> DadosContrato {
     let fechada = v.fechada_em.map(|f| f.date()).unwrap_or(hoje);
-    // venda fechada no CRM sem itens de proposta (só o valor da oportunidade): vira um item e uma
-    // parcela com o valor da venda, para o rascunho abrir; o engenheiro ajusta (pedido do Denys, 1.0)
-    let sem_itens;
-    let v = if v.itens.iter().all(|i| i.subtotal.is_zero()) && v.valor > Decimal::ZERO {
-        sem_itens = VendaV1 {
-            itens: vec![ItemVendaV1 {
-                descricao: v.titulo.clone(),
-                quantidade: Decimal::ONE,
-                valor_unitario: v.valor,
-                subtotal: v.valor,
-                servico_id_eng: None,
-                servico_nome: None,
-                recorrente: false,
-                validade_meses: None,
-            }],
-            ..v.clone()
-        };
-        &sem_itens
-    } else {
-        v
-    };
+    let v = &com_itens(v);
     let recorrente: Decimal = v
         .itens
         .iter()
