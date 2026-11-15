@@ -14,14 +14,30 @@
   `pnpm build:financeiro`, `eng-erp-assinar assinar <pasta> <chave> financeiro <versão> eng-erp-financeiro.exe
   telas/financeiro.js telas/financeiro.css` e `makensis -DVERSAO=<v> -DORIGEM=<pasta> erp/instalador/financeiro.nsi`.
 
+## Eng ERP 0.7 + Eng CRM 2.38 (E6, ADR 0043)
+- O Comercial virou **Eng CRM** (só o nome; identidade igual). Tipos do contrato v1 em `crates/protocolo/src/integracao_v1.rs`.
+- ERP: crate `erp/crates/integracao` (LEIA-ME lá): migração `erp/migrations/0006_integracao.sql`; `sincronia.rs` (conversa:
+  carga, avisos desde o começo com janela de 30 dias para pedidos, fila), `entrada.rs`, `acoes.rs`, `saida.rs`, `legado.rs`,
+  `servico.rs`, `comandos.rs`; núcleo `src/comandos/crm.rs` (`crm_conversar`, `crm_importar_legado`) e a tarefa de 1 min
+  em `app.rs`; teste `erp/crates/nucleo/tests/crm.rs` (Eng CRM simulado com axum). Tela `app/src/erp/telas/EngCrm.svelte`
+  (rota `/crm`, Vender → "Do Eng CRM"), card no Início e em Configurações.
+- CRM: `crates/crm/src/integracao/{mod,entrada,repositorio}.rs` (`orcar`, `pedir_orcamento`, `legado`, aviso `proposta`
+  move o funil); rota `/integracao/v1/legado`; comando `integracao_orcar`; botão "Orçar no ERP" em `OportunidadeVer`.
+- Ponta a ponta com os dois de verdade: `/tmp/claude-0/e2e8/{zerar.sh,subir.sh,t.py}` (CRM `eng serve :8788`, porta de
+  integração 8794 com a chave no `eng.toml`; ERP `eng-erp serve :8799` com o Financeiro 1.1.1 assinado). Achou e corrigiu:
+  pedido feito antes de ligar o ERP se perdia; orçamento sem preço no catálogo.
+- Ficou para depois (ADR 0043 §6): a porta própria do ERP para o Eng Projetos.
+- **Próximo: 0.8 (E7)** — o Prumo no ERP (pedido do Denys) e as sugestões da IA.
+- `app/node_modules` agora é instalação própria (`CI=true pnpm install --frozen-lockfile`), não mais link.
+
 ## Eng ERP Financeiro 1.1 (ADR 0042)
 - Regras fiscais como dados com data de início (`regime`, `faixa_simples`, `tributo`, `retencao`, `receita_anterior`);
   `src/fiscal/` (modelo, apuração, retenções, serviço), `src/conciliacao/` (OFX, sugestões, serviço),
   `src/relatorios/` (DRE, cobrança), `src/anexos.rs`, `src/contador.rs`; comandos em `src/comandos/{fiscal,
   conciliacao,relatorios}.rs`; teste com banco `tests/fiscal.rs`. Telas: `Conciliacao`, `Cobranca`, `Impostos`
   (+ `telas/impostos/*`), `Dre`, `Contador`; anexos no `TituloDetalhe`, retenções no `TituloForm`, "folha" na categoria.
-- Funciona com o ERP 0.6.0 sem mudança. Pendente para o ERP 0.7: mandar a competência da parcela na origem (hoje o
-  Financeiro usa o mês do vencimento) e os custos das OS (resultado por contrato).
+- Funciona com o ERP 0.6.0 sem mudança. Na 1.1.1 (com o ERP 0.7) a competência da parcela vem na origem. Pendente: os
+  custos das OS (resultado por contrato).
 - O Comercial vai virar o **Eng CRM** (pedido do Denys em 15/11): troca de nome na tela, no atalho e no instalador,
   sem mudar a identidade do programa (continua atualização da mesma instalação).
 
