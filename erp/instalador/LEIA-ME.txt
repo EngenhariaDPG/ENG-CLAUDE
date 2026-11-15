@@ -6,8 +6,12 @@ Onde fica cada coisa neste computador:
   Configuração .... %APPDATA%\eng-erp\eng-erp.toml (e os registros em logs\)
   Backups ......... Documentos\Eng ERP\backups
 
-O Eng ERP é separado do Eng Comercial: cada um tem o seu banco. Se os dois estiverem instalados,
-o ERP pode usar o mesmo modelo de IA que o Comercial já baixou (Configurações → IA local), sem
+O Eng ERP é separado do Eng CRM (o antigo Eng Comercial): cada um tem o seu banco. Se os dois estiverem instalados,
+o ERP pode usar o mesmo modelo de IA que o Eng CRM já baixou (Configurações → IA local), sem
 baixar de novo.
+
+Para o Eng CRM e o ERP conversarem: no Eng CRM, Configurações → Integração com o Eng ERP → abrir a
+porta; no ERP, Vender → Do Eng CRM, cole o endereço e a chave e clique em Ligar. As vendas fechadas
+chegam à caixa de entrada do ERP e o ERP avisa de volta a proposta, o contrato, a OS e a fatura.
 
 Desinstalar não apaga os dados nem a configuração.

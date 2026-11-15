@@ -1,12 +1,17 @@
-# Contrato de integração Eng Comercial ↔ Eng ERP — versão 1
+# Contrato de integração Eng CRM ↔ Eng ERP — versão 1
 
-Este documento é a referência para escrever o lado do **Eng ERP** (ADR 0039). Os tipos estão em
-`crates/crm/src/integracao/contrato.rs`; o teste `integracao_com_o_erp` (`crates/core/src/testes_integracao.rs`)
-simula um ERP conversando com o Comercial.
+Este documento é a referência dos dois lados (ADR 0039 e 0043). O Eng CRM é o antigo Eng Comercial (mesmo programa,
+nome novo na 2.38). Os tipos estão em `crates/protocolo/src/integracao_v1.rs` (os dois programas usam o mesmo
+arquivo: um campo trocado num lado é erro de compilação no outro). Testes: `integracao_com_o_erp` e
+`integracao_com_o_erp_proposta_no_erp` (`crates/core/src/testes_integracao.rs`) simulam o ERP; `erp/crates/nucleo/tests/crm.rs`
+simula o Eng CRM pela rede.
+
+Na 2.38/0.7 entraram, sem quebrar o v1 (campos e tipos novos são opcionais): o aviso `orcar`, o aviso de volta
+`proposta`, o `GET /legado` e a competência da parcela no Financeiro.
 
 ## Conexão
 
-- No Comercial: **Configurações → Integração com o Eng ERP** → "Abrir a porta para o Eng ERP". A tela mostra o
+- No Eng CRM: **Configurações → Integração com o Eng ERP** → "Abrir a porta para o Eng ERP". A tela mostra o
   endereço (`http://<computador>:8794`) e a **chave**.
 - Todo pedido leva o cabeçalho `Authorization: Bearer <chave>`. Sem a chave certa (ou com a porta desligada):
   `401`.
@@ -16,7 +21,7 @@ simula um ERP conversando com o Comercial.
   fora do ar).
 - Versões: o que quebra o ERP vira `/integracao/v2`; campo novo opcional não quebra (ignore campos que não conhece).
 
-## Comercial → ERP
+## Eng CRM → ERP
 
 ### 1. Primeira vez (carga inicial)
 
@@ -34,12 +39,13 @@ simula um ERP conversando com o Comercial.
 - Cada evento: `{ seq, tipo, ocorrido_em, id_eng, dados }`. `dados` é o **estado atual** (grave por cima; receber o
   mesmo aviso duas vezes não faz mal). `dados` vazio = o registro não existe mais.
 - Tipos: `cliente` (`ClienteV1`), `servico` (`ServicoV1`), `venda` (`VendaV1`: oportunidade ganha com a proposta
-  aceita, itens e aceite — abra contrato/OS a partir dela), `oportunidade_perdida` (`PerdaV1`).
+  aceita, itens e aceite — abra contrato/OS a partir dela), `oportunidade_perdida` (`PerdaV1`) e, desde a 2.38,
+  `orcar` (`OportunidadeV1`: o engenheiro clicou "Orçar no ERP" na oportunidade; o orçamento é feito no ERP).
 - Na próxima busca use `depois = ate_seq` (não o `seq` do último evento: mudanças que não interessam ao ERP são
   puladas). Com `mais: true`, busque de novo logo.
 - Mudanças com menos de 3 segundos ainda não aparecem (uma transação aberta não pula a fila).
 - Sugestão: buscar a cada 1 minuto com o ERP aberto.
-- `POST /integracao/v1/confirmar` `{ "ate": <ate_seq> }` → a tela do Comercial mostra o que falta o ERP buscar.
+- `POST /integracao/v1/confirmar` `{ "ate": <ate_seq> }` → a tela do Eng CRM mostra o que falta o ERP buscar.
 
 Exemplo de `venda`:
 
@@ -61,7 +67,17 @@ Exemplo de `venda`:
 }
 ```
 
-## ERP → Comercial
+`OportunidadeV1` (aviso `orcar`): `oportunidade_id_eng, oportunidade_codigo, titulo, cliente (ClienteV1),
+servico_id_eng, servico_nome, valor_estimado, pedido (as notas da oportunidade), pedido_em`.
+
+### 3. O Eng Gestão antigo (uma vez)
+
+`GET /integracao/v1/legado` → `{ contratos: [ContratoLegadoV1], titulos: [TituloLegadoV1], clientes: [ClienteV1] }`:
+os contratos e as contas do antigo Eng Gestão, que ficaram guardados (só leitura) no banco do Eng CRM. O ERP importa
+os contratos ativos que ainda não acabaram como rascunho a partir do mês que vem e as contas em aberto no Financeiro;
+cada coisa importada fica ligada à de origem (importar de novo não repete).
+
+## ERP → Eng CRM
 
 `POST /integracao/v1/avisos` com uma lista (ou `{ "avisos": [...] }`), até 500 por pedido:
 
@@ -73,14 +89,18 @@ Exemplo de `venda`:
 
 - `id`: único no ERP (até 80 letras). O mesmo `id` de novo é ignorado (`"repetido"`): mande de novo sem medo se
   a rede falhar.
-- O cliente vai por `cliente_id_eng` (o id do Comercial, recebido nos avisos) ou `cliente_cnpj`. A oportunidade
+- O cliente vai por `cliente_id_eng` (o id do Eng CRM, recebido nos avisos) ou `cliente_cnpj`. A oportunidade
   (`oportunidade_id_eng`) é opcional, mas é ela que liga o aviso à carteira.
-- Resposta: `[{ id, situacao: "recebido" | "repetido" | "erro", texto }]`. Aviso com erro fica guardado no Comercial
+- Resposta: `[{ id, situacao: "recebido" | "repetido" | "erro", texto }]`. Aviso com erro fica guardado no Eng CRM
   (a tela mostra e o engenheiro refaz depois de cadastrar o cliente, por exemplo).
 
-| tipo | dados | O que o Comercial faz |
+| tipo | dados | O que o Eng CRM faz |
 | --- | --- | --- |
 | `contrato` | `id_erp, numero, status (ativo/encerrado/cancelado), inicio, fim, valor_mensal, valor_total, descricao` | ativo com `fim`: os itens recorrentes da venda vencem no fim (a carteira lembra da renovação); nota na história |
 | `os` | `id_erp, numero, status (aberta/em_execucao/concluida/cancelada), concluida_em, descricao` | concluída: os itens da venda ainda não entregues ficam entregues na data (a validade conta daí); nota |
 | `fatura` | `id_erp, numero, status (emitida/paga/atrasada/cancelada), valor, vencimento, pago_em` | atrasada: tarefa de cobrança na agenda; paga: fecha a cobrança; nota |
+| `proposta` (2.38) | `id_erp, numero, status (enviada/aceita/recusada), valor, motivo, descricao` | enviada: a oportunidade vai para Proposta com o valor; aceita: Ganha; recusada: Perdida com o motivo; nota |
 | outro | — | guardado sem efeito (para versões futuras) |
+
+Os ids dos avisos que o ERP 0.7 manda: `proposta-{código}-r{revisão}-{status}`, `contrato-{código}-{status}`,
+`os-{código}-{status}`, `fatura-{chave da parcela}-{atrasada|paga}` (a paga só depois de uma atrasada).

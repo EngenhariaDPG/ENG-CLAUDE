@@ -472,9 +472,17 @@ Section "Uninstall"
   Delete "$INSTDIR\LEIA-ME.txt"
   Delete "$INSTDIR\cli\eng.exe"
   RMDir "$INSTDIR\cli"
-  IfFileExists "$LOCALAPPDATA\Eng\ia\*.*" 0 +3
-    MessageBox MB_ICONQUESTION|MB_YESNO "Apagar também a IA local baixada (modelo e llama.cpp, de 1 a 5 GB)?$\r$\nSeus dados e campanhas continuam guardados." IDNO +2
+  ; a IA baixada aqui pode estar sendo usada pelo Eng ERP (ADR 0040): com o ERP instalado, a pergunta avisa
+  IfFileExists "$LOCALAPPDATA\Eng\ia\*.*" 0 ia_fim
+    ReadRegStr $0 HKCU "Software\Eng ERP" "Versao"
+    StrCmp $0 "" 0 ia_com_erp
+    MessageBox MB_ICONQUESTION|MB_YESNO "Apagar também a IA local baixada (modelo e llama.cpp, de 1 a 5 GB)?$\r$\nSeus dados e campanhas continuam guardados." IDNO ia_fim
+    Goto ia_apagar
+  ia_com_erp:
+    MessageBox MB_ICONQUESTION|MB_YESNO|MB_DEFBUTTON2 "Apagar também a IA local baixada (modelo e llama.cpp, de 1 a 5 GB)?$\r$\n$\r$\nO Eng ERP está instalado e pode estar usando este mesmo modelo: se apagar, ele precisará baixar de novo. Na dúvida, responda Não.$\r$\nSeus dados e campanhas continuam guardados." IDNO ia_fim
+  ia_apagar:
     RMDir /r "$LOCALAPPDATA\Eng\ia"
+  ia_fim:
   Delete "$INSTDIR\Desinstalar.exe"
   RMDir "$INSTDIR"
   Delete "$SMPROGRAMS\Eng\Eng.lnk"

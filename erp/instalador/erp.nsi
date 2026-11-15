@@ -56,7 +56,7 @@ Var VersaoAnterior
 !define MUI_FINISHPAGE_RUN "$INSTDIR\EngERP.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Abrir o Eng ERP agora"
 
-!define MUI_WELCOMEPAGE_TEXT "Este assistente instala o Eng ERP: orçamentos, contratos, ordens de serviço e financeiro da sua empresa de engenharia.$\r$\n$\r$\nDurante a instalação é baixada a versão mais nova do banco de dados (PostgreSQL) e os componentes do Windows que faltarem. É preciso estar conectado à internet.$\r$\n$\r$\nSe o Eng Comercial estiver instalado, ele não é tocado: os dois programas têm pastas e bancos separados e podem usar o mesmo modelo de IA.$\r$\n$\r$\nSeus dados ficam em %LOCALAPPDATA%\Eng ERP e não são apagados se você desinstalar."
+!define MUI_WELCOMEPAGE_TEXT "Este assistente instala o Eng ERP: orçamentos, contratos, ordens de serviço e financeiro da sua empresa de engenharia.$\r$\n$\r$\nDurante a instalação é baixada a versão mais nova do banco de dados (PostgreSQL) e os componentes do Windows que faltarem. É preciso estar conectado à internet.$\r$\n$\r$\nSe o Eng CRM (antigo Eng Comercial) estiver instalado, ele não é tocado: os dois programas têm pastas e bancos separados e podem usar o mesmo modelo de IA.$\r$\n$\r$\nSeus dados ficam em %LOCALAPPDATA%\Eng ERP e não são apagados se você desinstalar."
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW MostrarBoasVindas
 !insertmacro MUI_PAGE_WELCOME
 !define MUI_PAGE_CUSTOMFUNCTION_PRE PularNaAtualizacao
@@ -304,7 +304,7 @@ Section "Uninstall"
   RMDir "$INSTDIR\cli"
   ; a IA baixada pelo ERP pode estar sendo usada pelo Eng Comercial (ADR 0040): por isso pergunta
   IfFileExists "$LOCALAPPDATA\Eng ERP\ia\*.*" 0 +3
-    MessageBox MB_ICONQUESTION|MB_YESNO "Apagar também a IA local baixada pelo Eng ERP (modelo e motor)?$\r$\nSe o Eng Comercial estiver usando o mesmo modelo, responda Não." IDNO +2
+    MessageBox MB_ICONQUESTION|MB_YESNO "Apagar também a IA local baixada pelo Eng ERP (modelo e motor)?$\r$\nSe o Eng CRM estiver usando o mesmo modelo, responda Não." IDNO +2
     RMDir /r "$LOCALAPPDATA\Eng ERP\ia"
   Delete "$INSTDIR\Desinstalar.exe"
   RMDir "$INSTDIR"

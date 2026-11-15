@@ -1,5 +1,24 @@
 # Changelog do Eng ERP
 
+## 0.7.0 — 2026-11-15
+
+**O ERP conversando com o Eng CRM** (o antigo Eng Comercial; etapa E6, ADR 0043).
+
+- **Vender → Do Eng CRM**: cole o endereço e a chave que o Eng CRM mostra e clique em Ligar (o ERP testa antes de
+  gravar). Com a integração ligada, o ERP conversa a cada minuto, e "Conversar agora" faz na hora.
+- **Clientes e serviços do CRM** entram no cadastro na primeira conversa (só quem é cliente ou fornecedor; os
+  contatos de prospecção ficam no CRM). O cliente é achado pelo CNPJ; o que só o ERP tem não é apagado.
+- **Caixa de entrada**: a venda fechada no CRM vira, num clique, contrato (rascunho, com o valor mensal dos itens
+  recorrentes por 12 meses e a implantação em 30 dias) ou OS; o "Orçar no ERP" vira orçamento (rascunho) com o
+  serviço do catálogo; a oportunidade perdida é só para saber. Nada vira documento sozinho.
+- **Avisos de volta ao CRM**: proposta enviada, aceita ou recusada; contrato ativo, encerrado ou cancelado; OS
+  concluída ou cancelada; fatura atrasada e, depois, paga (com o Financeiro). O que não foi entregue fica na fila;
+  "Mandar de novo" no aviso com erro.
+- **Importar do Eng Gestão**: os contratos ativos do sistema antigo viram contratos em rascunho a partir do mês que
+  vem (confira e ative) e as contas em aberto vão para o Financeiro. Importar de novo não repete.
+- O **Início** mostra quantos pedidos do Eng CRM esperam você; **Configurações** tem o atalho da integração.
+- Por baixo: a parcela do contrato vai ao Financeiro com a competência dela (Financeiro 1.1.1).
+
 ## 0.6.0 — 2026-11-14
 
 **O mecanismo do complemento Financeiro** (etapa E5, ADR 0041). O complemento em si é o **Eng ERP Financeiro 1.0**,

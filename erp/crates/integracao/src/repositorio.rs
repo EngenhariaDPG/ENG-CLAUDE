@@ -4,7 +4,7 @@
 use chrono::NaiveDateTime;
 use eng_plataforma::erro::{Erro, Resultado};
 use eng_plataforma::Tx;
-use eng_sistema::db::Db;
+use eng_sistema::db::{auditar, Db};
 use rust_decimal::Decimal;
 use serde::Serialize;
 use serde_json::Value;
@@ -201,24 +201,38 @@ impl Integracao {
         .await?)
     }
 
-    /// Liga `id_eng` a `id_erp` (o mesmo `id_eng` de novo aponta para o novo `id_erp`).
+    /// Liga `id_eng` a `id_erp` (o mesmo `id_eng` de novo aponta para o novo `id_erp`). Auditado
+    /// (`vinculo_integracao`, `vincular`) na mesma transação.
     pub async fn vincular(db: &Db, tipo: &str, id_eng: i64, id_erp: i64) -> Resultado<()> {
-        sqlx::query(
+        let mut tx = db.begin().await?;
+        let id: i64 = sqlx::query_scalar(
             "INSERT INTO integracao.vinculo (tipo, id_eng, id_erp) VALUES ($1,$2,$3) \
-             ON CONFLICT (tipo, id_eng) DO UPDATE SET id_erp=EXCLUDED.id_erp",
+             ON CONFLICT (tipo, id_eng) DO UPDATE SET id_erp=EXCLUDED.id_erp RETURNING id",
         )
         .bind(tipo)
         .bind(id_eng)
         .bind(id_erp)
-        .execute(db)
+        .fetch_one(&mut *tx)
         .await?;
+        let novo = serde_json::json!({ "tipo": tipo, "id_eng": id_eng, "id_erp": id_erp });
+        auditar::<(), _>(
+            &mut tx,
+            "vinculo_integracao",
+            id,
+            "vincular",
+            None,
+            Some(&novo),
+        )
+        .await?;
+        tx.commit().await?;
         Ok(())
     }
 
     /// Guarda o pedido da caixa de entrada (o mesmo de novo grava os dados por cima; o resolvido
-    /// continua resolvido). Devolve o id e se é novo.
+    /// continua resolvido). Devolve o id. Auditado (`entrada_integracao`, `receber`) na mesma transação.
     pub async fn receber(db: &Db, e: &NovaEntrada<'_>) -> Resultado<i64> {
-        Ok(sqlx::query_scalar(
+        let mut tx = db.begin().await?;
+        let id: i64 = sqlx::query_scalar(
             "INSERT INTO integracao.entrada (tipo, oportunidade_id_eng, oportunidade_codigo, titulo, cliente, valor, dados) \
              VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (tipo, oportunidade_id_eng) DO UPDATE SET \
              oportunidade_codigo=EXCLUDED.oportunidade_codigo, titulo=EXCLUDED.titulo, cliente=EXCLUDED.cliente, \
@@ -231,8 +245,20 @@ impl Integracao {
         .bind(e.cliente)
         .bind(e.valor)
         .bind(sqlx::types::Json(e.dados))
-        .fetch_one(db)
-        .await?)
+        .fetch_one(&mut *tx)
+        .await?;
+        let novo = serde_json::json!({ "tipo": e.tipo, "oportunidade": e.oportunidade_codigo, "valor": e.valor });
+        auditar::<(), _>(
+            &mut tx,
+            "entrada_integracao",
+            id,
+            "receber",
+            None,
+            Some(&novo),
+        )
+        .await?;
+        tx.commit().await?;
+        Ok(id)
     }
 
     /// A caixa de entrada: os pendentes e os últimos 50 resolvidos.
@@ -330,12 +356,25 @@ impl Integracao {
         Ok(())
     }
 
-    /// Volta o aviso para a fila (mandar de novo).
+    /// Volta o aviso para a fila (mandar de novo). Auditado (`saida_integracao`, `reenviar`; o id
+    /// do aviso é texto, então vai nos dados e a entidade fica 0) na mesma transação.
     pub async fn reenviar(db: &Db, id: &str) -> Resultado<()> {
+        let mut tx = db.begin().await?;
         sqlx::query("UPDATE integracao.saida SET enviado_em=NULL, situacao=NULL WHERE id=$1")
             .bind(id)
-            .execute(db)
+            .execute(&mut *tx)
             .await?;
+        let novo = serde_json::json!({ "aviso": id });
+        auditar::<(), _>(
+            &mut tx,
+            "saida_integracao",
+            0,
+            "reenviar",
+            None,
+            Some(&novo),
+        )
+        .await?;
+        tx.commit().await?;
         Ok(())
     }
 }

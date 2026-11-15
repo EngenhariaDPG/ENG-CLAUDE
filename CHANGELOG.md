@@ -1,7 +1,18 @@
 # Changelog
 
-## Não lançado
+## 2.38.0 — 2026-11-15
 
+**O Eng Comercial agora se chama Eng CRM** e conversa com o Eng ERP 0.7 (ADR 0043). É o mesmo programa: instalar
+por cima da 2.37 mantém dados, configurações, IA e a pasta; só o nome (janela, atalho, instalador) muda.
+
+- **"Orçar no ERP"** na oportunidade (aparece com a integração ligada): o pedido vai para a caixa de entrada do Eng
+  ERP, com o cliente, o serviço, o valor estimado e as notas. O orçamento é feito lá.
+- **A proposta feita no ERP move o funil**: enviada leva a oportunidade para Proposta com o valor; aceita, para
+  Ganha; recusada, para Perdida com o motivo. Tudo vira nota na história.
+- **O Eng Gestão antigo vai para o ERP**: os contratos e as contas que ficaram guardados no banco (só leitura desde a
+  2.22) são entregues ao ERP quando ele pede; o ERP importa como rascunho e conta em aberto.
+- **Desinstalar** com o Eng ERP instalado: a pergunta de apagar a IA avisa que o ERP pode estar usando o mesmo
+  modelo (o padrão passa a ser Não).
 - **IA local: usar o modelo que o Eng ERP já baixou** (ADR 0040). Em Configurações → IA local aparece "Já baixados
   por outro programa do Eng", com "Usar este": o Eng aponta para o mesmo arquivo, sem baixar de novo nem copiar.
   Antes de baixar, o Eng também procura o modelo e o motor na pasta do ERP (opção ligada por padrão).

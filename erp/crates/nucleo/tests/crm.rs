@@ -308,6 +308,16 @@ async fn ligar_e_carregar(db: &eng_sistema::db::Db, crm: &Estado, endereco: &str
     );
     let t = servico::tela(db).await.unwrap();
     assert_eq!(t.pendentes, 2);
+    let auditados: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM auditoria WHERE entidade IN ('entrada_integracao', 'vinculo_integracao')",
+    )
+    .fetch_one(db)
+    .await
+    .unwrap();
+    assert!(
+        auditados >= 4,
+        "2 pedidos + cliente e serviço ligados, auditados"
+    );
 }
 
 /// A venda vira contrato e o pedido vira orçamento; os dois voltam como aviso ao Eng CRM.
