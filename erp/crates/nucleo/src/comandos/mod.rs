@@ -6,6 +6,7 @@
 //! ([`sistema`]).
 
 pub mod crm;
+pub mod prumo;
 pub mod sistema;
 
 use crate::app::App;

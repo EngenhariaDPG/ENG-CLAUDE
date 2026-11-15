@@ -1648,6 +1648,7 @@ version = "0.7.0"
 dependencies = [
  "axum",
  "chrono",
+ "eng-assistente",
  "eng-erp-cadastro",
  "eng-erp-catalogo",
  "eng-erp-complemento",

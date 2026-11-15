@@ -1,5 +1,6 @@
 //! Comandos do núcleo do ERP (módulo Plataforma): a situação do programa, a IA local, o backup e o
-//! complemento Financeiro (ligar, telas, o que cobrar).
+//! complemento Financeiro (ligar, telas, o que cobrar); a conversa com o Eng CRM (`crm.rs`) e o Prumo
+//! (`prumo.rs`) também entram neste módulo.
 //! Ficam aqui porque precisam do [`App`] inteiro (banco, configuração e IA juntos).
 
 use crate::app::{App, StatusErp};
@@ -38,6 +39,8 @@ impl Modulo<App> for Plataforma {
         r.registrar::<FinanceiroSituacao>(Self::NOME);
         r.registrar::<super::crm::CrmConversar>(Self::NOME);
         r.registrar::<super::crm::CrmImportarLegado>(Self::NOME);
+        r.registrar::<super::prumo::AssistentePasso>(Self::NOME);
+        r.registrar::<super::prumo::AssistenteExecutar>(Self::NOME);
     }
 }
 

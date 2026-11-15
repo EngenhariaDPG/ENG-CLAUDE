@@ -33,6 +33,7 @@ pub const MODULOS: &[Modulo] = &[
             "complemento",
             "financeiro",
             "crm",
+            "assistente",
         ],
     },
     Modulo {

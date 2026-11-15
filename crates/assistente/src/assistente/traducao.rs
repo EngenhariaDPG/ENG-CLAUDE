@@ -422,7 +422,8 @@ fn cmd_criar_oportunidade(g: &Map<String, Value>) -> Resultado<Comando> {
 }
 
 /// Os campos obrigatórios da ferramenta precisam ter valor (texto vazio não conta).
-fn conferir_obrigatorios(f: &Ferramenta, g: &Map<String, Value>) -> Resultado<()> {
+/// Os campos obrigatórios da ferramenta vieram preenchidos? (senão, o erro diz qual falta)
+pub fn conferir_obrigatorios(f: &Ferramenta, g: &Map<String, Value>) -> Resultado<()> {
     for campo in f.campos.iter().filter(|c| c.obrigatorio) {
         let falta = match g.get(campo.nome) {
             None | Some(Value::Null) => true,

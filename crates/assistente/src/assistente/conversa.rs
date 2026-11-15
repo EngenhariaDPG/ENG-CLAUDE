@@ -141,16 +141,10 @@ fn sem_ia(p: &Perfil, pergunta: &str) -> Passo {
     Passo::Resposta { texto }
 }
 
-/// Decide o próximo passo da conversa no programa do perfil `p`.
-pub async fn passo(
-    ia_srv: &Ia,
-    cfg: &ConfigIa,
-    p: &Perfil,
-    historico: &[Mensagem],
-) -> Resultado<Passo> {
-    let pedido = ultimo_pedido(historico);
+/// O que se responde sem a IA: pedido vazio (cumprimento) ou IA não instalada (o manual).
+fn sem_pensar(p: &Perfil, cfg: &ConfigIa, pedido: &str) -> Option<Passo> {
     if pedido.trim().is_empty() {
-        return Ok(Passo::Resposta {
+        return Some(Passo::Resposta {
             texto: format!(
                 "Oi, eu sou o {NOME}. Pergunte sobre o {} ou peça para eu fazer algo.",
                 p.programa
@@ -161,8 +155,19 @@ pub async fn passo(
         .url_externa
         .as_ref()
         .is_some_and(|u| !u.trim().is_empty());
-    if !externa && ia::instalacao(cfg).problema.is_some() {
-        return Ok(sem_ia(p, pedido));
+    (!externa && ia::instalacao(cfg).problema.is_some()).then(|| sem_ia(p, pedido))
+}
+
+/// Decide o próximo passo da conversa no programa do perfil `p`.
+pub async fn passo(
+    ia_srv: &Ia,
+    cfg: &ConfigIa,
+    p: &Perfil,
+    historico: &[Mensagem],
+) -> Resultado<Passo> {
+    let pedido = ultimo_pedido(historico);
+    if let Some(r) = sem_pensar(p, cfg, pedido) {
+        return Ok(r);
     }
     let passos = historico
         .iter()

@@ -1,6 +1,16 @@
 // Gerado de `eng-erp-nucleo` (comandos tipados, ADR 0022). NÃO EDITE À MÃO:
 // ENG_GERAR_TIPOS=1 cargo test -p eng-erp-nucleo tipos_das_telas_em_dia
 
+export type Acao = { 
+/**
+ * Nome da ferramenta.
+ */
+ferramenta: string, 
+/**
+ * Argumentos.
+ */
+args: { [key in string]: JsonValue }, };
+
 export type Aceite = { 
 /**
  * Qual opção (a posição na lista, a partir de 0).
@@ -150,6 +160,18 @@ automatico: boolean,
  * Dia do backup (pelo nome do arquivo)
  */
 data: string | null, };
+
+export type AssistenteExecutar = { 
+/**
+ * a ação proposta
+ */
+acao: Acao, };
+
+export type AssistentePasso = { 
+/**
+ * a conversa até aqui
+ */
+historico: Array<MensagemPrumo>, };
 
 export type Avisos = { 
 /**
@@ -1237,6 +1259,20 @@ telefone: string | null,
  */
 email: string | null, };
 
+export type ExecucaoPrumo = { 
+/**
+ * o resultado em poucas palavras, para a conversa continuar
+ */
+texto: string, 
+/**
+ * tela que a conversa abre, quando a ação é abrir uma tela
+ */
+tela: string | null, 
+/**
+ * o que o comando devolveu (qualquer comando do Eng)
+ */
+valor: JsonValue | null, };
+
 export type FinanceiroAFaturar = Record<symbol, never>;
 
 export type FinanceiroSincronizar = Record<symbol, never>;
@@ -1551,6 +1587,8 @@ recorrente: boolean,
  */
 periodicidade_meses: number | null, };
 
+export type JsonValue = number | string | boolean | Array<JsonValue> | { [key in string]: JsonValue } | null;
+
 export type LinhaCusto = { 
 /**
  * Descrição da linha.
@@ -1582,6 +1620,16 @@ unidade: string | null,
  * Custo de uma unidade (interno; não sai no relatório).
  */
 custo_unitario: string | null, };
+
+export type MensagemPrumo = { 
+/**
+ * `usuario`, `prumo` ou `resultado` (o que uma ferramenta devolveu, já resumido).
+ */
+papel: string, 
+/**
+ * O texto da mensagem.
+ */
+texto: string, };
 
 export type Modelo = { 
 /**
@@ -2227,6 +2275,34 @@ valor: string,
  * Vencimento (vazio = sem data ainda, como "na entrega").
  */
 vencimento: string | null, };
+
+export type PassoPrumo = { "tipo": "resposta", 
+/**
+ * O que o Prumo diz.
+ */
+texto: string, } | { "tipo": "acao", 
+/**
+ * O que o Prumo diz antes da ação.
+ */
+texto: string, 
+/**
+ * A ferramenta e os argumentos.
+ */
+acao: Acao, 
+/**
+ * Título do cartão de confirmação.
+ */
+titulo: string, 
+/**
+ * Os argumentos em linguagem de gente (rótulo, valor).
+ */
+resumo: Array<[string, string]>, 
+/**
+ * Se pede confirmação, e em que cor.
+ */
+perigo: Perigo, };
+
+export type Perigo = "consulta" | "grava" | "arquiva";
 
 export type Previa = { 
 /**
@@ -3073,6 +3149,8 @@ servico: string | null, };
 
 /** Cada comando tipado: o que a tela manda e o que volta. */
 export interface Comandos {
+  assistente_executar: { entrada: AssistenteExecutar; saida: ExecucaoPrumo };
+  assistente_passo: { entrada: AssistentePasso; saida: PassoPrumo };
   backup_fazer: { entrada: BackupFazer; saida: Backups };
   backup_listar: { entrada: BackupListar; saida: Backups };
   complemento_ligar: { entrada: ComplementoLigar; saida: SituacaoComplemento };

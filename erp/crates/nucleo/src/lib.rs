@@ -25,6 +25,7 @@ pub mod banco;
 pub mod comandos;
 pub mod complementos;
 pub mod modulos;
+pub mod prumo;
 
 pub use app::App;
 pub use eng_plataforma::erro::{Erro, Resultado};

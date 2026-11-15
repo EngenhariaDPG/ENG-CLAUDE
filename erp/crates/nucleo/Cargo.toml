@@ -17,6 +17,7 @@ eng-erp-contrato = { path = "../contrato" }
 eng-erp-os = { path = "../os" }
 eng-erp-complemento = { path = "../complemento" }
 eng-erp-integracao = { path = "../integracao" }
+eng-assistente.workspace = true
 getrandom = "0.2"
 sqlx.workspace = true
 tokio = { workspace = true, features = ["io-util", "process"] }

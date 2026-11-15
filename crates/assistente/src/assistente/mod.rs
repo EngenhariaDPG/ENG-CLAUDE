@@ -30,7 +30,9 @@ pub use conversa::{
 };
 use ferramentas::*;
 pub use ferramentas::{FERRAMENTAS, TELAS};
-pub use traducao::{comando, melhores_cnaes, mesclar, raiz, resumo, resumo_em, Comando};
+pub use traducao::{
+    comando, conferir_obrigatorios, melhores_cnaes, mesclar, raiz, resumo, resumo_em, Comando,
+};
 use ts_rs::TS;
 use Tipo::*;
 
@@ -261,6 +263,15 @@ const CHAVES: &[&str] = &[
     "descricao",
     "total",
     "leads",
+    // do Eng ERP (0.8): cliente, prazos e situação de orçamento, contrato e OS
+    "parceiro_nome",
+    "documento",
+    "inicio",
+    "fim",
+    "data_prevista",
+    "valido_ate",
+    "atrasada",
+    "contrato_codigo",
 ];
 
 fn reduzir(v: &Value, nivel: usize) -> Value {
@@ -354,7 +365,25 @@ pub fn compactar(v: &Value) -> String {
 
 // ===================================================================== ação → comando
 
-fn texto(args: &Map<String, Value>, k: &str) -> Option<String> {
+/// Um campo de ferramenta (para os perfis montarem as listas deles como constantes).
+pub const fn campo(
+    nome: &'static str,
+    rotulo: &'static str,
+    tipo: Tipo,
+    obrigatorio: bool,
+    dica: &'static str,
+) -> Campo {
+    Campo {
+        nome,
+        rotulo,
+        tipo,
+        obrigatorio,
+        dica,
+    }
+}
+
+/// O texto do argumento `k` (sem espaços nas pontas; vazio = nenhum).
+pub fn texto(args: &Map<String, Value>, k: &str) -> Option<String> {
     args.get(k)
         .and_then(Value::as_str)
         .map(str::trim)
@@ -362,12 +391,14 @@ fn texto(args: &Map<String, Value>, k: &str) -> Option<String> {
         .map(String::from)
 }
 
-fn id(args: &Map<String, Value>, k: &str) -> Option<i64> {
+/// O id do argumento `k` (número ou texto com número).
+pub fn id(args: &Map<String, Value>, k: &str) -> Option<i64> {
     args.get(k)
         .and_then(|v| v.as_i64().or_else(|| v.as_str()?.trim().parse().ok()))
 }
 
-fn exigir_id(args: &Map<String, Value>, k: &str) -> Resultado<i64> {
+/// O id do argumento `k`, que é obrigatório.
+pub fn exigir_id(args: &Map<String, Value>, k: &str) -> Resultado<i64> {
     id(args, k).ok_or_else(|| Erro::validacao(k, "Falta saber qual registro (id)"))
 }
 
@@ -383,7 +414,7 @@ fn lista(args: &Map<String, Value>, k: &str) -> Vec<String> {
 }
 
 /// Copia os campos informados (não nulos) para `dados`.
-fn sobrepor(dados: &mut Map<String, Value>, args: &Map<String, Value>, campos: &[&str]) {
+pub fn sobrepor(dados: &mut Map<String, Value>, args: &Map<String, Value>, campos: &[&str]) {
     for k in campos {
         if let Some(v) = args.get(*k) {
             if !v.is_null() && v != "" {

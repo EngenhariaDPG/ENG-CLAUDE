@@ -1,0 +1,114 @@
+# Manual do Eng ERP
+
+O Eng ERP cuida da execução e do dinheiro da empresa de engenharia: clientes e fornecedores, catálogo de serviços,
+orçamentos, contratos, ordens de serviço (OS) e, com o complemento, o financeiro. Ele conversa com o Eng CRM, onde
+ficam a prospecção e o funil de vendas. Este manual é também o que o Prumo consulta para tirar dúvidas.
+
+## Primeiros passos
+
+Comece por Cadastros → Dados da empresa: razão social, CNPJ, regime tributário (Simples, presumido ou real), anexo do
+Simples e a alíquota de ISS. Esses dados saem nos orçamentos, nos contratos e nos relatórios de OS.
+
+Depois, em Cadastros → Custo da hora, informe quanto custa a hora de cada pessoa ou do escritório (custo mensal
+dividido pelas horas trabalhadas). O custo dos serviços e a margem dos orçamentos são calculados a partir dele.
+
+No Início aparecem os primeiros passos com um sinal de feito, os números do dia (OS de hoje, atrasadas, a faturar,
+contratos a renovar e a reajustar, parcelas vencidas) e quantos pedidos do Eng CRM esperam você.
+
+## Clientes e fornecedores
+
+Cadastros → Clientes e fornecedores (Alt+2). "Novo" abre a ficha: nome ou razão social, CNPJ ou CPF, se é cliente,
+fornecedor ou os dois, telefone, e-mail, endereço e os contatos (marque um como principal). "Buscar na Receita"
+preenche os dados públicos pelo CNPJ.
+
+Para "apagar" um cliente, use Arquivar na ficha: ele sai das listas, mas nada se perde e dá para desarquivar. CNPJ
+repetido não é aceito. A busca acha por parte do nome, do nome fantasia ou do CNPJ, com ou sem acento.
+
+## Catálogo de serviços
+
+Cadastros → Catálogo de serviços (Alt+3). Cada serviço tem código, nome, unidade, preço base, se exige ART, validade
+em meses, se é recorrente (e de quantos em quantos meses), o checklist da execução e os documentos que gera ou exige.
+
+A composição de custo do serviço soma horas (pelo custo da hora), deslocamento em km, materiais, equipamentos,
+terceiros e a taxa da ART. A tela mostra o custo, a margem sobre o preço base e avisa quando o preço está abaixo do
+custo. "Usar um modelo" traz serviços prontos (PMOC, NR-13, linha de vida, rigging e outros) para ajustar.
+
+## Orçamentos e propostas
+
+Vender → Orçamentos (Alt+4). "Novo" pede o cliente, o título e as opções. Cada opção tem itens: do catálogo (o preço
+e o custo vêm do serviço) ou livres. A tela mostra o total, o custo, a margem e o preço mínimo de cada opção; marque a
+opção recomendada.
+
+"Enviar" gera a proposta em PDF (para imprimir ou salvar) e a mensagem para mandar por WhatsApp ou e-mail. Depois de
+enviado, o orçamento não muda: para mudar, use "Revisar", que cria a revisão seguinte e guarda a anterior.
+
+Quando o cliente responder, use "Aceitar" (qual opção, quem aceitou, quando e por onde) ou "Recusar" (com o motivo). O
+orçamento aceito vira contrato ("Criar contrato") ou OS ("Criar OS").
+
+## Contratos
+
+Vender → Contratos (Alt+5). O contrato é avulso (parcelas soltas) ou recorrente (valor por período, de quantos em
+quantos meses, dia do vencimento, início e fim). Os serviços do contrato vêm do catálogo. As parcelas previstas
+aparecem na prévia antes de ativar.
+
+O contrato nasce em rascunho. "Ativar" fixa as parcelas e, no recorrente, gera as OS do cronograma. Contrato ativo
+muda por aditivo (valor, prazo ou serviços, com o motivo). O reajuste usa o índice escolhido (IPCA, IGP-M ou nenhum) e
+o percentual do período; a renovação estende o fim. "Encerrar" ou "Cancelar" pede o motivo.
+
+O painel dos contratos avisa quais estão perto do fim (a renovar), quais fazem aniversário de reajuste, as parcelas
+vencidas e as dos próximos 30 dias.
+
+## Ordens de serviço
+
+Executar → Ordens de serviço (Alt+6). A OS vem do contrato recorrente (gerada pelo cronograma), do orçamento aceito
+ou é avulsa (chamado do cliente). "Gerar as do período" cria as OS dos contratos para os próximos 30 dias; o que já
+existe não repete.
+
+Na OS: data e hora previstas, responsável, o checklist do serviço, as horas de cada pessoa, os materiais, as fotos e
+as não conformidades com a recomendação. "Iniciar" marca em execução. "Concluir" pede o checklist obrigatório marcado e
+o relato do que foi feito. A OS concluída pode ser reaberta; a cancelada pede o motivo.
+
+O relatório da OS (A4, para imprimir ou salvar em PDF) leva o pedido, o checklist, o que foi feito, as não
+conformidades, os materiais, as horas, as fotos e as assinaturas. O custo da OS (horas e materiais) é só para você e
+não sai no relatório.
+
+## Financeiro
+
+O Financeiro é um complemento com instalador próprio (Eng ERP Financeiro). Sem ele, a tela Financeiro mostra o que
+está a faturar: parcelas previstas dos contratos e OS concluídas com valor. Com ele, as telas do Financeiro abrem
+dentro do ERP: contas a receber e a pagar, baixas, contas e caixa, despesas fixas, fluxo de caixa, conciliação pelo
+extrato OFX, cobrança dos atrasados, impostos do regime, DRE e o pacote do contador.
+
+Impostos e retenções ficam em tabelas com data de início (Financeiro → Impostos): quando a lei muda, cadastre a linha
+nova a partir do dia em que vale; os meses de antes continuam com a regra antiga.
+
+## Integração com o Eng CRM
+
+Vender → Do Eng CRM. No Eng CRM, abra Configurações → Integração com o Eng ERP e clique para abrir a porta; copie o
+endereço e a chave para esta tela e clique em Ligar. Com a integração ligada, o ERP conversa a cada minuto, e
+"Conversar agora" faz na hora.
+
+Na primeira conversa vêm os clientes e o catálogo do CRM. Depois, a caixa de entrada recebe as vendas fechadas no CRM
+("Abrir contrato" ou "Abrir OS" criam o rascunho) e os pedidos "Orçar no ERP" ("Fazer o orçamento"). Nada vira
+documento sozinho. A oportunidade perdida aparece só para saber ("Ciente").
+
+O ERP avisa o CRM quando o orçamento é enviado, aceito ou recusado (a oportunidade anda no funil), quando o contrato
+fica ativo ou termina, quando a OS é concluída e quando a fatura atrasa ou é paga. Aviso que não chegou fica na fila;
+"Mandar de novo" no aviso com erro.
+
+"Importar do Eng Gestão" traz os contratos ativos do sistema antigo como rascunho a partir do mês que vem (confira e
+ative) e as contas em aberto para o Financeiro. Importar de novo não repete nada.
+
+## IA local e Prumo
+
+Sistema → Configurações → IA local: escolha e baixe o modelo, que roda neste computador, sem internet depois. Se o
+Eng CRM já baixou um modelo, "Usar este" aproveita o mesmo arquivo, sem baixar de novo.
+
+O Prumo (Ctrl+J ou o botão na barra de cima) tira dúvidas sobre o ERP e faz coisas por você: procura clientes,
+orçamentos, contratos e OS, mostra os resumos, cadastra e edita clientes, gera as OS do período e abre a tela certa.
+Antes de gravar ou arquivar, ele mostra o que vai fazer e espera você confirmar.
+
+## Backup
+
+Sistema → Configurações → Backup: o backup automático roda uma vez por dia com o programa aberto, e "Fazer backup
+agora" faz na hora. Os arquivos ficam em Documentos\Eng ERP\backups.

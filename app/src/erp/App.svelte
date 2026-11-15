@@ -11,10 +11,26 @@
   import MenuSuperior from '$lib/ui/MenuSuperior.svelte';
   import Toasts from '$lib/ui/Toasts.svelte';
   import Icone from './ui/Icone.svelte';
+  import Prumo from '$lib/prumo/Prumo.svelte';
+  import BotaoPrumo from '$lib/prumo/BotaoPrumo.svelte';
   import { ROTAS, menuPorGrupo } from './rotas';
 
   /** A cor do acento do ERP na abertura (a abertura é sempre escura). */
   const COR = '#8b98ff';
+
+  // O Prumo no ERP (0.8, ADR 0044): o mesmo painel do Eng CRM, com o que ele sabe fazer aqui.
+  const PRUMO = {
+    programa: 'Eng ERP',
+    chave: 'eng-erp-prumo',
+    apresentacao:
+      'Tiro dúvidas sobre o Eng ERP e faço coisas por você: procuro clientes, orçamentos, contratos e OS, mostro os resumos, cadastro e edito clientes, gero as OS do período e abro a tela certa.',
+    sugestoes: [
+      'Como eu faço um contrato recorrente?',
+      'Quais OS estão atrasadas?',
+      'Quais contratos vencem nos próximos meses?',
+      'Cadastre o cliente Condomínio Exemplo, de Juiz de Fora/MG',
+    ],
+  };
 
   let status = $state<StatusErp | null>(null);
   let falha = $state<string | null>(null);
@@ -93,6 +109,7 @@
       <span class="h-5 border-l border-borda"></span>
       <MenuSuperior {grupos} {ativo} icones={Icone} />
       <div class="ml-auto"></div>
+      <BotaoPrumo programa={PRUMO.programa} />
       <button class="btn btn-fantasma btn-sm" onclick={alternarTema} aria-label="Alternar tema" title={escuro ? 'Tema claro' : 'Tema grafite'}>
         <Icone nome={escuro ? 'sol' : 'lua'} tamanho={14} />
       </button>
@@ -116,4 +133,5 @@
     </footer>
   </div>
 {/if}
+{#if status?.conectado && !status.iniciando}<Prumo {...PRUMO} />{/if}
 <Toasts />
