@@ -8,6 +8,7 @@
 pub mod crm;
 pub mod prumo;
 pub mod resultado;
+pub mod resultado_projeto;
 pub mod sistema;
 pub mod sugestoes;
 
@@ -27,6 +28,7 @@ pub fn registro() -> &'static Registro<App> {
         r.modulo::<eng_erp_os::comandos::OrdensServico>();
         r.modulo::<eng_erp_integracao::comandos::ModuloIntegracao>();
         r.modulo::<eng_erp_documentos::comandos::ModuloDocumentos>();
+        r.modulo::<eng_erp_projetos::comandos::ModuloProjetos>();
         r
     });
     &REGISTRO

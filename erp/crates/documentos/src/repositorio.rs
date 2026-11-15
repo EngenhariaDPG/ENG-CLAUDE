@@ -31,8 +31,10 @@ pub struct Linha {
     pub atualizado_em: NaiveDateTime,
     /// "CTR-2026-0003 · Condomínio Exemplo", "Condomínio Exemplo"… (vazio para a empresa).
     pub alvo_nome: Option<String>,
-    /// O cliente dono (o próprio, ou o do contrato, da OS ou do orçamento).
+    /// O cliente dono (o próprio, ou o do contrato, da OS, do orçamento ou do projeto).
     pub parceiro_id: Option<i64>,
+    /// O projeto (o próprio, ou o do contrato, da OS ou do orçamento que estão nele; 1.2).
+    pub projeto_id: Option<i64>,
     /// Quantas revisões.
     pub revisoes: i64,
     /// O nome do arquivo da revisão que vale.
@@ -107,6 +109,8 @@ pub struct Filtro<'a> {
     pub alvo_id: Option<i64>,
     /// Tudo do cliente: os dele e os dos seus contratos, OS e orçamentos.
     pub parceiro_id: Option<i64>,
+    /// Tudo do projeto: os dele e os dos seus contratos, OS e orçamentos (1.2).
+    pub projeto_id: Option<i64>,
     /// Só os que vencem até este dia (vencidos e vencendo).
     pub vence_ate: Option<NaiveDate>,
     /// Mostrar os arquivados (só eles).
@@ -119,8 +123,11 @@ const SELECT: &str =
     CASE d.alvo WHEN 'parceiro' THEN coalesce(p.nome_fantasia, p.nome) \
       WHEN 'contrato' THEN c.codigo || ' · ' || coalesce(pc.nome_fantasia, pc.nome) \
       WHEN 'os' THEN o.codigo || ' · ' || o.titulo \
-      WHEN 'orcamento' THEN x.codigo || ' · ' || x.titulo END AS alvo_nome, \
-    coalesce(p.id, c.parceiro_id, o.parceiro_id, x.parceiro_id) AS parceiro_id, \
+      WHEN 'orcamento' THEN x.codigo || ' · ' || x.titulo \
+      WHEN 'projeto' THEN j.codigo || ' · ' || j.titulo END AS alvo_nome, \
+    coalesce(p.id, c.parceiro_id, o.parceiro_id, x.parceiro_id, j.parceiro_id) AS parceiro_id, \
+    coalesce(CASE WHEN d.alvo = 'projeto' THEN d.alvo_id END, \
+      (SELECT m.projeto_id FROM projeto.membro m WHERE m.tipo = d.alvo AND m.id = d.alvo_id LIMIT 1)) AS projeto_id, \
     (SELECT count(*) FROM documento.revisao r WHERE r.documento_id = d.id) AS revisoes, \
     u.nome_arquivo AS arquivo, u.extensao \
     FROM documento.documento d \
@@ -129,6 +136,7 @@ const SELECT: &str =
     LEFT JOIN cadastro.parceiro pc ON pc.id = c.parceiro_id \
     LEFT JOIN os.ordem o ON d.alvo = 'os' AND o.id = d.alvo_id \
     LEFT JOIN orcamento.orcamento x ON d.alvo = 'orcamento' AND x.id = d.alvo_id \
+    LEFT JOIN projeto.projeto j ON d.alvo = 'projeto' AND j.id = d.alvo_id \
     LEFT JOIN LATERAL (SELECT r.nome_arquivo, r.extensao FROM documento.revisao r \
       WHERE r.documento_id = d.id ORDER BY r.revisao DESC LIMIT 1) u ON true";
 
@@ -146,6 +154,7 @@ impl Documentos {
                AND ($4::bigint IS NULL OR d.alvo_id = $4) \
                AND ($5::bigint IS NULL OR d.parceiro_id = $5) \
                AND ($6::date IS NULL OR d.validade <= $6) \
+               AND ($8::bigint IS NULL OR d.projeto_id = $8) \
                AND ($7::text IS NULL OR eng_norm(d.titulo) LIKE '%' || eng_norm($7) || '%' \
                     OR eng_norm(coalesce(d.numero, '')) LIKE '%' || eng_norm($7) || '%' \
                     OR upper(d.codigo) LIKE '%' || upper($7) || '%' \
@@ -160,6 +169,7 @@ impl Documentos {
         .bind(f.parceiro_id)
         .bind(f.vence_ate)
         .bind(busca)
+        .bind(f.projeto_id)
         .fetch_all(db)
         .await?)
     }
@@ -190,6 +200,7 @@ impl Documentos {
             AlvoDocumento::Contrato => "contrato.contrato",
             AlvoDocumento::Os => "os.ordem",
             AlvoDocumento::Orcamento => "orcamento.orcamento",
+            AlvoDocumento::Projeto => "projeto.projeto",
         };
         Ok(sqlx::query_scalar::<_, bool>(&format!(
             "SELECT EXISTS (SELECT 1 FROM {tabela} WHERE id=$1)"
@@ -309,19 +320,40 @@ impl Documentos {
         contratos: &[i64],
         ordens: &[i64],
         orcamentos: &[i64],
+        projetos: &[i64],
     ) -> Resultado<Vec<(i64, TipoDeDocumento, String)>> {
         let l: Vec<(i64, String, String)> = sqlx::query_as(
             "SELECT id, tipo, titulo FROM documento.documento WHERE arquivado_em IS NULL AND ( \
                (alvo = 'contrato' AND alvo_id = ANY($1)) OR (alvo = 'os' AND alvo_id = ANY($2)) \
-               OR (alvo = 'orcamento' AND alvo_id = ANY($3))) ORDER BY id",
+               OR (alvo = 'orcamento' AND alvo_id = ANY($3)) OR (alvo = 'projeto' AND alvo_id = ANY($4))) \
+             ORDER BY id",
         )
         .bind(contratos)
         .bind(ordens)
         .bind(orcamentos)
+        .bind(projetos)
         .fetch_all(db)
         .await?;
         l.into_iter()
             .map(|(id, t, titulo)| Ok((id, TipoDeDocumento::de_texto(&t)?, titulo)))
             .collect()
+    }
+}
+
+impl Documentos {
+    /// O que pertence ao projeto (1.2): (orçamentos, contratos, OS), pela vista `projeto.membro`.
+    pub async fn do_projeto(db: &Db, projeto_id: i64) -> Resultado<(Vec<i64>, Vec<i64>, Vec<i64>)> {
+        let l: Vec<(String, i64)> =
+            sqlx::query_as("SELECT tipo, id FROM projeto.membro WHERE projeto_id=$1")
+                .bind(projeto_id)
+                .fetch_all(db)
+                .await?;
+        let de = |t: &str| {
+            l.iter()
+                .filter(|x| x.0 == t)
+                .map(|x| x.1)
+                .collect::<Vec<_>>()
+        };
+        Ok((de("orcamento"), de("contrato"), de("os")))
     }
 }

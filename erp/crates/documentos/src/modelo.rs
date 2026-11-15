@@ -78,6 +78,8 @@ enum_texto! {
         Os => "os",
         /// Um orçamento.
         Orcamento => "orcamento",
+        /// Um projeto (1.2).
+        Projeto => "projeto",
     }
 }
 
@@ -123,7 +125,7 @@ pub fn conferir(mut d: DadosDocumento) -> Resultado<DadosDocumento> {
         (_, None) => {
             return Err(Erro::validacao(
                 "alvo_id",
-                "Escolha de quem é o documento (cliente, contrato, OS ou orçamento)",
+                "Escolha de quem é o documento (cliente, projeto, contrato, OS ou orçamento)",
             ))
         }
         _ => {}

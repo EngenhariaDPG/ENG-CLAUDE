@@ -281,6 +281,21 @@ const CHAVES: &[&str] = &[
     "vencidos",
     "vencendo",
     "lista",
+    // do Eng ERP (1.2): projetos — situação, %, prazos, cronograma e o que está atrasado
+    "resumo",
+    "percentual",
+    "atrasado",
+    "entrega_prevista",
+    "etapas_atrasadas",
+    "calculo",
+    "etapas",
+    "itens",
+    "critica",
+    "etapa",
+    "cliente",
+    "responsavel",
+    "atrasados",
+    "em_andamento",
 ];
 
 fn reduzir(v: &Value, nivel: usize) -> Value {

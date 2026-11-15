@@ -12,7 +12,10 @@ use crate::modelo::{self, DadosTitulo, Motivo, TipoTitulo};
 use crate::repositorio::cadastros::Cadastros;
 use crate::repositorio::titulos::{Titulo, Titulos};
 use chrono::NaiveDate;
-use eng_erp_complemento::origem::{Origem, ResultadoSincronizacao, Sincronizacao, SituacaoOrigem};
+use eng_erp_complemento::origem::{
+    FinanceiroProjeto, Origem, ResultadoSincronizacao, Sincronizacao, SituacaoOrigem,
+    TituloDoProjeto,
+};
 use eng_plataforma::banco::{auditar, proximo_codigo, Db, Tx};
 use eng_plataforma::erro::Resultado;
 use rust_decimal::Decimal;
@@ -128,6 +131,32 @@ pub async fn situacao_origens(db: &Db, chaves: &[String]) -> Resultado<Vec<Situa
             recebido_em,
         })
         .collect())
+}
+
+/// O financeiro do projeto (1.3): os títulos lançados nele e os das origens dele (as chaves das
+/// parcelas dos contratos e das OS do projeto, que o ERP manda).
+pub async fn do_projeto(
+    db: &Db,
+    projeto_id: i64,
+    chaves: &[String],
+) -> Resultado<FinanceiroProjeto> {
+    let l = Titulos::do_projeto(db, projeto_id, chaves).await?;
+    Ok(FinanceiroProjeto::de(
+        l.into_iter()
+            .map(|t| TituloDoProjeto {
+                id: t.id,
+                valor: t.valor - t.retencoes,
+                codigo: t.codigo,
+                tipo: t.tipo,
+                status: t.status,
+                descricao: t.descricao,
+                pessoa: t.pessoa,
+                vencimento: t.vencimento,
+                quitado: t.quitado,
+                origem: t.origem,
+            })
+            .collect(),
+    ))
 }
 
 /// Gera os títulos a pagar das despesas fixas que vencem até 30 dias à frente (chave

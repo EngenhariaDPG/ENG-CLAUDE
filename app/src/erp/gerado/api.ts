@@ -113,7 +113,7 @@ antes: unknown,
  */
 depois: unknown, };
 
-export type AlvoDocumento = "empresa" | "parceiro" | "contrato" | "os" | "orcamento";
+export type AlvoDocumento = "empresa" | "parceiro" | "contrato" | "os" | "orcamento" | "projeto";
 
 export type Apontamento = { 
 /**
@@ -224,6 +224,34 @@ arquivos: Array<ArquivoBackup>,
  * o backup automático diário está ligado
  */
 automatico: boolean, };
+
+export type Calculo = { 
+/**
+ * As etapas, na ordem da lista.
+ */
+etapas: Array<EtapaCalculada>, 
+/**
+ * Começo do projeto (a primeira etapa).
+ */
+inicio: string | null, 
+/**
+ * Fim do projeto (a última etapa).
+ */
+fim: string | null, 
+/**
+ * % feito do projeto (pela duração).
+ */
+percentual: number, 
+/**
+ * Etapas atrasadas.
+ */
+atrasadas: number, 
+/**
+ * Dias do fim do projeto além da linha de base.
+ */
+desvio: number | null, };
+
+export type Calendario = "uteis" | "corridos";
 
 export type CanalAceite = "assinatura" | "whatsapp" | "email" | "verbal" | "pedido_compra" | "outro";
 
@@ -1074,6 +1102,48 @@ situacao_receita: string | null,
  */
 contatos: Array<Contato>, };
 
+export type DadosProjeto = { 
+/**
+ * O cliente.
+ */
+parceiro_id: number, 
+/**
+ * O título ("Inspeção NR-13 da caldeira 2", "PMOC do bloco B").
+ */
+titulo: string, 
+/**
+ * O que é, o escopo.
+ */
+descricao: string | null, 
+/**
+ * Quem responde pelo projeto.
+ */
+responsavel: string | null, 
+/**
+ * Onde (endereço da obra, unidade do cliente).
+ */
+local: string | null, 
+/**
+ * Começo (o cronograma parte daqui; vazio = hoje).
+ */
+inicio: string | null, 
+/**
+ * Entrega combinada com o cliente.
+ */
+entrega_prevista: string | null, 
+/**
+ * Valor previsto (o orçado), para comparar com o resultado.
+ */
+valor_previsto: string | null, 
+/**
+ * Os dias que contam no cronograma.
+ */
+calendario: Calendario, 
+/**
+ * Observações.
+ */
+observacoes: string | null, };
+
 export type DadosReceita = { 
 /**
  * CNPJ.
@@ -1202,6 +1272,20 @@ documentos: Array<DocumentoServico>,
  */
 composicao: Array<ItemComposicao>, };
 
+export type Dependencia = { 
+/**
+ * O id da etapa de que depende.
+ */
+etapa: number, 
+/**
+ * Como depende.
+ */
+tipo: TipoDependencia, 
+/**
+ * Dias de folga (espera) depois da regra; negativa adianta.
+ */
+folga: number, };
+
 export type DocumentoAbrir = { 
 /**
  * Id da revisão.
@@ -1274,6 +1358,10 @@ alvo_id?: number | null,
  */
 parceiro_id?: number | null, 
 /**
+ * Tudo do projeto (os dele e os dos seus contratos, OS e orçamentos; 1.2).
+ */
+projeto_id?: number | null, 
+/**
  * `vencido`, `vencendo`, `valido` ou `sem_validade`.
  */
 situacao?: string | null, 
@@ -1304,7 +1392,7 @@ documento_id: number | null, };
 
 export type DocumentoPendentes = { 
 /**
- * Contrato, OS ou orçamento.
+ * Contrato, OS, orçamento ou projeto.
  */
 alvo: AlvoDocumento, 
 /**
@@ -1495,6 +1583,128 @@ telefone: string | null,
  */
 email: string | null, };
 
+export type Etapa = { 
+/**
+ * Id que não muda (as dependências apontam para ele).
+ */
+id: number, 
+/**
+ * O que é ("Vistoria", "Ensaio de pressão", "Emitir ART").
+ */
+nome: string, 
+/**
+ * Recuo na lista (0 = de primeiro nível); a etapa seguida de outras mais recuadas é um grupo.
+ */
+nivel: number, 
+/**
+ * Duração em dias do calendário (0 = marco).
+ */
+duracao: number, 
+/**
+ * Não começar antes deste dia.
+ */
+inicio_fixo: string | null, 
+/**
+ * De quais etapas depende.
+ */
+depende_de: Array<Dependencia>, 
+/**
+ * Quanto já foi feito (0 a 100).
+ */
+percentual: number, 
+/**
+ * Quando começou de verdade.
+ */
+iniciada_em: string | null, 
+/**
+ * Quando terminou de verdade.
+ */
+concluida_em: string | null, 
+/**
+ * Quem faz.
+ */
+responsavel: string | null, 
+/**
+ * Começo na linha de base (o planejado guardado).
+ */
+base_inicio: string | null, 
+/**
+ * Fim na linha de base.
+ */
+base_fim: string | null, 
+/**
+ * Observação.
+ */
+observacao: string | null, };
+
+export type EtapaAviso = { 
+/**
+ * O projeto.
+ */
+projeto_id: number, 
+/**
+ * O código do projeto.
+ */
+codigo: string, 
+/**
+ * O cliente.
+ */
+cliente: string, 
+/**
+ * A etapa.
+ */
+etapa: string, 
+/**
+ * Quem faz.
+ */
+responsavel: string | null, 
+/**
+ * O fim previsto.
+ */
+fim: string, 
+/**
+ * Já passou do fim.
+ */
+atrasada: boolean, };
+
+export type EtapaCalculada = { 
+/**
+ * O id da etapa.
+ */
+id: number, 
+/**
+ * Começo.
+ */
+inicio: string, 
+/**
+ * Último dia.
+ */
+fim: string, 
+/**
+ * Dias que pode atrasar sem atrasar o projeto.
+ */
+folga: number, 
+/**
+ * No caminho crítico (folga zero, não concluída).
+ */
+critica: boolean, 
+/**
+ * É um grupo (as datas vêm das etapas de dentro).
+ */
+grupo: boolean, 
+/**
+ * Passou do fim e não terminou.
+ */
+atrasada: boolean, 
+/**
+ * Dias de diferença do fim para a linha de base (positivo = atrasou).
+ */
+desvio: number | null, 
+/**
+ * % feito (no grupo, a média pela duração das de dentro).
+ */
+percentual: number, };
+
 export type ExecucaoPrumo = { 
 /**
  * o resultado em poucas palavras, para a conversa continuar
@@ -1510,6 +1720,28 @@ tela: string | null,
 valor: JsonValue | null, };
 
 export type FinanceiroAFaturar = Record<symbol, never>;
+
+export type FinanceiroProjeto = { 
+/**
+ * Os títulos (sem os cancelados), pelo vencimento.
+ */
+titulos: Array<TituloDoProjeto>, 
+/**
+ * A receber (líquido), total.
+ */
+receber: string, 
+/**
+ * Já recebido.
+ */
+recebido: string, 
+/**
+ * A pagar (despesas do projeto), total.
+ */
+pagar: string, 
+/**
+ * Já pago.
+ */
+pago: string, };
 
 export type FinanceiroSincronizar = Record<symbol, never>;
 
@@ -1822,6 +2054,40 @@ recorrente: boolean,
  * De quantos em quantos meses, no recorrente.
  */
 periodicidade_meses: number | null, };
+
+export type ItemProjeto = { 
+/**
+ * `orcamento`, `contrato` ou `os`.
+ */
+tipo: string, 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * Código.
+ */
+codigo: string, 
+/**
+ * Título.
+ */
+titulo: string, 
+/**
+ * Situação no módulo dele (rascunho, ativo, concluida…).
+ */
+status: string, 
+/**
+ * A data principal: do orçamento, começo do contrato, a prevista da OS.
+ */
+data: string | null, 
+/**
+ * O fim do contrato ou a conclusão da OS.
+ */
+fim: string | null, 
+/**
+ * Ligado à mão (dá para desligar); senão veio de outro item ligado.
+ */
+ligado: boolean, };
 
 export type ItemSugerido = { 
 /**
@@ -2436,6 +2702,20 @@ a_faturar: number,
  */
 a_faturar_valor: string, };
 
+export type PainelProjetos = { 
+/**
+ * Projetos em andamento.
+ */
+em_andamento: number, 
+/**
+ * Projetos atrasados (entre os não terminados).
+ */
+atrasados: Array<ResumoProjeto>, 
+/**
+ * Etapas atrasadas e as que terminam nos próximos 7 dias.
+ */
+etapas: Array<EtapaAviso>, };
+
 export type Parceiro = { 
 /**
  * Id.
@@ -2634,6 +2914,162 @@ concluido_em: string | null,
  */
 resultado: string | null, };
 
+export type ProjetoArquivar = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * `true` arquiva.
+ */
+arquivar: boolean, };
+
+export type ProjetoCompleto = { 
+/**
+ * O resumo.
+ */
+resumo: ResumoProjeto, 
+/**
+ * As etapas como gravadas.
+ */
+cronograma: Array<Etapa>, 
+/**
+ * As datas calculadas.
+ */
+calculo: Calculo, 
+/**
+ * Os orçamentos, contratos e OS do projeto.
+ */
+itens: Array<ItemProjeto>, 
+/**
+ * Por que parou, terminou ou foi cancelado ({status, motivo, em}).
+ */
+motivo: Record<string, unknown> | null, 
+/**
+ * Para quais situações dá para ir.
+ */
+proximas: Array<StatusProjeto>, };
+
+export type ProjetoCronograma = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * As etapas.
+ */
+etapas: Array<Etapa>, };
+
+export type ProjetoDe = { 
+/**
+ * `orcamento`, `contrato` ou `os`.
+ */
+tipo: string, 
+/**
+ * O id do item.
+ */
+id: number, };
+
+export type ProjetoDesligar = { 
+/**
+ * O projeto.
+ */
+id: number, 
+/**
+ * `orcamento`, `contrato` ou `os`.
+ */
+tipo: string, 
+/**
+ * O id do item.
+ */
+alvo_id: number, };
+
+export type ProjetoDoContrato = { 
+/**
+ * O contrato.
+ */
+contrato_id: number, };
+
+export type ProjetoLigar = { 
+/**
+ * O projeto.
+ */
+id: number, 
+/**
+ * `orcamento`, `contrato` ou `os`.
+ */
+tipo: string, 
+/**
+ * O id do item.
+ */
+alvo_id: number, };
+
+export type ProjetoLinhaBase = { 
+/**
+ * Id.
+ */
+id: number, };
+
+export type ProjetoListar = { 
+/**
+ * Parte do título, do código, do cliente ou do local.
+ */
+busca?: string | null, 
+/**
+ * Uma situação.
+ */
+status?: string | null, 
+/**
+ * Um cliente.
+ */
+parceiro_id?: number | null, 
+/**
+ * Só os arquivados.
+ */
+arquivados?: boolean | null, };
+
+export type ProjetoPainel = Record<symbol, never>;
+
+export type ProjetoResultado = { 
+/**
+ * O projeto.
+ */
+id: number, };
+
+export type ProjetoSalvar = { 
+/**
+ * Id; vazio = novo.
+ */
+id?: number | null, 
+/**
+ * A ficha.
+ */
+dados: DadosProjeto, };
+
+export type ProjetoSituacao = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * Para qual.
+ */
+status: StatusProjeto, 
+/**
+ * O motivo.
+ */
+motivo?: string | null, 
+/**
+ * Ao concluir: quando entregou (vazio = hoje).
+ */
+entregue_em?: string | null, };
+
+export type ProjetoVer = { 
+/**
+ * Id.
+ */
+id: number, };
+
 export type Reajuste = { 
 /**
  * O índice usado (vazio = o do contrato).
@@ -2729,6 +3165,61 @@ resultado: string,
  * Resultado ÷ faturado, em % (vazio sem faturamento).
  */
 margem: string | null, };
+
+export type ResultadoProjeto = { 
+/**
+ * O valor previsto na ficha do projeto.
+ */
+valor_previsto: string | null, 
+/**
+ * Contratado: todas as parcelas dos contratos + o valor a faturar das OS fora de contrato +
+ * as receitas lançadas no projeto (com o Financeiro).
+ */
+contratado: string, 
+/**
+ * O que já venceu disso até hoje.
+ */
+faturado: string, 
+/**
+ * Recebido (vazio sem o Financeiro ligado).
+ */
+recebido: string | null, 
+/**
+ * Custo das OS não canceladas (horas pelo custo da hora e materiais).
+ */
+custo_os: string, 
+/**
+ * Horas apontadas.
+ */
+horas: string, 
+/**
+ * OS concluídas.
+ */
+os_concluidas: number, 
+/**
+ * OS não canceladas.
+ */
+os_total: number, 
+/**
+ * Despesas lançadas no projeto (vazio sem o Financeiro).
+ */
+despesas: string | null, 
+/**
+ * Delas, já pagas.
+ */
+despesas_pagas: string | null, 
+/**
+ * Contratado − custo das OS − despesas.
+ */
+resultado: string, 
+/**
+ * Resultado ÷ contratado, em %.
+ */
+margem: string | null, 
+/**
+ * Os títulos do projeto no Financeiro (vazio sem ele).
+ */
+financeiro: FinanceiroProjeto | null, };
 
 export type ResultadoSincronizacao = { 
 /**
@@ -2999,6 +3490,60 @@ contato_principal: string | null,
  * Quando foi arquivado.
  */
 arquivado_em: string | null, };
+
+export type ResumoProjeto = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * Código (PRJ-2026-0001).
+ */
+codigo: string, 
+/**
+ * Situação.
+ */
+status: StatusProjeto, 
+/**
+ * A ficha.
+ */
+dados: DadosProjeto, 
+/**
+ * O nome do cliente.
+ */
+parceiro_nome: string, 
+/**
+ * Entregue em.
+ */
+entregue_em: string | null, 
+/**
+ * Começo pelo cronograma (ou o da ficha).
+ */
+inicio: string | null, 
+/**
+ * Fim pelo cronograma.
+ */
+fim: string | null, 
+/**
+ * % feito pelo cronograma.
+ */
+percentual: number, 
+/**
+ * Etapas atrasadas.
+ */
+etapas_atrasadas: number, 
+/**
+ * Etapas no cronograma.
+ */
+etapas: number, 
+/**
+ * Atrasado: a entrega combinada passou (ou o cronograma passa dela) e não foi entregue.
+ */
+atrasado: boolean, 
+/**
+ * Arquivado.
+ */
+arquivado: boolean, };
 
 export type ResumoServico = { 
 /**
@@ -3375,6 +3920,8 @@ export type StatusOrcamento = "rascunho" | "enviado" | "aceito" | "recusado" | "
 
 export type StatusOs = "aberta" | "em_execucao" | "concluida" | "cancelada";
 
+export type StatusProjeto = "planejado" | "em_andamento" | "pausado" | "concluido" | "cancelado";
+
 export type Sugestao<T> = { 
 /**
  * O que se sugere.
@@ -3461,11 +4008,55 @@ export type TipoCustoHora = "proprio" | "terceiro";
 
 export type TipoDeDocumento = "art" | "laudo" | "projeto" | "memorial" | "relatorio" | "plano" | "contrato_assinado" | "certificado" | "licenca" | "nota" | "foto" | "outro";
 
+export type TipoDependencia = "ti" | "ii" | "tt";
+
 export type TipoDocumento = "gera" | "exige";
 
 export type TipoItemCusto = "hora" | "deslocamento" | "material" | "equipamento" | "terceiro" | "art" | "outro";
 
 export type TipoPessoa = "pj" | "pf";
+
+export type TituloDoProjeto = { 
+/**
+ * O id no Financeiro.
+ */
+id: number, 
+/**
+ * REC-2026-0001 / PAG-2026-0001.
+ */
+codigo: string, 
+/**
+ * `receber` ou `pagar`.
+ */
+tipo: string, 
+/**
+ * `aberto`, `parcial` ou `pago`.
+ */
+status: string, 
+/**
+ * O que é.
+ */
+descricao: string, 
+/**
+ * O cliente ou o fornecedor.
+ */
+pessoa: string, 
+/**
+ * O vencimento.
+ */
+vencimento: string, 
+/**
+ * O valor líquido (valor − retenções).
+ */
+valor: string, 
+/**
+ * O que já foi quitado.
+ */
+quitado: string, 
+/**
+ * Veio do ERP (parcela, OS); vazio = lançado no projeto.
+ */
+origem: string | null, };
 
 export type TotaisContrato = { 
 /**
@@ -3666,7 +4257,20 @@ export interface Comandos {
   parceiro_listar: { entrada: ParceiroListar; saida: Array<ResumoParceiro> };
   parceiro_salvar: { entrada: ParceiroSalvar; saida: Parceiro };
   parceiro_ver: { entrada: ParceiroVer; saida: Parceiro };
+  projeto_arquivar: { entrada: ProjetoArquivar; saida: ProjetoCompleto };
+  projeto_cronograma: { entrada: ProjetoCronograma; saida: ProjetoCompleto };
+  projeto_de: { entrada: ProjetoDe; saida: ResumoProjeto | null };
+  projeto_desligar: { entrada: ProjetoDesligar; saida: ProjetoCompleto };
+  projeto_do_contrato: { entrada: ProjetoDoContrato; saida: ProjetoCompleto };
+  projeto_ligar: { entrada: ProjetoLigar; saida: ProjetoCompleto };
+  projeto_linha_base: { entrada: ProjetoLinhaBase; saida: ProjetoCompleto };
+  projeto_listar: { entrada: ProjetoListar; saida: Array<ResumoProjeto> };
+  projeto_painel: { entrada: ProjetoPainel; saida: PainelProjetos };
+  projeto_salvar: { entrada: ProjetoSalvar; saida: ProjetoCompleto };
+  projeto_situacao: { entrada: ProjetoSituacao; saida: ProjetoCompleto };
+  projeto_ver: { entrada: ProjetoVer; saida: ProjetoCompleto };
   resultado_contrato: { entrada: ContratoResultado; saida: ResultadoContrato };
+  resultado_projeto: { entrada: ProjetoResultado; saida: ResultadoProjeto };
   servico_arquivar: { entrada: ServicoArquivar; saida: Servico };
   servico_custo: { entrada: ServicoCusto; saida: CustoServico };
   servico_listar: { entrada: ServicoListar; saida: Array<ResumoServico> };

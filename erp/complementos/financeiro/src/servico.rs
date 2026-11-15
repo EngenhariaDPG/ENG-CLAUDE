@@ -85,7 +85,7 @@ pub async fn ver(db: &Db, id: i64, hoje: NaiveDate) -> Resultado<TituloCompleto>
 }
 
 /// O que muda numa edição: título lançado à mão e ainda sem baixa muda tudo (menos o tipo); o que
-/// veio do ERP, ou já tem baixa, só muda a categoria, a nota fiscal e as observações.
+/// veio do ERP, ou já tem baixa, só muda a categoria, a nota fiscal, as observações e o projeto.
 fn edicao(antes: DadosTitulo, novo: DadosTitulo, tudo: bool) -> DadosTitulo {
     if tudo {
         return DadosTitulo {
@@ -97,6 +97,8 @@ fn edicao(antes: DadosTitulo, novo: DadosTitulo, tudo: bool) -> DadosTitulo {
         categoria_id: novo.categoria_id,
         documento_fiscal: novo.documento_fiscal,
         observacoes: novo.observacoes,
+        projeto_id: novo.projeto_id,
+        projeto: novo.projeto,
         ..antes
     }
 }

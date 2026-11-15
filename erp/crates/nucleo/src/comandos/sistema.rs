@@ -48,6 +48,7 @@ impl Modulo<App> for Plataforma {
         r.registrar::<super::sugestoes::SugestaoResumoContrato>(Self::NOME);
         r.registrar::<super::sugestoes::SugestaoNota>(Self::NOME);
         r.registrar::<super::resultado::ContratoResultado>(Self::NOME);
+        r.registrar::<super::resultado_projeto::ProjetoResultado>(Self::NOME);
     }
 }
 

@@ -93,6 +93,12 @@ pub struct DadosTitulo {
     pub documento_fiscal: Option<String>,
     /// Observações.
     pub observacoes: Option<String>,
+    /// O projeto do ERP (1.3): a despesa ou a receita lançada nele.
+    #[ts(optional = nullable)]
+    pub projeto_id: Option<i64>,
+    /// O nome do projeto para mostrar ("PRJ-2026-0007 · Inspeção NR-13").
+    #[ts(optional = nullable)]
+    pub projeto: Option<String>,
 }
 
 /// Uma baixa nova (pagamento ou recebimento).
@@ -218,6 +224,10 @@ pub fn mes(d: NaiveDate) -> NaiveDate {
 /// obrigatórios; retenções não negativas e menores que o valor; a competência vira o dia 1 do mês
 /// (vazia = o mês do vencimento); documento só com números.
 pub fn conferir_titulo(mut d: DadosTitulo) -> Resultado<DadosTitulo> {
+    // sem projeto, sem o nome dele (o nome só acompanha o id)
+    if d.projeto_id.is_none() {
+        d.projeto = None;
+    }
     d.pessoa = d.pessoa.trim().to_string();
     if d.pessoa.is_empty() {
         let quem = if d.tipo == TipoTitulo::Receber {

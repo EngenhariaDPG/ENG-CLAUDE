@@ -1,0 +1,22 @@
+[package]
+name = "eng-erp-projetos"
+version = "1.2.0"
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Eng ERP — projetos: cliente → projeto com cronograma (etapas, dependências, caminho crítico, linha de base) e tudo o que é dele (orçamentos, contratos, OS, documentos, financeiro)"
+
+[dependencies]
+eng-plataforma.workspace = true
+eng-sistema.workspace = true
+eng-erp-contrato = { path = "../contrato" }
+rust_decimal.workspace = true
+sqlx.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+ts-rs.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true

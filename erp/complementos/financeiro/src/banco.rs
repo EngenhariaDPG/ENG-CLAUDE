@@ -23,6 +23,11 @@ pub const MIGRACOES: &[(i32, &str, &str)] = &[
         "fiscal_conciliacao",
         include_str!("../migrations/0002_fiscal_conciliacao.sql"),
     ),
+    (
+        3,
+        "projetos",
+        include_str!("../migrations/0003_projetos.sql"),
+    ),
 ];
 
 /// Conecta (fuso local, `search_path = financeiro`) e aplica as migrações que faltam.

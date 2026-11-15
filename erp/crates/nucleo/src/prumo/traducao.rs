@@ -49,6 +49,12 @@ pub fn comando(a: &Acao) -> Resultado<Comando> {
         "listar_os" => ch("os_listar", busca()),
         "ver_os" => um("os_ver"),
         "resumo_os" => ch("os_painel", json!({})),
+        "listar_projetos" => ch(
+            "projeto_listar",
+            json!({ "busca": texto(g, "busca"), "status": texto(g, "status") }),
+        ),
+        "ver_projeto" => um("projeto_ver"),
+        "projetos_atrasados" => ch("projeto_painel", json!({})),
         "listar_documentos" => ch(
             "documento_listar",
             json!({ "busca": texto(g, "busca"), "tipo": texto(g, "tipo"), "situacao": texto(g, "situacao") }),

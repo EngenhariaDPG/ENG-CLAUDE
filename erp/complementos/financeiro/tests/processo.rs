@@ -110,6 +110,7 @@ fn conversa_pela_entrada_e_saida() {
         pedir(&mut entrada, &mut saida, 6, "fin_nada", json!({}))["erro"]["tipo"],
         "comando_desconhecido"
     );
+    despesa_no_projeto(&mut entrada, &mut saida);
     // fechar a entrada encerra o complemento
     drop(entrada);
     assert!(filho.wait().unwrap().success());
@@ -117,5 +118,30 @@ fn conversa_pela_entrada_e_saida() {
         &c,
         &format!("DROP DATABASE {banco} WITH (FORCE)"),
         "postgres",
+    );
+}
+
+/// 1.3: a despesa lançada no projeto aparece no financeiro do projeto (a de fora, não).
+fn despesa_no_projeto(entrada: &mut impl Write, saida: &mut impl BufRead) {
+    let r = pedir(
+        entrada,
+        saida,
+        7,
+        "fin_titulo_salvar",
+        json!({ "dados": { "tipo": "pagar", "pessoa": "Laboratório Exemplo", "descricao": "Ensaio",
+            "vencimento": "2026-11-25", "valor": "350", "projeto_id": 7, "projeto": "PRJ-2026-0007 · Caldeira" } }),
+    );
+    assert_eq!(
+        r["ok"]["titulo"]["projeto"], "PRJ-2026-0007 · Caldeira",
+        "{r}"
+    );
+    let r = pedir(entrada, saida, 8, "fin_projeto", json!({ "projeto_id": 7 }));
+    assert_eq!(
+        (
+            r["ok"]["titulos"].as_array().map(Vec::len),
+            r["ok"]["pagar"].as_str()
+        ),
+        (Some(1), Some("350.00")),
+        "{r}"
     );
 }

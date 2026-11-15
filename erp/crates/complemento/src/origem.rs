@@ -91,3 +91,70 @@ pub fn chave_parcela(id: i64) -> String {
 pub fn chave_os(id: i64) -> String {
     format!("os:{id}")
 }
+
+/// Um título do projeto, como o ERP mostra na aba Financeiro do projeto (`fin_projeto`, 1.3).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, TS)]
+pub struct TituloDoProjeto {
+    /// O id no Financeiro.
+    pub id: i64,
+    /// REC-2026-0001 / PAG-2026-0001.
+    pub codigo: String,
+    /// `receber` ou `pagar`.
+    pub tipo: String,
+    /// `aberto`, `parcial` ou `pago`.
+    pub status: String,
+    /// O que é.
+    pub descricao: String,
+    /// O cliente ou o fornecedor.
+    pub pessoa: String,
+    /// O vencimento.
+    pub vencimento: NaiveDate,
+    /// O valor líquido (valor − retenções).
+    #[ts(type = "string")]
+    pub valor: Decimal,
+    /// O que já foi quitado.
+    #[ts(type = "string")]
+    pub quitado: Decimal,
+    /// Veio do ERP (parcela, OS); vazio = lançado no projeto.
+    pub origem: Option<String>,
+}
+
+/// O financeiro de um projeto (`fin_projeto`, Financeiro 1.3): os títulos lançados no projeto e os
+/// que vieram das origens dele, com as somas.
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, TS)]
+pub struct FinanceiroProjeto {
+    /// Os títulos (sem os cancelados), pelo vencimento.
+    pub titulos: Vec<TituloDoProjeto>,
+    /// A receber (líquido), total.
+    #[ts(type = "string")]
+    pub receber: Decimal,
+    /// Já recebido.
+    #[ts(type = "string")]
+    pub recebido: Decimal,
+    /// A pagar (despesas do projeto), total.
+    #[ts(type = "string")]
+    pub pagar: Decimal,
+    /// Já pago.
+    #[ts(type = "string")]
+    pub pago: Decimal,
+}
+
+impl FinanceiroProjeto {
+    /// Soma os títulos.
+    pub fn de(titulos: Vec<TituloDoProjeto>) -> Self {
+        let soma = |tipo: &str, f: fn(&TituloDoProjeto) -> Decimal| {
+            titulos
+                .iter()
+                .filter(|t| t.tipo == tipo)
+                .map(f)
+                .sum::<Decimal>()
+        };
+        FinanceiroProjeto {
+            receber: soma("receber", |t| t.valor),
+            recebido: soma("receber", |t| t.quitado),
+            pagar: soma("pagar", |t| t.valor),
+            pago: soma("pagar", |t| t.quitado),
+            titulos,
+        }
+    }
+}

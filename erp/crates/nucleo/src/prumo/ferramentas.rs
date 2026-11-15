@@ -23,6 +23,8 @@ pub const TELAS: &[(&str, &str)] = &[
     ("configuracoes", "/config"),
     ("documentos", "/documentos"),
     ("documento", "/documentos/{id}"),
+    ("projetos", "/projetos"),
+    ("projeto", "/projetos/{id}"),
 ];
 
 const NOMES_TELAS: &[&str] = &[
@@ -43,6 +45,8 @@ const NOMES_TELAS: &[&str] = &[
     "configuracoes",
     "documentos",
     "documento",
+    "projetos",
+    "projeto",
 ];
 
 const ST_ORCAMENTO: &[&str] = &["rascunho", "enviado", "aceito", "recusado"];
@@ -64,6 +68,14 @@ const TIPOS_DOC: &[&str] = &[
     "outro",
 ];
 const ST_DOC: &[&str] = &["vencido", "vencendo", "valido", "sem_validade"];
+/// As situações do projeto (as mesmas de `eng_erp_projetos::modelo::StatusProjeto`).
+const ST_PROJETO: &[&str] = &[
+    "planejado",
+    "em_andamento",
+    "pausado",
+    "concluido",
+    "cancelado",
+];
 const BUSCA: &str = "parte do nome, do código ou do CNPJ; vazio = todos";
 
 /// As ferramentas do ERP.
@@ -151,6 +163,30 @@ pub const FERRAMENTAS: &[Ferramenta] = &[
         campos: &[],
     },
     Ferramenta {
+        nome: "listar_projetos",
+        titulo: "Projetos",
+        descricao: "lista os projetos (o trabalho para cada cliente): código, cliente, situação, % feito, fim pelo cronograma, entrega combinada e se está atrasado",
+        perigo: Perigo::Consulta,
+        campos: &[
+            c("busca", "Busca", Texto, false, "parte do título, do código, do cliente ou do local; vazio = todos"),
+            c("status", "Situação", Escolha(ST_PROJETO), false, ""),
+        ],
+    },
+    Ferramenta {
+        nome: "ver_projeto",
+        titulo: "Projeto",
+        descricao: "um projeto com o cronograma (etapas, datas, atrasadas, caminho crítico) e os orçamentos, contratos e OS dele",
+        perigo: Perigo::Consulta,
+        campos: &[c("id", "Projeto", Id, true, "id visto em listar_projetos")],
+    },
+    Ferramenta {
+        nome: "projetos_atrasados",
+        titulo: "Projetos e etapas atrasados",
+        descricao: "os projetos atrasados e as etapas atrasadas ou que terminam nos próximos 7 dias",
+        perigo: Perigo::Consulta,
+        campos: &[],
+    },
+    Ferramenta {
         nome: "listar_documentos",
         titulo: "Documentos",
         descricao: "lista os documentos (ART, laudos, projetos, certidões…): tipo, título, número, de quem é, validade e situação (vencido, vencendo em 30 dias, válido)",
@@ -185,11 +221,11 @@ pub const FERRAMENTAS: &[Ferramenta] = &[
     Ferramenta {
         nome: "abrir_tela",
         titulo: "Abrir tela",
-        descricao: "abre uma tela do Eng ERP (com id quando é um registro: cliente, orcamento, contrato, ordem_de_servico, servico, documento)",
+        descricao: "abre uma tela do Eng ERP (com id quando é um registro: cliente, orcamento, contrato, ordem_de_servico, servico, documento, projeto)",
         perigo: Perigo::Consulta,
         campos: &[
             c("tela", "Tela", Escolha(NOMES_TELAS), true, ""),
-            c("id", "Registro", Id, false, "só para cliente, orcamento, contrato, ordem_de_servico, servico e documento"),
+            c("id", "Registro", Id, false, "só para cliente, orcamento, contrato, ordem_de_servico, servico, documento e projeto"),
         ],
     },
     Ferramenta {

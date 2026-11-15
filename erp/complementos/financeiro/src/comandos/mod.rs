@@ -14,7 +14,9 @@ use crate::servico::{self, Painel, TituloCompleto};
 use crate::sincronia;
 use chrono::NaiveDate;
 use eng_erp_complemento::mensagem::{Pedido, Resposta};
-use eng_erp_complemento::origem::{ResultadoSincronizacao, Sincronizacao, SituacaoOrigem};
+use eng_erp_complemento::origem::{
+    FinanceiroProjeto, ResultadoSincronizacao, Sincronizacao, SituacaoOrigem,
+};
 use eng_plataforma::banco::Db;
 use eng_plataforma::comando::{Comando, Modulo, Registro};
 use eng_plataforma::erro::{Erro, Resultado};
@@ -105,6 +107,7 @@ impl Modulo<Financeiro> for ModuloFinanceiro {
         r.registrar::<FinRecorrenciaArquivar>(n);
         r.registrar::<FinSincronizar>(n);
         r.registrar::<FinSituacaoOrigens>(n);
+        r.registrar::<FinProjeto>(n);
         fiscal::registrar(r);
         conciliacao::registrar(r);
         relatorios::registrar(r);
@@ -271,6 +274,16 @@ comando!(
         /// As chaves.
         chaves: Vec<String>,
     }, |s, db| async move { sincronia::situacao_origens(db, &s.chaves).await }
+);
+comando!(
+    /// O financeiro de um projeto do ERP (1.3): os títulos lançados nele e os das origens dele.
+    FinProjeto, "fin_projeto", FinanceiroProjeto, {
+        /// O projeto.
+        projeto_id: i64,
+        /// As chaves das origens do projeto (parcelas dos contratos e OS).
+        #[ts(optional = nullable)]
+        chaves: Option<Vec<String>>,
+    }, |s, db| async move { sincronia::do_projeto(db, s.projeto_id, &s.chaves.unwrap_or_default()).await }
 );
 
 #[cfg(test)]

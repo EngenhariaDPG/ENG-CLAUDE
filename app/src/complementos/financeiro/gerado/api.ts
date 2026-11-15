@@ -614,7 +614,15 @@ documento_fiscal: string | null,
 /**
  * Observações.
  */
-observacoes: string | null, };
+observacoes: string | null, 
+/**
+ * O projeto do ERP (1.3): a despesa ou a receita lançada nele.
+ */
+projeto_id?: number | null, 
+/**
+ * O nome do projeto para mostrar ("PRJ-2026-0007 · Inspeção NR-13").
+ */
+projeto?: string | null, };
 
 export type DadosTributo = { 
 /**
@@ -978,6 +986,16 @@ mes: string, };
 
 export type FinPainel = Record<symbol, never>;
 
+export type FinProjeto = { 
+/**
+ * O projeto.
+ */
+projeto_id: number, 
+/**
+ * As chaves das origens do projeto (parcelas dos contratos e OS).
+ */
+chaves?: Array<string> | null, };
+
 export type FinReceitaAnteriorSalvar = { 
 /**
  * Os dados.
@@ -1095,6 +1113,28 @@ id?: number | null,
  * Os dados.
  */
 dados: DadosTributo, };
+
+export type FinanceiroProjeto = { 
+/**
+ * Os títulos (sem os cancelados), pelo vencimento.
+ */
+titulos: Array<TituloDoProjeto>, 
+/**
+ * A receber (líquido), total.
+ */
+receber: string, 
+/**
+ * Já recebido.
+ */
+recebido: string, 
+/**
+ * A pagar (despesas do projeto), total.
+ */
+pagar: string, 
+/**
+ * Já pago.
+ */
+pago: string, };
 
 export type FormaPagamento = "pix" | "boleto" | "transferencia" | "dinheiro" | "cartao" | "cheque" | "outro";
 
@@ -1728,7 +1768,15 @@ observacoes: string | null,
 /**
  * Por que foi cancelado.
  */
-cancelamento: { motivo: string, em: string | null } | null, };
+cancelamento: { motivo: string, em: string | null } | null, 
+/**
+ * O projeto do ERP (1.3).
+ */
+projeto_id: number | null, 
+/**
+ * O nome do projeto para mostrar.
+ */
+projeto: string | null, };
 
 export type TituloCompleto = { 
 /**
@@ -1755,6 +1803,48 @@ baixas: Array<Baixa>,
  * As notas e documentos anexados (Financeiro 1.1).
  */
 anexos: Array<Anexo>, };
+
+export type TituloDoProjeto = { 
+/**
+ * O id no Financeiro.
+ */
+id: number, 
+/**
+ * REC-2026-0001 / PAG-2026-0001.
+ */
+codigo: string, 
+/**
+ * `receber` ou `pagar`.
+ */
+tipo: string, 
+/**
+ * `aberto`, `parcial` ou `pago`.
+ */
+status: string, 
+/**
+ * O que é.
+ */
+descricao: string, 
+/**
+ * O cliente ou o fornecedor.
+ */
+pessoa: string, 
+/**
+ * O vencimento.
+ */
+vencimento: string, 
+/**
+ * O valor líquido (valor − retenções).
+ */
+valor: string, 
+/**
+ * O que já foi quitado.
+ */
+quitado: string, 
+/**
+ * Veio do ERP (parcela, OS); vazio = lançado no projeto.
+ */
+origem: string | null, };
 
 export type Tributo = { 
 /**
@@ -1839,6 +1929,7 @@ export interface Comandos {
   fin_ofx_importar: { entrada: FinOfxImportar; saida: Importacao };
   fin_pacote_contador: { entrada: FinPacoteContador; saida: Pacote };
   fin_painel: { entrada: FinPainel; saida: Painel };
+  fin_projeto: { entrada: FinProjeto; saida: FinanceiroProjeto };
   fin_receita_anterior_salvar: { entrada: FinReceitaAnteriorSalvar; saida: TabelasFiscais };
   fin_recorrencia_arquivar: { entrada: FinRecorrenciaArquivar; saida: null };
   fin_recorrencia_salvar: { entrada: FinRecorrenciaSalvar; saida: Array<Recorrencia> };

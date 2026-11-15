@@ -18,6 +18,7 @@ eng-erp-os = { path = "../os" }
 eng-erp-complemento = { path = "../complemento" }
 eng-erp-integracao = { path = "../integracao" }
 eng-erp-documentos = { path = "../documentos" }
+eng-erp-projetos = { path = "../projetos" }
 eng-assistente.workspace = true
 eng-erp-sugestoes = { path = "../sugestoes" }
 base64.workspace = true

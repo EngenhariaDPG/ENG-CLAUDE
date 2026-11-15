@@ -3,7 +3,8 @@
 //! "exige ART". Só lê os outros módulos; a regra de casar fica em [`crate::modelo::casar`].
 //!
 //! Onde procurar o anexado: no contrato, os do contrato e das suas OS; na OS, os da OS, do seu
-//! contrato e do seu orçamento; no orçamento, os do orçamento.
+//! contrato e do seu orçamento; no orçamento, os do orçamento; no projeto (1.2), os do projeto e de
+//! tudo o que pertence a ele.
 
 use crate::modelo::{casar, AlvoDocumento, DocumentoPedido};
 use crate::repositorio::Documentos;
@@ -60,6 +61,7 @@ async fn do_orcamento(db: &Db, id: i64) -> Resultado<Vec<(String, String, String
 
 /// Os documentos pedidos para o contrato, a OS ou o orçamento, com o anexado que atende.
 pub async fn do_alvo(db: &Db, alvo: AlvoDocumento, id: i64) -> Resultado<Vec<DocumentoPedido>> {
+    let mut projetos = vec![];
     let (pedidos, contratos, ordens, orcamentos) = match alvo {
         AlvoDocumento::Contrato => {
             let f = eng_erp_os::repositorio::Filtro {
@@ -86,8 +88,21 @@ pub async fn do_alvo(db: &Db, alvo: AlvoDocumento, id: i64) -> Resultado<Vec<Doc
             (p, c, vec![id], o.dados.orcamento_id.into_iter().collect())
         }
         AlvoDocumento::Orcamento => (do_orcamento(db, id).await?, vec![], vec![], vec![id]),
+        AlvoDocumento::Projeto => {
+            projetos.push(id);
+            let (orc, ctr, os) = Documentos::do_projeto(db, id).await?;
+            let mut p = Vec::new();
+            for c in &ctr {
+                p.extend(do_contrato(db, *c).await?);
+            }
+            // os orçamentos com todas as revisões: o pedido repetido conta uma vez (`casar`)
+            for o in &orc {
+                p.extend(do_orcamento(db, *o).await?);
+            }
+            (p, ctr, os, orc)
+        }
         AlvoDocumento::Empresa | AlvoDocumento::Parceiro => return Ok(vec![]),
     };
-    let anexados = Documentos::anexados(db, &contratos, &ordens, &orcamentos).await?;
+    let anexados = Documentos::anexados(db, &contratos, &ordens, &orcamentos, &projetos).await?;
     Ok(casar(pedidos, &anexados))
 }

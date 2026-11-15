@@ -60,6 +60,10 @@ pub struct Titulo {
     /// Por que foi cancelado.
     #[ts(type = "{ motivo: string, em: string | null } | null")]
     pub cancelamento: Option<Json<Motivo>>,
+    /// O projeto do ERP (1.3).
+    pub projeto_id: Option<i64>,
+    /// O nome do projeto para mostrar.
+    pub projeto: Option<String>,
 }
 
 impl Titulo {
@@ -78,6 +82,8 @@ impl Titulo {
             retencoes_detalhe: self.retencoes_detalhe.as_ref().map(|j| j.0.clone()),
             documento_fiscal: self.documento_fiscal.clone(),
             observacoes: self.observacoes.clone(),
+            projeto_id: self.projeto_id,
+            projeto: self.projeto.clone(),
         })
     }
 }
@@ -119,7 +125,7 @@ const SELECT: &str = "SELECT t.id, t.codigo, t.tipo, t.status, t.origem, t.refer
     t.descricao, t.categoria_id, c.nome AS categoria_nome, t.competencia, t.vencimento, t.valor, t.retencoes, t.retencoes_detalhe, \
     coalesce((SELECT sum(b.valor + b.desconto) FROM baixa b WHERE b.titulo_id = t.id AND b.estornada_em IS NULL), 0)::numeric(12,2) AS quitado, \
     (SELECT max(b.data) FROM baixa b WHERE b.titulo_id = t.id AND b.estornada_em IS NULL) AS ultima_baixa, \
-    t.documento_fiscal, t.observacoes, t.cancelamento \
+    t.documento_fiscal, t.observacoes, t.cancelamento, t.projeto_id, t.projeto \
     FROM titulo t LEFT JOIN categoria c ON c.id = t.categoria_id";
 
 /// Os filtros da lista de títulos.
@@ -226,7 +232,8 @@ impl Titulos {
     pub async fn atualizar(tx: &mut Tx<'_>, id: i64, d: &DadosTitulo) -> Resultado<()> {
         sqlx::query(
             "UPDATE titulo SET pessoa=$2, pessoa_documento=$3, descricao=$4, categoria_id=$5, competencia=$6, \
-             vencimento=$7, valor=$8, retencoes=$9, documento_fiscal=$10, observacoes=$11, retencoes_detalhe=$12 WHERE id=$1",
+             vencimento=$7, valor=$8, retencoes=$9, documento_fiscal=$10, observacoes=$11, retencoes_detalhe=$12, \
+             projeto_id=$13, projeto=$14 WHERE id=$1",
         )
         .bind(id)
         .bind(&d.pessoa)
@@ -240,6 +247,8 @@ impl Titulos {
         .bind(&d.documento_fiscal)
         .bind(&d.observacoes)
         .bind(d.retencoes_detalhe.as_ref().map(Json))
+        .bind(d.projeto_id)
+        .bind(d.projeto.as_deref().map(|p| p.chars().take(240).collect::<String>()))
         .execute(&mut **tx)
         .await?;
         Ok(())
@@ -273,6 +282,19 @@ impl Titulos {
         Ok(sqlx::query_as(&format!(
             "SELECT x.origem, x.status, x.quitado, x.ultima_baixa FROM ({SELECT} WHERE t.origem = ANY($1)) x"
         ))
+        .bind(chaves)
+        .fetch_all(db)
+        .await?)
+    }
+
+    /// Os títulos de um projeto (1.3): os lançados nele e os que vieram das origens dele (as parcelas
+    /// dos contratos e as OS do projeto), sem os cancelados.
+    pub async fn do_projeto(db: &Db, projeto_id: i64, chaves: &[String]) -> Resultado<Vec<Titulo>> {
+        Ok(sqlx::query_as(&format!(
+            "{SELECT} WHERE t.status <> 'cancelado' AND (t.projeto_id = $1 OR t.origem = ANY($2)) \
+             ORDER BY t.vencimento, t.id"
+        ))
+        .bind(projeto_id)
         .bind(chaves)
         .fetch_all(db)
         .await?)

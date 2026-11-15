@@ -49,6 +49,9 @@ pub struct DocumentoListar {
     /// Tudo do cliente (os dele e os dos seus contratos, OS e orçamentos).
     #[ts(optional = nullable)]
     pub parceiro_id: Option<i64>,
+    /// Tudo do projeto (os dele e os dos seus contratos, OS e orçamentos; 1.2).
+    #[ts(optional = nullable)]
+    pub projeto_id: Option<i64>,
     /// `vencido`, `vencendo`, `valido` ou `sem_validade`.
     #[ts(optional = nullable)]
     pub situacao: Option<String>,
@@ -72,6 +75,7 @@ impl<C: Contexto> Comando<C> for DocumentoListar {
             alvo: cheio(&self.alvo),
             alvo_id: self.alvo_id,
             parceiro_id: self.parceiro_id,
+            projeto_id: self.projeto_id,
             vence_ate: None,
             arquivados: self.arquivados.unwrap_or(false),
         };
@@ -165,7 +169,7 @@ impl<C: Contexto> Comando<C> for DocumentoArquivar {
 /// Os documentos que os serviços do contrato, da OS ou do orçamento pedem, e se já foram anexados.
 #[derive(Debug, Deserialize, TS)]
 pub struct DocumentoPendentes {
-    /// Contrato, OS ou orçamento.
+    /// Contrato, OS, orçamento ou projeto.
     pub alvo: AlvoDocumento,
     /// O id.
     pub id: i64,
