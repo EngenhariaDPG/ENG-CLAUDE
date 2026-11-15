@@ -32,6 +32,7 @@ cd "$D"
 git init -q -b instaladores
 git add -A
 git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit -qm "Instaladores: Eng CRM $(versao "$CRM"), Eng ERP $(versao "$ERP"), Financeiro $(versao "$FIN")"
-git push -q --force "$ORIGEM" instaladores:instaladores
+# refs/heads explícito: a Release cria uma tag com o mesmo nome do ramo
+git push -q --force "$ORIGEM" instaladores:refs/heads/instaladores
 echo "publicado: $(versao "$CRM") / $(versao "$ERP") / $(versao "$FIN")"
 rm -rf "$D"

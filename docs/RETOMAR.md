@@ -14,6 +14,12 @@
   `pnpm build:financeiro`, `eng-erp-assinar assinar <pasta> <chave> financeiro <versão> eng-erp-financeiro.exe
   telas/financeiro.js telas/financeiro.css` e `makensis -DVERSAO=<v> -DORIGEM=<pasta> erp/instalador/financeiro.nsi`.
 
+## Eng ERP 1.0 + Eng CRM 2.39 (E8, ADR 0045) — entregue
+- Resultado do contrato: `erp/crates/nucleo/src/comandos/resultado.rs` (`resultado_contrato`), cartão no Contrato.
+- Manual: `erp/MANUAL.md` (Instalar e atualizar; Passo a passo do pedido ao dinheiro); Ajuda imprime o manual inteiro.
+- Gestão: `app/src/erp/ui/PopupGestao.svelte` + `crm_previa_legado`; venda sem itens: `modelo::com_itens`.
+- **Próximo: 1.1 — Documentos (GED)** (pedido do Denys). Depois: a lista de ideias dos ERPs de serviço espera ele.
+
 ## Publicar os instaladores (links do README)
 - `scripts/publicar-instaladores.sh <Eng-x-setup.exe> <EngERP-x-setup.exe> <EngERPFinanceiro-x-setup.exe>`: força o
   ramo `instaladores` com um commit só (nomes fixos `EngCRM-setup.exe`, `EngERP-setup.exe`,
