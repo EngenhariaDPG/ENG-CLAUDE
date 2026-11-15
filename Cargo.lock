@@ -1512,7 +1512,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-cadastro"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "chrono",
  "eng-plataforma",
@@ -1527,7 +1527,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-catalogo"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "chrono",
  "eng-erp-cadastro",
@@ -1543,7 +1543,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-complemento"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "chrono",
  "ed25519-dalek",
@@ -1559,7 +1559,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-contrato"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "chrono",
  "eng-erp-cadastro",
@@ -1577,7 +1577,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-desktop"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "chrono",
  "eng-erp-nucleo",
@@ -1595,7 +1595,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-financeiro"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -1619,7 +1619,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-integracao"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "chrono",
  "eng-erp-cadastro",
@@ -1644,7 +1644,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-nucleo"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "axum",
  "chrono",
@@ -1672,7 +1672,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-orcamento"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "chrono",
  "eng-erp-cadastro",
@@ -1689,7 +1689,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-os"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -1710,7 +1710,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-servidor"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "anyhow",
  "axum",

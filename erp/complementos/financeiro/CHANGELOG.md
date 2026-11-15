@@ -1,5 +1,9 @@
 # Changelog do Eng ERP Financeiro
 
+## 1.1.2 — 2026-11-15
+
+- As telas do Financeiro ocupam a janela inteira do ERP (antes, uma coluna estreita no meio).
+
 ## 1.1.1 — 2026-11-15
 
 - Com o Eng ERP 0.7, a conta a receber de uma parcela de contrato fica na **competência do serviço** (o mês que o

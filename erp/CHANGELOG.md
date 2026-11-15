@@ -1,5 +1,11 @@
 # Changelog do Eng ERP
 
+## 0.7.1 — 2026-11-15
+
+- **As telas ocupam a janela inteira** (pedido do Denys): saíram da coluna estreita no meio, como no Eng CRM desde a
+  2.34. Vale para todas as telas do ERP e as do Financeiro.
+- A quantidade dos itens que vêm de uma venda do Eng CRM aparece sem zeros à direita (1, não 1.000).
+
 ## 0.7.0 — 2026-11-15
 
 **O ERP conversando com o Eng CRM** (o antigo Eng Comercial; etapa E6, ADR 0043).
