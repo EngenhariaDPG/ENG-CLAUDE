@@ -36,7 +36,7 @@
   const erro = (campo: string) => (form.erro === campo ? 'Confira este campo' : undefined);
 </script>
 
-<div class="mx-auto max-w-4xl p-5">
+<div class="w-full px-6 py-5">
   <h1 class="mb-1 text-lg font-semibold">Dados da empresa</h1>
   <p class="mb-4 text-[13px] text-texto-2">Saem nos orçamentos, nas propostas, nos contratos e nos relatórios. O regime tributário e o ISS guiam os impostos do orçamento.</p>
   {#if !d}

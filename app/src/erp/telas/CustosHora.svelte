@@ -56,7 +56,7 @@
   });
 </script>
 
-<div class="mx-auto max-w-4xl space-y-3 p-5">
+<div class="w-full space-y-3 px-6 py-5">
   <div class="flex items-center gap-3">
     <h1 class="text-lg font-semibold">Custo da hora</h1>
     <label class="ml-auto flex items-center gap-2 text-[12px] text-texto-2"><input type="checkbox" bind:checked={arquivados} onchange={carregar} /> Ver arquivados</label>

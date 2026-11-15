@@ -85,7 +85,7 @@
   }
 </script>
 
-<div class="mx-auto max-w-7xl p-5">
+<div class="w-full px-6 py-5">
   <div class="mb-3 flex items-center gap-3">
     <a class="link text-[13px]" href="#/catalogo">← Catálogo de serviços</a>
     {#if s?.arquivado_em}<span class="text-[12px] text-alerta">arquivado</span>{/if}

@@ -34,7 +34,7 @@
   }
 </script>
 
-<div class="mx-auto max-w-6xl space-y-3 p-5">
+<div class="w-full space-y-3 px-6 py-5">
   <div class="flex items-baseline gap-2">
     <h1 class="text-lg font-semibold">Financeiro</h1>
     <span class="text-[12px] text-texto-3">complemento</span>

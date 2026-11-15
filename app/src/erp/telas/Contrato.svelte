@@ -127,7 +127,7 @@
   }
 </script>
 
-<div class="mx-auto max-w-7xl p-5">
+<div class="w-full px-6 py-5">
   <div class="mb-3"><a class="link text-[13px]" href="#/contratos">← Contratos</a></div>
   {#if !d}
     <Carregando />

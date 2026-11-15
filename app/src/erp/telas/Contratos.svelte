@@ -39,7 +39,7 @@
   );
 </script>
 
-<div class="mx-auto max-w-6xl space-y-3 p-5">
+<div class="w-full space-y-3 px-6 py-5">
   <div class="flex flex-wrap items-center gap-3">
     <h1 class="text-lg font-semibold">Contratos</h1>
     <div class="ml-auto flex items-center gap-2">

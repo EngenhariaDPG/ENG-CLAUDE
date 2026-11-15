@@ -80,7 +80,7 @@
   const resolvidos = $derived((t?.entradas ?? []).filter((e) => e.resolvido_em));
 </script>
 
-<div class="mx-auto max-w-6xl space-y-4 p-5">
+<div class="w-full space-y-4 px-6 py-5">
   <div class="flex items-center gap-2">
     <h1 class="text-lg font-semibold">Eng CRM</h1>
     {#if t?.conexao.ligada}<Badge texto="ligado" tom="verde" />{:else if t}<Badge texto="desligado" tom="cinza" />{/if}

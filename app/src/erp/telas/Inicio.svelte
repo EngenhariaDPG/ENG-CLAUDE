@@ -105,7 +105,7 @@
   ];
 </script>
 
-<div class="mx-auto max-w-4xl space-y-4 p-5">
+<div class="w-full space-y-4 px-6 py-5">
   <div>
     <h1 class="text-lg font-semibold">Bem-vindo ao Eng ERP</h1>
     <p class="text-[13px] text-texto-2">Orçamentos, contratos, ordens de serviço e financeiro da sua empresa de engenharia. Comece pelos passos abaixo.</p>

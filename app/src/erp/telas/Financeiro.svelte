@@ -75,7 +75,7 @@
 {/if}
 <div bind:this={alvo}></div>
 {#if situacao && !montado && (!situacao.ligado || !situacao.telas)}
-  <div class="mx-auto max-w-5xl space-y-3 p-5">
+  <div class="w-full space-y-3 px-6 py-5">
     <h1 class="text-lg font-semibold">Financeiro</h1>
     <section class="card p-4 text-[13px]">
       {#if situacao.instalado && situacao.erro}

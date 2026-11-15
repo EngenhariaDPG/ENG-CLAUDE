@@ -25,7 +25,7 @@
   }
 </script>
 
-<div class="mx-auto max-w-4xl space-y-4 p-5">
+<div class="w-full space-y-4 px-6 py-5">
   <h1 class="text-lg font-semibold">Configurações</h1>
   <IaLocal />
   <section class="card flex items-center gap-3 px-4 py-3 text-[13px]">

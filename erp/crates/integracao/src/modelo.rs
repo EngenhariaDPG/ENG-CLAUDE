@@ -197,7 +197,7 @@ pub fn contrato_da_venda(
         .map(|i| ItemContrato {
             servico_id: i.servico_id_eng.and_then(servicos),
             descricao: i.descricao.clone(),
-            quantidade: i.quantidade,
+            quantidade: i.quantidade.normalize(),
             preco_unitario: Some(i.valor_unitario),
             recorrente: i.recorrente,
             periodicidade_meses: i.recorrente.then_some(1),
