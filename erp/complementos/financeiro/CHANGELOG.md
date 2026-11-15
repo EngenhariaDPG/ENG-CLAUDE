@@ -1,5 +1,10 @@
 # Changelog do Eng ERP Financeiro
 
+## 1.2.1 — 2026-11-15
+
+- A busca de A receber e A pagar não corta mais o texto de ajuda; o mês da DRE e da receita anterior aparece como
+  "Novembro de 2026" (não "Novembro De 2026").
+
 ## 1.2.0 — 2026-11-15
 
 - **Ler a nota (XML ou PDF)** na conta nova (com o Eng ERP 0.8): o XML da NF-e ou da NFS-e preenche quem emitiu, o

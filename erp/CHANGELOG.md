@@ -1,5 +1,17 @@
 # Changelog do Eng ERP
 
+## 0.9.0 — 2026-11-15
+
+**Revisão** (etapa E7.5): a última volta antes da 1.0.
+
+- **Ajuda dentro do ERP** (F1, ou Sistema → Ajuda): o manual inteiro, com as seções do lado, a busca por palavras e o
+  botão "Perguntar ao Prumo".
+- Todas as telas e os formulários em janela revistos em duas larguras (notebook e monitor grande): as buscas de
+  Clientes, Catálogo e Ajuda e os seletores da IA local não cortam mais o texto; o contrato novo não pede a prévia
+  das parcelas antes de escolher o cliente; a mensagem de registro que não existe ficou "Não achei este registro
+  (…); ele pode ter sido arquivado" (sem o "(a)").
+- Os pontos a pontas da 0.7 (Eng CRM e ERP conversando) e da 0.8 (Prumo e sugestões) rodados de novo, sem erro.
+
 ## 0.8.1 — 2026-11-15
 
 - **O instalador ensina a ligar ao Eng CRM** (pedido do Denys): a última tela, na instalação e em toda atualização,

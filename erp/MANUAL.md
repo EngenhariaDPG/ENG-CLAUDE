@@ -108,6 +108,11 @@ O Prumo (Ctrl+J ou o botão na barra de cima) tira dúvidas sobre o ERP e faz co
 orçamentos, contratos e OS, mostra os resumos, cadastra e edita clientes, gera as OS do período e abre a tela certa.
 Antes de gravar ou arquivar, ele mostra o que vai fazer e espera você confirmar.
 
+## Ajuda
+
+F1 (ou Sistema → Ajuda) abre este manual dentro do ERP: as seções ficam do lado, a busca acha as palavras em qualquer
+seção (com ou sem acento) e "Perguntar ao Prumo" abre o assistente para o que o manual não responder.
+
 ## Sugestões da IA
 
 A IA local só sugere: nada é gravado sem você. Cada sugestão funciona também sem a IA instalada (mais simples), e a
