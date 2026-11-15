@@ -2,6 +2,7 @@
   // Início do Eng ERP: o painel dos contratos (ativos, a renovar, reajustes, parcelas a cobrar e as
   // dos próximos 30 dias), o das OS (hoje, atrasadas, concluídas a faturar), os primeiros passos
   // (empresa, custo da hora, catálogo, clientes, IA local, backup) e o que vem nas próximas versões.
+  import PopupGestao from '../ui/PopupGestao.svelte';
   import { onMount } from 'svelte';
   import { chamar, tratarErro } from '../api';
   import type { Backups, CustoHora, Empresa, Painel, PainelOs, ResumoParceiro, ResumoServico, StatusIa } from '../gerado/api';
@@ -100,10 +101,12 @@
   ]);
 
   const PROXIMAS = [
-    ['1.0', 'Manual, revisão de ponta a ponta e o instalador final'],
+    ['1.1', 'Documentos (GED): ART, projetos, laudos e contratos assinados com validade e revisões'],
   ];
 </script>
 
+<!-- o Eng Gestão antigo: pergunta uma vez só, com a integração ligada e nada importado (1.0) -->
+<PopupGestao />
 <div class="w-full space-y-4 px-6 py-5">
   <div>
     <h1 class="text-lg font-semibold">Bem-vindo ao Eng ERP</h1>

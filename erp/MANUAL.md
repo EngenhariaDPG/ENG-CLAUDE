@@ -4,6 +4,18 @@ O Eng ERP cuida da execução e do dinheiro da empresa de engenharia: clientes e
 orçamentos, contratos, ordens de serviço (OS) e, com o complemento, o financeiro. Ele conversa com o Eng CRM, onde
 ficam a prospecção e o funil de vendas. Este manual é também o que o Prumo consulta para tirar dúvidas.
 
+## Instalar e atualizar
+
+Os instaladores mais novos ficam na página de Releases do GitHub do projeto (Sistema → Ajuda → "Ver se há versão
+nova" abre a página). A ordem, num computador novo: primeiro o **Eng ERP**, depois o **Eng ERP Financeiro** (o
+complemento). Para atualizar, rode o instalador novo por cima: os dados, a configuração e a IA ficam.
+
+O instalador ainda não tem assinatura digital, então o Windows pode mostrar "O Windows protegeu o computador". Clique
+em **Mais informações** e depois em **Executar assim mesmo**.
+
+Na primeira vez o ERP prepara o banco de dados (cerca de um minuto). A última tela do instalador lembra como ligar ao
+Eng CRM.
+
 ## Primeiros passos
 
 Comece por Cadastros → Dados da empresa: razão social, CNPJ, regime tributário (Simples, presumido ou real), anexo do
@@ -40,10 +52,10 @@ e o custo vêm do serviço) ou livres. A tela mostra o total, o custo, a margem 
 opção recomendada.
 
 "Enviar" gera a proposta em PDF (para imprimir ou salvar) e a mensagem para mandar por WhatsApp ou e-mail. Depois de
-enviado, o orçamento não muda: para mudar, use "Revisar", que cria a revisão seguinte e guarda a anterior.
+enviado, o orçamento não muda: para mudar, use "Nova revisão", que cria a revisão seguinte e guarda a anterior.
 
-Quando o cliente responder, use "Aceitar" (qual opção, quem aceitou, quando e por onde) ou "Recusar" (com o motivo). O
-orçamento aceito vira contrato ("Criar contrato") ou OS ("Criar OS").
+Quando o cliente responder, use "Aceitou" (qual opção, quem aceitou, quando e por onde) ou "Recusou" (com o motivo). O
+orçamento aceito vira contrato ("Gerar contrato") ou OS ("Gerar OS").
 
 ## Contratos
 
@@ -82,6 +94,30 @@ extrato OFX, cobrança dos atrasados, impostos do regime, DRE e o pacote do cont
 Impostos e retenções ficam em tabelas com data de início (Financeiro → Impostos): quando a lei muda, cadastre a linha
 nova a partir do dia em que vale; os meses de antes continuam com a regra antiga.
 
+## Passo a passo: do pedido ao dinheiro
+
+O caminho de um serviço, do pedido do cliente até o dinheiro na conta:
+
+1. **Cliente:** Cadastros → Clientes e fornecedores → Novo (ou ele já veio do Eng CRM). Com o CNPJ, "Buscar na
+   Receita" preenche o resto.
+2. **Orçamento:** Vender → Orçamentos → Novo. Escolha o cliente, dê um título e traga os itens do catálogo ("+ Do
+   catálogo") ou deixe a IA sugerir pelo pedido ("Sugerir pelo pedido…"). Confira a margem e o preço mínimo de cada
+   opção e preencha o prazo e as condições de pagamento. Salve.
+3. **Proposta:** "Enviar" gera o PDF e a mensagem para o WhatsApp ou o e-mail. Mandou, o orçamento fica travado; para
+   mudar, "Nova revisão" cria a revisão seguinte.
+4. **Aceite:** quando o cliente responder, "Aceitou" (qual opção, quem, quando e por onde) ou "Recusou" (com o motivo).
+5. **Contrato ou OS:** no orçamento aceito, "Gerar contrato" (serviço que se repete: PMOC, manutenção, RT) ou "Gerar
+   OS" (serviço de uma vez). O contrato nasce em rascunho: confira a vigência, o valor, o dia do vencimento e o
+   reajuste, veja a prévia das parcelas e clique em "Ativar".
+6. **Execução:** Executar → Ordens de serviço. O contrato recorrente gera as OS sozinho ("Gerar as do período"). Na
+   OS, "Iniciar", marque o checklist, aponte as horas e os materiais, tire as fotos, escreva o que foi feito (ou
+   "Sugerir o relato") e "Concluir". O relatório sai em PDF para o cliente.
+7. **Cobrança:** com o Financeiro, as parcelas do contrato e as OS concluídas com valor viram contas a receber
+   sozinhas. Lance a nota emitida no título, registre o pagamento ("Receber" no título) ou importe o extrato do banco em Conciliação. O que
+   atrasar aparece em Cobrança, com a mensagem pronta.
+8. **Resultado:** na tela do contrato, "Resultado até hoje" mostra o faturado, o recebido, o custo das OS (horas e
+   materiais) e a margem. No Financeiro, o DRE do mês e do ano.
+
 ## Integração com o Eng CRM
 
 Vender → Do Eng CRM. No Eng CRM, abra Configurações → Integração com o Eng ERP e clique para abrir a porta; copie o
@@ -96,8 +132,9 @@ O ERP avisa o CRM quando o orçamento é enviado, aceito ou recusado (a oportuni
 fica ativo ou termina, quando a OS é concluída e quando a fatura atrasa ou é paga. Aviso que não chegou fica na fila;
 "Mandar de novo" no aviso com erro.
 
-"Importar do Eng Gestão" traz os contratos ativos do sistema antigo como rascunho a partir do mês que vem (confira e
-ative) e as contas em aberto para o Financeiro. Importar de novo não repete nada.
+Na primeira vez que o ERP liga ao Eng CRM, se o antigo **Eng Gestão** tiver dados, aparece uma janela com quantos
+contratos ativos e contas em aberto ele tem: "Importar agora" traz os contratos como rascunho a partir do mês que vem
+(confira e ative) e as contas em aberto para o Financeiro. A janela aparece até a importação ser feita, uma vez só.
 
 ## IA local e Prumo
 

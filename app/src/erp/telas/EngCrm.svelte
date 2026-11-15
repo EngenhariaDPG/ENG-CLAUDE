@@ -6,18 +6,18 @@
   // (proposta, contrato, OS, fatura). Nada vira contrato ativo sozinho: quem decide é o engenheiro.
   import { onMount } from 'svelte';
   import { chamar, executar, tratarErro } from '../api';
-  import type { Entrada, ResumoLegado, TelaIntegracao } from '../gerado/api';
+  import type { Entrada, TelaIntegracao } from '../gerado/api';
   import { dataHora, moeda } from '$lib/formato';
   import { ir } from '$lib/rota.svelte';
   import { toast } from '$lib/toast.svelte';
   import Badge from '$lib/ui/Badge.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
+  import PopupGestao from '../ui/PopupGestao.svelte';
 
   let t = $state<TelaIntegracao | null>(null);
   let endereco = $state('http://127.0.0.1:8794');
   let chave = $state('');
   let ocupado = $state(false);
-  let legado = $state<ResumoLegado | null>(null);
 
   async function carregar() {
     try {
@@ -48,12 +48,6 @@
       const partes = [c.carga && `${c.carga} cadastro(s) trazidos`, c.lidos && `${c.lidos} aviso(s) lidos`, c.enviados && `${c.enviados} aviso(s) mandados`].filter(Boolean);
       toast.info(partes.length ? partes.join(', ') : 'Conversou: nada de novo');
     }
-    await carregar();
-  }
-  async function importarGestao() {
-    ocupado = true;
-    legado = await executar('crm_importar_legado', {}, 'Eng Gestão importado');
-    ocupado = false;
     await carregar();
   }
   /** Resolve o pedido e abre o que foi criado. */
@@ -165,21 +159,7 @@
       </table>
     </section>
 
-    {#if t.conexao.ligada}
-      <section class="card px-4 py-3 text-[13px]">
-        <div class="font-medium">Dados do antigo Eng Gestão</div>
-        <p class="mt-1 text-[12px] text-texto-2">
-          Os contratos ativos viram contratos em rascunho, continuando do mês que vem (confira e ative); as contas em aberto vão para o Financeiro.
-          Importar de novo não repete nada.
-          {#if t.conexao.legado_importado_em}<span>Importado em {dataHora(t.conexao.legado_importado_em)}.</span>{/if}
-        </p>
-        <button class="btn mt-2" disabled={ocupado} onclick={importarGestao}>Importar do Eng Gestão</button>
-        {#if legado}
-          <p class="mt-2 text-[12px]">{legado.contratos} contrato(s) e {legado.titulos} conta(s) importados; {legado.clientes} cliente(s) conferidos; {legado.repetidos} já importados antes.
-            {#if legado.contratos_fora.length}Ficaram de fora: {legado.contratos_fora.join('; ')}.{/if}
-            {#if legado.titulos_fora}{legado.titulos_fora} conta(s) paga(s), cancelada(s) ou sem o Financeiro instalado.{/if}</p>
-        {/if}
-      </section>
-    {/if}
+    <!-- o Eng Gestão antigo: uma janela que pergunta uma vez só, enquanto nada foi importado (1.0) -->
+    {#if t.conexao.ligada && !t.conexao.legado_importado_em}<PopupGestao onimportado={carregar} />{/if}
   {/if}
 </div>

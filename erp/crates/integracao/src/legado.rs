@@ -33,6 +33,27 @@ pub struct ResumoLegado {
     pub repetidos: usize,
 }
 
+/// O que há para importar do Gestão (para a janela que pergunta, antes de importar).
+#[derive(Debug, Clone, Default, Serialize, TS, PartialEq)]
+pub struct PreviaLegado {
+    /// Contratos ativos que ainda não acabaram.
+    pub contratos: usize,
+    /// Contas em aberto.
+    pub titulos: usize,
+}
+
+/// Conta o que o Gestão tem para importar (sem gravar nada).
+pub fn previa(l: &LegadoV1, hoje: NaiveDate) -> PreviaLegado {
+    PreviaLegado {
+        contratos: l
+            .contratos
+            .iter()
+            .filter(|c| contrato_vale(c, hoje).is_ok())
+            .count(),
+        titulos: l.titulos.iter().filter(|t| titulo_aberto(t)).count(),
+    }
+}
+
 /// O contrato do Gestão ainda vale? (ativo e acaba depois do começo do mês que vem).
 pub fn contrato_vale(c: &ContratoLegadoV1, hoje: NaiveDate) -> Result<NaiveDate, String> {
     let proximo = hoje.with_day(1).unwrap_or(hoje) + Months::new(1);

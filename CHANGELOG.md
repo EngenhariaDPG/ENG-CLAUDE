@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançado
+## 2.39.0 — 2026-11-15
 
 - Registro que não existe: a mensagem ficou "Não achei este registro (…); ele pode ter sido arquivado".
 - O menu do topo não encavala mais os nomes longos (o mesmo componente do Eng ERP 0.8.1).

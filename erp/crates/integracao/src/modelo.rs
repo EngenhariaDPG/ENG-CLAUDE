@@ -10,7 +10,7 @@ use eng_erp_contrato::modelo::{DadosContrato, ItemContrato, ParcelaPlano, TipoCo
 use eng_erp_os::modelo::DadosOs;
 use eng_plataforma::erro::{Erro, Resultado};
 use eng_plataforma::texto::so_digitos;
-use eng_protocolo::integracao_v1::{ClienteV1, ServicoV1, VendaV1};
+use eng_protocolo::integracao_v1::{ClienteV1, ItemVendaV1, ServicoV1, VendaV1};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -179,6 +179,27 @@ pub fn contrato_da_venda(
     hoje: NaiveDate,
 ) -> DadosContrato {
     let fechada = v.fechada_em.map(|f| f.date()).unwrap_or(hoje);
+    // venda fechada no CRM sem itens de proposta (só o valor da oportunidade): vira um item e uma
+    // parcela com o valor da venda, para o rascunho abrir; o engenheiro ajusta (pedido do Denys, 1.0)
+    let sem_itens;
+    let v = if v.itens.iter().all(|i| i.subtotal.is_zero()) && v.valor > Decimal::ZERO {
+        sem_itens = VendaV1 {
+            itens: vec![ItemVendaV1 {
+                descricao: v.titulo.clone(),
+                quantidade: Decimal::ONE,
+                valor_unitario: v.valor,
+                subtotal: v.valor,
+                servico_id_eng: None,
+                servico_nome: None,
+                recorrente: false,
+                validade_meses: None,
+            }],
+            ..v.clone()
+        };
+        &sem_itens
+    } else {
+        v
+    };
     let recorrente: Decimal = v
         .itens
         .iter()
@@ -371,6 +392,27 @@ mod testes {
         assert_eq!(c.valor_periodo, Some(dec!(900)));
         assert_eq!(c.parcelas_avulsas[0].valor, dec!(500));
         assert_eq!(c.itens[0].servico_id, Some(40));
+        // venda sem itens (só o valor da oportunidade): um item e uma parcela com o valor
+        let sem = contrato_da_venda(
+            &VendaV1 {
+                itens: vec![],
+                valor: dec!(4500),
+                ..v.clone()
+            },
+            7,
+            &|_| None,
+            eng_erp_contrato::modelo::padrao(),
+            hoje,
+        );
+        assert_eq!(sem.tipo, TipoContrato::Avulso);
+        assert_eq!(
+            (sem.itens.len(), sem.parcelas_avulsas[0].valor),
+            (1, dec!(4500))
+        );
+        assert!(
+            eng_erp_contrato::modelo::conferir(sem).is_ok(),
+            "o rascunho abre"
+        );
         assert!(conferir_conexao(DadosConexao {
             ligada: true,
             ..Default::default()

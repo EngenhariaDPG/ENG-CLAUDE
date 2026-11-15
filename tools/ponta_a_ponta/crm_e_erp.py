@@ -61,6 +61,9 @@ def ligar(pg):
     pg.locator('input[type=password]').fill('chave-e2e8-ficticia')
     pg.get_by_role('button', name='Ligar').click()
     pg.get_by_text('ligado', exact=True).wait_for()
+    # ligado com o Gestão ainda não importado: a janela pergunta uma vez; "Agora não" fecha
+    pg.get_by_text('Dados do antigo Eng Gestão').first.wait_for(timeout=10000)
+    pg.get_by_role('button', name='Agora não').click()
     pg.wait_for_timeout(3000)
     pg.screenshot(path=F + '2-erp-caixa.png', full_page=True)
     t = api(pg, 'integracao_ver', {})
@@ -98,18 +101,25 @@ def avisos_de_volta(pg, op_orcar):
     print('avisos entregues:', sorted(saidas), '| CRM: oportunidade orçada em', est)
 
 def gestao(pg):
-    pg.goto(ERP + '#/crm')
-    pg.get_by_role('button', name='Importar do Eng Gestão').click()
+    # a janela do Gestão: volta numa sessão nova, importa uma vez e nunca mais aparece
+    pg.evaluate("() => sessionStorage.clear()")
+    pg.goto(ERP + '#/crm'); pg.reload()
+    pg.get_by_role('button', name='Importar agora').click()
     pg.get_by_text('contrato(s) e').wait_for()
     pg.screenshot(path=F + '6-erp-gestao.png', full_page=True)
+    pg.locator('button.btn-primario', has_text='Fechar').click()
     r = sql('eng_erp_e2e8', "SELECT count(*) FROM contrato.contrato WHERE status='rascunho' AND observacoes LIKE 'Importado do Eng Gestão%'")
     t = sql('eng_erp_e2e8', "SELECT count(*) FROM financeiro.titulo WHERE observacoes LIKE 'Importado do Eng Gestão%'")
     assert (r, t) == ('1', '1'), (r, t)
-    pg.get_by_role('button', name='Importar do Eng Gestão').click()
-    pg.get_by_text('1 já importados antes', exact=False).wait_for(timeout=8000) if False else pg.wait_for_timeout(2500)
+    pg.evaluate("() => sessionStorage.clear()")
+    pg.goto(ERP + '#/'); pg.reload(); pg.wait_for_timeout(2500)
+    assert pg.get_by_text('Dados do antigo Eng Gestão').count() == 0, 'não pergunta de novo'
+    pg.goto(ERP + '#/crm'); pg.wait_for_timeout(2000)
+    assert pg.get_by_text('Eng Gestão').count() == 0, 'some da tela depois de importar'
+    api(pg, 'crm_importar_legado', {})
     r2 = sql('eng_erp_e2e8', "SELECT count(*) FROM contrato.contrato WHERE observacoes LIKE 'Importado do Eng Gestão%'")
     assert r2 == '1', r2
-    print('Gestão: 1 contrato rascunho e 1 conta no Financeiro; de novo não repete')
+    print('Gestão: janela uma vez, 1 contrato rascunho e 1 conta no Financeiro; depois some e não repete')
 
 with sync_playwright() as p:
     b = p.chromium.launch()

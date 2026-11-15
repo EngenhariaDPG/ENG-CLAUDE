@@ -72,6 +72,31 @@ pub async fn importar_legado(app: &App) -> Resultado<ResumoLegado> {
     Ok(r)
 }
 
+/// O que o Gestão tem para importar, para a janela que pergunta uma vez só (1.0, pedido do Denys).
+/// Já importado (ou sem integração): nada (a janela não aparece).
+pub async fn previa_legado(app: &App) -> Resultado<Option<legado::PreviaLegado>> {
+    let db = app.db().await?;
+    let cx = Integracao::conexao(&db).await?;
+    if !cx.ligada || cx.legado_importado_em.is_some() {
+        return Ok(None);
+    }
+    let l = sincronia::ler_legado(&db).await?;
+    let p = legado::previa(&l, hoje());
+    Ok((p.contratos + p.titulos > 0).then_some(p))
+}
+
+/// O que o Eng Gestão tem para importar (nada se já foi importado).
+#[derive(Debug, Deserialize, TS)]
+pub struct CrmPreviaLegado {}
+
+impl Comando<App> for CrmPreviaLegado {
+    const NOME: &'static str = "crm_previa_legado";
+    type Saida = Option<legado::PreviaLegado>;
+    async fn executar(self, app: &App) -> Resultado<Self::Saida> {
+        previa_legado(app).await
+    }
+}
+
 /// Conversa com o Eng CRM agora.
 #[derive(Debug, Deserialize, TS)]
 pub struct CrmConversar {}

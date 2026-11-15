@@ -14,4 +14,13 @@ Para o Eng CRM e o ERP conversarem: no Eng CRM, Configurações → Integração
 porta; no ERP, Vender → Do Eng CRM, cole o endereço e a chave e clique em Ligar. As vendas fechadas
 chegam à caixa de entrada do ERP e o ERP avisa de volta a proposta, o contrato, a OS e a fatura.
 
+Instalar e atualizar: os instaladores mais novos ficam na página de Releases do GitHub do projeto
+(no ERP: Sistema → Ajuda → "Ver se há versão nova"). Num computador novo, instale primeiro o Eng ERP e
+depois o Eng ERP Financeiro. Para atualizar, rode o instalador novo por cima: dados e configuração ficam.
+O instalador ainda não tem assinatura digital: se o Windows mostrar "O Windows protegeu o computador",
+clique em "Mais informações" e depois em "Executar assim mesmo".
+
+O manual completo está dentro do programa: F1 (Sistema → Ajuda), com busca e a opção de imprimir ou
+salvar em PDF.
+
 Desinstalar não apaga os dados nem a configuração.

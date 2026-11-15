@@ -1,5 +1,27 @@
 # Changelog do Eng ERP
 
+## 1.0.0 — 2026-11-15
+
+**A primeira versão completa do Eng ERP** (etapa E8, ADR 0045): orçamento, contrato, OS, financeiro (complemento),
+integração com o Eng CRM, o Prumo e as sugestões da IA, revisados de ponta a ponta.
+
+- **Resultado do contrato:** na tela do contrato, "Resultado até hoje" mostra o faturado, o recebido (com o
+  Financeiro), o custo das OS (horas pelo custo da hora de cada OS e materiais) e a margem — se o contrato está dando
+  lucro.
+- **Manual completo** na Ajuda (F1): como instalar e atualizar, o passo a passo do pedido ao dinheiro (cliente →
+  orçamento → proposta → aceite → contrato ou OS → execução → cobrança → resultado) e todas as telas. "Imprimir ou
+  salvar em PDF" leva o manual inteiro para o papel ou para um PDF.
+- **"Ver se há versão nova"** (na Ajuda) abre a página dos instaladores mais novos.
+- O instalador e o LEIA-ME explicam o aviso "O Windows protegeu o computador" (o instalador ainda não tem assinatura
+  digital) e a ordem de instalação (ERP, depois o Financeiro).
+- O Início mostra o que vem depois: a 1.1, com os documentos (GED).
+- **Importar do Eng Gestão virou uma janela que aparece uma vez** (pedido do Denys): ligado ao Eng CRM e com o Gestão
+  ainda não importado, o ERP mostra quantos contratos ativos e contas em aberto há e pergunta; importou, a janela e o
+  quadro somem para sempre ("Agora não" pergunta de novo só quando o programa abrir outra vez).
+- **Venda do Eng CRM sem itens** (fechada só com o valor da oportunidade, sem proposta): "Abrir contrato" dava "Diga
+  como o cliente paga: pelo menos uma parcela". Agora o rascunho abre com um item e uma parcela no valor da venda,
+  em 30 dias, para ajustar.
+
 ## 0.9.0 — 2026-11-15
 
 **Revisão** (etapa E7.5): a última volta antes da 1.0.

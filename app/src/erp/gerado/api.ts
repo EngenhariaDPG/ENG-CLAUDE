@@ -588,6 +588,8 @@ export type CrmConversar = Record<symbol, never>;
 
 export type CrmImportarLegado = Record<symbol, never>;
 
+export type CrmPreviaLegado = Record<symbol, never>;
+
 export type CustoHora = { 
 /**
  * Id.
@@ -2372,6 +2374,16 @@ parcelas: Array<NovaParcela>,
  */
 totais: TotaisContrato, };
 
+export type PreviaLegado = { 
+/**
+ * Contratos ativos que ainda não acabaram.
+ */
+contratos: number, 
+/**
+ * Contas em aberto.
+ */
+titulos: number, };
+
 export type Progresso = { 
 /**
  * `true` enquanto o trabalho está rodando
@@ -3312,6 +3324,7 @@ export interface Comandos {
   contrato_ver: { entrada: ContratoVer; saida: ContratoCompleto };
   crm_conversar: { entrada: CrmConversar; saida: Conversa };
   crm_importar_legado: { entrada: CrmImportarLegado; saida: ResumoLegado };
+  crm_previa_legado: { entrada: CrmPreviaLegado; saida: PreviaLegado | null };
   custo_hora_arquivar: { entrada: CustoHoraArquivar; saida: CustoHora };
   custo_hora_listar: { entrada: CustoHoraListar; saida: Array<CustoHora> };
   custo_hora_salvar: { entrada: CustoHoraSalvar; saida: CustoHora };
