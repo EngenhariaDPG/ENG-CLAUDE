@@ -7,7 +7,8 @@
 set -euo pipefail
 CRM=$1; ERP=$2; FIN=$3
 versao() { basename "$1" | sed -E 's/.*-([0-9]+\.[0-9]+\.[0-9]+)-setup\.exe/\1/'; }
-ORIGEM=$(git -C "$(dirname "$0")/.." remote get-url origin)
+AQUI=$(cd "$(dirname "$0")" && pwd)
+ORIGEM=$(git -C "$AQUI/.." remote get-url origin)
 D=$(mktemp -d)
 cp "$CRM" "$D/EngCRM-setup.exe"
 cp "$ERP" "$D/EngERP-setup.exe"
@@ -24,6 +25,9 @@ cat > "$D/VERSOES.md" <<TXT
 Publicado em $(date +%d/%m/%Y). O que mudou em cada versão: \`CHANGELOG.md\` (Eng CRM), \`erp/CHANGELOG.md\` (Eng ERP) e
 \`erp/complementos/financeiro/CHANGELOG.md\` (Financeiro), no ramo \`main\`.
 TXT
+# o fluxo do GitHub Actions que copia os arquivos para a área de Releases vai junto no ramo
+mkdir -p "$D/.github/workflows"
+cp "$AQUI/release-instaladores.yml" "$D/.github/workflows/release-instaladores.yml"
 cd "$D"
 git init -q -b instaladores
 git add -A

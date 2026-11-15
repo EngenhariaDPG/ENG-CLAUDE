@@ -8,11 +8,11 @@ dados junto) e eles conversam entre si. A IA local é opcional e só sugere: tud
 
 | Programa | Instalador | O que é |
 | --- | --- | --- |
-| **Eng CRM** | [**Baixar o Eng CRM**](https://github.com/muitozika12/ENG-CLAUDE/raw/instaladores/EngCRM-setup.exe) | clientes, funil de vendas, propostas e prospecção |
-| **Eng ERP** | [**Baixar o Eng ERP**](https://github.com/muitozika12/ENG-CLAUDE/raw/instaladores/EngERP-setup.exe) | orçamentos, contratos, ordens de serviço e financeiro |
-| **Eng ERP Financeiro** (complemento) | [**Baixar o Financeiro**](https://github.com/muitozika12/ENG-CLAUDE/raw/instaladores/EngERPFinanceiro-setup.exe) | contas, impostos, conciliação e DRE dentro do Eng ERP |
+| **Eng CRM** | [**Baixar o Eng CRM**](https://github.com/muitozika12/ENG-CLAUDE/releases/download/instaladores/EngCRM-setup.exe) | clientes, funil de vendas, propostas e prospecção |
+| **Eng ERP** | [**Baixar o Eng ERP**](https://github.com/muitozika12/ENG-CLAUDE/releases/download/instaladores/EngERP-setup.exe) | orçamentos, contratos, ordens de serviço e financeiro |
+| **Eng ERP Financeiro** (complemento) | [**Baixar o Financeiro**](https://github.com/muitozika12/ENG-CLAUDE/releases/download/instaladores/EngERPFinanceiro-setup.exe) | contas, impostos, conciliação e DRE dentro do Eng ERP |
 
-As versões de cada um estão em [VERSOES.md](https://github.com/muitozika12/ENG-CLAUDE/blob/instaladores/VERSOES.md). Sempre dá para instalar
+As versões de cada um estão na [página dos instaladores](https://github.com/muitozika12/ENG-CLAUDE/releases/tag/instaladores) (área de Releases). Sempre dá para instalar
 por cima: o instalador atualiza a instalação que já existe e não mexe nos dados. Os links levam sempre ao instalador
 mais novo (o repositório é privado: é preciso estar logado no GitHub com acesso a ele).
 

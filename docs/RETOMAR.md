@@ -17,8 +17,9 @@
 ## Publicar os instaladores (links do README)
 - `scripts/publicar-instaladores.sh <Eng-x-setup.exe> <EngERP-x-setup.exe> <EngERPFinanceiro-x-setup.exe>`: força o
   ramo `instaladores` com um commit só (nomes fixos `EngCRM-setup.exe`, `EngERP-setup.exe`,
-  `EngERPFinanceiro-setup.exe` e o `VERSOES.md`). Releases do GitHub não são permitidas nesta sessão (403).
-  Rodar a cada versão entregue.
+  `EngERPFinanceiro-setup.exe`, o `VERSOES.md` e o fluxo `scripts/release-instaladores.yml`). O push dispara o GitHub
+  Actions, que recria a Release `instaladores` com os três arquivos (a sessão não pode criar Releases direto: 403; o
+  Actions pode). Os links do README apontam para `releases/download/instaladores/…`. Rodar a cada versão entregue.
 - Pontos a pontas e revisão das telas: `tools/ponta_a_ponta/` (LEIA-ME lá).
 
 ## Eng ERP 0.8 + Financeiro 1.2 (E7, ADR 0044)
