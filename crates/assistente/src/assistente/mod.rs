@@ -1,4 +1,8 @@
-//! Prumo — o assistente do Eng (2.8, ADR 0016).
+//! Prumo — o assistente do Eng (2.8, ADR 0016), também no Eng ERP desde a 0.8 (ADR 0044).
+//!
+//! O motor é um só; cada programa entrega o seu [`Perfil`]: o nome, do que cuida, as ferramentas, o
+//! manual e a tradução da ação em comando. O do Eng CRM é [`PERFIL_CRM`]; o do ERP mora no núcleo
+//! do ERP (o ERP não depende do CRM).
 //!
 //! Conversa em português, tira dúvidas sobre o programa (consultando o manual) e opera o Eng por
 //! **ferramentas**: cada ferramenta é um comando conhecido de `App::chamar`, com campos descritos.
@@ -21,10 +25,12 @@ mod conversa;
 mod ferramentas;
 mod traducao;
 
-pub use conversa::{esquema_decisao, esquema_ferramenta, ids_sem_origem, passo};
+pub use conversa::{
+    esquema_decisao, esquema_decisao_em, esquema_ferramenta, ids_sem_origem, passo,
+};
 use ferramentas::*;
 pub use ferramentas::{FERRAMENTAS, TELAS};
-pub use traducao::{comando, melhores_cnaes, mesclar, raiz, resumo, Comando};
+pub use traducao::{comando, melhores_cnaes, mesclar, raiz, resumo, resumo_em, Comando};
 use ts_rs::TS;
 use Tipo::*;
 
@@ -93,9 +99,40 @@ pub struct Ferramenta {
     pub campos: &'static [Campo],
 }
 
-/// A ferramenta pelo nome.
+/// O que muda de um programa para outro no Prumo.
+#[derive(Debug, Clone, Copy)]
+pub struct Perfil {
+    /// O nome do programa ("Eng CRM", "Eng ERP").
+    pub programa: &'static str,
+    /// Do que o programa cuida (entra no texto do sistema da IA).
+    pub cuida_de: &'static str,
+    /// As ferramentas.
+    pub ferramentas: &'static [Ferramenta],
+    /// O manual em Markdown (as dúvidas são respondidas com trechos dele).
+    pub manual: &'static str,
+    /// A ação → o comando do programa.
+    pub traduzir: fn(&Acao) -> Resultado<Comando>,
+}
+
+impl Perfil {
+    /// A ferramenta pelo nome.
+    pub fn ferramenta(&self, nome: &str) -> Option<&'static Ferramenta> {
+        self.ferramentas.iter().find(|f| f.nome == nome)
+    }
+}
+
+/// O Prumo do Eng CRM.
+pub const PERFIL_CRM: Perfil = Perfil {
+    programa: "Eng CRM",
+    cuida_de: "clientes, setores, funil de vendas, propostas e campanhas de prospecção",
+    ferramentas: FERRAMENTAS,
+    manual: MANUAL,
+    traduzir: comando,
+};
+
+/// A ferramenta do Eng CRM pelo nome.
 pub fn ferramenta(nome: &str) -> Option<&'static Ferramenta> {
-    FERRAMENTAS.iter().find(|f| f.nome == nome)
+    PERFIL_CRM.ferramenta(nome)
 }
 
 // ===================================================================== conversa
@@ -161,13 +198,18 @@ fn palavras(t: &str) -> Vec<String> {
         .collect()
 }
 
-/// Trechos do manual mais parecidos com a pergunta (no máximo `max` caracteres).
+/// Trechos do manual do Eng CRM mais parecidos com a pergunta (no máximo `max` caracteres).
 pub fn trechos_do_manual(pergunta: &str, max: usize) -> String {
+    trechos(MANUAL, pergunta, max)
+}
+
+/// Trechos de `manual` mais parecidos com a pergunta (no máximo `max` caracteres).
+pub fn trechos(manual: &str, pergunta: &str, max: usize) -> String {
     let ps = palavras(pergunta);
     if ps.is_empty() {
         return String::new();
     }
-    let mut blocos: Vec<(usize, &str)> = MANUAL
+    let mut blocos: Vec<(usize, &str)> = manual
         .split("\n\n")
         .map(str::trim)
         .filter(|b| b.len() > 40 && !b.starts_with('#'))

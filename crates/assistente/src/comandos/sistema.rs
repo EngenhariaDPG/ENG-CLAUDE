@@ -31,6 +31,12 @@ impl<C: Contexto> Comando<C> for AssistentePasso {
     type Saida = crate::assistente::Passo;
     async fn executar(self, app: &C) -> Resultado<Self::Saida> {
         let cfg = app.config().await.ia;
-        crate::assistente::passo(&app.ia(), &cfg, &self.historico).await
+        crate::assistente::passo(
+            &app.ia(),
+            &cfg,
+            &crate::assistente::PERFIL_CRM,
+            &self.historico,
+        )
+        .await
     }
 }

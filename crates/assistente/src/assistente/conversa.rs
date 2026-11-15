@@ -34,11 +34,16 @@ pub fn esquema_ferramenta(f: &Ferramenta) -> Esquema {
     )
 }
 
-/// Esquema da decisão: a ação (responder ou uma ferramenta) e a mensagem ao engenheiro.
+/// Esquema da decisão do Eng CRM (ver [`esquema_decisao_em`]).
 pub fn esquema_decisao(excluir: &[&str]) -> Esquema {
+    esquema_decisao_em(&PERFIL_CRM, excluir)
+}
+
+/// Esquema da decisão: a ação (responder ou uma ferramenta do perfil) e a mensagem ao engenheiro.
+pub fn esquema_decisao_em(p: &Perfil, excluir: &[&str]) -> Esquema {
     let mut acoes = vec!["responder".to_string()];
     acoes.extend(
-        FERRAMENTAS
+        p.ferramentas
             .iter()
             .filter(|f| !excluir.contains(&f.nome))
             .map(|f| f.nome.to_string()),
@@ -49,8 +54,8 @@ pub fn esquema_decisao(excluir: &[&str]) -> Esquema {
     ])
 }
 
-fn lista_ferramentas() -> String {
-    FERRAMENTAS
+fn lista_ferramentas(p: &Perfil) -> String {
+    p.ferramentas
         .iter()
         .map(|f| {
             let campos: Vec<&str> = f.campos.iter().map(|c| c.nome).collect();
@@ -96,21 +101,23 @@ fn ultimo_pedido(h: &[Mensagem]) -> &str {
         .unwrap_or("")
 }
 
-fn sistema() -> String {
+fn sistema(p: &Perfil) -> String {
+    let programa = p.programa;
     format!(
-        "Você é o {NOME}, assistente do Eng: o programa que cuida do lado não técnico do escritório de engenharia do usuário \
-(clientes, setores, funil de vendas, propostas e campanhas de prospecção). \
+        "Você é o {NOME}, assistente do {programa}: o programa que cuida do lado não técnico do escritório de engenharia do usuário \
+({}). \
 Fale em português do Brasil, curto e direto, como um colega de escritório.\n\
 Regras:\n\
-1. Dúvida sobre como usar o Eng: responda direto (acao=responder) explicando os passos com base nos trechos do manual; se não estiverem lá, diga onde procurar no menu. Só abra uma tela se o usuário pedir.\n\
+1. Dúvida sobre como usar o {programa}: responda direto (acao=responder) explicando os passos com base nos trechos do manual; se não estiverem lá, diga onde procurar no menu. Só abra uma tela se o usuário pedir.\n\
 2. Pedido sobre dados do escritório: use uma ferramenta de consulta antes de responder. Nunca invente dados, nomes ou ids.\n\
-3. Para editar, arquivar ou ligar algo a uma empresa, setor ou campanha, descubra o id com uma consulta (buscar, listar_*).\n\
+3. Para editar, arquivar ou ligar algo a um registro (cliente, empresa, contrato, OS…), descubra o id com uma consulta (buscar, listar_*).\n\
 4. Se faltar algo obrigatório (ex.: o nome da empresa), pergunte com acao=responder.\n\
 5. Depois de um RESULTADO que atende o pedido, use acao=responder e diga em uma ou duas frases o que foi feito ou encontrado.\n\
-6. \"Apagar\" no Eng é arquivar (dá para desfazer). Ao escolher uma ferramenta que grava, escreva só o que vai fazer (ex.: Vou cadastrar a empresa X): o Eng mostra um cartão para o usuário confirmar; não pergunte sim ou não.\n\
+6. \"Apagar\" no {programa} é arquivar (dá para desfazer). Ao escolher uma ferramenta que grava, escreva só o que vai fazer (ex.: Vou cadastrar o cliente X): o {programa} mostra um cartão para o usuário confirmar; não pergunte sim ou não.\n\
 7. Não repita a mesma ferramenta com os mesmos dados.\n\
 Ferramentas:\n{}",
-        lista_ferramentas()
+        p.cuida_de,
+        lista_ferramentas(p)
     )
 }
 
@@ -120,12 +127,13 @@ fn hoje_texto() -> String {
 }
 
 /// Sem IA instalada: explica e mostra o trecho do manual que mais combina.
-fn sem_ia(pergunta: &str) -> Passo {
-    let trecho = trechos_do_manual(pergunta, 900);
-    let mut texto =
-        "Para eu conversar e operar o Eng, instale a IA local em Configurações → IA local \
-(uma vez só; roda neste computador, sem internet depois)."
-            .to_string();
+fn sem_ia(p: &Perfil, pergunta: &str) -> Passo {
+    let trecho = trechos(p.manual, pergunta, 900);
+    let mut texto = format!(
+        "Para eu conversar e operar o {}, instale a IA local em Configurações → IA local \
+(uma vez só; roda neste computador, sem internet depois).",
+        p.programa
+    );
     if !trecho.is_empty() {
         texto.push_str("\n\nDo manual:\n");
         texto.push_str(&trecho.replace("**", ""));
@@ -133,12 +141,20 @@ fn sem_ia(pergunta: &str) -> Passo {
     Passo::Resposta { texto }
 }
 
-/// Decide o próximo passo da conversa.
-pub async fn passo(ia_srv: &Ia, cfg: &ConfigIa, historico: &[Mensagem]) -> Resultado<Passo> {
+/// Decide o próximo passo da conversa no programa do perfil `p`.
+pub async fn passo(
+    ia_srv: &Ia,
+    cfg: &ConfigIa,
+    p: &Perfil,
+    historico: &[Mensagem],
+) -> Resultado<Passo> {
     let pedido = ultimo_pedido(historico);
     if pedido.trim().is_empty() {
         return Ok(Passo::Resposta {
-            texto: format!("Oi, eu sou o {NOME}. Pergunte sobre o Eng ou peça para eu fazer algo."),
+            texto: format!(
+                "Oi, eu sou o {NOME}. Pergunte sobre o {} ou peça para eu fazer algo.",
+                p.programa
+            ),
         });
     }
     let externa = cfg
@@ -146,7 +162,7 @@ pub async fn passo(ia_srv: &Ia, cfg: &ConfigIa, historico: &[Mensagem]) -> Resul
         .as_ref()
         .is_some_and(|u| !u.trim().is_empty());
     if !externa && ia::instalacao(cfg).problema.is_some() {
-        return Ok(sem_ia(pedido));
+        return Ok(sem_ia(p, pedido));
     }
     let passos = historico
         .iter()
@@ -155,9 +171,9 @@ pub async fn passo(ia_srv: &Ia, cfg: &ConfigIa, historico: &[Mensagem]) -> Resul
         .filter(|m| m.papel == "resultado")
         .count();
     // acabou de vir o resultado de uma consulta: não repetir a mesma, e o normal é responder
-    let ultima_consulta = ultima_consulta(historico);
+    let ultima_consulta = ultima_consulta(p, historico);
     let mut excluir: Vec<&str> = ultima_consulta.map(|f| f.nome).into_iter().collect();
-    let manual = trechos_do_manual(pedido, 1400);
+    let manual = trechos(p.manual, pedido, 1400);
     let manual = if manual.is_empty() {
         "(nada específico)".to_string()
     } else {
@@ -165,13 +181,19 @@ pub async fn passo(ia_srv: &Ia, cfg: &ConfigIa, historico: &[Mensagem]) -> Resul
     };
     let mut aviso_id = String::new();
     for _ in 0..2 {
-        let usuario = pedido_de_decisao(historico, &manual, passos, ultima_consulta, &aviso_id);
+        let usuario = pedido_de_decisao(p, historico, &manual, passos, ultima_consulta, &aviso_id);
         let g = ia_srv
-            .gerar(cfg, &sistema(), &usuario, &esquema_decisao(&excluir), 350)
+            .gerar(
+                cfg,
+                &sistema(p),
+                &usuario,
+                &esquema_decisao_em(p, &excluir),
+                350,
+            )
             .await?;
         let acao = g.json["acao"].as_str().unwrap_or("responder").to_string();
         let mensagem = g.json["mensagem"].as_str().unwrap_or("").trim().to_string();
-        let Some(f) = ferramenta(&acao).filter(|_| passos < MAX_PASSOS) else {
+        let Some(f) = p.ferramenta(&acao).filter(|_| passos < MAX_PASSOS) else {
             return Ok(Passo::Resposta {
                 texto: if mensagem.is_empty() {
                     "Não entendi. Pode dizer de outro jeito?".into()
@@ -183,7 +205,7 @@ pub async fn passo(ia_srv: &Ia, cfg: &ConfigIa, historico: &[Mensagem]) -> Resul
         let args = if f.campos.is_empty() {
             Map::new()
         } else {
-            preencher(ia_srv, cfg, f, historico).await?
+            preencher(ia_srv, cfg, p, f, historico).await?
         };
         let acao = Acao {
             ferramenta: f.nome.into(),
@@ -200,7 +222,7 @@ pub async fn passo(ia_srv: &Ia, cfg: &ConfigIa, historico: &[Mensagem]) -> Resul
             );
             continue;
         }
-        return Ok(passo_de_acao(f, acao, mensagem));
+        return Ok(passo_de_acao(p, f, acao, mensagem));
     }
     Ok(Passo::Resposta {
         texto: "Não achei esse registro. Pode me dizer o nome (ou o código) para eu procurar?"
@@ -212,6 +234,7 @@ pub async fn passo(ia_srv: &Ia, cfg: &ConfigIa, historico: &[Mensagem]) -> Resul
 async fn preencher(
     ia_srv: &Ia,
     cfg: &ConfigIa,
+    p: &Perfil,
     f: &Ferramenta,
     historico: &[Mensagem],
 ) -> Resultado<Map<String, Value>> {
@@ -234,9 +257,9 @@ async fn preencher(
         .collect::<Vec<_>>()
         .join("\n");
     let sist = format!(
-        "Você preenche os campos da ferramenta {} do Eng ({}). Use só o que o usuário disse ou o que aparece nos RESULTADOS; \
+        "Você preenche os campos da ferramenta {} do {} ({}). Use só o que o usuário disse ou o que aparece nos RESULTADOS; \
 campo que ninguém informou fica null. Ids só de RESULTADOS. Textos como o usuário escreveu, sem inventar.",
-        f.nome, f.descricao
+        f.nome, p.programa, f.descricao
     );
     let usu = format!(
         "Hoje: {}\nCampos:\n{campos}\n\nConversa:\n{}\n\nPreencha os campos para atender o último pedido do usuário.",
@@ -281,12 +304,12 @@ pub fn ids_sem_origem(
 
 /// A ferramenta de consulta cujo resultado acabou de chegar (sem erro): não repetir a mesma, e o normal é
 /// responder.
-fn ultima_consulta(historico: &[Mensagem]) -> Option<&'static Ferramenta> {
+fn ultima_consulta(p: &Perfil, historico: &[Mensagem]) -> Option<&'static Ferramenta> {
     historico
         .last()
         .filter(|m| m.papel == "resultado" && !m.texto.contains(": ERRO"))
         .and_then(|m| {
-            FERRAMENTAS.iter().find(|f| {
+            p.ferramentas.iter().find(|f| {
                 f.perigo == Perigo::Consulta && m.texto.starts_with(&format!("{}:", f.titulo))
             })
         })
@@ -294,6 +317,7 @@ fn ultima_consulta(historico: &[Mensagem]) -> Option<&'static Ferramenta> {
 
 /// O pedido à IA na etapa da decisão: data, trechos do manual, a conversa e os avisos.
 fn pedido_de_decisao(
+    p: &Perfil,
     historico: &[Mensagem],
     manual: &str,
     passos: usize,
@@ -301,8 +325,9 @@ fn pedido_de_decisao(
     aviso_id: &str,
 ) -> String {
     format!(
-    "Hoje: {}\n\nTrechos do manual do Eng:\n{}\n\nConversa:\n{}\n\n{}{}{}Escolha a acao e escreva a mensagem ao usuário.",
+    "Hoje: {}\n\nTrechos do manual do {}:\n{}\n\nConversa:\n{}\n\n{}{}{}Escolha a acao e escreva a mensagem ao usuário.",
     hoje_texto(),
+    p.programa,
     manual,
     conversa_em_texto(historico),
     if passos >= MAX_PASSOS - 1 {
@@ -323,7 +348,7 @@ sem acrescentar nada que não esteja nele (lista vazia = não há nenhum).\n",
 }
 
 /// O passo de ferramenta: a mensagem (ou o título), o cartão e o resumo dos argumentos.
-fn passo_de_acao(f: &Ferramenta, acao: Acao, mensagem: String) -> Passo {
+fn passo_de_acao(p: &Perfil, f: &Ferramenta, acao: Acao, mensagem: String) -> Passo {
     Passo::Acao {
         texto: if mensagem.is_empty() {
             f.titulo.to_string()
@@ -331,7 +356,7 @@ fn passo_de_acao(f: &Ferramenta, acao: Acao, mensagem: String) -> Passo {
             mensagem
         },
         titulo: f.titulo.into(),
-        resumo: resumo(&acao),
+        resumo: resumo_em(p, &acao),
         perigo: f.perigo,
         acao,
     }

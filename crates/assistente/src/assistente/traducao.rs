@@ -203,7 +203,12 @@ pub fn mesclar(atual: &Value, args: &Map<String, Value>, campos: &[&str], gravar
 
 /// Linhas do cartão de confirmação ("Razão social" → "Construtora X").
 pub fn resumo(a: &Acao) -> Vec<(String, String)> {
-    let Some(f) = ferramenta(&a.ferramenta) else {
+    resumo_em(&PERFIL_CRM, a)
+}
+
+/// Os argumentos da ação em linguagem de gente (rótulo, valor), com as ferramentas do perfil `p`.
+pub fn resumo_em(p: &Perfil, a: &Acao) -> Vec<(String, String)> {
+    let Some(f) = p.ferramenta(&a.ferramenta) else {
         return vec![];
     };
     let mut extra = Vec::new();
