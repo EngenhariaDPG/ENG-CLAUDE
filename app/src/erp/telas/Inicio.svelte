@@ -100,7 +100,6 @@
   ]);
 
   const PROXIMAS = [
-    ['0.8', 'A IA sugerindo: orçamento, proposta, relatório de OS, leitura de nota e resumo de contrato'],
     ['1.0', 'Manual, revisão de ponta a ponta e o instalador final'],
   ];
 </script>

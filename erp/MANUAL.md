@@ -52,7 +52,7 @@ quantos meses, dia do vencimento, início e fim). Os serviços do contrato vêm 
 aparecem na prévia antes de ativar.
 
 O contrato nasce em rascunho. "Ativar" fixa as parcelas e, no recorrente, gera as OS do cronograma. Contrato ativo
-muda por aditivo (valor, prazo ou serviços, com o motivo). O reajuste usa o índice escolhido (IPCA, IGP-M ou nenhum) e
+muda por aditivo (valor, prazo ou serviços, com o motivo). O reajuste usa o índice escolhido (IPCA, IGP-M, INCC, INPC ou nenhum) e
 o percentual do período; a renovação estende o fim. "Encerrar" ou "Cancelar" pede o motivo.
 
 O painel dos contratos avisa quais estão perto do fim (a renovar), quais fazem aniversário de reajuste, as parcelas
@@ -107,6 +107,25 @@ Eng CRM já baixou um modelo, "Usar este" aproveita o mesmo arquivo, sem baixar 
 O Prumo (Ctrl+J ou o botão na barra de cima) tira dúvidas sobre o ERP e faz coisas por você: procura clientes,
 orçamentos, contratos e OS, mostra os resumos, cadastra e edita clientes, gera as OS do período e abre a tela certa.
 Antes de gravar ou arquivar, ele mostra o que vai fazer e espera você confirmar.
+
+## Sugestões da IA
+
+A IA local só sugere: nada é gravado sem você. Cada sugestão funciona também sem a IA instalada (mais simples), e a
+tela diz de onde ela veio.
+
+- **Orçamento → Sugerir pelo pedido…** (abaixo dos itens): cole o pedido do cliente como ele escreveu; a sugestão traz
+  os serviços do catálogo e as quantidades. Marque os que quer, ajuste a quantidade e clique em "Adicionar os
+  marcados" (cada um vem do catálogo, com preço e custo de hoje).
+- **Orçamento → Sugerir a apresentação** (em Textos da proposta): um texto para o começo da proposta, feito com o
+  cliente, os itens, o preço, o prazo e as condições já salvos. "Usar este texto" põe no campo; depois salve.
+- **OS → Sugerir o relato** (em O que foi feito): o relato a partir do checklist, das horas, dos materiais e das
+  não conformidades salvos.
+- **Contrato → Resumir o contrato** (ao lado dos valores): o que é, quanto, até quando e o que pede atenção; "Copiar"
+  para mandar ao cliente.
+- **Financeiro → nova conta → Ler a nota (XML ou PDF)**: o XML da NF-e ou da NFS-e é lido por inteiro; do PDF saem
+  CNPJ, valor, datas e número, e a IA completa o nome de quem emitiu. Foto ou PDF escaneado não dá para ler: digite.
+
+A sugestão parte do que está **salvo**: salve antes de pedir.
 
 ## Backup
 

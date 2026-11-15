@@ -1,5 +1,22 @@
 # Changelog do Eng ERP
 
+## 0.8.0 — 2026-11-15
+
+**A IA local no ERP: o Prumo e as sugestões** (etapa E7, ADR 0044). A IA só sugere; nada grava sem você, e tudo
+funciona sem ela (com sugestões mais simples).
+
+- **O Prumo no Eng ERP** (pedido do Denys): o botão na barra de cima ou Ctrl+J. Tira dúvidas pelo manual do ERP e faz
+  por você: procura clientes, orçamentos, contratos e OS, mostra os resumos, o catálogo e os pedidos do Eng CRM,
+  abre a tela certa; cadastra, edita e arquiva cliente, gera as OS do período e inicia uma OS — o que grava espera a
+  sua confirmação.
+- **Orçamento → Sugerir pelo pedido…**: cole o pedido do cliente e receba os serviços do catálogo com as
+  quantidades; marque e adicione.
+- **Orçamento → Sugerir a apresentação**, **OS → Sugerir o relato**, **Contrato → Resumir o contrato**: textos feitos
+  com o que está salvo; "Usar este texto" ou "Copiar".
+- **Ler a nota fiscal** (no Financeiro 1.2): o XML da NF-e ou da NFS-e é lido por inteiro; do PDF saem CNPJ, valor,
+  datas e número, e a IA completa quem emitiu.
+- O manual do ERP (o que o Prumo consulta) cobre todas as telas.
+
 ## 0.7.1 — 2026-11-15
 
 - **As telas ocupam a janela inteira** (pedido do Denys): saíram da coluna estreita no meio, como no Eng CRM desde a

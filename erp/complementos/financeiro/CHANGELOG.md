@@ -1,5 +1,11 @@
 # Changelog do Eng ERP Financeiro
 
+## 1.2.0 — 2026-11-15
+
+- **Ler a nota (XML ou PDF)** na conta nova (com o Eng ERP 0.8): o XML da NF-e ou da NFS-e preenche quem emitiu, o
+  CNPJ, o número, o valor, o vencimento e a competência; do PDF sai o que as regras e a IA acharem. Confira e salve.
+  Foto ou PDF escaneado não dá para ler.
+
 ## 1.1.2 — 2026-11-15
 
 - As telas do Financeiro ocupam a janela inteira do ERP (antes, uma coluna estreita no meio).

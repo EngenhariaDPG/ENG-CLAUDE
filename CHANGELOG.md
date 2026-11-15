@@ -1,5 +1,10 @@
 # Changelog
 
+## Não lançado
+
+- Por dentro: o motor do Prumo passou a servir dois programas (perfil do Eng CRM e do Eng ERP, ADR 0044). Para o
+  Eng CRM nada muda: mesmas ferramentas, manual e telas.
+
 ## 2.38.0 — 2026-11-15
 
 **O Eng Comercial agora se chama Eng CRM** e conversa com o Eng ERP 0.7 (ADR 0043). É o mesmo programa: instalar
