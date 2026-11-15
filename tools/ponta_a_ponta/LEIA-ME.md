@@ -1,0 +1,16 @@
+# Pontos a pontas e revisão das telas (Playwright, dados fictícios)
+
+Os testes de navegador que fecham cada versão do ERP. Rodam contra os programas de verdade servindo no navegador
+(`eng serve` e `eng-erp serve`), cada um com o seu banco; os caminhos usam `/tmp/claude-0/e2e8` e `/tmp/claude-0/e2e9`
+(ajuste no topo de cada arquivo).
+
+| Arquivo | O quê |
+| --- | --- |
+| `subir.sh`, `zerar.sh` | sobem o Eng CRM (`:8788`, integração `:8794`) e o ERP (`:8799`); `zerar` apaga os dois bancos antes |
+| `crm_e_erp.py` | 0.7: venda e "Orçar no ERP" no CRM, ligar no ERP, caixa de entrada, avisos de volta, Eng Gestão |
+| `ia_falsa.py` | uma IA falsa compatível com a API da OpenAI (porta 8797), para `[ia] url_externa` no `eng-erp.toml` |
+| `ia_no_erp.py` | 0.8: Prumo, sugerir itens e apresentação, resumo do contrato, relato da OS, ler nota XML e PDF |
+| `revisao.py` | 0.9: todas as telas, as abas do Financeiro e os menus em 1366 e 1920 — erro de página e de console, texto cortado ou quebrado, rolagem de lado; prints em `revisao/` |
+| `modais.py` | 0.9: os formulários em janela, com a mesma checagem |
+
+Os dados são fictícios (LGPD): Condomínio Exemplo, CNPJ 98.765.432/0001-98, Fornecedora Exemplo etc.
