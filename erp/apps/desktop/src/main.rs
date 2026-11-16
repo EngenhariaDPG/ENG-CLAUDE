@@ -19,6 +19,31 @@ async fn chamar(app: State<'_, Arc<App>>, cmd: String, args: Value) -> Result<Va
     app.chamar(&cmd, args).await.map_err(|e| ErroApi::from(&e))
 }
 
+/// Escolher arquivos no computador (1.2.1): a janela do Windows para anexar documentos (ART, laudo,
+/// DWG…). Devolve os caminhos; o núcleo, no mesmo processo, copia o arquivo para o cofre. Vazio =
+/// cancelou. É o mesmo comando do Eng CRM (`eng-shell`), que faltava registrar no ERP: sem ele o
+/// botão "Escolher arquivo…" não fazia nada.
+#[tauri::command]
+async fn escolher_arquivos(janela: tauri::WebviewWindow) -> Result<Vec<String>, ErroApi> {
+    use tauri_plugin_dialog::DialogExt;
+    let app = janela.app_handle().clone();
+    let escolhidos = tauri::async_runtime::spawn_blocking(move || {
+        app.dialog()
+            .file()
+            .set_title("Escolha o arquivo")
+            .set_parent(&janela)
+            .blocking_pick_files()
+    })
+    .await
+    .map_err(|e| ErroApi::novo("arquivo", e.to_string()))?;
+    Ok(escolhidos
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|f| f.into_path().ok())
+        .map(|p| p.display().to_string())
+        .collect())
+}
+
 /// Log em arquivo: `%APPDATA%\eng-erp\logs\erp-AAAAMMDD.log`.
 fn iniciar_log() {
     let pasta = eng_protocolo::pasta_config().join("logs");
@@ -73,8 +98,10 @@ fn main() {
             trazer_para_frente(app)
         }))
         .plugin(tauri_plugin_opener::init())
+        // a janela de escolher arquivos (anexar documentos)
+        .plugin(tauri_plugin_dialog::init())
         .manage(nucleo.clone())
-        .invoke_handler(tauri::generate_handler![chamar])
+        .invoke_handler(tauri::generate_handler![chamar, escolher_arquivos])
         .setup(move |app| {
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("erp.html".into()))
                 .title("Eng ERP")

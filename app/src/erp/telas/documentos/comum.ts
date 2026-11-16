@@ -88,7 +88,14 @@ export async function prepararArquivo(doCampo?: File | null): Promise<(ArquivoNo
     return { nome: doCampo.name, conteudo: await base64(doCampo), mostrar: doCampo.name };
   }
   if (!noDesktop) return null;
-  const [caminho] = await escolherArquivos();
+  let caminho: string | undefined;
+  try {
+    [caminho] = await escolherArquivos();
+  } catch (e) {
+    // a janela de escolher não abriu: avisa em vez de não fazer nada
+    tratarErro(e);
+    return null;
+  }
   if (!caminho) return null;
   return { caminho, mostrar: caminho.split(/[\\/]/).pop() ?? caminho };
 }

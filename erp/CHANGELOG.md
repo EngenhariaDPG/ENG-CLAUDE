@@ -1,5 +1,11 @@
 # Changelog do Eng ERP
 
+## 1.2.1 — 2026-11-16
+
+- **"Escolher arquivo…" não abria a janela** no programa instalado (Novo documento, Nova revisão, Anexar pelo quadro
+  Documentos). Faltava registrar no Eng ERP o comando que abre a janela de escolher arquivos do Windows (o Eng CRM já
+  tinha). Agora abre; e, se a janela não puder abrir, a tela avisa em vez de não fazer nada. Relatado pelo Denys.
+
 ## 1.2.0 — 2026-11-16
 
 **Projetos** (etapa E10, ADR 0047), pedido do Denys: "cliente → projeto / serviço, e lá dentro ter tudo".
