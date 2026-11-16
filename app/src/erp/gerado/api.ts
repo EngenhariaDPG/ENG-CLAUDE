@@ -2181,6 +2181,80 @@ custo_unitario: string,
  */
 total: string, };
 
+export type Localizados = { 
+/**
+ * Endereços procurados nesta rodada.
+ */
+procurados: number, 
+/**
+ * Deles, achados (os outros ficam no centro da cidade).
+ */
+achados: number, 
+/**
+ * Quantos ainda faltam procurar.
+ */
+faltam: number, };
+
+export type Mapa = { 
+/**
+ * Os pontos.
+ */
+marcadores: Array<MarcadorMapa>, 
+/**
+ * Sem cidade/UF nem CEP: não dá para pôr no mapa.
+ */
+sem_endereco: Array<string>, 
+/**
+ * Endereços ainda não procurados (aparecem no centro da cidade até lá).
+ */
+a_procurar: number, };
+
+export type MapaClientes = { 
+/**
+ * `cliente`, `fornecedor` ou vazio (todos).
+ */
+papel?: string | null, };
+
+export type MapaLocalizar = { 
+/**
+ * Quantos nesta rodada (padrão 5; a tela chama de novo até acabar).
+ */
+limite?: number | null, };
+
+export type MarcadorMapa = { 
+/**
+ * O id do registro (cliente, fornecedor, contato da campanha).
+ */
+id: number, 
+/**
+ * O nome.
+ */
+nome: string, 
+/**
+ * Cidade/UF e o que mais ajudar ("Juiz de Fora/MG · 3 projetos").
+ */
+detalhe: string, 
+/**
+ * O grupo, para a cor e o filtro (`cliente`, `fornecedor`, `campanha`…).
+ */
+grupo: string, 
+/**
+ * A tela que abre ao clicar ("/clientes/12").
+ */
+rota: string, 
+/**
+ * Latitude.
+ */
+lat: number, 
+/**
+ * Longitude.
+ */
+lon: number, 
+/**
+ * Achado pelo endereço ou só o centro da cidade.
+ */
+precisao: Precisao, };
+
 export type Material = { 
 /**
  * O quê.
@@ -2909,6 +2983,8 @@ resumo: Array<[string, string]>,
 perigo: Perigo, };
 
 export type Perigo = "consulta" | "grava" | "arquiva";
+
+export type Precisao = "endereco" | "cidade";
 
 export type Previa = { 
 /**
@@ -4293,6 +4369,8 @@ export interface Comandos {
   integracao_reenviar: { entrada: IntegracaoReenviar; saida: TelaIntegracao };
   integracao_salvar: { entrada: IntegracaoSalvar; saida: TelaIntegracao };
   integracao_ver: { entrada: IntegracaoVer; saida: TelaIntegracao };
+  mapa_clientes: { entrada: MapaClientes; saida: Mapa };
+  mapa_localizar: { entrada: MapaLocalizar; saida: Localizados };
   orcamento_aceitar: { entrada: OrcamentoAceitar; saida: OrcamentoCompleto };
   orcamento_arquivar: { entrada: OrcamentoArquivar; saida: null };
   orcamento_calcular: { entrada: OrcamentoCalcular; saida: Array<TotaisOpcao> };

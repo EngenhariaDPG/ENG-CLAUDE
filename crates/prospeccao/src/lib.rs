@@ -16,6 +16,7 @@ pub mod dossie;
 pub mod editais;
 pub mod email;
 pub mod fila;
+pub mod mapa;
 pub mod mensagens;
 pub mod mercado_ia;
 pub mod persona;

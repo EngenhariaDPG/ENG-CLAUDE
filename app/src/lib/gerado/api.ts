@@ -5582,6 +5582,20 @@ arquivo: string,
  */
 linhas: number, };
 
+export type LocalizadosCrm = { 
+/**
+ * Endereços procurados nesta rodada.
+ */
+procurados: number, 
+/**
+ * Deles, achados (os outros ficam no centro da cidade).
+ */
+achados: number, 
+/**
+ * Quantos ainda faltam procurar.
+ */
+faltam: number, };
+
 export type LugarMaps = { 
 /**
  * nome do lugar
@@ -5639,6 +5653,78 @@ export type ManualVendasSalvar = {
 texto?: string | null, };
 
 export type ManualVendasVer = Record<symbol, never>;
+
+export type Mapa = { 
+/**
+ * Os pontos.
+ */
+marcadores: Array<MarcadorMapa>, 
+/**
+ * Sem cidade/UF nem CEP: não dá para pôr no mapa.
+ */
+sem_endereco: Array<string>, 
+/**
+ * Endereços ainda não procurados (aparecem no centro da cidade até lá).
+ */
+a_procurar: number, };
+
+export type MapaClientes = { 
+/**
+ * Todas as empresas (não só os clientes).
+ */
+todas?: boolean | null, 
+/**
+ * Mostrar também os contatos desta campanha.
+ */
+campanha_id?: number | null, };
+
+export type MapaLocalizar = { 
+/**
+ * Todas as empresas (não só os clientes).
+ */
+todas?: boolean | null, 
+/**
+ * Com os contatos desta campanha.
+ */
+campanha_id?: number | null, 
+/**
+ * Quantos nesta rodada (padrão 5; a tela chama de novo até acabar).
+ */
+limite?: number | null, };
+
+export type MarcadorMapa = { 
+/**
+ * O id do registro (cliente, fornecedor, contato da campanha).
+ */
+id: number, 
+/**
+ * O nome.
+ */
+nome: string, 
+/**
+ * Cidade/UF e o que mais ajudar ("Juiz de Fora/MG · 3 projetos").
+ */
+detalhe: string, 
+/**
+ * O grupo, para a cor e o filtro (`cliente`, `fornecedor`, `campanha`…).
+ */
+grupo: string, 
+/**
+ * A tela que abre ao clicar ("/clientes/12").
+ */
+rota: string, 
+/**
+ * Latitude.
+ */
+lat: number, 
+/**
+ * Longitude.
+ */
+lon: number, 
+/**
+ * Achado pelo endereço ou só o centro da cidade.
+ */
+precisao: Precisao, };
 
 export type Mensagem = { 
 /**
@@ -7240,6 +7326,8 @@ margem_real_pct: string | null,
  * O preço não paga nem o custo e os impostos.
  */
 prejuizo: boolean, };
+
+export type Precisao = "endereco" | "cidade";
 
 export type Preferencias = { 
 /**
@@ -10100,6 +10188,8 @@ export interface Comandos {
   lead_ver: { entrada: LeadDetalhar; saida: LeadVer };
   manual_vendas_salvar: { entrada: ManualVendasSalvar; saida: ManualVendas };
   manual_vendas_ver: { entrada: ManualVendasVer; saida: ManualVendas };
+  mapa_clientes: { entrada: MapaClientes; saida: Mapa };
+  mapa_localizar: { entrada: MapaLocalizar; saida: LocalizadosCrm };
   mensagem_modelo_restaurar: { entrada: MensagemModeloRestaurar; saida: Feito };
   mensagem_modelo_salvar: { entrada: MensagemModeloSalvar; saida: Feito };
   mensagem_modelos: { entrada: MensagemModelos; saida: ModelosMensagem };

@@ -5183,6 +5183,90 @@ async fn opcoes_e_inicio_da_proposta() {
     b.fim().await;
 }
 
+/// O mapa dos clientes (2.41): o cliente no centro da cidade enquanto o endereço não foi procurado,
+/// no ponto guardado depois; os contatos da campanha só quando ela é escolhida, sem repetir quem já
+/// virou empresa; sem cidade, na lista dos sem endereço. A busca na internet fica fora (guardado direto).
+#[tokio::test]
+async fn mapa_dos_clientes() {
+    use eng_prospeccao::mapa;
+    let b = banco!();
+    let db = &b.db;
+    let cli = empresa(db, "Condomínio Mapa").await;
+    sqlx::query("UPDATE empresa SET endereco='Rua Exemplo, 10' WHERE id=$1")
+        .bind(cli.id)
+        .execute(db)
+        .await
+        .unwrap();
+    empresa::empresa_criar(
+        db,
+        DadosEmpresa {
+            razao_social: "Sem Cidade".into(),
+            ..Default::default()
+        },
+    )
+    .await
+    .unwrap();
+    sqlx::query("INSERT INTO campanha (codigo, nome, status, filtros, canais) VALUES ('CP-M', 'Mapa', 'ativa', '{}', '[\"email\"]')")
+        .execute(db)
+        .await
+        .unwrap();
+    let (camp,): (i64,) = sqlx::query_as("SELECT id FROM campanha WHERE codigo='CP-M'")
+        .fetch_one(db)
+        .await
+        .unwrap();
+    for (cnpj, nome, empresa_id) in [
+        ("11111111000111", "Lead Solto", None),
+        ("22222222000122", "Lead Convertido", Some(cli.id)),
+    ] {
+        sqlx::query("INSERT INTO campanha_lead (campanha_id, cnpj, razao_social, cidade, uf, etapa, empresa_id) VALUES ($1,$2,$3,'Matias Barbosa','MG','fila',$4)")
+            .bind(camp).bind(cnpj).bind(nome).bind(empresa_id)
+            .execute(db)
+            .await
+            .unwrap();
+    }
+    let m = mapa::mapa(db, false, None).await.unwrap();
+    assert_eq!(
+        (m.marcadores.len(), m.a_procurar),
+        (1, 1),
+        "o cliente sem cidade fica fora do mapa"
+    );
+    let todos = mapa::mapa(db, true, Some(camp)).await.unwrap();
+    let nomes: Vec<&str> = todos.marcadores.iter().map(|x| x.nome.as_str()).collect();
+    assert!(
+        nomes.contains(&"Lead Solto") && !nomes.contains(&"Lead Convertido"),
+        "{nomes:?}"
+    );
+    assert!(todos.sem_endereco.contains(&"Sem Cidade".to_string()));
+    let lead = todos
+        .marcadores
+        .iter()
+        .find(|x| x.nome == "Lead Solto")
+        .unwrap();
+    assert_eq!(
+        (lead.grupo.as_str(), lead.rota.starts_with("/leads/")),
+        ("campanha", true)
+    );
+    let chave = eng_geo::chave(&eng_geo::Endereco {
+        logradouro: Some("Rua Exemplo, 10"),
+        cidade: Some("Juiz de Fora"),
+        uf: Some("MG"),
+        ..Default::default()
+    })
+    .unwrap();
+    sqlx::query(
+        "INSERT INTO local_endereco (chave, achado, lat, lon) VALUES ($1, true, -21.76, -43.35)",
+    )
+    .bind(&chave)
+    .execute(db)
+    .await
+    .unwrap();
+    let m = mapa::mapa(db, false, None).await.unwrap();
+    assert_eq!(
+        (m.marcadores[0].precisao, m.a_procurar),
+        (eng_geo::Precisao::Endereco, 0)
+    );
+}
+
 /// Integração com o Eng ERP (ADR 0039), com um ERP simulado: a fila de avisos sai da auditoria
 /// (cliente, venda com itens e aceite, perda), o ERP confirma até onde leu; os avisos do ERP entram
 /// uma vez só (repetido é ignorado), a OS concluída entrega os itens da carteira, o contrato ativo

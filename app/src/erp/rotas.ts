@@ -22,6 +22,7 @@ import Ajuda from './telas/Ajuda.svelte';
 import Documentos from './telas/Documentos.svelte';
 import Documento from './telas/Documento.svelte';
 import Projetos from './telas/Projetos.svelte';
+import MapaClientes from './telas/MapaClientes.svelte';
 import Projeto from './telas/Projeto.svelte';
 
 /** Os grupos do menu do topo do ERP, na ordem (crescem a cada versão; 1.2.1: "Vender" virou "Orçamentos e contratos" — vender é no Eng CRM). */
@@ -47,6 +48,7 @@ export interface RotaErp extends RotaBase {
 /** Todas as rotas do ERP (1.2: projetos, orçamentos, contratos, ordens de serviço, documentos, o Financeiro, cadastros e catálogo). */
 export const ROTAS: RotaErp[] = [
   { padrao: '/', tela: Inicio, menu: { grupo: 'inicio', rotulo: 'Início', icone: 'inicio', tecla: '1', ordem: 10 } },
+  { padrao: '/mapa', tela: MapaClientes, menu: { grupo: 'cadastros', rotulo: 'Mapa dos clientes', icone: 'mapa', ordem: 210 } },
   { padrao: '/projetos', tela: Projetos, menu: { grupo: 'projetos', rotulo: 'Projetos', icone: 'projeto', ordem: 50 } },
   { padrao: '/projetos/:id', tela: Projeto },
   { padrao: '/orcamentos', tela: Orcamentos, menu: { grupo: 'vender', rotulo: 'Orçamentos', icone: 'orcamento', tecla: '4', ordem: 100 } },

@@ -21,6 +21,8 @@
     sol: 'M12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM12 1.5v2.5m0 16v2.5M4.6 4.6l1.8 1.8m11.2 11.2 1.8 1.8M1.5 12H4m16 0h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8',
     lua: 'M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.6 6.6 0 0 0 9.7 9.7z',
     pasta: 'M3 6.5h6l2 2h10V19H3z',
+    // mapa: o alfinete de um lugar (o mapa dos clientes)
+    mapa: 'M12 21s-6-5.5-6-10a6 6 0 1 1 12 0c0 4.5-6 10-6 10zM12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
     // projeto: uma prancheta com as barras do cronograma
     projeto: 'M5 4h14v17H5zM9 2.5h6v3H9zM8 10h5M10 13.5h6M8 17h4',
     // documentos: duas folhas, a de trás aparecendo

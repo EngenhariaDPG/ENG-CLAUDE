@@ -12,4 +12,5 @@
 pub mod comandos;
 pub mod custo_hora;
 pub mod empresa;
+pub mod mapa;
 pub mod parceiro;

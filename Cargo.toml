@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
+    "crates/geo",
     "crates/protocolo",
     "crates/plataforma",
     "crates/sistema",
@@ -41,6 +42,7 @@ authors = ["Eng. Denys Pinto Gonçalves"]
 eng-core = { path = "crates/core" }
 eng-protocolo = { path = "crates/protocolo" }
 eng-plataforma = { path = "crates/plataforma" }
+eng-geo = { path = "crates/geo" }
 eng-sistema = { path = "crates/sistema" }
 eng-base = { path = "crates/base" }
 eng-crm = { path = "crates/crm" }

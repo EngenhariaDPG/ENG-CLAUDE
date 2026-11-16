@@ -26,6 +26,7 @@ zip = { version = "2", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]
 eng-prospeccao = { workspace = true, features = ["teste"] }
+eng-geo.workspace = true
 rust_decimal_macros.workspace = true
 tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
 

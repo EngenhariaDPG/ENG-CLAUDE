@@ -6,6 +6,7 @@
 pub mod base;
 pub mod campanhas;
 pub mod editais;
+pub mod mapa;
 pub mod mercado;
 pub mod prospeccao;
 pub mod radar;

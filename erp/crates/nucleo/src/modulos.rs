@@ -42,8 +42,8 @@ pub const MODULOS: &[Modulo] = &[
         id: "cadastro",
         nome: "Cadastro",
         schema: "cadastro",
-        tabelas: &["empresa", "parceiro", "contato", "custo_hora"],
-        comandos: &["empresa", "parceiro", "custo_hora"],
+        tabelas: &["empresa", "parceiro", "contato", "custo_hora", "local"],
+        comandos: &["empresa", "parceiro", "custo_hora", "mapa"],
     },
     Modulo {
         id: "catalogo",

@@ -1,3 +1,4 @@
+import MapaClientes from './telas/MapaClientes.svelte';
 import type { Rota } from '$lib/roteador';
 import Radar from './telas/Radar.svelte';
 import Campanhas from './telas/Campanhas.svelte';
@@ -21,5 +22,6 @@ export const rotas: Rota[] = [
   { padrao: '/leads/:id', tela: LeadVer, secao: 'campanhas' },
   { padrao: '/vendas', tela: Vendas, menu: { grupo: 'gestao', rotulo: 'Vendas', icone: 'vendas', tecla: '0', ordem: 160 } },
   { padrao: '/vendas/hipoteses/:id', tela: HipoteseVer },
+  { padrao: '/mapa', tela: MapaClientes, menu: { grupo: 'clientes', rotulo: 'Mapa dos clientes', icone: 'mapa', ordem: 45 }, paleta: 'Onde fica cada cliente (e os contatos de uma campanha)' },
   { padrao: '/email', tela: Email, menu: { grupo: 'clientes', rotulo: 'E-mail', icone: 'email', ordem: 170 } },
 ];

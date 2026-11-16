@@ -115,6 +115,8 @@ pub const MODULOS: &[Modulo] = &[
             "receita_socio",
             "email_envio",
             "email_recebido",
+            // o mapa dos clientes (2.41): o guardado das posições dos endereços
+            "local_endereco",
         ],
         comandos: &[
             "oportunidade",
@@ -151,6 +153,7 @@ pub const MODULOS: &[Modulo] = &[
             "validacao",
             "fila",
             "email",
+            "mapa",
         ],
     },
     Modulo {

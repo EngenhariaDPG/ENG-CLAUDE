@@ -26,6 +26,8 @@ impl<C: Contexto> Modulo<C> for Cadastro {
         r.registrar::<ParceiroSalvar>(nome);
         r.registrar::<ParceiroArquivar>(nome);
         r.registrar::<ParceiroConsultarCnpj>(nome);
+        r.registrar::<MapaClientes>(nome);
+        r.registrar::<MapaLocalizar>(nome);
         r.registrar::<CustoHoraListar>(nome);
         r.registrar::<CustoHoraSalvar>(nome);
         r.registrar::<CustoHoraArquivar>(nome);
@@ -205,5 +207,38 @@ impl<C: Contexto> Comando<C> for CustoHoraArquivar {
     type Saida = CustoHora;
     async fn executar(self, app: &C) -> Resultado<Self::Saida> {
         custo_hora::arquivar(&app.db().await?, self.id, self.arquivar).await
+    }
+}
+
+/// O mapa dos clientes e fornecedores (1.3): os pontos, os sem endereço e quantos faltam procurar.
+#[derive(Debug, Deserialize, TS)]
+pub struct MapaClientes {
+    /// `cliente`, `fornecedor` ou vazio (todos).
+    #[ts(optional = nullable)]
+    pub papel: Option<String>,
+}
+
+impl<C: Contexto> Comando<C> for MapaClientes {
+    const NOME: &'static str = "mapa_clientes";
+    type Saida = eng_geo::Mapa;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        crate::mapa::mapa(&app.db().await?, self.papel.as_deref()).await
+    }
+}
+
+/// Procura no mapa os endereços que faltam (até `limite`, um por segundo; precisa de internet).
+#[derive(Debug, Deserialize, TS)]
+pub struct MapaLocalizar {
+    /// Quantos nesta rodada (padrão 5; a tela chama de novo até acabar).
+    #[ts(optional = nullable)]
+    pub limite: Option<i64>,
+}
+
+impl<C: Contexto> Comando<C> for MapaLocalizar {
+    const NOME: &'static str = "mapa_localizar";
+    type Saida = crate::mapa::Localizados;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        let limite = self.limite.unwrap_or(5).clamp(1, 20) as usize;
+        crate::mapa::localizar(&app.db().await?, limite, "Eng ERP").await
     }
 }
