@@ -1,5 +1,26 @@
 # Changelog do Eng ERP
 
+## 1.2.0 — 2026-11-16
+
+**Projetos** (etapa E10, ADR 0047), pedido do Denys: "cliente → projeto / serviço, e lá dentro ter tudo".
+
+- **Projetos** no menu e na ficha do cliente: cada projeto tem a ficha (cliente, título, responsável, local, começo,
+  entrega combinada, valor previsto, calendário), a situação (planejado, em andamento, pausado com motivo, concluído com
+  a data da entrega, cancelado com motivo) e as abas Resumo, Cronograma, Orçamentos/contratos/OS, Documentos e
+  Financeiro.
+- **Cronograma completo**, no jeito do MS Project: a tabela das etapas e o Gantt lado a lado; grupos (recuo), marcos,
+  dependências termina→inicia, inicia→inicia e termina→termina com folga ("2;3II+1"), dias úteis ou corridos, datas
+  calculadas enquanto edita, caminho crítico em vermelho, datas reais (começou, terminou, % feito), atrasos, a linha de
+  base (o planejado guardado, em cinza no Gantt) e quantos dias o fim andou além dela.
+- **Tudo dentro do projeto:** ligue um orçamento, contrato ou OS do cliente; o que vem dele entra sozinho (o contrato do
+  orçamento, as OS do contrato). "Novo orçamento" e "Nova OS" a partir do projeto já nascem ligados; o contrato tem
+  "Criar projeto deste contrato"; o orçamento, o contrato e a OS mostram o projeto deles.
+- **Documentos do projeto:** os dele e os dos contratos, OS e orçamentos, com o que os serviços pedem e falta.
+- **Financeiro do projeto:** contratado, já vencido, custo das OS, resultado e margem; com o Financeiro 1.3, o recebido,
+  as contas do projeto e "Lançar despesa" / "Lançar receita".
+- **Início:** os projetos atrasados e as etapas atrasadas ou que terminam nesta semana. **Prumo:** "quais projetos estão
+  atrasados?", listar e ver projetos.
+
 ## 1.1.0 — 2026-11-15
 
 **Documentos (GED)** (etapa E9, ADR 0046), pedido do Denys: a gestão documental da empresa dentro do ERP.

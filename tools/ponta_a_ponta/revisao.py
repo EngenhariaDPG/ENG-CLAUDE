@@ -10,7 +10,7 @@ import os; os.makedirs(OUT, exist_ok=True)
 
 ROTAS = ['/', '/orcamentos', '/orcamentos/novo', '/orcamentos/1', '/contratos', '/contratos/novo', '/contratos/1',
          '/crm', '/os', '/os/nova', '/os/1', '/financeiro', '/clientes', '/clientes/novo', '/clientes/1',
-         '/catalogo', '/catalogo/novo', '/catalogo/1', '/custo-hora', '/empresa', '/config', '/ajuda', '/documentos', '/documentos/1']
+         '/catalogo', '/catalogo/novo', '/catalogo/1', '/custo-hora', '/empresa', '/config', '/ajuda', '/documentos', '/documentos/1', '/projetos', '/projetos/1']
 
 PROBLEMAS = r"""() => {
   const achados = [];

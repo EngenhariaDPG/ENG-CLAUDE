@@ -12,6 +12,7 @@ Os testes de navegador que fecham cada versão do ERP. Rodam contra os programas
 | `ia_no_erp.py` | 0.8: Prumo, sugerir itens e apresentação, resumo do contrato, relato da OS, ler nota XML e PDF |
 | `revisao.py` | 0.9: todas as telas, as abas do Financeiro e os menus em 1366 e 1920 — erro de página e de console, texto cortado ou quebrado, rolagem de lado; prints em `revisao/` |
 | `modais.py` | 0.9: os formulários em janela, com a mesma checagem |
+| `projetos.py` | 1.2: projeto pela ficha do cliente, cronograma na tela, linha de base, ligar o orçamento, documentos, despesa pelo Financeiro 1.3, situação, Início |
 | `so-erp.sh`, `documentos.py` | 1.1: sobe só o ERP zerado; documentos — novo com arquivo, ver, revisão, o que falta no contrato, cliente, Início, busca, filtro, arquivar |
 
 Os dados são fictícios (LGPD): Condomínio Exemplo, CNPJ 98.765.432/0001-98, Fornecedora Exemplo etc.

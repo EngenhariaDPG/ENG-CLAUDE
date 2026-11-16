@@ -1,5 +1,12 @@
 # Changelog do Eng ERP Financeiro
 
+## 1.3.0 — 2026-11-16
+
+- **Projeto na conta** (com o Eng ERP 1.2): a conta a pagar ou a receber pode ser de um projeto (campo Projeto). A
+  despesa lançada no projeto — material, laboratório, deslocamento, taxa da ART — entra no financeiro e no resultado
+  dele. As contas que vêm do ERP (parcelas do contrato, OS) entram no projeto sozinhas, pela origem.
+- Comando `fin_projeto` para a aba Financeiro do projeto no ERP. Migração 3 (o projeto no título).
+
 ## 1.2.1 — 2026-11-15
 
 - A busca de A receber e A pagar não corta mais o texto de ajuda; o mês da DRE e da receita anterior aparece como

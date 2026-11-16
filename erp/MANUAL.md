@@ -1,7 +1,8 @@
 # Manual do Eng ERP
 
 O Eng ERP cuida da execução e do dinheiro da empresa de engenharia: clientes e fornecedores, catálogo de serviços,
-orçamentos, contratos, ordens de serviço (OS), documentos (ART, laudos, projetos) e, com o complemento, o financeiro. Ele conversa com o Eng CRM, onde
+orçamentos, contratos, ordens de serviço (OS), projetos (cronograma e tudo do trabalho de cada cliente), documentos (ART,
+laudos, projetos) e, com o complemento, o financeiro. Ele conversa com o Eng CRM, onde
 ficam a prospecção e o funil de vendas. Este manual é também o que o Prumo consulta para tirar dúvidas.
 
 ## Instalar e atualizar
@@ -84,6 +85,39 @@ O relatório da OS (A4, para imprimir ou salvar em PDF) leva o pedido, o checkli
 conformidades, os materiais, as horas, as fotos e as assinaturas. O custo da OS (horas e materiais) é só para você e
 não sai no relatório.
 
+## Projetos
+
+O projeto junta todo o trabalho de um cliente num lugar só: **cliente → projeto → tudo dentro**. Abra Projetos no menu
+(ou o quadro Projetos na ficha do cliente) e clique em "Novo projeto": cliente, título, responsável, local, começo,
+entrega combinada, valor previsto e o calendário do cronograma (dias úteis ou corridos).
+
+Dentro do projeto ficam as abas:
+
+- **Resumo:** o % feito, o fim pelo cronograma e a entrega combinada, as etapas atrasadas, a diferença para a linha de
+  base, a ficha e as próximas etapas (atrasadas e as que terminam em 7 dias).
+- **Cronograma:** a tabela das etapas à esquerda e o Gantt à direita, como no MS Project. "+ Etapa" e "+ Marco" criam
+  linhas (cada nova depende da de cima). ⇥ recua a etapa para dentro do grupo de cima (o grupo soma as de dentro) e ⇤
+  tira. Em **Predec.** use o número da linha: **2** (começa quando a 2 termina), **2II** (começa junto com a 2), **2TT**
+  (termina junto) e **2+3** (3 dias depois; **2-1** adianta). As durações contam dias úteis (segunda a sexta) ou
+  corridos, conforme a ficha. As datas são calculadas enquanto você edita; "Salvar o cronograma" grava. Clique numa
+  linha para o detalhe: não começar antes de, começou em, terminou em ("Terminou hoje"), responsável e observação.
+  Em vermelho, o **caminho crítico** (atrasar essas etapas atrasa o projeto); o losango é o marco; a linha azul é hoje e
+  a tracejada vermelha, a entrega combinada. **Guardar linha de base** guarda as datas de agora; depois o Gantt mostra o
+  planejado em cinza embaixo de cada barra e o Resumo diz quantos dias o projeto andou além dele.
+- **Orçamentos, contratos e OS:** "Ligar" um orçamento, contrato ou OS do mesmo cliente. O que vem de um item ligado
+  entra sozinho: ligue o orçamento e o contrato feito dele e as OS desse contrato aparecem no projeto. "Novo orçamento"
+  e "Nova OS" já nascem ligados. Cada item fica em um projeto só. Na tela do orçamento, do contrato e da OS aparece o
+  projeto dele (ou "Ligar a um projeto"); no contrato, "Criar projeto deste contrato".
+- **Documentos:** os do projeto e os dos contratos, OS e orçamentos dele, e o que os serviços pedem e ainda falta.
+- **Financeiro:** o contratado (parcelas dos contratos ativos e OS fora de contrato com valor), o que já venceu, o
+  custo das OS (horas e materiais) e o resultado com a margem. Com o Financeiro ligado: o recebido, as contas do
+  projeto e "Lançar despesa" / "Lançar receita" (material, laboratório, deslocamento, taxa da ART), que entram no
+  resultado. No Financeiro, a conta nova também tem o campo Projeto.
+
+Os botões de cima mudam a situação: Começar, Pausar (com o motivo), Retomar, Concluir (com a data da entrega), Cancelar
+(com o motivo) e Reabrir. "Arquivar" tira das listas e do Início; nada é apagado. O Início mostra os projetos atrasados
+e as etapas atrasadas ou que terminam nesta semana.
+
 ## Documentos (GED)
 
 Documentos (Alt+0) guarda as ART, os laudos, os projetos, os memoriais, os planos (PMOC, rigging), os contratos e as
@@ -121,7 +155,8 @@ nova a partir do dia em que vale; os meses de antes continuam com a regra antiga
 O caminho de um serviço, do pedido do cliente até o dinheiro na conta:
 
 1. **Cliente:** Cadastros → Clientes e fornecedores → Novo (ou ele já veio do Eng CRM). Com o CNPJ, "Buscar na
-   Receita" preenche o resto.
+   Receita" preenche o resto. Na ficha do cliente, "Novo projeto" abre o projeto do trabalho; o orçamento, o contrato,
+   as OS, os documentos e as contas dele ficam dentro do projeto.
 2. **Orçamento:** Vender → Orçamentos → Novo. Escolha o cliente, dê um título e traga os itens do catálogo ("+ Do
    catálogo") ou deixe a IA sugerir pelo pedido ("Sugerir pelo pedido…"). Confira a margem e o preço mínimo de cada
    opção e preencha o prazo e as condições de pagamento. Salve.
@@ -165,7 +200,8 @@ Sistema → Configurações → IA local: escolha e baixe o modelo, que roda nes
 Eng CRM já baixou um modelo, "Usar este" aproveita o mesmo arquivo, sem baixar de novo.
 
 O Prumo (Ctrl+J ou o botão na barra de cima) tira dúvidas sobre o ERP e faz coisas por você: procura clientes,
-orçamentos, contratos, OS e documentos ("quais laudos vencem este mês?"), mostra os resumos, cadastra e edita
+orçamentos, contratos, OS, projetos ("quais projetos estão atrasados?") e documentos ("quais laudos vencem este
+mês?"), mostra os resumos, cadastra e edita
 clientes, gera as OS do período e abre a tela certa.
 Antes de gravar ou arquivar, ele mostra o que vai fazer e espera você confirmar.
 

@@ -14,6 +14,15 @@
   `pnpm build:financeiro`, `eng-erp-assinar assinar <pasta> <chave> financeiro <versão> eng-erp-financeiro.exe
   telas/financeiro.js telas/financeiro.css` e `makensis -DVERSAO=<v> -DORIGEM=<pasta> erp/instalador/financeiro.nsi`.
 
+## Eng ERP 1.2 — Projetos (E10, ADR 0047) + Financeiro 1.3
+- Crate `erp/crates/projetos` (LEIA-ME lá): cronograma (só conta), modelo, repositório (vista `projeto.membro`),
+  serviço, comandos; migração `erp/migrations/0008_projetos.sql`; `resultado_projeto` no núcleo.
+- Financeiro 1.3: `erp/complementos/financeiro/migrations/0003_projetos.sql`, `fin_projeto` (tipos em
+  `eng_erp_complemento::origem::{FinanceiroProjeto, TituloDoProjeto}`).
+- Telas: `app/src/erp/telas/{Projetos,Projeto}.svelte`, `telas/projetos/`, `ui/{NovoProjeto,ProjetoDe,ProjetosDoCliente}`.
+- Teste no navegador: `tools/ponta_a_ponta/so-erp.sh` + `projetos.py` (o complemento de teste precisa ser reassinado
+  com `eng-erp-assinar assinar` depois de mudar o binário ou as telas).
+
 ## Eng ERP 1.1 — Documentos (GED) (E9, ADR 0046)
 - Crate `erp/crates/documentos` (LEIA-ME lá): `modelo.rs`, `repositorio.rs`, `servico.rs`, `pendentes.rs`,
   `comandos.rs`; migração `erp/migrations/0007_documentos.sql`; módulo `documento` em `nucleo/src/modulos.rs`.

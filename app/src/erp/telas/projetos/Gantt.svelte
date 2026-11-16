@@ -148,7 +148,7 @@
         <path d="M{cx},{y + 8} L{cx + 8},{y + 16} L{cx},{y + 24} L{cx - 8},{y + 16} Z" fill={c.critica ? 'var(--perigo)' : 'var(--texto)'} />
         <text x={cx + 12} y={y + 20} font-size="10" fill="var(--texto-2)">{c.fim.slice(8, 10)}/{c.fim.slice(5, 7)}</text>
       {:else}
-        <rect x={x1} y={y + 8} width={Math.max(x2 - x1, 3)} height="16" rx="2" fill={c.critica ? 'var(--perigo)' : 'var(--acento)'} opacity="0.35"
+        <rect x={x1} y={y + 8} width={Math.max(x2 - x1, 3)} height="16" rx="2" fill={c.critica ? 'var(--perigo)' : 'var(--acento)'} opacity="0.5"
           stroke={c.atrasada ? 'var(--perigo)' : 'none'} stroke-width="1.5" role="button" tabindex="-1" aria-label={e.nome} onclick={() => (selecionada = i)} onkeydown={() => {}} />
         <rect x={x1} y={y + 8} width={Math.max((x2 - x1) * c.percentual / 100, 0)} height="16" rx="2" fill={c.critica ? 'var(--perigo)' : 'var(--acento)'} pointer-events="none" />
         {#if e.responsavel || c.percentual}
