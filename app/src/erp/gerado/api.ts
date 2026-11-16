@@ -648,6 +648,8 @@ erros: Array<string>, };
 
 export type CrmConversar = Record<symbol, never>;
 
+export type CrmEmpresa = Record<symbol, never>;
+
 export type CrmImportarLegado = Record<symbol, never>;
 
 export type CrmPreviaLegado = Record<symbol, never>;
@@ -1489,6 +1491,16 @@ texto_rodape: string | null,
  */
 impostos_percentual: string | null, };
 
+export type EmpresaDoCrm = { 
+/**
+ * O que o CRM tem.
+ */
+dados: EscritorioV1, 
+/**
+ * `false` = Eng CRM antigo (antes da 2.40): veio só o nome e o CNPJ.
+ */
+completo: boolean, };
+
 export type EmpresaSalvar = { 
 /**
  * Todos os dados da empresa.
@@ -1582,6 +1594,52 @@ telefone: string | null,
  * E-mail do contato (ou do cliente).
  */
 email: string | null, };
+
+export type EscritorioV1 = { 
+/**
+ * Razão social.
+ */
+razao_social: string, 
+/**
+ * Nome fantasia.
+ */
+nome_fantasia: string | null, 
+/**
+ * CNPJ (só dígitos).
+ */
+cnpj: string | null, 
+/**
+ * Registro no CREA.
+ */
+crea: string | null, 
+/**
+ * Responsável técnico (assina propostas e relatórios).
+ */
+responsavel: string | null, 
+/**
+ * Telefone.
+ */
+telefone: string | null, 
+/**
+ * E-mail.
+ */
+email: string | null, 
+/**
+ * Endereço.
+ */
+endereco: string | null, 
+/**
+ * Cidade.
+ */
+cidade: string | null, 
+/**
+ * UF.
+ */
+uf: string | null, 
+/**
+ * Dados para pagamento (banco, PIX), que no ERP vão para o rodapé dos documentos.
+ */
+dados_bancarios: string | null, };
 
 export type Etapa = { 
 /**
@@ -4202,6 +4260,7 @@ export interface Comandos {
   contrato_terminar: { entrada: ContratoTerminar; saida: ContratoCompleto };
   contrato_ver: { entrada: ContratoVer; saida: ContratoCompleto };
   crm_conversar: { entrada: CrmConversar; saida: Conversa };
+  crm_empresa: { entrada: CrmEmpresa; saida: EmpresaDoCrm };
   crm_importar_legado: { entrada: CrmImportarLegado; saida: ResumoLegado };
   crm_previa_legado: { entrada: CrmPreviaLegado; saida: PreviaLegado | null };
   custo_hora_arquivar: { entrada: CustoHoraArquivar; saida: CustoHora };

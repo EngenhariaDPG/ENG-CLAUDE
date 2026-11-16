@@ -31,6 +31,35 @@ pub struct InfoV1 {
     pub ultimo_seq: i64,
 }
 
+/// Os dados da empresa no Eng CRM (`GET /integracao/v1/escritorio`, CRM 2.40): o ERP oferece
+/// "Trazer do Eng CRM" em Dados da empresa, para não digitar de novo. Só leitura.
+#[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq, Default)]
+#[serde(default)]
+pub struct EscritorioV1 {
+    /// Razão social.
+    pub razao_social: String,
+    /// Nome fantasia.
+    pub nome_fantasia: Option<String>,
+    /// CNPJ (só dígitos).
+    pub cnpj: Option<String>,
+    /// Registro no CREA.
+    pub crea: Option<String>,
+    /// Responsável técnico (assina propostas e relatórios).
+    pub responsavel: Option<String>,
+    /// Telefone.
+    pub telefone: Option<String>,
+    /// E-mail.
+    pub email: Option<String>,
+    /// Endereço.
+    pub endereco: Option<String>,
+    /// Cidade.
+    pub cidade: Option<String>,
+    /// UF.
+    pub uf: Option<String>,
+    /// Dados para pagamento (banco, PIX), que no ERP vão para o rodapé dos documentos.
+    pub dados_bancarios: Option<String>,
+}
+
 /// Um aviso do Comercial para o ERP (`GET /integracao/v1/eventos`). Os dados são o estado
 /// **atual** do que mudou (o ERP grava por cima: receber o mesmo aviso duas vezes não faz mal).
 #[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq)]

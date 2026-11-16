@@ -52,6 +52,25 @@ pub async fn info(db: &Db, versao: &str) -> Resultado<InfoV1> {
     })
 }
 
+/// Os dados da empresa para o ERP trazer (2.40): os mesmos do escritório, sem o custo da hora nem
+/// o texto da proposta (que são do CRM).
+pub async fn escritorio(db: &Db) -> Resultado<eng_protocolo::integracao_v1::EscritorioV1> {
+    let e = eng_base::escritorio::ver(db).await?;
+    Ok(eng_protocolo::integracao_v1::EscritorioV1 {
+        razao_social: e.razao_social,
+        nome_fantasia: e.nome_fantasia,
+        cnpj: e.cnpj,
+        crea: e.crea,
+        responsavel: e.responsavel,
+        telefone: e.telefone,
+        email: e.email,
+        endereco: e.endereco,
+        cidade: e.cidade,
+        uf: e.uf,
+        dados_bancarios: e.dados_bancarios,
+    })
+}
+
 /// Anota que o ERP falou com o Comercial agora.
 pub async fn anotar_contato(db: &Db) -> Resultado<()> {
     parametros::gravar(

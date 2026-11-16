@@ -108,3 +108,15 @@ cada coisa importada fica ligada à de origem (importar de novo não repete).
 
 Os ids dos avisos que o ERP 0.7 manda: `proposta-{código}-r{revisão}-{status}`, `contrato-{código}-{status}`,
 `os-{código}-{status}`, `fatura-{chave da parcela}-{atrasada|paga}` (a paga só depois de uma atrasada).
+
+
+## `GET /integracao/v1/escritorio` (Eng CRM 2.40)
+
+Os dados da empresa no Eng CRM, para o Eng ERP preencher "Dados da empresa" ("Trazer do Eng CRM"). Campo novo, não
+quebra a v1: o CRM 2.39 responde 404 e o ERP usa o nome e o CNPJ do `/info`.
+
+```json
+{ "razao_social": "Engenharia Exemplo Ltda", "nome_fantasia": "Exemplo", "cnpj": "00000000000000", "crea": "MG-000000",
+  "responsavel": "Eng. Exemplo", "telefone": "(32) 0000-0000", "email": "contato@exemplo.com", "endereco": "Rua Exemplo, 1",
+  "cidade": "Juiz de Fora", "uf": "MG", "dados_bancarios": "PIX: contato@exemplo.com" }
+```

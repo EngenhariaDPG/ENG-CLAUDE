@@ -5201,6 +5201,25 @@ async fn integracao_com_o_erp() {
             .unwrap();
     };
     let inicio = integ::info(db, "teste").await.unwrap().ultimo_seq;
+    // 2.40: os dados do escritório para o "Trazer do Eng CRM" do ERP (dados fictícios)
+    let mut esc = eng_base::escritorio::ver(db).await.unwrap();
+    esc.razao_social = "Engenharia Exemplo Ltda".into();
+    esc.crea = Some("MG-000000".into());
+    esc.dados_bancarios = Some("PIX: exemplo@exemplo.com".into());
+    eng_base::escritorio::salvar(db, esc).await.unwrap();
+    let ex = integ::escritorio(db).await.unwrap();
+    assert_eq!(
+        (
+            ex.razao_social.as_str(),
+            ex.crea.as_deref(),
+            ex.dados_bancarios.as_deref()
+        ),
+        (
+            "Engenharia Exemplo Ltda",
+            Some("MG-000000"),
+            Some("PIX: exemplo@exemplo.com")
+        )
+    );
     let e = empresa(db, "Laticínio Serra").await;
     sqlx::query("UPDATE empresa SET cnpj='22333444000181' WHERE id=$1")
         .bind(e.id)

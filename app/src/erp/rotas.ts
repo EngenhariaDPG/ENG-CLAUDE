@@ -24,12 +24,12 @@ import Documento from './telas/Documento.svelte';
 import Projetos from './telas/Projetos.svelte';
 import Projeto from './telas/Projeto.svelte';
 
-/** Os grupos do menu do topo do ERP, na ordem (crescem a cada versão: Vender, Executar, Financeiro…). */
+/** Os grupos do menu do topo do ERP, na ordem (crescem a cada versão; 1.2.1: "Vender" virou "Orçamentos e contratos" — vender é no Eng CRM). */
 export const GRUPOS = [
   ['inicio', 'Início'],
   ['projetos', 'Projetos'],
-  ['vender', 'Vender'],
-  ['executar', 'Executar'],
+  ['vender', 'Orçamentos e contratos'],
+  ['executar', 'Ordens de serviço'],
   ['documentos', 'Documentos'],
   ['financeiro', 'Financeiro'],
   ['cadastros', 'Cadastros'],

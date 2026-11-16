@@ -75,6 +75,11 @@ impl ClienteCrm {
         self.get("/integracao/v1/info").await
     }
 
+    /// Os dados da empresa no Eng CRM (CRM 2.40 em diante; o 2.39 responde 404).
+    pub async fn escritorio(&self) -> Resultado<eng_protocolo::integracao_v1::EscritorioV1> {
+        self.get("/integracao/v1/escritorio").await
+    }
+
     /// Uma página de clientes (carga inicial).
     pub async fn clientes(&self, depois_id: i64, limite: i64) -> Resultado<Vec<ClienteV1>> {
         self.get(&format!(

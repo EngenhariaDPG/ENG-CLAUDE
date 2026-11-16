@@ -85,6 +85,29 @@ pub async fn previa_legado(app: &App) -> Resultado<Option<legado::PreviaLegado>>
     Ok((p.contratos + p.titulos > 0).then_some(p))
 }
 
+/// Os dados da empresa no Eng CRM (1.2.1): a tela Dados da empresa preenche o formulário com eles
+/// ("Trazer do Eng CRM"); nada é gravado aqui — a pessoa confere e salva.
+#[derive(Debug, Clone, serde::Serialize, TS, PartialEq)]
+pub struct EmpresaDoCrm {
+    /// O que o CRM tem.
+    pub dados: eng_protocolo::integracao_v1::EscritorioV1,
+    /// `false` = Eng CRM antigo (antes da 2.40): veio só o nome e o CNPJ.
+    pub completo: bool,
+}
+
+/// "Trazer do Eng CRM" em Dados da empresa.
+#[derive(Debug, Deserialize, TS)]
+pub struct CrmEmpresa {}
+
+impl Comando<App> for CrmEmpresa {
+    const NOME: &'static str = "crm_empresa";
+    type Saida = EmpresaDoCrm;
+    async fn executar(self, app: &App) -> Resultado<Self::Saida> {
+        let (dados, completo) = sincronia::ler_escritorio(&app.db().await?).await?;
+        Ok(EmpresaDoCrm { dados, completo })
+    }
+}
+
 /// O que o Eng Gestão tem para importar (nada se já foi importado).
 #[derive(Debug, Deserialize, TS)]
 pub struct CrmPreviaLegado {}

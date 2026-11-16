@@ -5,6 +5,11 @@
 - **"Escolher arquivo…" não abria a janela** no programa instalado (Novo documento, Nova revisão, Anexar pelo quadro
   Documentos). Faltava registrar no Eng ERP o comando que abre a janela de escolher arquivos do Windows (o Eng CRM já
   tinha). Agora abre; e, se a janela não puder abrir, a tela avisa em vez de não fazer nada. Relatado pelo Denys.
+- **Dados da empresa → "Trazer do Eng CRM":** com o ERP ligado ao Eng CRM, preenche razão social, nome fantasia, CNPJ,
+  CREA, responsável técnico, telefone, e-mail, endereço, cidade, UF e (no rodapé, se vazio) os dados bancários. Nada é
+  gravado antes de clicar em Salvar. Com o Eng CRM 2.40; o 2.39 manda só o nome e o CNPJ. Pedido do Denys.
+- **Menu:** "Vender" agora se chama **Orçamentos e contratos** (vender é no Eng CRM) e "Executar" virou **Ordens de
+  serviço**. Pedido do Denys.
 
 ## 1.2.0 — 2026-11-16
 

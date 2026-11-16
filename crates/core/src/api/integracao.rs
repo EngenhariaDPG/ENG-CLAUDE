@@ -161,6 +161,15 @@ impl App {
         integ::vendas_desde(&self.db().await?, desde).await
     }
 
+    /// `GET /integracao/v1/escritorio` (2.40): os dados da empresa, para o ERP trazer.
+    pub async fn integracao_escritorio(
+        &self,
+    ) -> Resultado<eng_protocolo::integracao_v1::EscritorioV1> {
+        let db = self.db().await?;
+        integ::anotar_contato(&db).await?;
+        integ::escritorio(&db).await
+    }
+
     /// `GET /integracao/v1/legado` (2.38, ADR 0043): o que sobrou do antigo Eng Gestão.
     pub async fn integracao_legado(&self) -> Resultado<integ::LegadoV1> {
         integ::legado(&self.db().await?).await

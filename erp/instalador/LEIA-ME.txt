@@ -11,7 +11,7 @@ o ERP pode usar o mesmo modelo de IA que o Eng CRM já baixou (Configurações �
 baixar de novo.
 
 Para o Eng CRM e o ERP conversarem: no Eng CRM, Configurações → Integração com o Eng ERP → abrir a
-porta; no ERP, Vender → Do Eng CRM, cole o endereço e a chave e clique em Ligar. As vendas fechadas
+porta; no ERP, Orçamentos e contratos → Do Eng CRM, cole o endereço e a chave e clique em Ligar. As vendas fechadas
 chegam à caixa de entrada do ERP e o ERP avisa de volta a proposta, o contrato, a OS e a fatura.
 
 Instalar e atualizar: os instaladores mais novos ficam na página de Releases do GitHub do projeto

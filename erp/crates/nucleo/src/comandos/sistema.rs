@@ -40,6 +40,7 @@ impl Modulo<App> for Plataforma {
         r.registrar::<super::crm::CrmConversar>(Self::NOME);
         r.registrar::<super::crm::CrmImportarLegado>(Self::NOME);
         r.registrar::<super::crm::CrmPreviaLegado>(Self::NOME);
+        r.registrar::<super::crm::CrmEmpresa>(Self::NOME);
         r.registrar::<super::prumo::AssistentePasso>(Self::NOME);
         r.registrar::<super::prumo::AssistenteExecutar>(Self::NOME);
         r.registrar::<super::sugestoes::SugestaoItens>(Self::NOME);

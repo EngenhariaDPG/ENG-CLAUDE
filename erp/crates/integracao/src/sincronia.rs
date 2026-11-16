@@ -164,6 +164,33 @@ pub async fn ler_legado(db: &Db) -> Resultado<eng_protocolo::integracao_v1::Lega
     ClienteCrm::novo(&cx.endereco, &cx.chave)?.legado().await
 }
 
+/// Os dados da empresa no Eng CRM, para "Trazer do Eng CRM" em Dados da empresa (1.2.1). Do CRM
+/// 2.40 em diante vem tudo; do 2.39 (sem a rota), só o nome e o CNPJ do `info` — `completo` diz qual.
+pub async fn ler_escritorio(
+    db: &Db,
+) -> Resultado<(eng_protocolo::integracao_v1::EscritorioV1, bool)> {
+    let cx = Integracao::conexao(db).await?;
+    if !cx.ligada {
+        return Err(Erro::Regra(
+            "Ligue o Eng ERP ao Eng CRM antes (Orçamentos e contratos → Do Eng CRM)".into(),
+        ));
+    }
+    let c = ClienteCrm::novo(&cx.endereco, &cx.chave)?;
+    match c.escritorio().await {
+        Ok(e) => Ok((e, true)),
+        Err(e) if e.to_string().contains("404") => {
+            let i = c.info().await?;
+            let parcial = eng_protocolo::integracao_v1::EscritorioV1 {
+                razao_social: i.escritorio,
+                cnpj: i.cnpj,
+                ..Default::default()
+            };
+            Ok((parcial, false))
+        }
+        Err(e) => Err(e),
+    }
+}
+
 #[cfg(test)]
 mod testes {
     use super::*;

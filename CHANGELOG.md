@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.40.0 — 2026-11-16
+
+- **Os dados da empresa vão para o Eng ERP:** a porta de integração ganhou `GET /integracao/v1/escritorio` (razão
+  social, nome fantasia, CNPJ, CREA, responsável, telefone, e-mail, endereço, cidade, UF e dados bancários). No Eng
+  ERP 1.2.1, Dados da empresa → "Trazer do Eng CRM" preenche o formulário com eles. Pedido do Denys.
+
 ## 2.39.0 — 2026-11-15
 
 - Registro que não existe: a mensagem ficou "Não achei este registro (…); ele pode ter sido arquivado".

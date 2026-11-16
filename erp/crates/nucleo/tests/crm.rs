@@ -420,6 +420,15 @@ async fn gestao_antigo(db: &eng_sistema::db::Db) {
         .is_some());
 }
 
+/// "Trazer do Eng CRM" (1.2.1): este CRM de teste é como o 2.39 (sem a rota `/escritorio`), então
+/// vem só o nome e o CNPJ do `info`, marcado como incompleto.
+async fn empresa_do_crm(db: &eng_sistema::db::Db) {
+    let (e, completo) = sincronia::ler_escritorio(db).await.unwrap();
+    assert!(!completo);
+    assert!(!e.razao_social.is_empty());
+    assert_eq!(e.telefone, None);
+}
+
 #[tokio::test]
 async fn conversa_com_o_eng_crm() {
     let Some((_app, db, cfg)) = comum::app_de_teste().await else {
@@ -431,5 +440,6 @@ async fn conversa_com_o_eng_crm() {
     contrato_e_proposta_voltam(&db, &crm).await;
     venda_orcada_se_resolve(&db, &crm).await;
     gestao_antigo(&db).await;
+    empresa_do_crm(&db).await;
     comum::apagar_banco(&cfg).await;
 }

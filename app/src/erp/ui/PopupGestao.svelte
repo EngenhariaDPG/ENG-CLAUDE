@@ -53,7 +53,7 @@
       <p>{feito.contratos} contrato(s) e {feito.titulos} conta(s) importados; {feito.clientes} cliente(s) conferidos.</p>
       {#if feito.contratos_fora.length}<p class="text-[12px] text-texto-2">Ficaram de fora: {feito.contratos_fora.join('; ')}.</p>{/if}
       {#if feito.titulos_fora}<p class="text-[12px] text-texto-2">{feito.titulos_fora} conta(s) paga(s), cancelada(s) ou sem o Financeiro instalado.</p>{/if}
-      <p class="text-[12px] text-texto-2">Os contratos entraram em <b>rascunho</b>, continuando do mês que vem: confira e ative cada um em Vender → Contratos.</p>
+      <p class="text-[12px] text-texto-2">Os contratos entraram em <b>rascunho</b>, continuando do mês que vem: confira e ative cada um em Orçamentos e contratos → Contratos.</p>
       <div class="flex justify-end"><button class="btn btn-primario" onclick={fechar}>Fechar</button></div>
     {:else if previa}
       <p>O Eng CRM ainda guarda os dados do antigo <b>Eng Gestão</b>: <b>{previa.contratos}</b> contrato(s) ativo(s) e <b>{previa.titulos}</b> conta(s) em aberto.</p>

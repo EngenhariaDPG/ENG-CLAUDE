@@ -20,7 +20,8 @@ Eng CRM.
 ## Primeiros passos
 
 Comece por Cadastros → Dados da empresa: razão social, CNPJ, regime tributário (Simples, presumido ou real), anexo do
-Simples e a alíquota de ISS. Esses dados saem nos orçamentos, nos contratos e nos relatórios de OS.
+Simples e a alíquota de ISS. Com o ERP ligado ao Eng CRM, "Trazer do Eng CRM" preenche o que já está lá (nome, CNPJ,
+CREA, responsável, contato, endereço e dados bancários); confira e salve. Esses dados saem nos orçamentos, nos contratos e nos relatórios de OS.
 
 Depois, em Cadastros → Custo da hora, informe quanto custa a hora de cada pessoa ou do escritório (custo mensal
 dividido pelas horas trabalhadas). O custo dos serviços e a margem dos orçamentos são calculados a partir dele.
@@ -48,7 +49,7 @@ custo. "Usar um modelo" traz serviços prontos (PMOC, NR-13, linha de vida, rigg
 
 ## Orçamentos e propostas
 
-Vender → Orçamentos (Alt+4). "Novo" pede o cliente, o título e as opções. Cada opção tem itens: do catálogo (o preço
+Orçamentos e contratos → Orçamentos (Alt+4). "Novo" pede o cliente, o título e as opções. Cada opção tem itens: do catálogo (o preço
 e o custo vêm do serviço) ou livres. A tela mostra o total, o custo, a margem e o preço mínimo de cada opção; marque a
 opção recomendada.
 
@@ -60,7 +61,7 @@ orçamento aceito vira contrato ("Gerar contrato") ou OS ("Gerar OS").
 
 ## Contratos
 
-Vender → Contratos (Alt+5). O contrato é avulso (parcelas soltas) ou recorrente (valor por período, de quantos em
+Orçamentos e contratos → Contratos (Alt+5). O contrato é avulso (parcelas soltas) ou recorrente (valor por período, de quantos em
 quantos meses, dia do vencimento, início e fim). Os serviços do contrato vêm do catálogo. As parcelas previstas
 aparecem na prévia antes de ativar.
 
@@ -73,7 +74,7 @@ vencidas e as dos próximos 30 dias.
 
 ## Ordens de serviço
 
-Executar → Ordens de serviço (Alt+6). A OS vem do contrato recorrente (gerada pelo cronograma), do orçamento aceito
+Ordens de serviço (Alt+6, no menu de cima). A OS vem do contrato recorrente (gerada pelo cronograma), do orçamento aceito
 ou é avulsa (chamado do cliente). "Gerar as do período" cria as OS dos contratos para os próximos 30 dias; o que já
 existe não repete.
 
@@ -157,7 +158,7 @@ O caminho de um serviço, do pedido do cliente até o dinheiro na conta:
 1. **Cliente:** Cadastros → Clientes e fornecedores → Novo (ou ele já veio do Eng CRM). Com o CNPJ, "Buscar na
    Receita" preenche o resto. Na ficha do cliente, "Novo projeto" abre o projeto do trabalho; o orçamento, o contrato,
    as OS, os documentos e as contas dele ficam dentro do projeto.
-2. **Orçamento:** Vender → Orçamentos → Novo. Escolha o cliente, dê um título e traga os itens do catálogo ("+ Do
+2. **Orçamento:** Orçamentos e contratos → Orçamentos → Novo. Escolha o cliente, dê um título e traga os itens do catálogo ("+ Do
    catálogo") ou deixe a IA sugerir pelo pedido ("Sugerir pelo pedido…"). Confira a margem e o preço mínimo de cada
    opção e preencha o prazo e as condições de pagamento. Salve.
 3. **Proposta:** "Enviar" gera o PDF e a mensagem para o WhatsApp ou o e-mail. Mandou, o orçamento fica travado; para
@@ -166,7 +167,7 @@ O caminho de um serviço, do pedido do cliente até o dinheiro na conta:
 5. **Contrato ou OS:** no orçamento aceito, "Gerar contrato" (serviço que se repete: PMOC, manutenção, RT) ou "Gerar
    OS" (serviço de uma vez). O contrato nasce em rascunho: confira a vigência, o valor, o dia do vencimento e o
    reajuste, veja a prévia das parcelas e clique em "Ativar".
-6. **Execução:** Executar → Ordens de serviço. O contrato recorrente gera as OS sozinho ("Gerar as do período"). Na
+6. **Execução:** menu Ordens de serviço. O contrato recorrente gera as OS sozinho ("Gerar as do período"). Na
    OS, "Iniciar", marque o checklist, aponte as horas e os materiais, tire as fotos, escreva o que foi feito (ou
    "Sugerir o relato") e "Concluir". O relatório sai em PDF para o cliente. A ART, o laudo e o que mais o serviço
    gera vão no quadro Documentos do contrato ou da OS (ele mostra o que falta).
@@ -178,7 +179,7 @@ O caminho de um serviço, do pedido do cliente até o dinheiro na conta:
 
 ## Integração com o Eng CRM
 
-Vender → Do Eng CRM. No Eng CRM, abra Configurações → Integração com o Eng ERP e clique para abrir a porta; copie o
+Orçamentos e contratos → Do Eng CRM. No Eng CRM, abra Configurações → Integração com o Eng ERP e clique para abrir a porta; copie o
 endereço e a chave para esta tela e clique em Ligar. Com a integração ligada, o ERP conversa a cada minuto, e
 "Conversar agora" faz na hora.
 

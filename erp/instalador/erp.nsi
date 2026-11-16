@@ -56,7 +56,7 @@ Var VersaoAnterior
 !define MUI_FINISHPAGE_RUN "$INSTDIR\EngERP.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Abrir o Eng ERP agora"
 ; a nota de como ligar ao Eng CRM aparece na instalação e em toda atualização (pedido do Denys, 0.8.1)
-!define MUI_FINISHPAGE_TEXT "O Eng ERP ${VERSAO} está instalado.$\r$\n$\r$\nPara trazer os clientes, os serviços e as vendas do Eng CRM:$\r$\n1. No Eng CRM: Configurações → Integração com o Eng ERP → abrir a porta.$\r$\n2. No Eng ERP: Vender → Do Eng CRM → cole o endereço e a chave que o Eng CRM mostra e clique em Ligar.$\r$\n$\r$\nSe já está ligado, não precisa fazer de novo. O passo a passo também está no LEIA-ME, na pasta do programa."
+!define MUI_FINISHPAGE_TEXT "O Eng ERP ${VERSAO} está instalado.$\r$\n$\r$\nPara trazer os clientes, os serviços e as vendas do Eng CRM:$\r$\n1. No Eng CRM: Configurações → Integração com o Eng ERP → abrir a porta.$\r$\n2. No Eng ERP: Orçamentos e contratos → Do Eng CRM → cole o endereço e a chave que o Eng CRM mostra e clique em Ligar.$\r$\n$\r$\nSe já está ligado, não precisa fazer de novo. O passo a passo também está no LEIA-ME, na pasta do programa."
 
 !define MUI_WELCOMEPAGE_TEXT "Este assistente instala o Eng ERP: orçamentos, contratos, ordens de serviço e financeiro da sua empresa de engenharia.$\r$\n$\r$\nDurante a instalação é baixada a versão mais nova do banco de dados (PostgreSQL) e os componentes do Windows que faltarem. É preciso estar conectado à internet.$\r$\n$\r$\nSe o Eng CRM (antigo Eng Comercial) estiver instalado, ele não é tocado: os dois programas têm pastas e bancos separados e podem usar o mesmo modelo de IA.$\r$\n$\r$\nSeus dados ficam em %LOCALAPPDATA%\Eng ERP e não são apagados se você desinstalar."
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW MostrarBoasVindas
