@@ -27,7 +27,7 @@
   localizar={() => chamar('mapa_localizar', { todas, campanha_id: campanha, limite: 5 })}>
   {#snippet filtros()}
     <label class="flex items-center gap-1.5 text-[13px]"><input type="checkbox" bind:checked={todas} onchange={() => tela?.recarregar()} /> Todas as empresas</label>
-    <select class="input w-72" bind:value={campanha} onchange={() => tela?.recarregar()} aria-label="Campanha">
+    <select class="input w-96" bind:value={campanha} onchange={() => tela?.recarregar()} aria-label="Campanha">
       <option value={null}>Sem os contatos de campanha</option>
       {#each campanhas as c (c.id)}<option value={c.id}>Com a campanha: {c.nome}</option>{/each}
     </select>

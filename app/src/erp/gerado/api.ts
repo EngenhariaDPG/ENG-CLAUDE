@@ -848,9 +848,9 @@ observacao: string | null, };
 
 export type DadosDocumento = { 
 /**
- * O tipo.
+ * O tipo: um dos que vêm no ERP (`art`, `laudo`…) ou o nome escrito ("Boleto"), até 30 letras.
  */
-tipo: TipoDeDocumento, 
+tipo: string, 
 /**
  * O título ("ART do PMOC do bloco B", "Laudo NR-13 da caldeira 2").
  */
@@ -1421,6 +1421,8 @@ nome: string,
  * Gera ou exige.
  */
 tipo: TipoDocumento, };
+
+export type DocumentoTipos = Record<symbol, never>;
 
 export type DocumentoVer = { 
 /**
@@ -4150,8 +4152,6 @@ export type TipoContrato = "avulso" | "recorrente";
 
 export type TipoCustoHora = "proprio" | "terceiro";
 
-export type TipoDeDocumento = "art" | "laudo" | "projeto" | "memorial" | "relatorio" | "plano" | "contrato_assinado" | "certificado" | "licenca" | "nota" | "foto" | "outro";
-
 export type TipoDependencia = "ti" | "ii" | "tt";
 
 export type TipoDocumento = "gera" | "exige";
@@ -4159,6 +4159,20 @@ export type TipoDocumento = "gera" | "exige";
 export type TipoItemCusto = "hora" | "deslocamento" | "material" | "equipamento" | "terceiro" | "art" | "outro";
 
 export type TipoPessoa = "pj" | "pf";
+
+export type TipoUsado = { 
+/**
+ * O que se grava (`art`, ou o nome escrito, "Boleto").
+ */
+valor: string, 
+/**
+ * O nome para mostrar.
+ */
+rotulo: string, 
+/**
+ * Escrito pela pessoa (não vem no ERP).
+ */
+proprio: boolean, };
 
 export type TituloDoProjeto = { 
 /**
@@ -4350,6 +4364,7 @@ export interface Comandos {
   documento_painel: { entrada: DocumentoPainel; saida: PainelDocumentos };
   documento_pendentes: { entrada: DocumentoPendentes; saida: Array<DocumentoPedido> };
   documento_salvar: { entrada: DocumentoSalvar; saida: DocumentoCompleto };
+  documento_tipos: { entrada: DocumentoTipos; saida: Array<TipoUsado> };
   documento_ver: { entrada: DocumentoVer; saida: DocumentoCompleto };
   empresa_salvar: { entrada: EmpresaSalvar; saida: Empresa };
   empresa_ver: { entrada: EmpresaVer; saida: Empresa };

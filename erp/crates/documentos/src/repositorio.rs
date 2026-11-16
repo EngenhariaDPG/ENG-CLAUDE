@@ -1,7 +1,7 @@
 //! Repositório dos documentos: todo o SQL de `documento.documento` e `documento.revisao`. As outras
 //! áreas (cliente, contrato, OS, orçamento) só são lidas, para mostrar de quem é o documento.
 
-use crate::modelo::{AlvoDocumento, DadosDocumento, TipoDeDocumento};
+use crate::modelo::{AlvoDocumento, DadosDocumento};
 use chrono::{NaiveDate, NaiveDateTime};
 use eng_plataforma::erro::{Erro, Resultado};
 use eng_plataforma::Tx;
@@ -47,7 +47,7 @@ impl Linha {
     /// A ficha.
     pub fn dados(&self) -> Resultado<DadosDocumento> {
         Ok(DadosDocumento {
-            tipo: TipoDeDocumento::de_texto(&self.tipo)?,
+            tipo: self.tipo.clone(),
             titulo: self.titulo.clone(),
             numero: self.numero.clone(),
             emitido_em: self.emitido_em,
@@ -217,7 +217,7 @@ impl Documentos {
              observacoes) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id",
         )
         .bind(codigo)
-        .bind(d.tipo.as_str())
+        .bind(&d.tipo)
         .bind(&d.titulo)
         .bind(&d.numero)
         .bind(d.emitido_em)
@@ -236,7 +236,7 @@ impl Documentos {
              alvo_id=$8, observacoes=$9, atualizado_em=LOCALTIMESTAMP(3) WHERE id=$1",
         )
         .bind(id)
-        .bind(d.tipo.as_str())
+        .bind(&d.tipo)
         .bind(&d.titulo)
         .bind(&d.numero)
         .bind(d.emitido_em)
@@ -321,7 +321,7 @@ impl Documentos {
         ordens: &[i64],
         orcamentos: &[i64],
         projetos: &[i64],
-    ) -> Resultado<Vec<(i64, TipoDeDocumento, String)>> {
+    ) -> Resultado<Vec<(i64, String, String)>> {
         let l: Vec<(i64, String, String)> = sqlx::query_as(
             "SELECT id, tipo, titulo FROM documento.documento WHERE arquivado_em IS NULL AND ( \
                (alvo = 'contrato' AND alvo_id = ANY($1)) OR (alvo = 'os' AND alvo_id = ANY($2)) \
@@ -334,9 +334,7 @@ impl Documentos {
         .bind(projetos)
         .fetch_all(db)
         .await?;
-        l.into_iter()
-            .map(|(id, t, titulo)| Ok((id, TipoDeDocumento::de_texto(&t)?, titulo)))
-            .collect()
+        Ok(l)
     }
 }
 
@@ -355,5 +353,17 @@ impl Documentos {
                 .collect::<Vec<_>>()
         };
         Ok((de("orcamento"), de("contrato"), de("os")))
+    }
+}
+
+impl Documentos {
+    /// Os tipos escritos pela pessoa que já foram usados (fora os que vêm no ERP), pelo nome.
+    pub async fn tipos_usados(db: &Db, do_erp: &[&str]) -> Resultado<Vec<String>> {
+        Ok(sqlx::query_scalar(
+            "SELECT DISTINCT tipo FROM documento.documento WHERE NOT (tipo = ANY($1)) ORDER BY tipo",
+        )
+        .bind(do_erp)
+        .fetch_all(db)
+        .await?)
     }
 }

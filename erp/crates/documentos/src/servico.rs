@@ -295,6 +295,41 @@ pub async fn arquivar(db: &Db, id: i64, arquivar: bool) -> Resultado<DocumentoCo
     ver(db, id).await
 }
 
+/// Um tipo de documento para a lista da tela (1.3: a lista é editável).
+#[derive(Debug, Clone, Serialize, TS, PartialEq)]
+pub struct TipoUsado {
+    /// O que se grava (`art`, ou o nome escrito, "Boleto").
+    pub valor: String,
+    /// O nome para mostrar.
+    pub rotulo: String,
+    /// Escrito pela pessoa (não vem no ERP).
+    pub proprio: bool,
+}
+
+/// Os tipos para a lista: os que vêm no ERP e os que a pessoa já escreveu.
+pub async fn tipos(db: &Db) -> Resultado<Vec<TipoUsado>> {
+    let do_erp: Vec<&str> = modelo::TipoDeDocumento::TODOS
+        .iter()
+        .map(|t| t.as_str())
+        .collect();
+    let mut l: Vec<TipoUsado> = modelo::TipoDeDocumento::TODOS
+        .iter()
+        .map(|t| TipoUsado {
+            valor: t.as_str().into(),
+            rotulo: t.rotulo().into(),
+            proprio: false,
+        })
+        .collect();
+    for t in Documentos::tipos_usados(db, &do_erp).await? {
+        l.push(TipoUsado {
+            rotulo: t.clone(),
+            valor: t,
+            proprio: true,
+        });
+    }
+    Ok(l)
+}
+
 /// O tipo do arquivo pela extensão (para ver dentro do ERP ou baixar).
 pub fn tipo_mime(extensao: &str) -> &'static str {
     match extensao.to_ascii_lowercase().as_str() {

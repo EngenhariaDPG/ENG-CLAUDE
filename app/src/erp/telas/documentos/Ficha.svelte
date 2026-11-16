@@ -8,7 +8,8 @@
   import type { AlvoDocumento, DadosDocumento } from '../../gerado/api';
   import { entradas } from '$lib/formato';
   import Campo from '$lib/ui/Campo.svelte';
-  import { ALVOS, TIPOS } from './comum';
+  import { ALVOS, rotuloTipo, valorDoTipo } from './comum';
+  import type { TipoUsado } from '../../gerado/api';
 
   let {
     dados = $bindable(),
@@ -18,6 +19,19 @@
   }: { dados: DadosDocumento; travado?: boolean; alvoNome?: string; erros?: Record<string, string> } = $props();
 
   let busca = $state('');
+  // o tipo é escrito (1.3, "nesse caso era um boleto"): a lista sugere os do ERP e os já usados
+  let tipos = $state<TipoUsado[]>([]);
+  let tipoTexto = $state('');
+  $effect(() => {
+    // quando a ficha muda de fora (abriu outro documento), o campo mostra o nome do tipo dela
+    const t = dados.tipo;
+    untrack(() => {
+      if (valorDoTipo(tipoTexto) !== t) tipoTexto = rotuloTipo(t);
+    });
+  });
+  $effect(() => {
+    chamar('documento_tipos').then((l) => (tipos = l), tratarErro);
+  });
   let opcoes = $state<[number, string][]>([]);
   let espera: ReturnType<typeof setTimeout> | undefined;
 
@@ -49,10 +63,11 @@
 </script>
 
 <div class="grid gap-3 sm:grid-cols-2">
-  <Campo rotulo="Tipo" obrigatorio>
-    <select class="input" bind:value={dados.tipo}>
-      {#each entradas(TIPOS) as [v, r] (v)}<option value={v}>{r}</option>{/each}
-    </select>
+  <Campo rotulo="Tipo" obrigatorio erro={erros.tipo} dica="Escolha ou escreva (ex.: Boleto)">
+    <input class="input" list="tipos-documento" maxlength="30" bind:value={tipoTexto} oninput={() => (dados.tipo = valorDoTipo(tipoTexto))} />
+    <datalist id="tipos-documento">
+      {#each tipos as t (t.valor)}<option value={t.rotulo}></option>{/each}
+    </datalist>
   </Campo>
   <Campo rotulo="Número" dica="Da ART, do laudo, da nota…">
     <input class="input" bind:value={dados.numero} maxlength="80" />

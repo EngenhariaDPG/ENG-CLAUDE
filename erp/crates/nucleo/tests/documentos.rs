@@ -160,9 +160,42 @@ async fn conferir_listas_e_painel(app: &App, cliente: i64, id: i64) {
     )
     .await
     .unwrap();
+    // 1.3: o tipo é livre ("nesse caso era um boleto") e passa a aparecer na lista dos tipos
+    app.chamar(
+        "documento_salvar",
+        json!({ "dados": { "tipo": " Boleto ", "titulo": "Boleto da parcela 1",
+        "alvo": "empresa" } }),
+    )
+    .await
+    .unwrap();
+    let tipos = app.chamar("documento_tipos", json!({})).await.unwrap();
+    assert!(tipos
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|t| t["valor"] == "Boleto" && t["proprio"] == true));
+    let licenca = app
+        .chamar(
+            "documento_salvar",
+            json!({ "dados": { "tipo": "Licença", "titulo": "Alvará",
+        "alvo": "empresa" } }),
+        )
+        .await
+        .unwrap();
+    assert_eq!(
+        licenca["resumo"]["dados"]["tipo"], "licenca",
+        "o nome do que já vem vira o código"
+    );
+    // arquivado, não conta nas listas de baixo
+    app.chamar(
+        "documento_arquivar",
+        json!({ "id": licenca["resumo"]["id"], "arquivar": true }),
+    )
+    .await
+    .unwrap();
     let n = |v: Value| v.as_array().unwrap().len();
     let todos = app.chamar("documento_listar", json!({})).await.unwrap();
-    assert_eq!(n(todos.clone()), 2);
+    assert_eq!(n(todos.clone()), 3, "a certidão, o boleto e a ART");
     assert_eq!(
         todos[0]["situacao"], "vencido",
         "o que vence primeiro no alto"
@@ -236,7 +269,11 @@ async fn conferir_recusas(app: &App, contrato: i64, id: i64) {
         .chamar("documento_listar", json!({ "arquivados": true }))
         .await
         .unwrap();
-    assert_eq!(arquivados.as_array().unwrap().len(), 1);
+    assert_eq!(
+        arquivados.as_array().unwrap().len(),
+        2,
+        "a ART e o alvará arquivado antes"
+    );
     let r = app
         .chamar(
             "documento_anexar",

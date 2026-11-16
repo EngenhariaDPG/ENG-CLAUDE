@@ -2,7 +2,7 @@
 -- buscas no Nominatim (OpenStreetMap) pela chave do endereço normalizado (rua, bairro, cidade, UF,
 -- CEP). Serve às empresas e aos contatos das campanhas. `achado` falso = não achou (o mapa usa o
 -- centro da cidade e não pergunta de novo). Não é dado do usuário: não entra na auditoria.
-CREATE TABLE local_endereco (
+CREATE TABLE crm.local_endereco (
     chave VARCHAR(700) NOT NULL,
     achado BOOLEAN NOT NULL,
     lat DOUBLE PRECISION,

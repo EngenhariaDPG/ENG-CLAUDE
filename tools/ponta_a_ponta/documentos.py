@@ -58,7 +58,7 @@ def novo_pela_lista(pg):
     pg.screenshot(path=F + 'doc-1-vazio.png')
     pg.get_by_role('button', name='Novo documento').first.click()
     dlg = pg.get_by_role('dialog')
-    dlg.locator('select').first.select_option('licenca')
+    dlg.locator('input[list=tipos-documento]').fill('Licença, alvará ou certidão')
     dlg.locator('input[type=file]').set_input_files(arquivo('Certidao CREA 2026.pdf', 'Certidao ficticia'))
     assert dlg.locator('input[placeholder^="Ex.:"]').input_value() == 'Certidao CREA 2026', 'título do nome do arquivo'
     dlg.locator('input[placeholder^="Ex.:"]').fill('Certidão do CREA')
@@ -97,7 +97,7 @@ def no_contrato(pg, ct):
     # "Anexar" na ART (o segundo pedido): já vem com o nome e o tipo
     quadro.get_by_role('button', name='Anexar', exact=True).nth(1).click()
     dlg = pg.get_by_role('dialog')
-    assert dlg.locator('select').first.input_value() == 'art'
+    assert dlg.locator('input[list=tipos-documento]').input_value() == 'ART'
     assert dlg.locator('input[placeholder^="Ex.:"]').input_value() == 'ART'
     dlg.locator('input[placeholder^="Ex.:"]').fill('ART 1420 da inspeção')
     dlg.locator('input[type=file]').set_input_files(arquivo('ART 1420.pdf', 'ART ficticia 1420'))
@@ -107,6 +107,22 @@ def no_contrato(pg, ct):
     quadro.scroll_into_view_if_needed()
     pg.screenshot(path=F + 'doc-6-contrato-art.png', full_page=True)
     print('contrato: ART anexada pelo quadro, falta o Laudo NR-13')
+
+
+def tipo_escrito(pg):
+    # 1.3: o tipo é escrito ("nesse caso era um boleto") e passa a aparecer na lista e no filtro
+    pg.goto(ERP + '#/documentos')
+    pg.get_by_role('button', name='Novo documento').first.click()
+    dlg = pg.get_by_role('dialog')
+    dlg.locator('input[list=tipos-documento]').fill('Boleto')
+    dlg.locator('input[placeholder^="Ex.:"]').fill('Boleto da parcela 1')
+    dlg.get_by_role('button', name='Cadastrar').click()
+    pg.wait_for_url('**#/documentos/*')
+    pg.goto(ERP + '#/documentos')
+    pg.get_by_label('Tipo').select_option('Boleto')
+    pg.get_by_text('Boleto da parcela 1').wait_for()
+    pg.screenshot(path=F + 'doc-9-boleto.png')
+    print('tipo escrito: Boleto cadastrado e no filtro')
 
 
 def lista_inicio_e_arquivar(pg, cliente, id_):
@@ -144,6 +160,7 @@ with sync_playwright() as p:
     revisao(pg, id_)
     no_contrato(pg, ct)
     lista_inicio_e_arquivar(pg, cliente, id_)
+    tipo_escrito(pg)
     print('erros de página:', erros)
     b.close()
     sys.exit(1 if erros else 0)

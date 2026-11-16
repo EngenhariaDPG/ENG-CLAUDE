@@ -3010,7 +3010,11 @@ async fn tabelas_na_area_do_dono() {
         erradas.is_empty(),
         "tabelas fora da área do dono: {erradas:?}"
     );
-    assert_eq!(linhas.len(), 97, "96 tabelas do Eng + _sqlx_migrations");
+    assert_eq!(
+        linhas.len(),
+        98,
+        "97 tabelas do Eng (2.41: + crm.local_endereco) + _sqlx_migrations"
+    );
     b.fim().await;
 }
 

@@ -5,21 +5,26 @@
   // anexa o arquivo; clicar abre o documento com as revisões.
   import { untrack } from 'svelte';
   import { chamar, tratarErro } from '../api';
-  import type { ResumoDocumento } from '../gerado/api';
-  import { data as dataBr, entradas } from '$lib/formato';
+  import type { ResumoDocumento, TipoUsado } from '../gerado/api';
+  import { data as dataBr } from '$lib/formato';
   import { ir } from '$lib/rota.svelte';
   import Abas from '$lib/ui/Abas.svelte';
   import Badge from '$lib/ui/Badge.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
   import Vazio from '$lib/ui/Vazio.svelte';
   import NovoDocumento from '../ui/NovoDocumento.svelte';
-  import { deQuem, SITUACAO, TIPOS, tipoCurto } from './documentos/comum';
+  import { deQuem, SITUACAO, tipoCurto } from './documentos/comum';
 
   let lista = $state<ResumoDocumento[] | null>(null);
   let busca = $state('');
   let tipo = $state('');
   let situacao = $state('');
   let novo = $state(false);
+  // os tipos do filtro: os do ERP e os escritos (1.3)
+  let tipos = $state<TipoUsado[]>([]);
+  $effect(() => {
+    chamar('documento_tipos').then((l) => (tipos = l), tratarErro);
+  });
   let espera: ReturnType<typeof setTimeout> | undefined;
 
   async function carregar() {
@@ -47,7 +52,7 @@
     <div class="ml-auto flex flex-wrap items-center gap-2">
       <select class="input w-56" bind:value={tipo} aria-label="Tipo">
         <option value="">Todos os tipos</option>
-        {#each entradas(TIPOS) as [v, r] (v)}<option value={v}>{r}</option>{/each}
+        {#each tipos as t (t.valor)}<option value={t.valor}>{t.rotulo}</option>{/each}
       </select>
       <input class="input w-96" placeholder="Buscar por título, número, cliente ou arquivo" bind:value={busca}
         oninput={() => { clearTimeout(espera); espera = setTimeout(carregar, 300); }} />

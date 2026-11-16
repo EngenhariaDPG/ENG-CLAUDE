@@ -4,7 +4,7 @@
   // foto…); no navegador, do campo de arquivo (até 100 MB). Aberto pelo contrato, pela OS, pelo
   // orçamento ou pelo cliente, "de quem" já vem preenchido e travado.
   import { chamar, noDesktop } from '../api';
-  import type { AlvoDocumento, DadosDocumento, DocumentoCompleto, TipoDeDocumento } from '../gerado/api';
+  import type { AlvoDocumento, DadosDocumento, DocumentoCompleto } from '../gerado/api';
   import { paraErro } from '$lib/canal';
   import { toast } from '$lib/toast.svelte';
   import Modal from '$lib/ui/Modal.svelte';
@@ -24,7 +24,7 @@
     alvo?: AlvoDocumento;
     alvoId?: number | null;
     alvoNome?: string;
-    tipo?: TipoDeDocumento;
+    tipo?: string;
     titulo?: string;
     onsalvo?: (d: DocumentoCompleto) => void;
   } = $props();

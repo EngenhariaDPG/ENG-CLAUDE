@@ -16,7 +16,9 @@ pub const AVISO_DIAS: i64 = 30;
 pub const TAMANHO_MAXIMO: usize = 100 * 1024 * 1024;
 
 enum_texto! {
-    /// O tipo do documento.
+    /// Os tipos de documento que já vêm no ERP. Desde a 1.3 o tipo é livre (pedido do Denys: "nesse
+    /// caso era um boleto"): o que não é um destes é gravado com o nome que a pessoa escreveu
+    /// ([`tipo_conferido`]) e passa a aparecer na lista ([`crate::servico::tipos`]).
     TipoDeDocumento {
         /// Anotação de Responsabilidade Técnica.
         Art => "art",
@@ -86,8 +88,8 @@ enum_texto! {
 /// A ficha do documento (o que a tela edita).
 #[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq)]
 pub struct DadosDocumento {
-    /// O tipo.
-    pub tipo: TipoDeDocumento,
+    /// O tipo: um dos que vêm no ERP (`art`, `laudo`…) ou o nome escrito ("Boleto"), até 30 letras.
+    pub tipo: String,
     /// O título ("ART do PMOC do bloco B", "Laudo NR-13 da caldeira 2").
     pub titulo: String,
     /// O número (da ART, do laudo, da nota…).
@@ -112,8 +114,42 @@ fn limpo(t: &Option<String>) -> Option<String> {
         .map(String::from)
 }
 
-/// Confere a ficha: título, a quem pertence, validade depois da emissão.
+/// Maior nome de tipo escrito pela pessoa (o tamanho da coluna).
+pub const MAX_TIPO: usize = 30;
+
+/// O tipo como é gravado: o código do tipo que já vem no ERP quando o escrito é ele (pelo código ou
+/// pelo nome, sem acento: "Licença" → `licenca`); senão o nome escrito, aparado.
+pub fn tipo_conferido(t: &str) -> Resultado<String> {
+    let t = t.trim();
+    if t.is_empty() {
+        return Err(Erro::validacao("tipo", "Diga o tipo do documento"));
+    }
+    let n = normalizar(t);
+    if let Some(x) = TipoDeDocumento::TODOS
+        .iter()
+        .find(|x| n == x.as_str() || n == normalizar(x.rotulo()))
+    {
+        return Ok(x.as_str().to_string());
+    }
+    if t.chars().count() > MAX_TIPO {
+        return Err(Erro::validacao(
+            "tipo",
+            format!("O tipo vai até {MAX_TIPO} letras"),
+        ));
+    }
+    Ok(t.to_string())
+}
+
+/// O nome do tipo para mostrar e para casar: o do tipo que vem no ERP, ou o próprio nome escrito.
+pub fn rotulo_do_tipo(t: &str) -> String {
+    TipoDeDocumento::de_texto(t)
+        .map(|x| x.rotulo().to_string())
+        .unwrap_or_else(|_| t.to_string())
+}
+
+/// Confere a ficha: o tipo, o título, a quem pertence, validade depois da emissão.
 pub fn conferir(mut d: DadosDocumento) -> Resultado<DadosDocumento> {
+    d.tipo = tipo_conferido(&d.tipo)?;
     d.titulo = d.titulo.trim().chars().take(200).collect();
     if d.titulo.is_empty() {
         return Err(Erro::validacao("titulo", "Dê um título ao documento"));
@@ -168,7 +204,7 @@ pub struct DocumentoPedido {
 /// "ART" é atendido por um documento do tipo ART ou com "ART" no título.
 pub fn casar(
     pedidos: Vec<(String, String, String)>,
-    anexados: &[(i64, TipoDeDocumento, String)],
+    anexados: &[(i64, String, String)],
 ) -> Vec<DocumentoPedido> {
     let mut l: Vec<DocumentoPedido> = Vec::new();
     for (nome, tipo, servico) in pedidos {
@@ -177,9 +213,9 @@ pub fn casar(
             continue;
         }
         let achado = anexados.iter().find(|(_, t, titulo)| {
-            let r = normalizar(t.rotulo());
+            let r = normalizar(&rotulo_do_tipo(t));
             let tit = normalizar(titulo);
-            tit.contains(&n) || n.contains(&r) || n == normalizar(t.as_str())
+            tit.contains(&n) || n.contains(&r) || n == normalizar(t)
         });
         l.push(DocumentoPedido {
             nome,
@@ -197,7 +233,7 @@ mod testes {
 
     fn d() -> DadosDocumento {
         DadosDocumento {
-            tipo: TipoDeDocumento::Art,
+            tipo: "art".into(),
             titulo: "  ART do PMOC  ".into(),
             numero: Some(" 1420 ".into()),
             emitido_em: NaiveDate::from_ymd_opt(2026, 1, 10),
@@ -242,6 +278,34 @@ mod testes {
     }
 
     #[test]
+    fn tipo_livre() {
+        assert_eq!(
+            tipo_conferido(" Licença ").unwrap(),
+            "licenca",
+            "o nome do que já vem vira o código"
+        );
+        assert_eq!(tipo_conferido("nota fiscal").unwrap(), "nota");
+        assert_eq!(tipo_conferido("ART").unwrap(), "art");
+        assert_eq!(
+            tipo_conferido("  Boleto ").unwrap(),
+            "Boleto",
+            "o escrito fica como escrito"
+        );
+        assert!(tipo_conferido(" ").is_err());
+        assert!(tipo_conferido(&"x".repeat(31)).is_err());
+        assert_eq!(
+            (rotulo_do_tipo("nota"), rotulo_do_tipo("Boleto")),
+            ("Nota fiscal".into(), "Boleto".into())
+        );
+        let pedidos = vec![("Boleto".to_string(), "exige".to_string(), "x".to_string())];
+        let l = casar(
+            pedidos,
+            &[(9, "Boleto".to_string(), "Parcela 1".to_string())],
+        );
+        assert_eq!(l[0].documento_id, Some(9), "o tipo escrito também casa");
+    }
+
+    #[test]
     fn situacao_pela_validade() {
         let hoje = NaiveDate::from_ymd_opt(2026, 11, 15).unwrap();
         let em = |m, dia| NaiveDate::from_ymd_opt(2026, m, dia);
@@ -272,10 +336,10 @@ mod testes {
             ),
         ];
         let anexados = vec![
-            (7, TipoDeDocumento::Art, "ART 1420".to_string()),
+            (7, "art".to_string(), "ART 1420".to_string()),
             (
                 8,
-                TipoDeDocumento::Laudo,
+                "laudo".to_string(),
                 "Laudo NR-13 da caldeira".to_string(),
             ),
         ];

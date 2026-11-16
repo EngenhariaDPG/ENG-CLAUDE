@@ -38,6 +38,14 @@ preenche os dados públicos pelo CNPJ.
 Para "apagar" um cliente, use Arquivar na ficha: ele sai das listas, mas nada se perde e dá para desarquivar. CNPJ
 repetido não é aceito. A busca acha por parte do nome, do nome fantasia ou do CNPJ, com ou sem acento.
 
+## Mapa dos clientes
+
+Cadastros → Mapa dos clientes: cada cliente (ou fornecedor, pelo filtro) num ponto do mapa, pelo endereço do cadastro. O
+fundo do mapa é o do OpenStreetMap e precisa de internet. Enquanto o endereço não foi procurado, o ponto fica no centro
+da cidade (tracejado); "Localizar os endereços" procura cada um na internet, um por segundo, e guarda o resultado (mudou
+o endereço, ele é procurado de novo). Clique no ponto para o nome, a cidade e "Abrir" a ficha. Quem não tem cidade e UF
+(nem CEP) aparece na lista embaixo do mapa.
+
 ## Catálogo de serviços
 
 Cadastros → Catálogo de serviços (Alt+3). Cada serviço tem código, nome, unidade, preço base, se exige ART, validade
@@ -122,7 +130,9 @@ e as etapas atrasadas ou que terminam nesta semana.
 ## Documentos (GED)
 
 Documentos (Alt+0) guarda as ART, os laudos, os projetos, os memoriais, os planos (PMOC, rigging), os contratos e as
-propostas assinados, os certificados, as licenças e certidões (CREA, alvará), as notas e as fotos. Cada documento tem
+propostas assinados, os certificados, as licenças e certidões (CREA, alvará), as notas e as fotos — e o que mais
+precisar: o **Tipo** aceita escrever ("Boleto", "Orçamento do fornecedor"), e o tipo escrito passa a aparecer na lista e
+no filtro. Cada documento tem
 uma ficha — tipo, título, número, data de emissão, **vale até** e de quem é: a própria empresa, um cliente ou
 fornecedor, um contrato, uma OS ou um orçamento — e o arquivo (PDF, DWG, foto, planilha, qualquer um).
 

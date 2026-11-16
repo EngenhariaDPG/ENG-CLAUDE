@@ -3,12 +3,17 @@
 // arquivo em base64), ver dentro do ERP, abrir no programa padrão e baixar.
 
 import { chamar, executar, noDesktop, tratarErro } from '../../api';
-import type { AlvoDocumento, ArquivoNovo, ResumoDocumento, RevisaoDocumento, TipoDeDocumento } from '../../gerado/api';
+import type { AlvoDocumento, ArquivoNovo, ResumoDocumento, RevisaoDocumento } from '../../gerado/api';
+
+/** Os códigos dos tipos que vêm no ERP (o servidor grava o escrito quando é outro). */
+export type TipoDeDocumento =
+  | 'art' | 'laudo' | 'projeto' | 'memorial' | 'relatorio' | 'plano' | 'contrato_assinado'
+  | 'certificado' | 'licenca' | 'nota' | 'foto' | 'outro';
 import { escolherArquivos } from '$lib/canal';
 import type { Tom } from '$lib/formato';
 import { toast } from '$lib/toast.svelte';
 
-/** Os tipos de documento, na ordem das listas. */
+/** Os tipos que vêm no ERP, na ordem das listas (desde a 1.3 dá para escrever outro, como "Boleto"). */
 export const TIPOS: Record<TipoDeDocumento, string> = {
   art: 'ART',
   laudo: 'Laudo',
@@ -52,9 +57,25 @@ export const SITUACAO: Record<string, [string, Tom]> = {
   sem_validade: ['sem validade', 'cinza'],
 };
 
-/** O nome do tipo, curto, para as tabelas ("ART", "Laudo"). */
-export function tipoCurto(t: TipoDeDocumento): string {
-  return TIPOS[t].split(/[ (,]/)[0];
+/** O nome do tipo para mostrar: o do ERP ou o que a pessoa escreveu ("Boleto"). */
+export function rotuloTipo(t: string): string {
+  return (TIPOS as Record<string, string>)[t] ?? t;
+}
+
+/** O nome do tipo, curto, para as tabelas ("ART", "Laudo", "Boleto"). */
+export function tipoCurto(t: string): string {
+  const r = (TIPOS as Record<string, string>)[t];
+  return r ? r.split(/[ (,]/)[0] : t;
+}
+
+/** Sem acento e em minúsculas, para comparar nomes. */
+const simples = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+/** O que se grava a partir do escrito: o código do tipo do ERP quando é ele ("Licença…" → `licenca`), senão o escrito. */
+export function valorDoTipo(texto: string): string {
+  const t = simples(texto);
+  const achado = Object.entries(TIPOS).find(([k, r]) => t === k || t === simples(r) || t === simples(r.split(/[ (,]/)[0]));
+  return achado ? achado[0] : texto.trim();
 }
 
 /** "Condomínio Exemplo", "CTR-2026-0003 · …" ou "A minha empresa". */

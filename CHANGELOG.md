@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.41.0 — 2026-11-16
+
+- **Mapa dos clientes** (menu Clientes, ADR 0048), pedido do Denys: cada cliente num ponto do mapa (OpenStreetMap,
+  precisa de internet); "Todas as empresas" e, escolhendo uma campanha, os contatos dela em laranja (sem repetir os que
+  já viraram empresa). Sem o endereço procurado, o ponto fica no centro da cidade (tabela dos 5.570 municípios, sem
+  internet); "Localizar os endereços" procura cada um no OpenStreetMap, um por segundo, e guarda. O mesmo mapa do Eng
+  ERP 1.3.
+
 ## 2.40.0 — 2026-11-16
 
 - **Os dados da empresa vão para o Eng ERP:** a porta de integração ganhou `GET /integracao/v1/escritorio` (razão

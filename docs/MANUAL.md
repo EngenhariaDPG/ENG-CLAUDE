@@ -25,6 +25,12 @@ atualiza o lead, o placar do piloto e a agenda. "Ler respostas agora" não esper
 **Empresas.** Lista de clientes e prospects. Digite para filtrar por nome, CNPJ, cidade ou contato. `N` cadastra;
 "Importar CSV" aceita planilha do Excel salva como CSV (colunas: razao_social, cnpj, cidade, uf, telefone, email…).
 
+**Mapa dos clientes** (2.41, menu Clientes). Cada cliente num ponto do mapa (o fundo é o do OpenStreetMap e precisa
+de internet). "Todas as empresas" mostra também as que não são clientes; escolher uma campanha acrescenta os contatos
+dela em laranja (os que já viraram empresa não repetem), para ver a prospecção perto de quem já é cliente. Enquanto o
+endereço não foi procurado, o ponto fica no centro da cidade (tracejado); "Localizar os endereços" procura cada um na
+internet, um por segundo, e guarda: cada endereço é procurado uma vez. Clique no ponto para o nome e "Abrir".
+
 **Ficha da empresa.** Tudo do cliente numa tela: resumo (vendas fechadas e valor vendido), Raio-X, contatos,
 oportunidades e propostas. À direita, o histórico de interações. `N` cria algo na aba aberta.
 

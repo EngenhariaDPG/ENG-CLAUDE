@@ -52,21 +52,6 @@ const NOMES_TELAS: &[&str] = &[
 const ST_ORCAMENTO: &[&str] = &["rascunho", "enviado", "aceito", "recusado"];
 const ST_CONTRATO: &[&str] = &["rascunho", "ativo", "encerrado", "cancelado"];
 const ST_OS: &[&str] = &["aberta", "em_execucao", "concluida", "cancelada"];
-/// Os tipos de documento (os mesmos de `eng_erp_documentos::modelo::TipoDeDocumento`).
-const TIPOS_DOC: &[&str] = &[
-    "art",
-    "laudo",
-    "projeto",
-    "memorial",
-    "relatorio",
-    "plano",
-    "contrato_assinado",
-    "certificado",
-    "licenca",
-    "nota",
-    "foto",
-    "outro",
-];
 const ST_DOC: &[&str] = &["vencido", "vencendo", "valido", "sem_validade"];
 /// As situações do projeto (as mesmas de `eng_erp_projetos::modelo::StatusProjeto`).
 const ST_PROJETO: &[&str] = &[
@@ -193,7 +178,7 @@ pub const FERRAMENTAS: &[Ferramenta] = &[
         perigo: Perigo::Consulta,
         campos: &[
             c("busca", "Busca", Texto, false, "parte do título, do número, do cliente ou do arquivo; vazio = todos"),
-            c("tipo", "Tipo", Escolha(TIPOS_DOC), false, ""),
+            c("tipo", "Tipo", Texto, false, "art, laudo, projeto, memorial, relatorio, plano, contrato_assinado, certificado, licenca, nota, foto, outro, ou o nome que a pessoa deu (\"Boleto\")"),
             c("situacao", "Validade", Escolha(ST_DOC), false, "vencendo = vence nos próximos 30 dias"),
         ],
     },

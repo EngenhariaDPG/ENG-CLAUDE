@@ -4,13 +4,13 @@
   // NR-13", "exige ART") e se já tem anexado; "Anexar" no que falta abre o "Novo documento" com o
   // nome sugerido. No cliente e no projeto (1.2), a lista traz também os dos contratos, OS e orçamentos deles.
   import { chamar, tratarErro } from '../api';
-  import type { AlvoDocumento, DocumentoPedido, ResumoDocumento, TipoDeDocumento } from '../gerado/api';
+  import type { AlvoDocumento, DocumentoPedido, ResumoDocumento } from '../gerado/api';
   import { data as dataBr } from '$lib/formato';
   import { ir } from '$lib/rota.svelte';
   import Badge from '$lib/ui/Badge.svelte';
   import { ancora } from '$lib/markdown';
   import NovoDocumento from './NovoDocumento.svelte';
-  import { deQuem, SITUACAO, tipoCurto } from '../telas/documentos/comum';
+  import { deQuem, SITUACAO, tipoCurto, type TipoDeDocumento } from '../telas/documentos/comum';
 
   let { alvo, id, nome = '' }: { alvo: Exclude<AlvoDocumento, 'empresa'>; id: number; nome?: string } = $props();
   let lista = $state<ResumoDocumento[]>([]);

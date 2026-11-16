@@ -23,7 +23,7 @@ Unicode true
 !include "WordFunc.nsh"
 
 !ifndef VERSAO
-  !define VERSAO "1.2.1"
+  !define VERSAO "1.3.0"
 !endif
 !ifndef ORIGEM
   !define ORIGEM "..\..\dist-windows\EngERP"

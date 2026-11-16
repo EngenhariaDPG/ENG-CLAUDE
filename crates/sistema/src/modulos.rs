@@ -316,7 +316,11 @@ mod testes {
                 assert!(vistas.insert(*t), "tabela {t} em dois módulos");
             }
         }
-        assert_eq!(vistas.len(), 96, "o esquema tem 96 tabelas");
+        assert_eq!(
+            vistas.len(),
+            97,
+            "o esquema tem 97 tabelas (2.41: + local_endereco)"
+        );
     }
 
     #[test]

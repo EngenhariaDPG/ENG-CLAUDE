@@ -28,6 +28,7 @@ impl<C: Contexto> Modulo<C> for ModuloDocumentos {
         r.registrar::<DocumentoPendentes>(nome);
         r.registrar::<DocumentoConteudo>(nome);
         r.registrar::<DocumentoAbrir>(nome);
+        r.registrar::<DocumentoTipos>(nome);
     }
 }
 
@@ -218,5 +219,17 @@ impl<C: Contexto> Comando<C> for DocumentoAbrir {
             self.pasta.unwrap_or(false),
         )
         .await
+    }
+}
+
+/// Os tipos para a lista da ficha: os que vêm no ERP e os já escritos (1.3).
+#[derive(Debug, Deserialize, TS)]
+pub struct DocumentoTipos {}
+
+impl<C: Contexto> Comando<C> for DocumentoTipos {
+    const NOME: &'static str = "documento_tipos";
+    type Saida = Vec<servico::TipoUsado>;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        servico::tipos(&app.db().await?).await
     }
 }

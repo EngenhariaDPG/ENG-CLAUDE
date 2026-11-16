@@ -1,5 +1,14 @@
 # Changelog do Eng ERP
 
+## 1.3.0 — 2026-11-16
+
+- **Mapa dos clientes** (Cadastros, ADR 0048), pedido do Denys: cada cliente (ou fornecedor) num ponto do mapa pelo
+  endereço do cadastro (OpenStreetMap, precisa de internet). Sem o endereço procurado, o ponto fica no centro da cidade;
+  "Localizar os endereços" procura no OpenStreetMap, um por segundo, e guarda (o mesmo endereço não é procurado de
+  novo). O mesmo mapa do Eng CRM 2.41.
+- **Tipo do documento editável** (pedido do Denys: "nesse caso era um boleto"): o Tipo aceita escrever; o escrito vira
+  um tipo da lista e do filtro dos Documentos. Escrever o nome de um tipo que já existe ("Licença") usa o mesmo tipo.
+
 ## 1.2.1 — 2026-11-16
 
 - **"Escolher arquivo…" não abria a janela** no programa instalado (Novo documento, Nova revisão, Anexar pelo quadro
