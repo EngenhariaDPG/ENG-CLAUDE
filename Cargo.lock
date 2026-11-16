@@ -1521,7 +1521,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-cadastro"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "chrono",
  "eng-plataforma",
@@ -1536,7 +1536,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-catalogo"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "chrono",
  "eng-erp-cadastro",
@@ -1552,7 +1552,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-complemento"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "chrono",
  "ed25519-dalek",
@@ -1568,7 +1568,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-contrato"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "chrono",
  "eng-erp-cadastro",
@@ -1586,7 +1586,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-desktop"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "chrono",
  "eng-erp-nucleo",
@@ -1595,6 +1595,7 @@ dependencies = [
  "serde_json",
  "tauri",
  "tauri-build",
+ "tauri-plugin-dialog",
  "tauri-plugin-opener",
  "tauri-plugin-single-instance",
  "tokio",
@@ -1604,7 +1605,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-documentos"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -1647,7 +1648,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-integracao"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "chrono",
  "eng-erp-cadastro",
@@ -1672,7 +1673,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-nucleo"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -1705,7 +1706,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-orcamento"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "chrono",
  "eng-erp-cadastro",
@@ -1722,7 +1723,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-os"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -1743,7 +1744,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-projetos"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "chrono",
  "eng-erp-contrato",
@@ -1759,7 +1760,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-servidor"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "anyhow",
  "axum",
@@ -1776,7 +1777,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-sugestoes"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "chrono",
  "eng-erp-catalogo",
