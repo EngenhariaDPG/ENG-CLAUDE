@@ -52,7 +52,6 @@ pub fn registro() -> &'static Registro<App> {
         r.modulo::<mercado::MercadoEHipoteses>();
         r.modulo::<prospeccao::Prospeccao>();
         r.modulo::<campanhas::Campanhas>();
-        r.modulo::<eng_prospeccao::comandos::mapa::Mapa>();
         r.modulo::<sistema::Sistema>();
         r.modulo::<radar::Radar>();
         // os comandos que moram nos crates dos módulos

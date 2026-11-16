@@ -51,10 +51,12 @@ pub struct Ponto {
 /// Um município da tabela: (nome, UF, latitude, longitude).
 type Municipio = (String, String, f64, f64);
 
+/// A tabela lida: pelo código IBGE e por "nome normalizado|UF" → (latitude, longitude).
+type Tabela = (HashMap<i64, Municipio>, HashMap<String, (f64, f64)>);
+
 /// A tabela dos municípios, lida uma vez: pelo código IBGE e por "nome normalizado|UF".
-fn municipios() -> &'static (HashMap<i64, Municipio>, HashMap<String, (f64, f64)>) {
-    static TABELA: OnceLock<(HashMap<i64, Municipio>, HashMap<String, (f64, f64)>)> =
-        OnceLock::new();
+fn municipios() -> &'static Tabela {
+    static TABELA: OnceLock<Tabela> = OnceLock::new();
     TABELA.get_or_init(|| {
         let mut por_codigo = HashMap::new();
         let mut por_nome = HashMap::new();

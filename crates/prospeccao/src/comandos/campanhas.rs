@@ -17,6 +17,9 @@ impl<C: Contexto> Modulo<C> for Campanhas {
     fn comandos(r: &mut Registro<C>) {
         let nome = <Self as Modulo<C>>::NOME;
         r.registrar::<CampanhaContar>(nome);
+        // o mapa dos clientes (2.41) mora no módulo das campanhas: mostra os contatos delas
+        r.registrar::<super::mapa::MapaClientes>(nome);
+        r.registrar::<super::mapa::MapaLocalizar>(nome);
         r.registrar::<CampanhaEditar>(nome);
         r.registrar::<CampanhaArquivar>(nome);
         r.registrar::<CampanhaLeads>(nome);

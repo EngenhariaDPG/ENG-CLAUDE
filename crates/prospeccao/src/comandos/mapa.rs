@@ -1,23 +1,12 @@
 //! Comandos do mapa dos clientes (2.41, ADR 0048): o mapa e "localizar" os endereços que faltam.
+//! Registrados com os das campanhas ([`super::campanhas::Campanhas`]).
 
 use crate::mapa::{self, LocalizadosCrm};
-use eng_plataforma::comando::{Comando, Modulo, Registro};
+use eng_plataforma::comando::Comando;
 use eng_plataforma::Resultado;
 use eng_sistema::contexto::Contexto;
 use serde::Deserialize;
 use ts_rs::TS;
-
-/// O módulo do mapa (dentro do CRM, como as campanhas).
-pub struct Mapa;
-
-impl<C: Contexto> Modulo<C> for Mapa {
-    const NOME: &'static str = "crm";
-    fn comandos(r: &mut Registro<C>) {
-        let nome = <Self as Modulo<C>>::NOME;
-        r.registrar::<MapaClientes>(nome);
-        r.registrar::<MapaLocalizar>(nome);
-    }
-}
 
 /// O mapa: os clientes (ou todas as empresas) e, se escolhida, os contatos de uma campanha.
 #[derive(Debug, Deserialize, TS)]
