@@ -5,7 +5,7 @@
   import PopupGestao from '../ui/PopupGestao.svelte';
   import { onMount } from 'svelte';
   import { chamar, tratarErro } from '../api';
-  import type { Backups, CustoHora, Empresa, Painel, PainelDocumentos, PainelOs, ResumoParceiro, ResumoServico, StatusIa } from '../gerado/api';
+  import type { Backups, CustoHora, Empresa, Painel, PainelDocumentos, PainelOs, PainelProjetos, ResumoParceiro, ResumoServico, StatusIa } from '../gerado/api';
   import Badge from '$lib/ui/Badge.svelte';
   import { deQuem, SITUACAO, tipoCurto } from './documentos/comum';
   import { data as dataBr, moeda } from '$lib/formato';
@@ -23,6 +23,8 @@
   let painelOs = $state<PainelOs | null>(null);
   /** Os documentos vencidos e os que vencem em 30 dias (1.1). */
   let docs = $state<PainelDocumentos | null>(null);
+  /** Os projetos e as etapas atrasados ou terminando em 7 dias (1.2). */
+  let projetos = $state<PainelProjetos | null>(null);
   /** O que o Eng CRM mandou e ainda espera alguém (null: integração desligada). */
   let doCrm = $state<number | null>(null);
 
@@ -36,7 +38,7 @@
         chamar('parceiro_listar', { papel: 'cliente' }),
       ]);
       ia = await chamar('ia_status');
-      [painel, painelOs, docs] = await Promise.all([chamar('contrato_painel'), chamar('os_painel'), chamar('documento_painel')]);
+      [painel, painelOs, docs, projetos] = await Promise.all([chamar('contrato_painel'), chamar('os_painel'), chamar('documento_painel'), chamar('projeto_painel')]);
       const crm = await chamar('integracao_ver');
       doCrm = crm.conexao.ligada ? crm.pendentes : null;
     } catch (e) {
@@ -122,6 +124,33 @@
       <span>{doCrm === 1 ? 'venda ou pedido de orçamento chegou' : 'vendas ou pedidos de orçamento chegaram'} do Eng CRM e espera{doCrm === 1 ? '' : 'm'} você.</span>
       <span class="ml-auto btn btn-sm">Ver</span>
     </a>
+  {/if}
+  {#if projetos && (projetos.atrasados.length || projetos.etapas.length)}
+    <!-- projetos atrasados e as etapas atrasadas ou que terminam nesta semana (1.2) -->
+    <section class="card">
+      <div class="card-titulo">
+        Projetos: {projetos.em_andamento} em andamento{projetos.atrasados.length ? ` · ${projetos.atrasados.length} atrasado(s)` : ''}
+        <a class="btn btn-sm ml-auto" href="#/projetos">Ver todos</a>
+      </div>
+      <div class="divide-y divide-borda text-[13px]">
+        {#each projetos.atrasados.slice(0, 4) as p (p.id)}
+          <a class="flex items-center gap-3 px-4 py-2 hover:bg-superficie-2" href="#/projetos/{p.id}">
+            <span class="font-mono text-[12px] text-texto-3">{p.codigo}</span>
+            <span class="font-medium">{p.dados.titulo}</span>
+            <span class="text-[12px] text-texto-3">{p.parceiro_nome}</span>
+            <span class="ml-auto text-[12px] text-perigo">entrega {p.dados.entrega_prevista ? dataBr(p.dados.entrega_prevista) : ''}{p.fim ? ` · cronograma até ${dataBr(p.fim)}` : ''}</span>
+          </a>
+        {/each}
+        {#each projetos.etapas.slice(0, 6) as e (`${e.projeto_id}-${e.etapa}-${e.fim}`)}
+          <a class="flex items-center gap-3 px-4 py-2 hover:bg-superficie-2" href="#/projetos/{e.projeto_id}">
+            <span class="font-mono text-[12px] text-texto-3">{e.codigo}</span>
+            <span>{e.etapa}</span>
+            <span class="text-[12px] text-texto-3">{e.cliente}{e.responsavel ? ` · ${e.responsavel}` : ''}</span>
+            <span class="ml-auto text-[12px] {e.atrasada ? 'text-perigo' : 'text-texto-2'}">{e.atrasada ? 'atrasada desde' : 'até'} {dataBr(e.fim)}</span>
+          </a>
+        {/each}
+      </div>
+    </section>
   {/if}
   {#if docs && docs.lista.length}
     <!-- ART, laudos, licenças vencidos ou vencendo em 30 dias (1.1) -->

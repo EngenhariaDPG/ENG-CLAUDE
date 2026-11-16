@@ -1,7 +1,7 @@
 <script lang="ts">
   // A ficha do documento (tipo, título, nº, emissão, validade, de quem é, observações): a mesma no
   // "Novo documento" e na tela do documento. "De quem" escolhe a empresa, um cliente ou fornecedor,
-  // um contrato, uma OS ou um orçamento (com busca); quando a tela já sabe (anexar pelo contrato),
+  // um projeto, um contrato, uma OS ou um orçamento (com busca); quando a tela já sabe (anexar pelo contrato),
   // vem travado (`travado`) e mostra só o nome.
   import { untrack } from 'svelte';
   import { chamar, tratarErro } from '../../api';
@@ -30,6 +30,7 @@
       if (alvo === 'parceiro') l = (await chamar('parceiro_listar', { busca: b })).map((p) => [p.id, p.nome_fantasia || p.nome]);
       else if (alvo === 'contrato') l = (await chamar('contrato_listar', { busca: b })).map((c) => [c.id, `${c.codigo} · ${c.titulo} · ${c.parceiro_nome}`]);
       else if (alvo === 'os') l = (await chamar('os_listar', { busca: b })).map((o) => [o.id, `${o.codigo} · ${o.titulo} · ${o.parceiro_nome}`]);
+      else if (alvo === 'projeto') l = (await chamar('projeto_listar', { busca: b })).map((p) => [p.id, `${p.codigo} · ${p.dados.titulo} · ${p.parceiro_nome}`]);
       else if (alvo === 'orcamento') l = (await chamar('orcamento_listar', { busca: b })).map((o) => [o.id, `${o.codigo} rev. ${o.revisao} · ${o.titulo} · ${o.parceiro_nome}`]);
       opcoes = l.slice(0, 50);
     } catch (e) {

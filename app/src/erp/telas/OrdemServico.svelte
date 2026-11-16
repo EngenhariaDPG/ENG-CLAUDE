@@ -20,9 +20,11 @@
   import FimModal from './os/FimModal.svelte';
   import Fotos from './os/Fotos.svelte';
   import { ORIGENS, STATUS } from './os/comum';
+  import ProjetoDe from '../ui/ProjetoDe.svelte';
   import DocumentosDe from '../ui/DocumentosDe.svelte';
 
-  let { id, contrato, orcamento }: { id?: number; contrato?: number; orcamento?: number } = $props();
+  // `projeto` (1.2): a OS nova nasce do projeto — o cliente vem dele e, ao salvar, fica ligada
+  let { id, contrato, orcamento, projeto }: { id?: number; contrato?: number; orcamento?: number; projeto?: number } = $props();
 
   let os = $state<OsCompleta | null>(null);
   let d = $state<DadosOs | null>(null);
@@ -45,7 +47,10 @@
       if (id) aplicar(await chamar('os_ver', { id }));
       else if (contrato) d = await chamar('os_do_contrato', { contrato_id: contrato });
       else if (orcamento) d = await chamar('os_do_orcamento', { orcamento_id: orcamento });
-      else d = await chamar('os_nova');
+      else {
+        d = await chamar('os_nova');
+        if (projeto) d.parceiro_id = (await chamar('projeto_ver', { id: projeto })).resumo.dados.parceiro_id;
+      }
     } catch (e) {
       tratarErro(e);
     }
@@ -77,6 +82,7 @@
     if (!d) return;
     const r = await chamar('os_salvar', { id: os?.id ?? null, dados: d });
     toast.ok(os ? 'OS salva' : `${r.codigo} criada`);
+    if (!os && projeto) await chamar('projeto_ligar', { id: projeto, tipo: 'os', alvo_id: r.id }).catch(tratarErro);
     if (!os) ir(`/os/${r.id}`);
     else aplicar(r);
   });
@@ -121,6 +127,8 @@
         {#if editavel}<button class="btn btn-primario" disabled={form.salvando} onclick={form.enviar}>{form.salvando ? 'Salvando…' : 'Salvar'}</button>{/if}
       </div>
     </div>
+    <!-- o projeto dele (1.2): o link, ou ligar a um projeto do cliente -->
+    {#if os}<ProjetoDe tipo="os" id={os.id} cliente={os.parceiro_nome} />{/if}
 
     {#if os?.conclusao}
       <div class="mb-3 rounded-[2px] border border-ok/25 bg-ok-suave px-3 py-2 text-[13px] text-ok">

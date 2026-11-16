@@ -23,12 +23,15 @@
   let categorias = $state<Categoria[]>([]);
   let quais = $state<string[]>(['iss']);
   let calculo = $state<RetencaoCalculada[] | null>(null);
+  // os projetos do ERP (1.3): a despesa ou a receita lançada num projeto aparece no financeiro dele.
+  // Vêm do ERP pelo contexto; com um ERP sem projetos (antes da 1.2) a lista fica vazia e o campo some.
+  let projetos = $state<[number, string][]>([]);
   const livre = $derived(!titulo || (!titulo.origem && titulo.status === 'aberto'));
 
   function vazio(): DadosTitulo {
     return {
       tipo, pessoa: '', pessoa_documento: null, descricao: '', categoria_id: null, competencia: null, vencimento: hojeISO(),
-      valor: '', retencoes: '0', retencoes_detalhe: null, documento_fiscal: null, observacoes: null,
+      valor: '', retencoes: '0', retencoes_detalhe: null, documento_fiscal: null, observacoes: null, projeto_id: null, projeto: null,
     };
   }
   $effect(() => {
@@ -40,12 +43,23 @@
           tipo, pessoa: titulo.pessoa, pessoa_documento: titulo.pessoa_documento, descricao: titulo.descricao, categoria_id: titulo.categoria_id,
           competencia: titulo.competencia, vencimento: titulo.vencimento, valor: titulo.valor, retencoes: titulo.retencoes,
           retencoes_detalhe: titulo.retencoes_detalhe, documento_fiscal: titulo.documento_fiscal, observacoes: titulo.observacoes,
+          projeto_id: titulo.projeto_id, projeto: titulo.projeto,
         }
       : vazio();
     chamar('fin_categorias')
       .then((c) => (categorias = c.filter((x) => x.tipo === (tipo === 'receber' ? 'receita' : 'despesa'))))
       .catch((e) => contexto().tratarErro(e));
+    contexto()
+      .chamar('projeto_listar', {})
+      .then((l) => (projetos = (l as { id: number; codigo: string; dados: { titulo: string } }[]).map((p) => [p.id, `${p.codigo} · ${p.dados.titulo}`])))
+      .catch(() => (projetos = []));
   });
+  /** Escolheu o projeto: guarda o id e o nome (o Financeiro não lê o ERP). */
+  function escolherProjeto(v: string) {
+    const p = projetos.find(([id]) => String(id) === v);
+    d.projeto_id = p ? p[0] : null;
+    d.projeto = p ? p[1] : null;
+  }
 
   /** Calcula as retenções escolhidas pelas regras que valem no mês da nota. */
   async function calcularRetencoes() {
@@ -135,5 +149,14 @@
     {/if}
   {/if}
   <Campo rotulo="Nota fiscal"><input class="input" value={d.documento_fiscal ?? ''} oninput={(e) => (d.documento_fiscal = e.currentTarget.value || null)} placeholder="Nº da nota emitida" /></Campo>
+  {#if projetos.length || d.projeto_id}
+    <Campo rotulo="Projeto" classe="inteiro">
+      <select class="input" value={d.projeto_id ? String(d.projeto_id) : ''} onchange={(e) => escolherProjeto(e.currentTarget.value)}>
+        <option value="">— nenhum —</option>
+        {#if d.projeto_id && !projetos.some(([id]) => id === d.projeto_id)}<option value={String(d.projeto_id)}>{d.projeto}</option>{/if}
+        {#each projetos as [id, nome] (id)}<option value={String(id)}>{nome}</option>{/each}
+      </select>
+    </Campo>
+  {/if}
   <Campo rotulo="Observações" classe="inteiro"><textarea class="input" rows="2" value={d.observacoes ?? ''} oninput={(e) => (d.observacoes = e.currentTarget.value || null)}></textarea></Campo>
 </FormModal>

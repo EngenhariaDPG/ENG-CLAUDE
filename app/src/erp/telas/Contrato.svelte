@@ -25,6 +25,7 @@
   import SugestaoTexto from '../ui/SugestaoTexto.svelte';
   import { INDICES, MOTIVOS_FIM, STATUS, TIPOS, porPeriodo, type TipoMudanca } from './contrato/comum';
   import { STATUS as STATUS_OS } from './os/comum';
+  import ProjetoDe from '../ui/ProjetoDe.svelte';
   import DocumentosDe from '../ui/DocumentosDe.svelte';
 
   let { id, orcamento }: { id?: number; orcamento?: number } = $props();
@@ -164,6 +165,8 @@
         {#if editavel}<button class="btn btn-primario" disabled={form.salvando} onclick={form.enviar}>{form.salvando ? 'Salvando…' : 'Salvar'}</button>{/if}
       </div>
     </div>
+    <!-- o projeto dele (1.2): o link, ou ligar a um projeto do cliente -->
+    {#if c}<ProjetoDe tipo="contrato" id={c.id} cliente={c.parceiro_nome} />{/if}
 
     {#if d.orcamento_id}
       <div class="mb-3 text-[13px] text-texto-2">Do orçamento <a class="link" href={`#/orcamentos/${d.orcamento_id}`}>{c?.orcamento_codigo ?? 'aceito'}</a>{#if !c}: confira o pagamento e salve.{/if}</div>

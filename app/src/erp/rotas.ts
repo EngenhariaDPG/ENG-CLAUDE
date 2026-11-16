@@ -21,10 +21,13 @@ import EngCrm from './telas/EngCrm.svelte';
 import Ajuda from './telas/Ajuda.svelte';
 import Documentos from './telas/Documentos.svelte';
 import Documento from './telas/Documento.svelte';
+import Projetos from './telas/Projetos.svelte';
+import Projeto from './telas/Projeto.svelte';
 
 /** Os grupos do menu do topo do ERP, na ordem (crescem a cada versão: Vender, Executar, Financeiro…). */
 export const GRUPOS = [
   ['inicio', 'Início'],
+  ['projetos', 'Projetos'],
   ['vender', 'Vender'],
   ['executar', 'Executar'],
   ['documentos', 'Documentos'],
@@ -41,11 +44,14 @@ export interface RotaErp extends RotaBase {
   menu?: { grupo: GrupoErp; rotulo: string; icone: string; tecla?: string; ordem: number };
 }
 
-/** Todas as rotas do ERP (1.1: orçamentos, contratos, ordens de serviço, documentos, o Financeiro, cadastros e catálogo). */
+/** Todas as rotas do ERP (1.2: projetos, orçamentos, contratos, ordens de serviço, documentos, o Financeiro, cadastros e catálogo). */
 export const ROTAS: RotaErp[] = [
   { padrao: '/', tela: Inicio, menu: { grupo: 'inicio', rotulo: 'Início', icone: 'inicio', tecla: '1', ordem: 10 } },
+  { padrao: '/projetos', tela: Projetos, menu: { grupo: 'projetos', rotulo: 'Projetos', icone: 'projeto', ordem: 50 } },
+  { padrao: '/projetos/:id', tela: Projeto },
   { padrao: '/orcamentos', tela: Orcamentos, menu: { grupo: 'vender', rotulo: 'Orçamentos', icone: 'orcamento', tecla: '4', ordem: 100 } },
   { padrao: '/orcamentos/novo', tela: Orcamento },
+  { padrao: '/orcamentos/novo/projeto/:projeto', tela: Orcamento, props: (p) => ({ projeto: Number(p.projeto) }) },
   { padrao: '/orcamentos/:id', tela: Orcamento },
   { padrao: '/contratos', tela: Contratos, menu: { grupo: 'vender', rotulo: 'Contratos', icone: 'contrato', tecla: '5', ordem: 110 } },
   { padrao: '/contratos/novo', tela: Contrato },
@@ -54,6 +60,7 @@ export const ROTAS: RotaErp[] = [
   { padrao: '/crm', tela: EngCrm, menu: { grupo: 'vender', rotulo: 'Do Eng CRM', icone: 'funil', ordem: 90 } },
   { padrao: '/os', tela: OrdensServico, menu: { grupo: 'executar', rotulo: 'Ordens de serviço', icone: 'os', tecla: '6', ordem: 150 } },
   { padrao: '/os/nova', tela: OrdemServico },
+  { padrao: '/os/nova/projeto/:projeto', tela: OrdemServico, props: (p) => ({ projeto: Number(p.projeto) }) },
   { padrao: '/os/do-contrato/:contrato', tela: OrdemServico, props: (p) => ({ contrato: Number(p.contrato) }) },
   { padrao: '/os/do-orcamento/:orcamento', tela: OrdemServico, props: (p) => ({ orcamento: Number(p.orcamento) }) },
   { padrao: '/os/:id', tela: OrdemServico },

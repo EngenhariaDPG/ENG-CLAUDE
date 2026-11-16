@@ -22,9 +22,11 @@
   import ResumoOpcao from './orcamento/ResumoOpcao.svelte';
   import { CANAIS, MOTIVOS, STATUS } from './orcamento/comum';
   import SugestaoTexto from '../ui/SugestaoTexto.svelte';
+  import ProjetoDe from '../ui/ProjetoDe.svelte';
   import DocumentosDe from '../ui/DocumentosDe.svelte';
 
-  let { id }: { id?: number } = $props();
+  // `projeto` (1.2): o orçamento novo nasce do projeto — o cliente vem dele e, ao salvar, fica ligado
+  let { id, projeto }: { id?: number; projeto?: number } = $props();
 
   let o = $state<OrcamentoCompleto | null>(null);
   let d = $state<DadosOrcamento | null>(null);
@@ -49,7 +51,14 @@
     try {
       [clientes, servicos] = await Promise.all([chamar('parceiro_listar', { papel: 'cliente' }), chamar('servico_listar')]);
       if (id) aplicar(await chamar('orcamento_ver', { id }));
-      else d = await chamar('orcamento_novo');
+      else {
+        d = await chamar('orcamento_novo');
+        if (projeto) {
+          const p = await chamar('projeto_ver', { id: projeto });
+          d.parceiro_id = p.resumo.dados.parceiro_id;
+          d.titulo = p.resumo.dados.titulo;
+        }
+      }
     } catch (e) {
       tratarErro(e);
     }
@@ -94,6 +103,8 @@
     if (!d) return;
     const r = await chamar('orcamento_salvar', { id: o?.id ?? null, dados: d });
     toast.ok(o ? 'Orçamento salvo' : `Orçamento ${r.codigo} criado`);
+    // novo dentro do projeto: liga ao projeto (o contrato e as OS que vierem dele entram junto)
+    if (!o && projeto) await chamar('projeto_ligar', { id: projeto, tipo: 'orcamento', alvo_id: r.id }).catch(tratarErro);
     if (!o) ir(`/orcamentos/${r.id}`);
     else aplicar(r);
   });
@@ -155,6 +166,8 @@
         {#if editavel}<button class="btn btn-primario" disabled={form.salvando} onclick={form.enviar}>{form.salvando ? 'Salvando…' : 'Salvar'}</button>{/if}
       </div>
     </div>
+    <!-- o projeto dele (1.2): o link, ou ligar a um projeto do cliente -->
+    {#if o}<ProjetoDe tipo="orcamento" id={o.id} cliente={o.parceiro_nome} />{/if}
 
     {#if o?.status === 'substituido' && o.substituido_por}
       <div class="mb-3 rounded-[2px] border border-borda bg-superficie-2 px-3 py-2 text-[13px]">Há uma revisão mais nova. <a class="link" href={`#/orcamentos/${o.substituido_por}`}>Abrir</a></div>

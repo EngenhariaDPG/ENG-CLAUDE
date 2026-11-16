@@ -1,7 +1,7 @@
 //! Comandos dos Projetos: genéricos no contexto do servidor ([`eng_sistema::contexto::Contexto`]);
 //! o núcleo do ERP os registra (`eng-erp-nucleo`).
 
-use crate::cronograma::Etapa;
+use crate::cronograma::{Calculo, Etapa};
 use crate::modelo::{DadosProjeto, StatusProjeto};
 use crate::repositorio::Filtro;
 use crate::servico::{self, PainelProjetos, ProjetoCompleto, ResumoProjeto};
@@ -24,6 +24,7 @@ impl<C: Contexto> Modulo<C> for ModuloProjetos {
         r.registrar::<ProjetoSalvar>(nome);
         r.registrar::<ProjetoSituacao>(nome);
         r.registrar::<ProjetoCronograma>(nome);
+        r.registrar::<ProjetoCalcular>(nome);
         r.registrar::<ProjetoLinhaBase>(nome);
         r.registrar::<ProjetoArquivar>(nome);
         r.registrar::<ProjetoLigar>(nome);
@@ -147,6 +148,23 @@ impl<C: Contexto> Comando<C> for ProjetoCronograma {
     type Saida = ProjetoCompleto;
     async fn executar(self, app: &C) -> Resultado<Self::Saida> {
         servico::salvar_cronograma(&app.db().await?, self.id, self.etapas).await
+    }
+}
+
+/// A conta do cronograma sem gravar (as datas enquanto a tela edita).
+#[derive(Debug, Deserialize, TS)]
+pub struct ProjetoCalcular {
+    /// Id.
+    pub id: i64,
+    /// As etapas como estão na tela.
+    pub etapas: Vec<Etapa>,
+}
+
+impl<C: Contexto> Comando<C> for ProjetoCalcular {
+    const NOME: &'static str = "projeto_calcular";
+    type Saida = Calculo;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        servico::previa(&app.db().await?, self.id, self.etapas).await
     }
 }
 

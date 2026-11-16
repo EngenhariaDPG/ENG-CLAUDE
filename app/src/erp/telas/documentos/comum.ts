@@ -31,6 +31,7 @@ export const ALVOS: Record<AlvoDocumento, string> = {
   contrato: 'Contrato',
   os: 'Ordem de serviço',
   orcamento: 'Orçamento',
+  projeto: 'Projeto',
 };
 
 /** As rotas de quem é o documento (para o link "ir para"). */
@@ -40,6 +41,7 @@ export const ROTA_ALVO: Record<AlvoDocumento, string> = {
   contrato: '/contratos',
   os: '/os',
   orcamento: '/orcamentos',
+  projeto: '/projetos',
 };
 
 /** A situação pela validade: o texto e a cor. */

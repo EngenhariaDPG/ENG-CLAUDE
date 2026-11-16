@@ -13,6 +13,7 @@
   import Carregando from '$lib/ui/Carregando.svelte';
   import Confirmar from '$lib/ui/Confirmar.svelte';
   import DocumentosDe from '../ui/DocumentosDe.svelte';
+  import ProjetosDoCliente from '../ui/ProjetosDoCliente.svelte';
 
   let { id }: { id?: number } = $props();
 
@@ -165,6 +166,8 @@
       </div>
     </form>
     <!-- os documentos dele: ART, laudos, projetos, o assinado (GED, 1.1) -->
+    <!-- cliente → projeto (1.2): os projetos dele -->
+    {#if p}<div class="mt-4"><ProjetosDoCliente cliente={p.id} /></div>{/if}
     {#if p}<div class="mt-4"><DocumentosDe alvo="parceiro" id={p.id} nome={p.dados.nome} /></div>{/if}
   {/if}
 </div>

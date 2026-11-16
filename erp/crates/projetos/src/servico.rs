@@ -262,6 +262,14 @@ pub async fn salvar_cronograma(db: &Db, id: i64, etapas: Vec<Etapa>) -> Resultad
     ver(db, id).await
 }
 
+/// A conta do cronograma sem gravar (a tela mostra as datas enquanto edita).
+pub async fn previa(db: &Db, id: i64, etapas: Vec<Etapa>) -> Resultado<Calculo> {
+    let etapas = cronograma::conferir(etapas)?;
+    let d = Projetos::buscar(db, id).await?.dados()?;
+    let h = hoje();
+    cronograma::calcular(&etapas, d.calendario, d.inicio.unwrap_or(h), h)
+}
+
 /// Guarda as datas de agora como linha de base (o planejado para comparar).
 pub async fn linha_de_base(db: &Db, id: i64) -> Resultado<ProjetoCompleto> {
     let mut tx = db.begin().await?;

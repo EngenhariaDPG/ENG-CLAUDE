@@ -2924,6 +2924,16 @@ id: number,
  */
 arquivar: boolean, };
 
+export type ProjetoCalcular = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * As etapas como estão na tela.
+ */
+etapas: Array<Etapa>, };
+
 export type ProjetoCompleto = { 
 /**
  * O resumo.
@@ -4258,6 +4268,7 @@ export interface Comandos {
   parceiro_salvar: { entrada: ParceiroSalvar; saida: Parceiro };
   parceiro_ver: { entrada: ParceiroVer; saida: Parceiro };
   projeto_arquivar: { entrada: ProjetoArquivar; saida: ProjetoCompleto };
+  projeto_calcular: { entrada: ProjetoCalcular; saida: Calculo };
   projeto_cronograma: { entrada: ProjetoCronograma; saida: ProjetoCompleto };
   projeto_de: { entrada: ProjetoDe; saida: ResumoProjeto | null };
   projeto_desligar: { entrada: ProjetoDesligar; saida: ProjetoCompleto };

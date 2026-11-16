@@ -2,7 +2,7 @@
   // Os documentos de um cliente, contrato, OS ou orçamento, dentro da tela dele (GED, 1.1). No
   // contrato, na OS e no orçamento, em cima vem o que os serviços pedem (do catálogo: "gera Laudo
   // NR-13", "exige ART") e se já tem anexado; "Anexar" no que falta abre o "Novo documento" com o
-  // nome sugerido. No cliente, a lista traz também os dos contratos, OS e orçamentos dele.
+  // nome sugerido. No cliente e no projeto (1.2), a lista traz também os dos contratos, OS e orçamentos deles.
   import { chamar, tratarErro } from '../api';
   import type { AlvoDocumento, DocumentoPedido, ResumoDocumento, TipoDeDocumento } from '../gerado/api';
   import { data as dataBr } from '$lib/formato';
@@ -19,7 +19,9 @@
 
   async function carregar() {
     try {
-      lista = await chamar('documento_listar', alvo === 'parceiro' ? { parceiro_id: id } : { alvo, alvo_id: id });
+      // o cliente e o projeto mostram também os documentos dos contratos, OS e orçamentos deles
+      const filtro = alvo === 'parceiro' ? { parceiro_id: id } : alvo === 'projeto' ? { projeto_id: id } : { alvo, alvo_id: id };
+      lista = await chamar('documento_listar', filtro);
       pedidos = alvo === 'parceiro' ? [] : await chamar('documento_pendentes', { alvo, id });
     } catch (e) {
       tratarErro(e);
@@ -69,7 +71,7 @@
         <tr class="clicavel" onclick={() => ir(`/documentos/${d.id}`)}>
           <td class="w-20 text-[12px]">{tipoCurto(d.dados.tipo)}</td>
           <td><span class="font-medium">{d.dados.titulo}</span>{#if d.dados.numero}<span class="ml-1 text-[11px] text-texto-3">nº {d.dados.numero}</span>{/if}
-            {#if alvo === 'parceiro' && d.dados.alvo !== 'parceiro'}<div class="text-[11px] text-texto-3">{deQuem(d)}</div>{/if}</td>
+            {#if (alvo === 'parceiro' || alvo === 'projeto') && d.dados.alvo !== alvo}<div class="text-[11px] text-texto-3">{deQuem(d)}</div>{/if}</td>
           <td class="whitespace-nowrap text-[12px]">{d.dados.validade ? `até ${dataBr(d.dados.validade)}` : ''}
             {#if d.situacao === 'vencido' || d.situacao === 'vencendo'}<Badge texto={SITUACAO[d.situacao][0]} tom={SITUACAO[d.situacao][1]} />{/if}</td>
           <td class="text-[12px] text-texto-2">{d.arquivo ?? 'sem arquivo'}</td>
