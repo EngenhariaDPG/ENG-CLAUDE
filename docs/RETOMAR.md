@@ -1,4 +1,17 @@
-# Onde parou (15/11/2026)
+# Onde parou (17/11/2026)
+
+## Banho de loja (ADR 0049) — em andamento, fase 1 entregue (Eng CRM 2.42)
+- O plano com o Denys é o documento "Eng — banho de loja: diagnóstico de UX e plano" (Claude Docs). Fases: CRM 2.42
+  (navegação) → ERP 1.4 (menu, Hoje, tela inicial escolhível, Ctrl+K, sininho, mapa como vista) → ERP 1.5 +
+  Financeiro 1.4 (fichas em leitura, caminho no topo, aviso de duplicado) → acabamento dos dois + o ERP dono do
+  catálogo e do preço com os dois instalados (mexe na ligação, aprovado) → instaladores (três, mesma cara) e assistente
+  da primeira abertura.
+- Peças da 2.42: `aba` em `$lib/roteador` + `abasDoConjunto`/`teclasDasAbas` em `modulos/rotas.ts` +
+  `$lib/ui/AbasDaSecao.svelte` (o App desenha as abas acima da tela); Configurações em lista lateral
+  (`modulos/sistema/telas/Configuracoes.svelte`, `ConfigEscritorio.svelte`, `ConfigBanco.svelte`).
+- O ERP usa o mesmo roteador: a fase do ERP reaproveita `aba` e `AbasDaSecao`.
+- O repositório agora é `EngenhariaDPG/ENG-CLAUDE` (o `origin` antigo redireciona). Build de teste:
+  `CARGO_TARGET_DIR=/home/claude/src/target`; Windows: `CARGO_TARGET_DIR=/home/claude/src/target-windows`.
 
 ## O código mora no GitHub: `muitozika12/eng-claude` (privado), ramo `main`
 - Em 15/11 o espaço de trabalho na nuvem reiniciou e levou a cópia local e o trabalho não salvo. O repositório foi
