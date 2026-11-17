@@ -130,7 +130,8 @@ with sync_playwright() as p:
     crm.goto(CRM); crm.wait_for_timeout(4000)
     erp.goto(ERP); erp.wait_for_timeout(4000)
     st = api(erp, 'complemento_status', {})
-    assert st['ligado'] and st['versao'] == '1.2.0', st
+    # o complemento Financeiro tem de estar ligado (a versão muda a cada entrega, por isso não é fixada)
+    assert st['ligado'] and st['versao'], st
     api(erp, 'empresa_salvar', {'dados': {'razao_social': 'Engenharia Exemplo Ltda', 'regime_tributario': 'simples', 'anexo_simples': 'III'}})
     venda, orcar = preparar_crm(crm)
     orcar_na_tela(crm, orcar)
