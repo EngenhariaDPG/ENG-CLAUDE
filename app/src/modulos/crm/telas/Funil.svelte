@@ -118,11 +118,11 @@
         </section>
       {/each}
       {#if !mostrarFechadas}
-        <section role="list" class="flex w-28 shrink-0 flex-col items-center justify-center rounded-[4px] border border-dashed text-center text-[12px] transition-colors {sobre === 'ganha' ? 'border-ok bg-ok-suave text-ok' : 'border-borda-forte text-texto-3'}"
+        <section role="list" class="flex w-28 shrink-0 flex-col items-center justify-center rounded-[4px] border border-dashed text-center text-[12px] transition-colors {sobre === 'ganha' ? 'border-ok bg-ok-suave text-ok' : 'border-ok/50 text-ok'}"
           ondragover={(e) => { e.preventDefault(); sobre = 'ganha'; }} ondragleave={() => (sobre = null)} ondrop={(e) => { e.preventDefault(); soltar('ganha'); }}>
           Solte aqui:<br /><b>Ganha</b>
         </section>
-        <section role="list" class="flex w-28 shrink-0 flex-col items-center justify-center rounded-[4px] border border-dashed text-center text-[12px] transition-colors {sobre === 'perdida' ? 'border-perigo bg-perigo-suave text-perigo' : 'border-borda-forte text-texto-3'}"
+        <section role="list" class="flex w-28 shrink-0 flex-col items-center justify-center rounded-[4px] border border-dashed text-center text-[12px] transition-colors {sobre === 'perdida' ? 'border-perigo bg-perigo-suave text-perigo' : 'border-perigo/50 text-perigo'}"
           ondragover={(e) => { e.preventDefault(); sobre = 'perdida'; }} ondragleave={() => (sobre = null)} ondrop={(e) => { e.preventDefault(); soltar('perdida'); }}>
           Solte aqui:<br /><b>Perdida</b>
         </section>

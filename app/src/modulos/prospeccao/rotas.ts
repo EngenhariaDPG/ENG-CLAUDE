@@ -13,15 +13,24 @@ import Personas from './telas/Personas.svelte';
 
 /** Rotas do módulo Prospecção (campanhas, leads, e-mail, vendas, Raio-X). */
 export const rotas: Rota[] = [
-  { padrao: '/radar', tela: Radar, menu: { grupo: 'prospectar', rotulo: 'Raio-X de negócios', icone: 'raio', ordem: 60 } },
-  { padrao: '/licitacoes', tela: Licitacoes, menu: { grupo: 'prospectar', rotulo: 'Licitações', icone: 'propostas', tecla: '8', ordem: 65 }, paleta: 'Editais abertos no PNCP' },
-  { padrao: '/campanhas', tela: Campanhas, menu: { grupo: 'prospectar', rotulo: 'Campanhas', icone: 'campanha', tecla: '9', ordem: 150 } },
+  // 2.42 (ADR 0049): Campanhas abre o grupo Prospectar e leva Personas e Setores como abas (só servem
+  // às campanhas); o E-mail veio de Clientes (é a fila das campanhas); o Mapa virou a aba de Empresas.
+  {
+    padrao: '/campanhas', tela: Campanhas, menu: { grupo: 'prospectar', rotulo: 'Campanhas', icone: 'campanha', tecla: '9', ordem: 52 },
+    aba: { grupo: '/campanhas', rotulo: 'Campanhas', ordem: 1 },
+  },
   { padrao: '/campanhas/nova', tela: CampanhaNova },
-  { padrao: '/personas', tela: Personas, menu: { grupo: 'prospectar', rotulo: 'Personas', icone: 'atividade', ordem: 155 }, paleta: 'Para quem as campanhas falam' },
+  { padrao: '/personas', tela: Personas, secao: 'campanhas', paleta: 'Personas (para quem as campanhas falam)', aba: { grupo: '/campanhas', rotulo: 'Personas', ordem: 2 } },
   { padrao: '/campanhas/:id', tela: CampanhaVer },
   { padrao: '/leads/:id', tela: LeadVer, secao: 'campanhas' },
-  { padrao: '/vendas', tela: Vendas, menu: { grupo: 'gestao', rotulo: 'Vendas', icone: 'vendas', tecla: '0', ordem: 160 } },
+  { padrao: '/licitacoes', tela: Licitacoes, menu: { grupo: 'prospectar', rotulo: 'Licitações', icone: 'propostas', tecla: '8', ordem: 65 }, paleta: 'Editais abertos no PNCP' },
+  { padrao: '/radar', tela: Radar, menu: { grupo: 'prospectar', rotulo: 'Raio-X de negócios', icone: 'raio', ordem: 66 } },
+  { padrao: '/email', tela: Email, menu: { grupo: 'prospectar', rotulo: 'E-mail', icone: 'email', ordem: 170 } },
+  // "Resultados" (o antigo Gestão → Vendas): meta, revisão da semana, mercado e motivos de compra
+  { padrao: '/vendas', tela: Vendas, menu: { grupo: 'resultados', rotulo: 'Resultados', icone: 'vendas', tecla: '0', ordem: 160 }, paleta: 'Resultados de vendas (meta e revisão da semana)' },
   { padrao: '/vendas/hipoteses/:id', tela: HipoteseVer },
-  { padrao: '/mapa', tela: MapaClientes, menu: { grupo: 'clientes', rotulo: 'Mapa dos clientes', icone: 'mapa', ordem: 45 }, paleta: 'Onde fica cada cliente (e os contatos de uma campanha)' },
-  { padrao: '/email', tela: Email, menu: { grupo: 'clientes', rotulo: 'E-mail', icone: 'email', ordem: 170 } },
+  {
+    padrao: '/mapa', tela: MapaClientes, secao: 'empresas', paleta: 'Mapa dos clientes (e os contatos de uma campanha)',
+    aba: { grupo: '/empresas', rotulo: 'Mapa', ordem: 2 },
+  },
 ];

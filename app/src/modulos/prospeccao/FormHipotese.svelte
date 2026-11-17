@@ -78,7 +78,7 @@
       </select>
     </Campo>
     <Campo rotulo="Segmento" obrigatorio erro={form.de('segmento_id', 'Obrigatório')}
-      dica={segmentos.length ? undefined : 'Crie segmentos em Vendas → Segmentos'}>
+      dica={segmentos.length ? undefined : 'Crie segmentos em Resultados → Segmentos'}>
       <select class="input" bind:value={d.segmento_id}>
         <option value="">Escolha…</option>
         {#each segmentos as s (s.id)}<option value={String(s.id)}>{s.nome}</option>{/each}

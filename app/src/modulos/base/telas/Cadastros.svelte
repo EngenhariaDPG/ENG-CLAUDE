@@ -34,8 +34,9 @@
 </script>
 
 <div class="w-full px-6 py-5">
-  <h1 class="titulo-pagina">Cadastros</h1>
-  <p class="sub mb-4">Os setores de atuação (CNAEs) que as campanhas e o mercado usam: escolha sempre daqui, sem texto solto. Serviços ficam em <a class="link" href="#/config/servicos">Catálogo de serviços</a>.</p>
+  <!-- 2.42: aba "Setores" das Campanhas (antes era o item "Cadastros" do menu) -->
+  <h1 class="titulo-pagina">Setores</h1>
+  <p class="sub mb-4">Os setores de atuação (CNAEs) que as campanhas e o mercado usam: escolha sempre daqui, sem texto solto. Serviços ficam em Configurações → <a class="link" href="#/config/servicos">Catálogo de serviços</a>.</p>
 
     <div class="mb-3 flex flex-wrap items-center gap-3">
       <p class="text-[13px] text-texto-2">Setor = atividades oficiais (CNAE) + palavras no nome. Campanhas, segmentos e empresas usam setores cadastrados.</p>

@@ -550,7 +550,7 @@ impl DadosItem {
         let (Some(_), Some(s)) = (self.servico_id, servico) else {
             return Err(Erro::validacao(
                 "servico_id",
-                "Escolha o serviço do catálogo para o item (Cadastros → Catálogo de serviços)",
+                "Escolha o serviço do catálogo para o item (Configurações → Catálogo de serviços)",
             ));
         };
         let descricao = match opcional(&self.descricao) {

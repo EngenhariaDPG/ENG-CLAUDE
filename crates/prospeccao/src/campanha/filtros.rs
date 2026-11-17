@@ -31,7 +31,7 @@ pub struct Filtros {
     /// UFs (a base da Receita precisa delas importadas)
     #[serde(default)]
     pub ufs: Vec<String>,
-    /// Setores cadastrados (Cadastros → Setores). É o jeito de definir o público.
+    /// Setores cadastrados (Campanhas → Setores). É o jeito de definir o público.
     #[serde(default)]
     pub setores: Vec<i64>,
     /// Setores lidos do cadastro na hora da consulta (não é gravado).
@@ -130,7 +130,7 @@ impl Filtros {
         if self.setores.is_empty() && self.cnaes.is_empty() && self.palavras.is_none() {
             return Err(Erro::validacao(
                 "setores",
-                "Escolha ao menos um setor cadastrado (Cadastros → Setores)",
+                "Escolha ao menos um setor cadastrado (Campanhas → Setores)",
             ));
         }
         Ok(self)
@@ -144,7 +144,7 @@ impl Filtros {
             if exigir_setor {
                 return Err(Erro::validacao(
                     "setores",
-                    "Escolha ao menos um setor cadastrado (Cadastros → Setores)",
+                    "Escolha ao menos um setor cadastrado (Campanhas → Setores)",
                 ));
             }
             f.grupos = vec![];

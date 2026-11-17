@@ -1797,7 +1797,7 @@ cep: string | null,
  */
 segmento: string | null, 
 /**
- * Setor cadastrado (Cadastros → Setores).
+ * Setor cadastrado (Campanhas → Setores).
  */
 setor_id: number | null, 
 /**
@@ -4212,7 +4212,7 @@ export type Filtros = {
  */
 ufs: Array<string>, 
 /**
- * Setores cadastrados (Cadastros → Setores). É o jeito de definir o público.
+ * Setores cadastrados (Campanhas → Setores). É o jeito de definir o público.
  */
 setores: Array<number>, 
 /**

@@ -337,7 +337,7 @@ pub async fn servico_do_catalogo(db: &Db, servico_id: Option<i64>) -> Resultado<
     let sid = servico_id.ok_or_else(|| {
         Erro::validacao(
             "servico_id",
-            "Escolha o serviço do catálogo (Cadastros → Catálogo de serviços)",
+            "Escolha o serviço do catálogo (Configurações → Catálogo de serviços)",
         )
     })?;
     let nao_achou = || {

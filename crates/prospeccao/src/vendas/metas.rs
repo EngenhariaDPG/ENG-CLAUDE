@@ -396,7 +396,7 @@ pub async fn revisao(db: &Db, cfg: &ConfigVendas) -> Resultado<Revisao> {
                 h.h.codigo, h.h.nome
             ));
         } else if hipoteses.is_empty() {
-            acoes.push("Cadastre hipóteses em Vendas → Mercado (serviço × segmento).".into());
+            acoes.push("Cadastre hipóteses em Resultados → Mercado (serviço × segmento).".into());
         }
     }
     if ritmo.tarefas_atrasadas > 0 {

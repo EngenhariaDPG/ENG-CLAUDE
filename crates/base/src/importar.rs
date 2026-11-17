@@ -70,7 +70,7 @@ pub async fn empresas_csv(db: &Db, texto: &str) -> Resultado<ResultadoImportacao
                     Some((id, _)) => Some(id),
                     None => {
                         res.erros.push(format!(
-                        "Linha {linha}: setor \"{n}\" não está cadastrado (Cadastros → Setores)"
+                        "Linha {linha}: setor \"{n}\" não está cadastrado (Campanhas → Setores)"
                     ));
                         continue;
                     }

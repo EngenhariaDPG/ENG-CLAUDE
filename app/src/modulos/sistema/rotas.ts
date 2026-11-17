@@ -3,11 +3,26 @@ import Configuracoes from './telas/Configuracoes.svelte';
 
 /** Rotas do módulo Sistema (configurações). */
 export const rotas: Rota[] = [
+  // 2.42 (ADR 0049): as Configurações saíram do menu e abrem pela engrenagem da barra do topo; o
+  // catálogo de serviços e a tabela de obrigações são páginas delas (com caminho próprio, para os links)
   {
     padrao: '/config',
     tela: Configuracoes,
-    menu: { grupo: 'cadastros', rotulo: 'Configurações', icone: 'config', ordem: 990 },
     paleta: 'Configurações',
     props: (_p, ctx) => ({ status: ctx?.status, onalterado: ctx?.recarregarStatus }),
+  },
+  {
+    padrao: '/config/servicos',
+    tela: Configuracoes,
+    secao: 'config',
+    paleta: 'Catálogo de serviços',
+    props: (_p, ctx) => ({ status: ctx?.status, onalterado: ctx?.recarregarStatus, pagina: 'servicos' }),
+  },
+  {
+    padrao: '/config/obrigacoes',
+    tela: Configuracoes,
+    secao: 'config',
+    paleta: 'Tabela de obrigações por atividade (CNAE)',
+    props: (_p, ctx) => ({ status: ctx?.status, onalterado: ctx?.recarregarStatus, pagina: 'obrigacoes' }),
   },
 ];

@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { casar } from '$lib/roteador';
-import { ROTAS, menu, menuPorGrupo } from './rotas';
+import { ROTAS, abasDoConjunto, menu, menuPorGrupo, teclasDasAbas } from './rotas';
 import EmpresaFicha from './base/telas/EmpresaFicha.svelte';
-import Exigencias from './crm/telas/Exigencias.svelte';
 import Carteira from './crm/telas/Carteira.svelte';
 import Entradas from './crm/telas/Entradas.svelte';
 import Parceiros from './crm/telas/Parceiros.svelte';
@@ -14,7 +13,6 @@ import Funil from './crm/telas/Funil.svelte';
 import OportunidadeVer from './crm/telas/OportunidadeVer.svelte';
 import Propostas from './crm/telas/Propostas.svelte';
 import PropostaVer from './crm/telas/PropostaVer.svelte';
-import Catalogo from './crm/telas/Catalogo.svelte';
 import Campanhas from './prospeccao/telas/Campanhas.svelte';
 import Personas from './prospeccao/telas/Personas.svelte';
 import CampanhaNova from './prospeccao/telas/CampanhaNova.svelte';
@@ -49,8 +47,8 @@ const CASOS: [string, unknown, Record<string, unknown>][] = [
   ['/vendas/qualquer', Vendas, {}],
   ['/radar', Radar, {}],
   ['/cadastros', Cadastros, {}],
-  ['/config/servicos', Catalogo, {}],
-  ['/config/obrigacoes', Exigencias, {}],
+  ['/config/servicos', Configuracoes, { pagina: 'servicos' }],
+  ['/config/obrigacoes', Configuracoes, { pagina: 'obrigacoes' }],
   ['/carteira', Carteira, {}],
   ['/entradas', Entradas, {}],
   ['/parceiros', Parceiros, {}],
@@ -79,32 +77,44 @@ describe('roteador por tabela', () => {
     expect(casar(ROTAS, '/campanhas/nova')?.rota.secao).toBe('campanhas');
   });
 
-  it('o menu sai da tabela, na ordem e com as teclas de antes', () => {
+  it('o menu sai da tabela, na ordem, com as teclas (2.42: a Agenda guarda o Alt+2 como aba)', () => {
     expect(menu().map((m) => m.caminho)).toEqual([
-      '/', '/agenda', '/empresas', '/entradas', '/funil', '/radar', '/licitacoes', '/propostas', '/carteira', '/parceiros', '/campanhas', '/personas', '/vendas', '/email',
-      '/config/servicos', '/config/obrigacoes', '/cadastros', '/config',
+      '/', '/empresas', '/entradas', '/funil', '/campanhas', '/licitacoes', '/radar', '/propostas', '/carteira', '/parceiros', '/vendas', '/email',
     ]);
     const teclas = Object.fromEntries(menu().filter((m) => m.tecla).map((m) => [m.tecla, m.caminho]));
     expect(teclas).toEqual({
-      '1': '/', '2': '/agenda', '3': '/empresas', '4': '/funil', '7': '/entradas', '8': '/licitacoes', '5': '/propostas', '6': '/carteira', '9': '/campanhas', '0': '/vendas',
+      '1': '/', '3': '/empresas', '4': '/funil', '7': '/entradas', '8': '/licitacoes', '5': '/propostas', '6': '/carteira', '9': '/campanhas', '0': '/vendas',
     });
+    expect(teclasDasAbas()).toEqual([{ tecla: '2', caminho: '/agenda' }]);
   });
 
-  it('o menu do topo agrupa todas as telas (2.34)', () => {
+  it('o menu do topo segue o uso (2.42, ADR 0049): sem "Cadastros", configurações na engrenagem', () => {
     const g = menuPorGrupo();
     expect(g.map((x) => [x.id, x.itens.map((i) => i.caminho)])).toEqual([
-      ['hoje', ['/', '/agenda']],
-      ['vender', ['/funil', '/propostas', '/carteira']],
-      ['clientes', ['/empresas', '/entradas', '/parceiros', '/email']],
-      ['prospectar', ['/radar', '/licitacoes', '/campanhas', '/personas']],
-      ['gestao', ['/vendas']],
-      ['cadastros', ['/config/servicos', '/config/obrigacoes', '/cadastros', '/config']],
+      ['hoje', ['/']],
+      ['vender', ['/entradas', '/funil', '/propostas', '/carteira']],
+      ['clientes', ['/empresas', '/parceiros']],
+      ['prospectar', ['/campanhas', '/licitacoes', '/radar', '/email']],
+      ['resultados', ['/vendas']],
     ]);
     // grupo sem tela do programa some
-    expect(menuPorGrupo((c) => c !== '/vendas').map((x) => x.id)).not.toContain('gestao');
-    // as telas de cadastro acendem só o item delas
-    expect(casar(ROTAS, '/config/servicos')?.rota.secao).toBe('config/servicos');
+    expect(menuPorGrupo((c) => c !== '/vendas').map((x) => x.id)).not.toContain('resultados');
+    // as páginas das Configurações acendem a engrenagem
+    expect(casar(ROTAS, '/config/servicos')?.rota.secao).toBe('config');
     expect(casar(ROTAS, '/config?secao=ia')?.rota.secao).toBe('config');
+  });
+
+  it('as telas que servem a outra viram abas dela, e acendem o item dela no menu (2.42)', () => {
+    const abas = (g: string) => abasDoConjunto(g).map((a) => [a.caminho, a.rotulo]);
+    expect(abas('/')).toEqual([['/', 'Hoje'], ['/agenda', 'Agenda']]);
+    expect(abas('/empresas')).toEqual([['/empresas', 'Lista'], ['/mapa', 'Mapa']]);
+    expect(abas('/campanhas')).toEqual([['/campanhas', 'Campanhas'], ['/personas', 'Personas'], ['/cadastros', 'Setores']]);
+    expect(casar(ROTAS, '/mapa')?.rota.secao).toBe('empresas');
+    expect(casar(ROTAS, '/personas')?.rota.secao).toBe('campanhas');
+    expect(casar(ROTAS, '/cadastros')?.rota.secao).toBe('campanhas');
+    expect(casar(ROTAS, '/agenda')?.rota.secao).toBe('');
+    // o detalhe de uma campanha não leva as abas (só a lista)
+    expect(casar(ROTAS, '/campanhas/2')?.rota.aba).toBeUndefined();
   });
 
     it('não há duas rotas com o mesmo padrão', () => {

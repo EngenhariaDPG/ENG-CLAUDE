@@ -86,7 +86,7 @@ pub struct DadosEmpresa {
     pub cep: Option<String>,
     /// Texto do setor (preenchido pelo Eng a partir de `setor_id`; não aceita texto solto).
     pub segmento: Option<String>,
-    /// Setor cadastrado (Cadastros → Setores).
+    /// Setor cadastrado (Campanhas → Setores).
     pub setor_id: Option<i64>,
     /// Município oficial (preenchido pelo Eng a partir de cidade + UF).
     #[serde(skip_deserializing)]

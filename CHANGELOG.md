@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.42.0 — 2026-11-17
+
+**Banho de loja, fase 1: a navegação segue o dia de trabalho** (ADR 0049). Pedido do Denys. Nenhum dado muda.
+
+- **Menu novo:** Hoje · Vender (Entradas, Funil, Propostas, Carteira) · Clientes (Empresas, Parceiros) · Prospectar
+  (Campanhas, Licitações, Raio-X, E-mail) · Resultados (o antigo Gestão → Vendas). O grupo "Cadastros" saiu.
+- **Telas irmãs viraram abas:** Hoje · Agenda (Alt+2 continua), Empresas → Lista · Mapa, Campanhas · Personas · Setores.
+  Os endereços antigos continuam abrindo a mesma tela.
+- **Engrenagem no alto → Configurações** com uma lista à esquerda em grupos (Escritório, Contato com clientes,
+  Prospecção, IA e integração, Sistema) e uma página por vez; o catálogo de serviços e as obrigações por atividade
+  moram ali. "Ajustar" em "O que está ligado" abre a página certa.
+- **Prumo sempre na barra do topo** (Ctrl J); o rodapé mostra "Tudo certo" (ou o problema) e os atalhos, sem o nome do
+  banco e a porta.
+- **A oportunidade abre na situação:** a qualificação vem resumida com o que falta saber; "Preencher" abre as perguntas.
+- As áreas Ganha e Perdida do funil ficam sempre com a cor delas. As mensagens que citavam o menu antigo foram
+  corrigidas. O instalador assina "Eng CRM" (ainda dizia "Eng — Comercial").
+- Por dentro: o mapa carrega o Leaflet só quando aparece (o teste da tabela de rotas tinha parado de rodar na 2.41).
+
 ## 2.41.0 — 2026-11-16
 
 - **Mapa dos clientes** (menu Clientes, ADR 0048), pedido do Denys: cada cliente num ponto do mapa (OpenStreetMap,

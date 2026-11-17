@@ -3,6 +3,7 @@
   // bases, PNCP, backup), se está funcionando, o que se perde sem ela e onde ligar.
   import { onMount } from 'svelte';
   import { chamar, executar, tratarErro } from '$lib/api';
+  import { ir } from '$lib/rota.svelte';
   import type { FuncaoLigada } from '$lib/tipos';
   import Carregando from '$lib/ui/Carregando.svelte';
 
@@ -23,8 +24,9 @@
     if (await executar('fila_pausar', { pausada: false }, 'Fila retomada')) await carregar();
     mexendo = false;
   }
+  // 2.42: as Configurações mostram uma página por vez, então "Ajustar" abre a página da função
   function irPara(secao: string) {
-    document.getElementById(secao)?.scrollIntoView({ behavior: 'smooth' });
+    ir(`/config?secao=${secao}`);
   }
 
   const COR: Record<string, string> = { ligado: 'bg-ok', atencao: 'bg-alerta', desligado: 'bg-perigo' };

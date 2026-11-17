@@ -1,0 +1,43 @@
+# ADR 0049 — Navegação por uso: o "banho de loja" (Eng CRM 2.42 em diante)
+
+**Situação:** aceita (2026-11-16). Pedido do Denys: "tá faltando um pouco de UI e UX […] entender o que o usuário quer
+fazer com o software, como ele vai usar, o que precisa no dia a dia […] se uma coisa deveria estar dentro da outra […]
+um banho de loja para que o Eng CRM e o Eng ERP virem softwares profissionais de fácil utilização e intuitivos".
+
+O diagnóstico das 45 telas dos dois programas e o plano completo estão no documento "Eng — banho de loja: diagnóstico
+de UX e plano" (Claude Docs, dono: Denys). Decidido com ele em 16/11: **começar pelo CRM**; com os dois instalados, **o
+ERP é o dono do catálogo e do preço** (fase 4, mexe na ligação); **os instaladores continuam três**, com a mesma cara.
+
+## Princípios (valem para as próximas versões dos dois programas)
+
+1. A tela abre na situação, não no formulário; editar é uma ação.
+2. Cada coisa mora num lugar só; os outros lugares são atalhos para lá.
+3. O cliente e o projeto são o centro (no ERP); toda lista leva de volta a eles.
+4. O menu usa nomes de coisas e segue a frequência de uso: o diário na frente, o ocasional um nível abaixo, a
+   configuração atrás da engrenagem. Nenhum grupo com um item só (o item vira link direto).
+5. Número só aparece se levar a uma ação (o cartão abre a lista dele).
+6. Os dois programas parecem um só: barra do topo, busca, Prumo, atalhos, cores de situação.
+7. Ferramenta que só serve a outra mora dentro dela, como aba.
+8. Nada técnico na frente do usuário (banco, porta) a não ser quando há problema, e então com o que fazer.
+
+## Decisão para o Eng CRM 2.42 (fase 1)
+
+1. **Menu:** Hoje · Vender (Entradas, Funil, Propostas, Carteira) · Clientes (Empresas, Parceiros) · Prospectar
+   (Campanhas, Licitações, Raio-X, E-mail) · Resultados (o antigo Gestão → Vendas). O grupo "Cadastros" saiu.
+2. **Abas de seção** (`aba` na tabela de rotas, `AbasDaSecao.svelte`): telas irmãs aparecem como abas no alto umas
+   das outras, cada uma no seu caminho (os links antigos valem): Hoje · Agenda (Alt+2 continua), Lista · Mapa,
+   Campanhas · Personas · Setores. A rota irmã acende o item do conjunto no menu (`secao`).
+3. **Engrenagem → Configurações:** lista lateral em grupos e uma página por vez; `?secao=<id>` escolhe a página (os
+   links de antes continuam: `backup`/`atualizacao` abrem a do Sistema). Catálogo de serviços e Obrigações por
+   atividade são páginas dela (`/config/servicos`, `/config/obrigacoes`).
+4. **Prumo sempre na barra** (antes flutuava no canto só no painel); **rodapé sem o banco e a porta** ("Tudo certo" ou
+   o problema) e com os atalhos de verdade (Ctrl K, N, Alt 0–9, Ctrl J).
+5. **Oportunidade abre na situação:** a qualificação vem fechada, com o resumo e "Falta saber"; "Preencher" abre as
+   perguntas.
+6. Os textos que apontavam para o menu antigo ("Cadastros → …", "Vendas → …") passaram a apontar para o novo.
+
+## Fases seguintes
+
+ERP 1.4 (menu, Hoje, tela inicial escolhível, Ctrl+K, sininho, mapa como vista); ERP 1.5 + Financeiro 1.4 (fichas
+que abrem em leitura, caminho no topo, aviso de duplicado); os dois (moldes de lista e ficha, cores, claro e escuro,
+o ERP dono do catálogo e do preço); instaladores e assistente da primeira abertura.

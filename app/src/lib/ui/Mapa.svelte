@@ -4,7 +4,9 @@
   // fornecedor, contato de campanha…). Círculo cheio = achado pelo endereço; tracejado = centro da
   // cidade (o endereço ainda não foi procurado ou não foi achado). Clicar mostra o nome, a cidade e
   // "Abrir", que vai para a ficha. As posições vêm prontas do servidor (`eng_geo`); aqui só o desenho.
-  import L from 'leaflet';
+  // o Leaflet só é carregado quando o mapa aparece (ele mexe em `window` ao ser importado, o que
+  // quebrava os testes da tabela de rotas, que importam todas as telas sem navegador)
+  import type * as Leaflet from 'leaflet';
   import 'leaflet/dist/leaflet.css';
   import { onDestroy, onMount } from 'svelte';
 
@@ -32,14 +34,16 @@
   } = $props();
 
   let caixa: HTMLDivElement;
-  let mapa: L.Map | null = null;
-  let camada: L.LayerGroup | null = null;
+  let L: typeof Leaflet | null = null;
+  let mapa: Leaflet.Map | null = null;
+  let camada: Leaflet.LayerGroup | null = null;
   let enquadrado = false;
 
   /** Texto seguro para o balão (o nome vem do cadastro). */
   const seguro = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-  onMount(() => {
+  onMount(async () => {
+    L = (await import('leaflet')).default;
     // o Brasil inteiro até chegarem os pontos
     mapa = L.map(caixa, { zoomControl: true, attributionControl: true }).setView([-15.8, -47.9], 4);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -53,7 +57,7 @@
 
   /** Põe os pontos; na primeira vez com pontos, enquadra todos. */
   function desenhar(l: Marcador[]) {
-    if (!mapa || !camada) return;
+    if (!L || !mapa || !camada) return;
     camada.clearLayers();
     for (const m of l) {
       const cor = cores[m.grupo] ?? '#64748b';

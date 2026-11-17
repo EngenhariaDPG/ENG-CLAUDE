@@ -4,10 +4,11 @@
   import { rota, ir } from './lib/rota.svelte';
   import { pertence, programaAtual } from './lib/programas';
   import { casar } from './lib/roteador';
-  import { ROTAS, atalhosDaPaleta, menu as menuDaTabela, menuPorGrupo } from './modulos/rotas';
+  import { ROTAS, abasDoConjunto, atalhosDaPaleta, menu as menuDaTabela, menuPorGrupo, teclasDasAbas } from './modulos/rotas';
   import type { StatusSistema } from './lib/tipos';
   import Icone from './lib/ui/Icone.svelte';
   import MenuSuperior from './lib/ui/MenuSuperior.svelte';
+  import AbasDaSecao from './lib/ui/AbasDaSecao.svelte';
   import Paleta from './lib/ui/Paleta.svelte';
   import Toasts from './lib/ui/Toasts.svelte';
   import Abertura from './lib/ui/Abertura.svelte';
@@ -38,8 +39,6 @@
 
   // programa desta janela (o Eng Comercial, ADR 0025; no navegador, tudo)
   const prog = programaAtual();
-  // Prumo: botão flutuante só no painel; nas outras telas ele fica na barra superior (2.10.1)
-  const prumoFlutuante = $derived(rota.partes.length === 0);
   onMount(() => {
     const pedida = window.__ENG_ROTA__;
     if (pedida) ir(pedida);
@@ -56,11 +55,15 @@
   // menu, teclas e seção acesa saem da tabela de rotas dos módulos (`modulos/*/rotas.ts`)
   const menuCompleto = menuDaTabela().map((m) => ({ rota: m.caminho, rotulo: m.rotulo, icone: m.icone, tecla: m.tecla ?? '' }));
   const menu = menuCompleto.filter((m) => pertence(prog, m.rota));
+  // Alt+número: os itens do menu e as abas que não estão nele (a Agenda, Alt+2)
+  const teclas = [...menu.map((m) => ({ tecla: m.tecla, caminho: m.rota })), ...teclasDasAbas()].filter((t) => t.tecla && pertence(prog, t.caminho));
   // menu do topo por grupos (2.34): só as telas deste programa
   const grupos = menuPorGrupo((c) => pertence(prog, c));
 
   const atual = $derived(status ? casar(ROTAS, rota.caminho, { status, recarregarStatus: carregarStatus }) : null);
   const secao = $derived('/' + (atual?.rota.secao ?? rota.partes[0] ?? ''));
+  // as abas do conjunto da tela (2.42): Hoje · Agenda, Lista · Mapa, Campanhas · Personas · Setores
+  const abas = $derived(atual?.rota.aba ? abasDoConjunto(atual.rota.aba.grupo).filter((a) => pertence(prog, a.caminho)) : []);
   const iconePrograma = `/icones/${prog.id === 'comercial' ? 'comercial' : 'eng'}.png`;
   const bancoOk = $derived(!status?.banco || status.banco.situacao === 'ok');
   function ativo(r: string) {
@@ -95,8 +98,8 @@
       paleta = true;
     } else if (e.altKey && /^[0-9]$/.test(e.key)) {
       e.preventDefault();
-      const m = menu.find((x) => x.tecla === e.key);
-      if (m) ir(m.rota);
+      const m = teclas.find((x) => x.tecla === e.key);
+      if (m) ir(m.caminho);
     } else if (e.key.toLowerCase() === 'n' && !e.ctrlKey && !e.altKey && !e.metaKey) {
       // "N" = novo registro no contexto atual: cada tela escuta este evento
       e.preventDefault();
@@ -124,7 +127,7 @@
 {:else}
   <div class="flex h-full flex-col">
     <header class="relative z-30 flex h-11 shrink-0 items-center gap-3 border-b border-borda bg-barra px-3">
-      <a href="#/" class="flex shrink-0 items-center gap-2" title="Painel">
+      <a href="#/" class="flex shrink-0 items-center gap-2" title="Hoje">
         <img src={iconePrograma} alt="" class="h-5 w-5" />
         <span class="text-[13px] font-semibold">{prog.nome}</span>
       </a>
@@ -137,7 +140,12 @@
         <span class="flex-1 truncate text-left">Buscar comando, empresa, proposta…</span>
         <span class="kbd">Ctrl K</span>
       </button>
-      {#if !prumoFlutuante}<BotaoPrumo />{/if}
+      <!-- 2.42: o Prumo fica sempre na barra (antes flutuava no canto só no painel) e a engrenagem
+           abre as Configurações, que saíram do menu (ADR 0049) -->
+      <BotaoPrumo />
+      <a href="#/config" class="btn btn-fantasma btn-sm {secao === '/config' ? 'text-acento' : ''}" aria-label="Configurações" title="Configurações">
+        <Icone nome="config" tamanho={14} />
+      </a>
       <button class="btn btn-fantasma btn-sm" onclick={alternarTema} aria-label="Alternar tema" title={escuro ? 'Tema claro (papel)' : 'Tema grafite'}>
         <Icone nome={escuro ? 'sol' : 'lua'} tamanho={14} />
       </button>
@@ -159,6 +167,7 @@
         {#key rota.caminho.split('?')[0]}
           {#if atual}
             {@const Tela = atual.rota.tela}
+            {#if abas.length > 1}<AbasDaSecao {abas} atual={atual.rota.padrao} />{/if}
             <Tela {...atual.props} />
           {:else}
             <div class="p-8 text-texto-2">Página não encontrada. <a class="link" href="#/">Voltar ao painel</a></div>
@@ -168,13 +177,13 @@
     </div>
     </div>
     <footer class="flex h-6 shrink-0 items-center gap-4 overflow-hidden border-t border-borda bg-barra px-3 font-mono text-[11px] whitespace-nowrap text-texto-3">
-      <span><span class={bancoOk ? 'text-ok' : 'text-perigo'}>●</span> {bancoOk ? 'Servidor ok' : 'Banco parado'}</span>
-      <span class="hidden sm:inline">Banco {status.conexao?.banco}@{status.conexao?.host}</span>
-      <span class="hidden md:inline"><span class="kbd">N</span> novo · <span class="kbd">/</span> busca · <span class="kbd">Alt 0–9</span> telas</span>
+      <!-- 2.42: nada técnico no rodapé (o banco e a porta estão em Configurações → Banco de dados) -->
+      <span><span class={bancoOk ? 'text-ok' : 'text-perigo'}>●</span> {bancoOk ? 'Tudo certo' : 'Banco parado'}</span>
+      <span class="hidden md:inline"><span class="kbd">Ctrl K</span> buscar · <span class="kbd">N</span> novo · <span class="kbd">Alt 0–9</span> telas · <span class="kbd">Ctrl J</span> Prumo</span>
       <span class="ml-auto">{prog.nome} {status.versao}</span>
     </footer>
   </div>
   <Paleta bind:aberto={paleta} atalhos={atalhosDaPaleta()} />
 {/if}
-{#if !falhaInicial && status?.conectado && !status.iniciando}<Prumo flutuante={prumoFlutuante} />{/if}
+{#if !falhaInicial && status?.conectado && !status.iniciando}<Prumo />{/if}
 <Toasts />

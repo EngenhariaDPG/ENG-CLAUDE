@@ -1,12 +1,25 @@
 # Manual do Eng (uma página por tela)
 
 O Eng é o programa comercial do escritório: clientes, funil, propostas e prospecção (desde a 2.22 é só isso; ADR 0025).
-O atalho "Eng" abre direto no Painel.
+O atalho "Eng" abre direto no Hoje.
 
-**Menu** (2.34). As telas ficam em seis grupos na barra do topo: Hoje, Vender, Clientes, Prospectar, Gestão e o
-grupo dos cadastros. Clique no grupo para abrir a lista; Esc fecha. Alt+0 a 9, Ctrl K e "/" continuam valendo.
+**Menu** (2.42). Cinco itens na barra do topo, na ordem do dia de trabalho:
 
-**Painel.** Abre todo dia. Mostra o funil aberto, os retornos vencidos, as oportunidades sem próximo passo, os e-mails
+| Item | O que tem |
+| --- | --- |
+| Hoje | o painel do dia, com a aba Agenda |
+| Vender | Entradas (quem chegou), Funil, Propostas, Carteira |
+| Clientes | Empresas (abas Lista e Mapa), Parceiros |
+| Prospectar | Campanhas (abas Personas e Setores), Licitações, Raio-X de negócios, E-mail |
+| Resultados | meta do mês, revisão da semana, mercado e motivos de compra |
+
+À direita da barra ficam a busca (Ctrl K), o Prumo (Ctrl J) e a engrenagem, que abre as **Configurações**: dados do
+escritório, catálogo de serviços, obrigações por atividade, e-mail, mensagens, IA, integração com o Eng ERP, backup e o
+resto do que se ajusta uma vez. Clique no grupo para abrir a lista; Esc fecha. Alt+0 a 9 e "/" continuam valendo
+(Alt+2 abre a Agenda). Telas que servem a outra aparecem como abas no alto dela: Hoje · Agenda, Lista · Mapa,
+Campanhas · Personas · Setores.
+
+**Hoje (o painel).** Abre todo dia. Mostra o funil aberto, os retornos vencidos, as oportunidades sem próximo passo, os e-mails
 de clientes para conferir, o Raio-X de oportunidades e as tarefas de hoje (da agenda) com as atividades agendadas.
 Clique em qualquer número para ir ao detalhe.
 
@@ -25,7 +38,7 @@ atualiza o lead, o placar do piloto e a agenda. "Ler respostas agora" não esper
 **Empresas.** Lista de clientes e prospects. Digite para filtrar por nome, CNPJ, cidade ou contato. `N` cadastra;
 "Importar CSV" aceita planilha do Excel salva como CSV (colunas: razao_social, cnpj, cidade, uf, telefone, email…).
 
-**Mapa dos clientes** (2.41, menu Clientes). Cada cliente num ponto do mapa (o fundo é o do OpenStreetMap e precisa
+**Mapa dos clientes** (2.41; desde a 2.42 é a aba Mapa de Clientes → Empresas). Cada cliente num ponto do mapa (o fundo é o do OpenStreetMap e precisa
 de internet). "Todas as empresas" mostra também as que não são clientes; escolher uma campanha acrescenta os contatos
 dela em laranja (os que já viraram empresa não repetem), para ver a prospecção perto de quem já é cliente. Enquanto o
 endereço não foi procurado, o ponto fica no centro da cidade (tracejado); "Localizar os endereços" procura cada um na
@@ -37,7 +50,8 @@ oportunidades e propostas. À direita, o histórico de interações. `N` cria al
 **Funil.** Kanban das oportunidades. Arraste o card para mudar de estágio; solte em "Perdida" para informar o motivo.
 O vermelho "sem follow-up" significa que ninguém sabe qual é o próximo passo.
 
-**Oportunidade.** Linha de estágios clicável (com Visita técnica), propostas, tarefas e atividades. A origem
+**Oportunidade.** Abre na situação (2.42): linha de estágios clicável (com Visita técnica), a qualificação resumida
+com o que falta saber ("Preencher" abre as perguntas), propostas, tarefas e atividades. A origem
 (campanha, indicação, parceiro, cliente procurou…) é obrigatória: é o que mostra de onde vêm as vendas. Registre cada ligação ou WhatsApp e já marque
 o próximo follow-up. "Nova proposta" cria a Rev.0 com o serviço e o valor da oportunidade.
 
@@ -80,11 +94,11 @@ abra "Procurar outro modelo no Hugging Face", digite o nome (ex.: *qwen3 8b*) ou
 mesmo "Baixar e instalar". Serve qualquer modelo de instrução em GGUF; repositório que pede aceite de licença no
 Hugging Face não baixa sem login.
 
-**Setores.** nome, CNAEs da tabela oficial do IBGE (digite atividade ou código; a classe mostra
+**Setores** (Prospectar → Campanhas → aba Setores). Nome, CNAEs da tabela oficial do IBGE (digite atividade ou código; a classe mostra
 as subclasses; código que não existe é recusado), se inclui atividade secundária e palavras no nome. Campanhas e
 segmentos escolhem setores daqui. Arquivar tira da lista sem perder o histórico.
 
-**Catálogo de serviços.** Marque em cada serviço **as necessidades que ele atende** (trabalho em altura, vasos de
+**Catálogo de serviços** (Configurações → Catálogo de serviços). Marque em cada serviço **as necessidades que ele atende** (trabalho em altura, vasos de
 pressão, climatização, saúde…): é assim que o Raio-X indica o serviço certo para cada empresa. Preço base, texto
 padrão da proposta, pacotes prontos (viram item de proposta com um clique), serviços relacionados e motivos de compra.
 
@@ -117,7 +131,7 @@ objeções comuns ("já tenho quem faça", "manda por e-mail"…) com a resposta
 registra em um clique (não atendeu, pediu retorno com a data, interessado, sem interesse, não ligar mais), com a nota
 da conversa, e a tarefa da agenda fecha junto.
 
-**Números por canal** (Vendas → Revisão da semana, 2.33): para prospecção ativa, quem procura (inbound), indicação
+**Números por canal** (Resultados → Revisão da semana, 2.33): para prospecção ativa, quem procura (inbound), indicação
 e parceiros, licitações e a carteira — contatos, oportunidades, propostas, vendas, valor, ticket, conversão, dias até
 fechar e, no inbound, o custo por venda (dos custos lançados em Entradas); 30, 90, 180 ou 365 dias. Com meta, a
 coluna "da meta que falta" reparte o que falta pela parte de cada canal no vendido. A previsão separa a venda nova
@@ -153,7 +167,7 @@ medidas e quantidades. Em *Objeções*, escolha o tipo, anote o que o cliente di
 na história da empresa. A margem mínima do escritório (Configurações → Comercial) aparece na composição do preço da
 proposta quando ela fica abaixo.
 
-**Entradas** (menu, Alt+7). Quem procurou o escritório. O formulário do site entra sozinho pelo seu e-mail
+**Entradas** (Vender → Entradas, Alt+7). Quem procurou o escritório. O formulário do site entra sozinho pelo seu e-mail
 (Configurações → E-mail → Formulário do site: o remetente do formulário e, se quiser, um trecho do assunto; "Ler
 respostas" ligado). Quem ligou, mandou WhatsApp, Instagram ou foi indicado você registra em *Registrar contato* (canal,
 anúncio, nome, empresa, telefone, e-mail, cidade, serviço, o que pediu). Cada contato novo vira tarefa urgente
@@ -194,7 +208,7 @@ falhou, bloqueado, pulado). Com IA, ela lê só as evidências e cita os número
 e citação que não existe. Sem IA, sai com as regras. O Google Maps é lido pelo navegador (Configurações → Campanhas →
 usar navegador); sem ele o Google costuma recusar. "Copiar" leva em texto.
 
-**Tabela de obrigações** (Cadastros → Tabela de obrigações). O que cada atividade obriga a empresa a ter: "começa com
+**Tabela de obrigações** (Configurações → Obrigações por atividade). O que cada atividade obriga a empresa a ter: "começa com
 o CNAE" (2 a 7 dígitos: 41 pega toda a construção de edifícios; 4322302 só uma subclasse), a necessidade, a exigência
 e a norma. Vem com 42 regras; crie, edite e arquive as suas. Cada linha mostra os serviços do catálogo que atendem
 aquela necessidade, e o aviso no alto lista as necessidades sem serviço. No Raio-X, as regras que casam com o CNAE
@@ -212,7 +226,7 @@ Edge/Chrome; entre no Instagram e no Facebook com uma conta do escritório (nunc
 "ler o Instagram e o Facebook". O Eng só lê, uma empresa por vez, com um minuto entre perfis, e para na primeira
 verificação. O perfil da empresa é o que o site dela aponta.
 
-**Raio-X de oportunidades** (Painel e Comercial → Raio-X de oportunidades). O Eng lê notícias e cruza com o seu
+**Raio-X de oportunidades** (no Hoje e em Prospectar → Raio-X de negócios). O Eng lê notícias e cruza com o seu
 catálogo de serviços, seus clientes e leads (e o Raio-X de cada um). Cada sugestão mostra de onde veio (notícia, com o
 link, ou dados do Eng), para quem, o serviço que se encaixa, a aderência (0–100) e o primeiro passo. **Oportunidade**
 cria no funil (precisa de empresa; lead, converta antes); **Tarefa** põe na agenda; **✕** descarta com um motivo e o
@@ -233,7 +247,7 @@ funil. Abaixo da nota mínima, "Gerar mensagens mesmo assim". "Pesquisar eu mesm
 contatos sem IA; dá para escrever a mensagem de qualquer canal e registrar contato direto. "Pediu retorno" vira tarefa
 na data combinada. `←` `→` passam para o lead anterior/próximo.
 
-**Vendas.** *Revisão da semana*: meta do mês com a conta de trás para frente (abordagens → conversas → propostas →
+**Resultados** (antes Gestão → Vendas). *Revisão da semana*: meta do mês com a conta de trás para frente (abordagens → conversas → propostas →
 negócios), ritmo da semana, previsão de entrada 30/60/90 (funil ponderado), de onde vêm as vendas, por que
 perdeu, pilotos rodando, melhores hipóteses e o que fazer. *Mercado*: hipóteses por prioridade (tamanho × taxa ×
 ticket × confiança); "Sugerir com a IA" propõe motivos, segmentos e hipóteses por serviço (marcados "IA", para
@@ -243,7 +257,7 @@ da Receita, com o tamanho.
 **Hipótese.** Serviço × segmento × motivos. Números (empresas, força, taxa, ticket, potencial, confiança e prioridade)
 com a explicação, evidências (+/− pontos), pilotos e decisões. "Rodar piloto" abre a campanha já preenchida.
 
-**Personas e treino da IA (2.36).** Prospectar → Personas: para quem as campanhas falam (cargo, empresa, dores,
+**Personas e treino da IA (2.36).** Prospectar → Campanhas → aba Personas: para quem as campanhas falam (cargo, empresa, dores,
 ganhos, objeções, como falar). Na campanha, "Persona" liga uma delas: a IA escreve para ela e o roteiro de ligação usa
 o cargo, as dores e as objeções. Configurações → Treino da IA de vendas: o manual de vendas que a IA segue (editável) e
 o que ela aprendeu com as suas correções — corrigir uma mensagem da IA na tela do lead ensina as próximas; "Esquecer"
@@ -253,7 +267,8 @@ tira uma correção dos exemplos.
 chave no Eng ERP. O ERP recebe os clientes, o catálogo e as vendas fechadas; devolve contratos, OS concluídas e faturas,
 que entram na carteira (entrega e vencimento), na agenda (cobrança) e na história do cliente.
 
-**Configurações.** *O que está ligado* (no topo, 2.35): cada função que depende de algo de fora (IA, e-mail, Google,
+**Configurações** (a engrenagem no alto, à direita). Desde a 2.42 é uma lista à esquerda, em grupos (Escritório,
+Contato com clientes, Prospecção, IA e integração, Sistema), e uma página por vez. *O que está ligado* (a primeira, 2.35): cada função que depende de algo de fora (IA, e-mail, Google,
 Maps, bases, PNCP, backup), se está ligada, o que se perde sem ela e o botão para ajustar. Dados do escritório (vão para as propostas e assinam as mensagens), E-mail (Gmail com senha de
 app, ritmo, janela de horário, testar), Mensagens das tarefas (modelos editáveis), Agenda e vendas (prazos das
 tarefas, limite por dia, taxas por força, padrões do piloto, questionário), Campanhas (nota mínima, pausar a fila,

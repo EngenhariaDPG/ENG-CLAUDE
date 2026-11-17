@@ -17,7 +17,7 @@ pub(super) async fn semanal(g: &mut Gerador<'_>, tx: &mut Tx<'_>) -> Resultado<(
             tipo: "revisao_comercial".into(),
             titulo: "Revisão comercial (15 min)".into(),
             descricao: Some(
-                "Abra Vendas → Revisão: meta do mês, previsão, ritmo e próximas hipóteses.".into(),
+                "Abra Resultados → Revisão da semana: meta do mês, previsão, ritmo e próximas hipóteses.".into(),
             ),
             data: segunda,
             origem_tipo: "sistema".into(),

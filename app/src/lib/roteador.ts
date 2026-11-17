@@ -12,14 +12,18 @@ export interface ContextoDaTela {
   recarregarStatus: () => void;
 }
 
-/** Os grupos do menu do topo, na ordem (2.34: a barra superior no lugar do menu lateral). */
+/**
+ * Os grupos do menu do topo, na ordem (2.34: a barra superior no lugar do menu lateral).
+ * 2.42 (ADR 0049, o "banho de loja"): os grupos seguem o uso — Hoje, Vender, Clientes, Prospectar e
+ * Resultados. "Cadastros" saiu: o que era configuração foi para a engrenagem (Configurações) e o que
+ * servia a outra tela virou aba dela (ver `AbaDeSecao`).
+ */
 export const GRUPOS_MENU = [
   ['hoje', 'Hoje'],
   ['vender', 'Vender'],
   ['clientes', 'Clientes'],
   ['prospectar', 'Prospectar'],
-  ['gestao', 'Gestão'],
-  ['cadastros', 'Cadastros'],
+  ['resultados', 'Resultados'],
 ] as const;
 
 /** Um grupo do menu do topo. */
@@ -35,6 +39,22 @@ export interface ItemDeMenu {
   tecla?: string;
   /** posição no menu (menor primeiro) */
   ordem: number;
+}
+
+/**
+ * Uma tela que é aba de outra (2.42): as telas com o mesmo `grupo` aparecem como abas no alto umas das
+ * outras (Campanhas · Personas · Setores, Lista · Mapa). Cada uma continua com o seu caminho, então os
+ * links e a paleta seguem valendo; só a navegação entre elas fica junta.
+ */
+export interface AbaDeSecao {
+  /** caminho da tela principal do conjunto (a que está no menu), ex.: `/campanhas` */
+  grupo: string;
+  /** rótulo da aba */
+  rotulo: string;
+  /** posição entre as abas (menor primeiro) */
+  ordem: number;
+  /** tecla do atalho Alt+número, para a aba que não está no menu (a Agenda) */
+  tecla?: string;
 }
 
 /** Atalho de criação na paleta (Ctrl+K). */
@@ -58,6 +78,8 @@ export interface RotaBase {
   secao?: string;
   /** rótulo na paleta "Ir para" (rotas sem menu; as com menu usam o rótulo do menu) */
   paleta?: string;
+  /** esta tela é uma aba de um conjunto de telas irmãs (2.42) */
+  aba?: AbaDeSecao;
 }
 
 /** Uma rota do Eng Comercial (com o item do menu do topo dele). */

@@ -38,7 +38,9 @@
   onMount(async () => {
     try {
       preencher(await chamar('qualificacao_ver', { oportunidade_id: oportunidadeId }));
-      aberto = !f?.ficha.atualizado_em;
+      // 2.42 (ADR 0049): abre fechada, mostrando o resumo e o que falta saber; antes abria o formulário
+      // inteiro quando a ficha nunca tinha sido preenchida, e a oportunidade virava um questionário
+      aberto = false;
     } catch (e) {
       tratarErro(e);
     }
@@ -70,7 +72,7 @@
   <section class="card">
     <div class="card-titulo">
       <span>Qualificação <Badge texto={`${f.nota}/100`} tom={f.nota >= 75 ? 'verde' : f.nota >= 50 ? 'amarelo' : 'vermelho'} /></span>
-      <button class="btn btn-sm" onclick={() => (aberto = !aberto)}>{aberto ? 'Fechar' : 'Editar'}</button>
+      <button class="btn btn-sm" onclick={() => (aberto = !aberto)}>{aberto ? 'Fechar' : f.ficha.atualizado_em ? 'Editar' : 'Preencher'}</button>
     </div>
     {#if f.falta.length}
       <p class="px-4 pt-2 text-[12px] text-texto-2">Falta saber: {f.falta.join('; ')}.</p>

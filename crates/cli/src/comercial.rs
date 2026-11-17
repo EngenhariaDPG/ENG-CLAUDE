@@ -310,7 +310,7 @@ async fn vendas_mercado(app: &App, json_saida: bool) -> Result<()> {
             );
         }
         if r.as_array().is_none_or(|a| a.is_empty()) {
-            println!("Nenhuma hipótese. Cadastre em Vendas → Mercado ou: eng chamar hipotese_salvar '{{\"dados\":{{...}}}}'");
+            println!("Nenhuma hipótese. Cadastre em Resultados → Mercado ou: eng chamar hipotese_salvar '{{\"dados\":{{...}}}}'");
         }
     });
     Ok(())

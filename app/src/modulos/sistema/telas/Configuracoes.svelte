@@ -1,166 +1,136 @@
 <script lang="ts">
-  import CampoValor from '$lib/ui/CampoValor.svelte';
-  import { onMount, tick } from 'svelte';
+  // Configurações — a engrenagem do Eng CRM (2.42, ADR 0049). Antes era uma página comprida com 11
+  // links no alto; agora é uma lista lateral agrupada e uma página por vez. O catálogo de serviços e a
+  // tabela de obrigações (que antes ficavam no menu "Cadastros") moram aqui também, cada um no seu
+  // caminho (`/config/servicos`, `/config/obrigacoes`). Os links antigos `#/config?secao=<id>` continuam
+  // valendo: o `id` escolhe a página (e `backup`/`atualizacao` abrem a do Sistema, já na seção certa).
+  import { tick } from 'svelte';
   import { rota } from '$lib/rota.svelte';
-  import { chamar, executar, tratarErro } from '$lib/api';
-  import { toast } from '$lib/toast.svelte';
-  import type { ConsultaCnpj, Escritorio, StatusSistema } from '$lib/tipos';
-  import { mascaraCnpj, mascaraTelefone, soCnpj } from '$lib/formato';
-  import Campo from '$lib/ui/Campo.svelte';
-  import Carregando from '$lib/ui/Carregando.svelte';
+  import type { StatusSistema } from '$lib/tipos';
   import ConfigIa from '../ConfigIa.svelte';
   import QuadroLigado from '../QuadroLigado.svelte';
   import ConfigIntegracao from '../ConfigIntegracao.svelte';
+  import ConfigEscritorio from '../ConfigEscritorio.svelte';
+  import ConfigBanco from '../ConfigBanco.svelte';
+  import ConfigSistema from '../ConfigSistema.svelte';
   import ConfigReceita from '../../prospeccao/ConfigReceita.svelte';
   import ConfigCampanhas from '../../prospeccao/ConfigCampanhas.svelte';
   import ConfigBasesPublicas from '../../prospeccao/ConfigBasesPublicas.svelte';
-  import ConfigSistema from '../ConfigSistema.svelte';
   import ConfigComercial from '../../crm/ConfigComercial.svelte';
   import ConfigEmail from '../../prospeccao/ConfigEmail.svelte';
   import ConfigMensagens from '../../prospeccao/ConfigMensagens.svelte';
   import ConfigTreino from '../../prospeccao/ConfigTreino.svelte';
   import ConfigValidacao from '../../prospeccao/ConfigValidacao.svelte';
+  import Catalogo from '../../crm/telas/Catalogo.svelte';
+  import Exigencias from '../../crm/telas/Exigencias.svelte';
 
-  let { status, onalterado }: { status: StatusSistema; onalterado: () => void } = $props();
+  // `pagina` vem da rota (`/config/servicos` → 'servicos'); sem ela, vale o `?secao=` do link
+  let { status, onalterado, pagina }: { status: StatusSistema; onalterado: () => void; pagina?: string } = $props();
 
-  let esc = $state<Escritorio | null>(null);
-  let erro = $state<string | undefined>();
-  let con = $state({
-    host: status.conexao?.host ?? '127.0.0.1', porta: status.conexao?.porta ?? 5432,
-    usuario: status.conexao?.usuario ?? 'postgres', senha: '', banco: status.conexao?.banco ?? 'eng',
+  /** Uma página das Configurações; `caminho` para as que têm rota própria (catálogo, obrigações). */
+  type Item = { id: string; rotulo: string; caminho?: string };
+
+  /** A lista lateral, agrupada pelo assunto (o que se configura uma vez fica junto). */
+  const GRUPOS: { titulo: string; itens: Item[] }[] = [
+    {
+      titulo: 'Escritório',
+      itens: [
+        { id: 'escritorio', rotulo: 'Dados do escritório' },
+        { id: 'servicos', rotulo: 'Catálogo de serviços', caminho: '/config/servicos' },
+        { id: 'obrigacoes', rotulo: 'Obrigações por atividade', caminho: '/config/obrigacoes' },
+        { id: 'agenda', rotulo: 'Agenda e vendas' },
+      ],
+    },
+    {
+      titulo: 'Contato com clientes',
+      itens: [
+        { id: 'email', rotulo: 'E-mail (Gmail)' },
+        { id: 'mensagens', rotulo: 'Mensagens prontas' },
+        { id: 'validacao', rotulo: 'Validação de contatos' },
+      ],
+    },
+    {
+      titulo: 'Prospecção',
+      itens: [
+        { id: 'campanhas', rotulo: 'Campanhas e busca' },
+        { id: 'receita', rotulo: 'Base da Receita' },
+        { id: 'bases', rotulo: 'Bases públicas' },
+        { id: 'treino', rotulo: 'Treino da IA de vendas' },
+      ],
+    },
+    {
+      titulo: 'IA e integração',
+      itens: [
+        { id: 'ia', rotulo: 'IA local' },
+        { id: 'integracao', rotulo: 'Integração com o Eng ERP' },
+      ],
+    },
+    {
+      titulo: 'Sistema',
+      itens: [
+        { id: 'ligado', rotulo: 'O que está ligado' },
+        { id: 'sistema', rotulo: 'Sistema, backup e atualização' },
+        { id: 'banco', rotulo: 'Banco de dados' },
+      ],
+    },
+  ];
+
+  /** Seções que ficam dentro de outra página (o quadro "O que está ligado" manda para elas). */
+  const DENTRO_DE: Record<string, string> = { backup: 'sistema', atualizacao: 'sistema' };
+
+  const pedida = $derived(pagina ?? rota.consulta.get('secao') ?? 'ligado');
+  const atual = $derived(DENTRO_DE[pedida] ?? pedida);
+  const hrefDe = (i: Item) => '#' + (i.caminho ?? `/config?secao=${i.id}`);
+
+  // link para uma seção de dentro de uma página (backup): rola até ela depois de desenhar
+  $effect(() => {
+    const alvo = pedida;
+    if (alvo !== atual) tick().then(() => setTimeout(() => document.getElementById(alvo)?.scrollIntoView({ behavior: 'smooth' }), 200));
   });
-  let pasta = $state(status.pasta_arquivos);
-
-  onMount(async () => {
-    const secao = rota.consulta.get('secao');
-    if (secao) tick().then(() => setTimeout(() => document.getElementById(secao)?.scrollIntoView(), 300));
-    try {
-      const e = await chamar('escritorio_ver');
-      esc = { ...e, cnpj: mascaraCnpj(e.cnpj ?? ''), telefone: mascaraTelefone(e.telefone ?? '') };
-    } catch (e) {
-      tratarErro(e);
-    }
-  });
-
-  let buscandoCnpj = $state(false);
-  async function buscarCnpj() {
-    if (!esc) return;
-    buscandoCnpj = true;
-    try {
-      const r = (await chamar('cnpj_consultar', { cnpj: soCnpj(esc.cnpj) })).dados;
-      esc.razao_social = r.razao_social;
-      esc.nome_fantasia = r.nome_fantasia ?? esc.nome_fantasia;
-      esc.endereco = [r.endereco, r.bairro].filter(Boolean).join(' — ') || esc.endereco;
-      esc.cidade = r.cidade ?? esc.cidade;
-      esc.uf = r.uf ?? esc.uf;
-      if (r.telefone) esc.telefone = mascaraTelefone(r.telefone);
-      if (r.email) esc.email = r.email;
-      toast.ok(`Dados preenchidos pela Receita (${r.fonte}). Confira e salve.`);
-    } catch (e) {
-      tratarErro(e);
-    } finally {
-      buscandoCnpj = false;
-    }
-  }
-
-  async function salvarEscritorio() {
-    if (!esc) return;
-    try {
-      await chamar('escritorio_salvar', { dados: esc });
-      erro = undefined;
-      toast.ok('Dados do escritório salvos');
-    } catch (e) {
-      erro = tratarErro(e);
-    }
-  }
-  async function salvarConexao() {
-    if (await executar('sistema_configurar', { conexao: { ...con, porta: Number(con.porta) }, pasta_arquivos: pasta }, 'Conexão atualizada')) onalterado();
-  }
 </script>
 
-<div class="w-full px-6 py-5">
-  <h1 class="titulo-pagina mb-2">Configurações</h1>
-  <nav class="mb-4 flex flex-wrap gap-3 text-[12px]">
-    <a class="link" href="#/config" onclick={(e) => { e.preventDefault(); document.getElementById('sistema')?.scrollIntoView({ behavior: 'smooth' }); }}>Sistema e backup</a>
-    <a class="link" href="#/config" onclick={(e) => { e.preventDefault(); document.getElementById('email')?.scrollIntoView({ behavior: 'smooth' }); }}>E-mail</a>
-    <a class="link" href="#/config" onclick={(e) => { e.preventDefault(); document.getElementById('mensagens')?.scrollIntoView({ behavior: 'smooth' }); }}>Mensagens</a>
-    <a class="link" href="#/config" onclick={(e) => { e.preventDefault(); document.getElementById('treino')?.scrollIntoView({ behavior: 'smooth' }); }}>Treino da IA de vendas</a>
-    <a class="link" href="#/config" onclick={(e) => { e.preventDefault(); document.getElementById('integracao')?.scrollIntoView({ behavior: 'smooth' }); }}>Integração com o Eng ERP</a>
-    <a class="link" href="#/config" onclick={(e) => { e.preventDefault(); document.getElementById('agenda')?.scrollIntoView({ behavior: 'smooth' }); }}>Agenda e vendas</a>
-    <a class="link" href="#/config" onclick={(e) => { e.preventDefault(); document.getElementById('campanhas')?.scrollIntoView({ behavior: 'smooth' }); }}>Campanhas e busca</a>
-    <a class="link" href="#/config" onclick={(e) => { e.preventDefault(); document.getElementById('validacao')?.scrollIntoView({ behavior: 'smooth' }); }}>Validação de contatos</a>
-    <a class="link" href="#/config" onclick={(e) => { e.preventDefault(); document.getElementById('ia')?.scrollIntoView({ behavior: 'smooth' }); }}>IA local</a>
-    <a class="link" href="#/config" onclick={(e) => { e.preventDefault(); document.getElementById('receita')?.scrollIntoView({ behavior: 'smooth' }); }}>Base da Receita</a>
-    <a class="link" href="#/config" onclick={(e) => { e.preventDefault(); document.getElementById('bases')?.scrollIntoView({ behavior: 'smooth' }); }}>Bases públicas</a>
-  </nav>
-
-  <QuadroLigado />
-
-  <section class="card mb-4">
-    <div class="card-titulo">Dados do escritório <span class="font-normal text-texto-3">aparecem no cabeçalho das propostas</span></div>
-    {#if !esc}
-      <Carregando />
-    {:else}
-      <form class="grade-form p-4" onsubmit={(e) => { e.preventDefault(); salvarEscritorio(); }}>
-        <Campo rotulo="Razão social"><input class="input" bind:value={esc.razao_social} /></Campo>
-        <Campo rotulo="Nome fantasia"><input class="input" bind:value={esc.nome_fantasia} /></Campo>
-        <Campo rotulo="CNPJ" erro={erro === 'cnpj' ? 'CNPJ inválido' : undefined}>
-          <div class="flex gap-2">
-            <input class="input font-mono" value={esc.cnpj ?? ''} oninput={(e) => esc && (esc.cnpj = mascaraCnpj((e.target as HTMLInputElement).value))} />
-            <button type="button" class="btn shrink-0" disabled={soCnpj(esc.cnpj).length !== 14 || buscandoCnpj} onclick={buscarCnpj}>{buscandoCnpj ? 'Buscando…' : 'Buscar na Receita'}</button>
-          </div>
-        </Campo>
-        <Campo rotulo="Registro CREA"><input class="input" bind:value={esc.crea} placeholder="CREA-MG nº …" /></Campo>
-        <Campo rotulo="Responsável técnico (assinatura)"><input class="input" bind:value={esc.responsavel} placeholder="Eng. Fulano de Tal" /></Campo>
-        <Campo rotulo="Custo da sua hora" dica="Quanto custa uma hora sua (pró-labore + despesas fixas ÷ horas trabalhadas no mês). Usado na composição do preço das propostas.">
-          <CampoValor bind:valor={esc.custo_hora} />
-        </Campo>
-        <Campo rotulo="Telefone"><input class="input" value={esc.telefone ?? ''} oninput={(e) => esc && (esc.telefone = mascaraTelefone((e.target as HTMLInputElement).value))} /></Campo>
-        <Campo rotulo="E-mail" erro={erro === 'email' ? 'E-mail inválido' : undefined}><input class="input" bind:value={esc.email} /></Campo>
-        <div class="grid grid-cols-[1fr_72px] gap-3">
-          <Campo rotulo="Cidade"><input class="input" bind:value={esc.cidade} /></Campo>
-          <Campo rotulo="UF"><input class="input uppercase" maxlength="2" bind:value={esc.uf} /></Campo>
+<div class="flex min-h-full">
+  <aside class="sticky top-0 flex max-h-[calc(100vh-4.25rem)] w-60 shrink-0 flex-col self-start overflow-y-auto border-r border-borda px-3 py-5">
+    <h1 class="titulo-pagina mb-3 px-2">Configurações</h1>
+    <nav class="flex flex-col gap-3" aria-label="Configurações">
+      {#each GRUPOS as g (g.titulo)}
+        <div>
+          <div class="px-2 pb-1 text-[11px] font-semibold tracking-wider text-texto-3 uppercase">{g.titulo}</div>
+          {#each g.itens as i (i.id)}
+            <a href={hrefDe(i)} aria-current={atual === i.id ? 'page' : undefined}
+              class="block rounded-[2px] px-2 py-1.5 text-[13px] {atual === i.id ? 'bg-acento-suave text-acento' : 'text-texto-2 hover:bg-superficie-2 hover:text-texto'}">
+              {i.rotulo}
+            </a>
+          {/each}
         </div>
-        <Campo rotulo="Endereço" classe="inteiro"><input class="input" bind:value={esc.endereco} /></Campo>
-        <Campo rotulo="Dados bancários / PIX" classe="inteiro"><textarea class="input" rows="2" bind:value={esc.dados_bancarios}></textarea></Campo>
-        <Campo rotulo="Texto padrão das propostas" dica="Aparece logo após o objeto, em toda proposta" classe="inteiro">
-          <textarea class="input" rows="3" bind:value={esc.texto_padrao_proposta}></textarea>
-        </Campo>
-        <div class="inteiro flex justify-end"><button class="btn btn-primario">Salvar dados do escritório</button></div>
-      </form>
-    {/if}
-  </section>
+      {/each}
+    </nav>
+    <p class="mt-6 px-2 text-[11px] text-texto-3">Eng CRM {status.versao} · tudo roda neste computador, sem nuvem.</p>
+  </aside>
 
-  <ConfigEmail />
-  <ConfigMensagens />
-  <ConfigTreino />
-  <ConfigIntegracao />
-  <ConfigComercial />
-  <ConfigCampanhas />
-  <ConfigValidacao />
-  <ConfigIa />
-  <ConfigReceita />
-  <ConfigBasesPublicas />
-
-  <section class="card mb-4">
-    <div class="card-titulo">Banco de dados <span class="font-normal text-ok">● conectado{status.embutido ? ' · PostgreSQL do Eng (porta ' + status.conexao?.porta + ')' : ''}</span></div>
-    {#if status.embutido}
-      <p class="px-4 pt-3 text-[13px] text-texto-2">O Eng está usando o PostgreSQL que veio com ele: liga e desliga junto com o programa, com senha gerada automaticamente. Só altere abaixo se quiser trocar para outro PostgreSQL.</p>
-    {/if}
-    <form class="grade-form p-4" onsubmit={(e) => { e.preventDefault(); salvarConexao(); }}>
-      <Campo rotulo="Servidor"><input class="input" bind:value={con.host} /></Campo>
-      <Campo rotulo="Porta"><input class="input" type="number" bind:value={con.porta} /></Campo>
-      <Campo rotulo="Usuário"><input class="input" bind:value={con.usuario} /></Campo>
-      <Campo rotulo="Senha" dica="Em branco = mantém a atual"><input class="input" type="password" bind:value={con.senha} /></Campo>
-      <Campo rotulo="Banco"><input class="input" bind:value={con.banco} /></Campo>
-      <Campo rotulo="Pasta de arquivos"><input class="input" bind:value={pasta} /></Campo>
-      <div class="inteiro flex items-center justify-between">
-        <span class="text-[11px] text-texto-3">Arquivo de configuração: {status.arquivo_config}</span>
-        <button class="btn">Testar e salvar conexão</button>
+  <div class="min-w-0 flex-1">
+    {#if atual === 'servicos'}
+      <Catalogo />
+    {:else if atual === 'obrigacoes'}
+      <Exigencias />
+    {:else}
+      <div class="max-w-5xl px-6 py-5">
+        {#if atual === 'escritorio'}<ConfigEscritorio />
+        {:else if atual === 'agenda'}<ConfigComercial />
+        {:else if atual === 'email'}<ConfigEmail />
+        {:else if atual === 'mensagens'}<ConfigMensagens />
+        {:else if atual === 'validacao'}<ConfigValidacao />
+        {:else if atual === 'campanhas'}<ConfigCampanhas />
+        {:else if atual === 'receita'}<ConfigReceita />
+        {:else if atual === 'bases'}<ConfigBasesPublicas />
+        {:else if atual === 'treino'}<ConfigTreino />
+        {:else if atual === 'ia'}<ConfigIa />
+        {:else if atual === 'integracao'}<ConfigIntegracao />
+        {:else if atual === 'sistema'}<ConfigSistema />
+        {:else if atual === 'banco'}<ConfigBanco {status} {onalterado} />
+        {:else}<QuadroLigado />
+        {/if}
       </div>
-    </form>
-  </section>
-
-  <ConfigSistema />
-  <p class="mt-4 text-center text-[11px] text-texto-3">Eng v{status.versao} · tudo roda neste computador, sem nuvem.</p>
+    {/if}
+  </div>
 </div>

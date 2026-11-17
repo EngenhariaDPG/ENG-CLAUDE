@@ -39,7 +39,7 @@ InstallDir "$LOCALAPPDATA\Programs\Eng"
 InstallDirRegKey HKCU "Software\Eng" "InstallDir"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
-BrandingText "Eng — Comercial"
+BrandingText "Eng CRM"
 
 Var Modo            ; instalar | atualizar | reinstalar | voltar
 Var VersaoAnterior

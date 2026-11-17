@@ -6,10 +6,15 @@ import Cadastros from './telas/Cadastros.svelte';
 
 /** Rotas do módulo Base (empresas, agenda, cadastros). */
 export const rotas: Rota[] = [
-  { padrao: '/agenda', tela: Agenda, menu: { grupo: 'hoje', rotulo: 'Agenda', icone: 'agenda', tecla: '2', ordem: 20 } },
-  { padrao: '/empresas', tela: Empresas, menu: { grupo: 'clientes', rotulo: 'Empresas', icone: 'empresas', tecla: '3', ordem: 40 } },
+  // 2.42 (ADR 0049): a Agenda é aba do "Hoje" e os setores são aba das Campanhas (só servem a elas);
+  // `secao` mantém aceso no menu o item do conjunto
+  { padrao: '/agenda', tela: Agenda, secao: '', paleta: 'Agenda', aba: { grupo: '/', rotulo: 'Agenda', ordem: 2, tecla: '2' } },
+  {
+    padrao: '/empresas', tela: Empresas, menu: { grupo: 'clientes', rotulo: 'Empresas', icone: 'empresas', tecla: '3', ordem: 40 },
+    aba: { grupo: '/empresas', rotulo: 'Lista', ordem: 1 },
+  },
   { padrao: '/empresas/:id', tela: EmpresaFicha },
-  { padrao: '/cadastros', tela: Cadastros, menu: { grupo: 'cadastros', rotulo: 'Setores', icone: 'lista', ordem: 930 }, paleta: 'Cadastros' },
+  { padrao: '/cadastros', tela: Cadastros, secao: 'campanhas', paleta: 'Setores das campanhas', aba: { grupo: '/campanhas', rotulo: 'Setores', ordem: 3 } },
 ];
 
 /** Atalhos de criação na paleta. */

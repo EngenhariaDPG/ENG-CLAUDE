@@ -23,7 +23,7 @@
 
   // ---- filtros
   let ufs = $state<string[]>([]);
-  // setores cadastrados (Cadastros → Setores): é o que define o público
+  // setores cadastrados (Campanhas → Setores): é o que define o público
   let todosSetores = $state<Setor[]>([]);
   let setoresIds = $state<number[]>([]);
   let novoSetor = $state(false);
@@ -531,7 +531,7 @@
               <Campo rotulo="Meta de resposta (%)"><input class="input" type="number" min="1" max="100" bind:value={piloto.meta_resposta_pct} /></Campo>
               <Campo rotulo="Meta de propostas"><input class="input" type="number" min="0" bind:value={piloto.meta_propostas} /></Campo>
             </div>
-            {#if !hipoteses.length}<p class="mt-2 text-[12px] text-alerta">Nenhuma hipótese cadastrada. Crie em <a class="link" href="#/vendas?aba=mercado">Vendas → Mercado</a>.</p>{/if}
+            {#if !hipoteses.length}<p class="mt-2 text-[12px] text-alerta">Nenhuma hipótese cadastrada. Crie em <a class="link" href="#/vendas?aba=mercado">Resultados → Mercado</a>.</p>{/if}
           {/if}
         </section>
       {:else}
