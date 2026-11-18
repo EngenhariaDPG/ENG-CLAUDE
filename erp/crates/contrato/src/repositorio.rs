@@ -140,7 +140,7 @@ pub struct ContratoIntegracao {
     pub parceiro_id: i64,
     /// O orçamento de onde veio.
     pub orcamento_id: Option<i64>,
-    /// Início.
+    /// Hoje.
     pub inicio: Option<NaiveDate>,
     /// Fim.
     pub fim: Option<NaiveDate>,

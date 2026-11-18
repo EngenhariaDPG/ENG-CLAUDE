@@ -124,3 +124,17 @@ export function casar<R extends RotaBase>(rotas: R[], caminho: string, ctx?: Con
   const props = rota.props ? rota.props(params, ctx) : 'id' in params ? { id: Number(params.id) } : {};
   return { rota: { ...rota, secao: rota.secao ?? trechos(rota.padrao)[0] ?? '' }, props };
 }
+
+/** Uma aba de um conjunto de telas irmãs, já com o caminho. */
+export type AbaComCaminho = AbaDeSecao & { caminho: string };
+
+/**
+ * As abas do conjunto `grupo` (2.42): as telas irmãs na ordem, ex.: `/campanhas` → Campanhas, Personas,
+ * Setores. Serve às duas tabelas de rotas (Eng CRM e Eng ERP).
+ */
+export function abasDoConjunto<R extends RotaBase>(grupo: string, rotas: R[]): AbaComCaminho[] {
+  return rotas
+    .filter((r) => r.aba?.grupo === grupo)
+    .map((r) => ({ ...(r.aba as AbaDeSecao), caminho: r.padrao }))
+    .sort((a, b) => a.ordem - b.ordem);
+}

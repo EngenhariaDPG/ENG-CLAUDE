@@ -1,6 +1,6 @@
 //! Os projetos para as telas: listar, ver (com o cronograma calculado e tudo o que pertence ao
 //! projeto), gravar a ficha, mudar a situação, gravar o cronograma e a linha de base, ligar e
-//! desligar orçamentos, contratos e OS, criar o projeto de um contrato e o painel do Início.
+//! desligar orçamentos, contratos e OS, criar o projeto de um contrato e o painel do Hoje.
 
 use crate::cronograma::{self, Calculo, Etapa};
 use crate::modelo::{self, DadosProjeto, StatusProjeto};
@@ -63,7 +63,7 @@ pub struct ProjetoCompleto {
     pub proximas: Vec<StatusProjeto>,
 }
 
-/// Uma etapa que pede atenção (Início).
+/// Uma etapa que pede atenção (Hoje).
 #[derive(Debug, Clone, Serialize, TS, PartialEq)]
 pub struct EtapaAviso {
     /// O projeto.
@@ -82,7 +82,7 @@ pub struct EtapaAviso {
     pub atrasada: bool,
 }
 
-/// O painel dos projetos (Início).
+/// O painel dos projetos (Hoje).
 #[derive(Debug, Clone, Serialize, TS, PartialEq)]
 pub struct PainelProjetos {
     /// Projetos em andamento.
@@ -296,7 +296,7 @@ pub async fn linha_de_base(db: &Db, id: i64) -> Resultado<ProjetoCompleto> {
     ver(db, id).await
 }
 
-/// Arquiva (sai das listas e do Início; nada se perde) ou desarquiva.
+/// Arquiva (sai das listas e do Hoje; nada se perde) ou desarquiva.
 pub async fn arquivar(db: &Db, id: i64, arquivar: bool) -> Resultado<ProjetoCompleto> {
     let mut tx = db.begin().await?;
     if Projetos::marcar_arquivado(&mut tx, id, arquivar).await? {

@@ -7,7 +7,7 @@ ficam a prospecção e o funil de vendas. Este manual é também o que o Prumo c
 
 ## Instalar e atualizar
 
-Os instaladores mais novos ficam na página de Releases do GitHub do projeto (Sistema → Ajuda → "Ver se há versão
+Os instaladores mais novos ficam na página de Releases do GitHub do projeto (Ajuda, o "?" no alto → "Ver se há versão
 nova" abre a página). A ordem, num computador novo: primeiro o **Eng ERP**, depois o **Eng ERP Financeiro** (o
 complemento). Para atualizar, rode o instalador novo por cima: os dados, a configuração e a IA ficam.
 
@@ -17,21 +17,38 @@ em **Mais informações** e depois em **Executar assim mesmo**.
 Na primeira vez o ERP prepara o banco de dados (cerca de um minuto). A última tela do instalador lembra como ligar ao
 Eng CRM.
 
+## O menu e a tela Hoje
+
+Desde a 1.4 o menu do alto segue o trabalho: **Hoje · Projetos · Clientes · Orçamentos e contratos · Ordens de serviço ·
+Documentos · Financeiro**. À direita ficam a busca (Ctrl K: acha cliente, projeto, orçamento, contrato, OS e documento
+pelo nome ou pelo código), o sininho, o Prumo (Ctrl J), a ajuda (F1) e a engrenagem, que abre as **Configurações**:
+dados da empresa, catálogo de serviços, custo da hora, tela inicial, integração com o Eng CRM, IA local e backup.
+Projetos e Clientes têm duas abas no alto, Lista e Mapa. Alt+1 a 9 e 0 continuam valendo (Alt+3 catálogo, Alt+8 dados da
+empresa, Alt+9 Configurações).
+
+**Hoje** abre no que precisa de você: uma lista só, o mais urgente no alto (vermelho passou do prazo, amarelo vence
+logo), cada linha com o botão da tela que resolve: projetos e etapas atrasadas, etapas que terminam na semana,
+documentos vencidos ou vencendo, a receber e a pagar vencidos (com o Financeiro), pedidos do Eng CRM, OS do dia,
+contratos a renovar e OS a faturar. Ao lado: os projetos **fixados** (a estrela ☆ na ficha do projeto), os **recentes**
+e três números do mês (cada um abre a lista dele). O **sininho** mostra quantas coisas urgentes há, em qualquer tela.
+
+**Tela inicial:** em Configurações → Tela inicial, escolha o que abre primeiro neste computador: Hoje, Projetos, o
+mapa dos projetos ou o último projeto aberto (se ele foi arquivado, abre a lista de projetos).
+
 ## Primeiros passos
 
-Comece por Cadastros → Dados da empresa: razão social, CNPJ, regime tributário (Simples, presumido ou real), anexo do
+Enquanto falta algo do essencial, o Hoje mostra "Para começar". Comece por Configurações → Dados da empresa: razão social, CNPJ, regime tributário (Simples, presumido ou real), anexo do
 Simples e a alíquota de ISS. Com o ERP ligado ao Eng CRM, "Trazer do Eng CRM" preenche o que já está lá (nome, CNPJ,
 CREA, responsável, contato, endereço e dados bancários); confira e salve. Esses dados saem nos orçamentos, nos contratos e nos relatórios de OS.
 
-Depois, em Cadastros → Custo da hora, informe quanto custa a hora de cada pessoa ou do escritório (custo mensal
+Depois, em Configurações → Custo da hora, informe quanto custa a hora de cada pessoa ou do escritório (custo mensal
 dividido pelas horas trabalhadas). O custo dos serviços e a margem dos orçamentos são calculados a partir dele.
 
-No Início aparecem os primeiros passos com um sinal de feito, os números do dia (OS de hoje, atrasadas, a faturar,
-contratos a renovar e a reajustar, parcelas vencidas) e quantos pedidos do Eng CRM esperam você.
+Depois o catálogo de serviços e os clientes. Cada passo feito sai do "Para começar".
 
 ## Clientes e fornecedores
 
-Cadastros → Clientes e fornecedores (Alt+2). "Novo" abre a ficha: nome ou razão social, CNPJ ou CPF, se é cliente,
+Clientes (Alt+2). "Novo" abre a ficha: nome ou razão social, CNPJ ou CPF, se é cliente,
 fornecedor ou os dois, telefone, e-mail, endereço e os contatos (marque um como principal). "Buscar na Receita"
 preenche os dados públicos pelo CNPJ.
 
@@ -40,7 +57,7 @@ repetido não é aceito. A busca acha por parte do nome, do nome fantasia ou do 
 
 ## Mapa dos clientes
 
-Cadastros → Mapa dos clientes: cada cliente (ou fornecedor, pelo filtro) num ponto do mapa, pelo endereço do cadastro. O
+Clientes → aba Mapa: cada cliente (ou fornecedor, pelo filtro) num ponto do mapa, pelo endereço do cadastro. O
 fundo do mapa é o do OpenStreetMap e precisa de internet. Enquanto o endereço não foi procurado, o ponto fica no centro
 da cidade (tracejado); "Localizar os endereços" procura cada um na internet, um por segundo, e guarda o resultado (mudou
 o endereço, ele é procurado de novo). Clique no ponto para o nome, a cidade e "Abrir" a ficha. Quem não tem cidade e UF
@@ -48,7 +65,7 @@ o endereço, ele é procurado de novo). Clique no ponto para o nome, a cidade e 
 
 ## Catálogo de serviços
 
-Cadastros → Catálogo de serviços (Alt+3). Cada serviço tem código, nome, unidade, preço base, se exige ART, validade
+Configurações → Catálogo de serviços (Alt+3). Cada serviço tem código, nome, unidade, preço base, se exige ART, validade
 em meses, se é recorrente (e de quantos em quantos meses), o checklist da execução e os documentos que gera ou exige.
 
 A composição de custo do serviço soma horas (pelo custo da hora), deslocamento em km, materiais, equipamentos,
@@ -124,8 +141,12 @@ Dentro do projeto ficam as abas:
   resultado. No Financeiro, a conta nova também tem o campo Projeto.
 
 Os botões de cima mudam a situação: Começar, Pausar (com o motivo), Retomar, Concluir (com a data da entrega), Cancelar
-(com o motivo) e Reabrir. "Arquivar" tira das listas e do Início; nada é apagado. O Início mostra os projetos atrasados
-e as etapas atrasadas ou que terminam nesta semana.
+(com o motivo) e Reabrir. "Arquivar" tira das listas e do Hoje; nada é apagado. O Hoje mostra os projetos atrasados
+e as etapas atrasadas ou que terminam nesta semana. A estrela ☆ ao lado do nome fixa o projeto no Hoje.
+
+**Mapa dos projetos** (Projetos → aba Mapa, 1.4): cada projeto aberto no ponto do cliente dele, na cor da situação
+(planejado, em andamento, pausado); marque para ver também os concluídos e cancelados. As posições são as mesmas do mapa
+dos clientes, e "Localizar os endereços" vale para os dois.
 
 ## Documentos (GED)
 
@@ -142,7 +163,7 @@ valer e a antiga continua guardada. "Ver" mostra o PDF ou a foto dentro do ERP; 
 (o DWG no programa de CAD); "Mostrar na pasta" abre o Explorador no arquivo. Os arquivos ficam no computador, fora do
 banco de dados, e entram no backup.
 
-A validade avisa 30 dias antes ("vence em breve") e depois ("vencido"), na lista e no Início. A lista acha por parte do
+A validade avisa 30 dias antes ("vence em breve") e depois ("vencido"), na lista e no Hoje. A lista acha por parte do
 título, do número, do código, do nome do arquivo ou do cliente, com ou sem acento, e filtra pelo tipo e pela validade.
 Documento que não serve mais: "Arquivar" (sai das listas e dos avisos; nada é apagado).
 
@@ -165,7 +186,7 @@ nova a partir do dia em que vale; os meses de antes continuam com a regra antiga
 
 O caminho de um serviço, do pedido do cliente até o dinheiro na conta:
 
-1. **Cliente:** Cadastros → Clientes e fornecedores → Novo (ou ele já veio do Eng CRM). Com o CNPJ, "Buscar na
+1. **Cliente:** Clientes → Novo (ou ele já veio do Eng CRM). Com o CNPJ, "Buscar na
    Receita" preenche o resto. Na ficha do cliente, "Novo projeto" abre o projeto do trabalho; o orçamento, o contrato,
    as OS, os documentos e as contas dele ficam dentro do projeto.
 2. **Orçamento:** Orçamentos e contratos → Orçamentos → Novo. Escolha o cliente, dê um título e traga os itens do catálogo ("+ Do
@@ -207,7 +228,7 @@ contratos ativos e contas em aberto ele tem: "Importar agora" traz os contratos 
 
 ## IA local e Prumo
 
-Sistema → Configurações → IA local: escolha e baixe o modelo, que roda neste computador, sem internet depois. Se o
+Configurações → IA local: escolha e baixe o modelo, que roda neste computador, sem internet depois. Se o
 Eng CRM já baixou um modelo, "Usar este" aproveita o mesmo arquivo, sem baixar de novo.
 
 O Prumo (Ctrl+J ou o botão na barra de cima) tira dúvidas sobre o ERP e faz coisas por você: procura clientes,
@@ -218,7 +239,7 @@ Antes de gravar ou arquivar, ele mostra o que vai fazer e espera você confirmar
 
 ## Ajuda
 
-F1 (ou Sistema → Ajuda) abre este manual dentro do ERP: as seções ficam do lado, a busca acha as palavras em qualquer
+F1 (ou o "?" no alto) abre este manual dentro do ERP: as seções ficam do lado, a busca acha as palavras em qualquer
 seção (com ou sem acento) e "Perguntar ao Prumo" abre o assistente para o que o manual não responder.
 
 ## Sugestões da IA
@@ -242,6 +263,6 @@ A sugestão parte do que está **salvo**: salve antes de pedir.
 
 ## Backup
 
-Sistema → Configurações → Backup: o backup automático roda uma vez por dia com o programa aberto, e "Fazer backup
+Configurações → Backup: o backup automático roda uma vez por dia com o programa aberto, e "Fazer backup
 agora" faz na hora. Os arquivos ficam em Documentos\Eng ERP\backups. Os arquivos anexados (documentos e fotos das OS)
 vão junto, na pasta "arquivos" do backup.

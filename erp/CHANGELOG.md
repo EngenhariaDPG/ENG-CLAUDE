@@ -1,5 +1,27 @@
 # Changelog do Eng ERP
 
+## 1.4.0 — 2026-11-18
+
+**Banho de loja, fase 2: o menu segue o trabalho e o Hoje abre no que precisa de você** (ADR 0049), pedido do Denys.
+Nenhum dado muda.
+
+- **Menu novo:** Hoje · Projetos · Clientes · Orçamentos e contratos · Ordens de serviço · Documentos · Financeiro.
+  "Cadastros" e "Sistema" saíram: o que se ajusta uma vez foi para a **engrenagem** (Configurações, com uma lista à
+  esquerda: dados da empresa, catálogo de serviços, custo da hora, tela inicial, integração com o Eng CRM, IA local e
+  backup). Os endereços e as teclas de antes continuam (Alt+3 catálogo, Alt+8 empresa, Alt+9 Configurações).
+- **Hoje** no lugar do Início: "Precisa de você" numa lista só, a mais urgente no alto, cada linha com o botão da tela
+  que resolve (projetos e etapas atrasados, documentos vencendo, a receber e a pagar vencidos com o Financeiro, pedidos
+  do Eng CRM, OS do dia, contratos a renovar, OS a faturar); os projetos **fixados** (estrela ☆ na ficha) e os
+  **recentes**; três números do mês que abrem a lista deles. Os primeiros passos só aparecem enquanto falta algo.
+- **Tela inicial escolhível** (Configurações → Tela inicial): Hoje, Projetos, o mapa dos projetos ou o último projeto
+  aberto.
+- **Sininho** na barra: quantas coisas urgentes há, em qualquer tela, com as primeiras numa lista.
+- **Busca no Ctrl K** (ou no campo do alto): cliente, projeto, orçamento, contrato, OS e documento pelo nome ou código,
+  e os comandos (Novo orçamento, Nova OS…).
+- **Mapa dos projetos** (Projetos → aba Mapa): cada projeto aberto no ponto do cliente, na cor da situação. O mapa dos
+  clientes virou a aba Mapa de Clientes.
+- O rodapé mostra "Tudo certo" e os atalhos, sem o nome do banco e a porta; a ajuda ganhou o "?" no alto.
+
 ## 1.3.0 — 2026-11-16
 
 - **Mapa dos clientes** (Cadastros, ADR 0048), pedido do Denys: cada cliente (ou fornecedor) num ponto do mapa pelo

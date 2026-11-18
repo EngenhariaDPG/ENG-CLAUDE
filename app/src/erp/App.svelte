@@ -1,15 +1,21 @@
 <script lang="ts">
   // A janela do Eng ERP: abertura enquanto o banco liga, depois o menu do topo, a tela da rota e o
-  // rodapé. Mesmo estilo do Eng Comercial (componentes de `$lib/ui`), com o nome, os ícones e a paleta
-  // do ERP.
+  // rodapé. Mesmo estilo do Eng CRM (componentes de `$lib/ui`), com o nome, os ícones e a paleta do
+  // ERP. 1.4 (ADR 0049): à direita da barra, a busca (Ctrl+K), o sininho, o Prumo, a ajuda e a
+  // engrenagem; abas no alto das telas irmãs (Lista · Mapa); a tela inicial escolhida.
   import { onMount } from 'svelte';
   import { chamar } from './api';
   import type { StatusErp } from './gerado/api';
   import { rota, ir } from '$lib/rota.svelte';
-  import { casar } from '$lib/roteador';
+  import { abasDoConjunto, casar } from '$lib/roteador';
   import Abertura from '$lib/ui/Abertura.svelte';
   import MenuSuperior from '$lib/ui/MenuSuperior.svelte';
   import Toasts from '$lib/ui/Toasts.svelte';
+  import Paleta from '$lib/ui/Paleta.svelte';
+  import AbasDaSecao from '$lib/ui/AbasDaSecao.svelte';
+  import Sininho from './ui/Sininho.svelte';
+  import { buscarNoErp } from './busca';
+  import { caminhoInicial } from './recentes';
   import Icone from './ui/Icone.svelte';
   import Prumo from '$lib/prumo/Prumo.svelte';
   import BotaoPrumo from '$lib/prumo/BotaoPrumo.svelte';
@@ -51,11 +57,35 @@
   }
   onMount(carregarStatus);
 
+  // a tela inicial escolhida (Configurações → Tela inicial): só ao abrir o programa na raiz
+  onMount(() => {
+    if (rota.caminho === '/') {
+      const c = caminhoInicial();
+      if (c !== '/') ir(c);
+    }
+  });
+
   const grupos = menuPorGrupo();
-  const atalhos = grupos.flatMap((g) => g.itens).filter((i) => i.tecla);
+  // Alt+número: os itens do menu e as telas da engrenagem que guardaram a tecla delas
+  const atalhos = [
+    ...grupos.flatMap((g) => g.itens).filter((i) => i.tecla),
+    ...ROTAS.filter((r) => r.tecla).map((r) => ({ tecla: r.tecla, caminho: r.padrao })),
+  ];
+  // a paleta do Ctrl+K: as telas do menu, as da engrenagem e os atalhos de criar
+  const atalhosDaPaleta = [
+    ...grupos.flatMap((g) => g.itens).map((i) => ({ grupo: 'Ir para', rotulo: i.rotulo, caminho: i.caminho })),
+    ...[['Mapa dos clientes', '/mapa'], ['Mapa dos projetos', '/projetos/mapa'], ['Dados da empresa', '/empresa'], ['Catálogo de serviços', '/catalogo'],
+      ['Custo da hora', '/custo-hora'], ['Integração com o Eng CRM', '/crm'], ['Configurações', '/config'], ['Ajuda (manual)', '/ajuda']]
+      .map(([rotulo, caminho]) => ({ grupo: 'Ir para', rotulo, caminho })),
+    ...[['Novo orçamento', '/orcamentos/novo'], ['Novo contrato', '/contratos/novo'], ['Nova OS', '/os/nova'], ['Novo cliente', '/clientes/novo'], ['Novo serviço no catálogo', '/catalogo/novo']]
+      .map(([rotulo, caminho]) => ({ grupo: 'Criar', rotulo, caminho })),
+  ];
+  let paleta = $state(false);
   const atual = $derived(casar(ROTAS, rota.caminho));
   const secao = $derived('/' + (atual?.rota.secao ?? rota.partes[0] ?? ''));
   const ativo = (c: string) => (c === '/' ? secao === '/' : secao === c);
+  // as abas do conjunto da tela (1.4): Projetos e Clientes → Lista · Mapa
+  const abas = $derived(atual?.rota.aba ? abasDoConjunto(atual.rota.aba.grupo, ROTAS) : []);
 
   function alternarTema() {
     escuro = !escuro;
@@ -68,6 +98,12 @@
   }
 
   function tecla(e: KeyboardEvent) {
+    // Ctrl+K: a busca e os comandos (1.4)
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      paleta = !paleta;
+      return;
+    }
     // F1: a Ajuda (o manual do ERP), de qualquer tela
     if (e.key === 'F1') {
       e.preventDefault();
@@ -108,14 +144,25 @@
 {:else}
   <div class="flex h-full flex-col">
     <header class="relative z-30 flex h-11 shrink-0 items-center gap-3 border-b border-borda bg-barra px-3">
-      <a href="#/" class="flex shrink-0 items-center gap-2" title="Início">
+      <a href="#/" class="flex shrink-0 items-center gap-2" title="Hoje">
         <img src="/icone-erp.svg" alt="" class="h-5 w-5" />
         <span class="text-[13px] font-semibold">Eng ERP</span>
       </a>
       <span class="h-5 border-l border-borda"></span>
       <MenuSuperior {grupos} {ativo} icones={Icone} />
       <div class="ml-auto"></div>
+      <button class="flex h-7 w-full max-w-56 min-w-32 items-center gap-2 rounded-[2px] border border-borda bg-superficie px-2 text-[12px] text-texto-3 hover:border-acento/50"
+        onclick={() => (paleta = true)}>
+        <Icone nome="busca" tamanho={13} />
+        <span class="flex-1 truncate text-left">Buscar cliente, projeto, OS…</span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+      <Sininho />
       <BotaoPrumo programa={PRUMO.programa} />
+      <a href="#/ajuda" class="btn btn-fantasma btn-sm" aria-label="Ajuda (F1)" title="Ajuda (F1)"><Icone nome="ajuda" tamanho={14} /></a>
+      <a href="#/config" class="btn btn-fantasma btn-sm {secao === '/config' ? 'text-acento' : ''}" aria-label="Configurações" title="Configurações">
+        <Icone nome="config" tamanho={14} />
+      </a>
       <button class="btn btn-fantasma btn-sm" onclick={alternarTema} aria-label="Alternar tema" title={escuro ? 'Tema claro' : 'Tema grafite'}>
         <Icone nome={escuro ? 'sol' : 'lua'} tamanho={14} />
       </button>
@@ -124,6 +171,7 @@
       {#key rota.caminho.split('?')[0]}
         {#if atual}
           {@const Tela = atual.rota.tela}
+          {#if abas.length > 1}<AbasDaSecao {abas} atual={atual.rota.padrao} />{/if}
           <Tela {...atual.props} />
         {:else}
           <div class="p-8 text-texto-2">Página não encontrada. <a class="link" href="#/">Voltar ao início</a></div>
@@ -131,13 +179,16 @@
       {/key}
     </main>
     <footer class="flex h-6 shrink-0 items-center gap-4 overflow-hidden border-t border-borda bg-barra px-3 font-mono text-[11px] whitespace-nowrap text-texto-3">
-      <span><span class="text-ok">●</span> Banco ligado</span>
-      <span class="hidden sm:inline">{status.conexao?.banco}@{status.conexao?.host}:{status.conexao?.porta}</span>
+      <!-- 1.4: nada técnico no rodapé (o banco aparece só se houver problema, na tela de erro) -->
+      <span><span class="text-ok">●</span> Tudo certo</span>
       {#if status.disco && status.disco.nivel !== 'ok'}<span class="text-alerta">{status.disco.mensagem}</span>{/if}
-      <span class="hidden md:inline"><span class="kbd">Alt 1–9</span> telas</span>
+      <span class="hidden md:inline"><span class="kbd">Ctrl K</span> buscar · <span class="kbd">Alt 0–9</span> telas · <span class="kbd">Ctrl J</span> Prumo · <span class="kbd">F1</span> ajuda</span>
       <span class="ml-auto">Eng ERP {status.versao}</span>
     </footer>
   </div>
 {/if}
-{#if status?.conectado && !status.iniciando}<Prumo {...PRUMO} />{/if}
+{#if status?.conectado && !status.iniciando}
+  <Prumo {...PRUMO} />
+  <Paleta bind:aberto={paleta} atalhos={atalhosDaPaleta} buscador={buscarNoErp} placeholder="Buscar cliente, projeto, orçamento, contrato, OS, documento… ou um comando" />
+{/if}
 <Toasts />

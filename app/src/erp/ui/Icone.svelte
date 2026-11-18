@@ -27,6 +27,9 @@
     projeto: 'M5 4h14v17H5zM9 2.5h6v3H9zM8 10h5M10 13.5h6M8 17h4',
     // documentos: duas folhas, a de trás aparecendo
     documentos: 'M8 3h8l4 4v12H8zM16 3v4h4M11 11h6M11 14.5h6M5 6.5V21h11',
+    // sino (1.4): o que precisa de você; busca: a lupa do Ctrl+K
+    sino: 'M18 8.5a6 6 0 0 0-12 0c0 6.5-3 8.5-3 8.5h18s-3-2-3-8.5M13.7 20.5a2 2 0 0 1-3.4 0',
+    busca: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20.5 20.5l-4.5-4.5',
     // ajuda: um círculo com o ponto de interrogação
     ajuda: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 16.5v.5',
   };

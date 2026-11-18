@@ -104,10 +104,50 @@ const SELECT: &str = "SELECT p.id, p.codigo, p.parceiro_id, coalesce(c.nome_fant
     p.valor_previsto, p.calendario, p.cronograma, p.situacao_motivo, p.observacoes, p.arquivado_em, p.atualizado_em \
     FROM projeto.projeto p JOIN cadastro.parceiro c ON c.id = p.parceiro_id";
 
+/// Um projeto com o endereço do cliente (para o mapa, 1.4).
+#[derive(Debug, sqlx::FromRow)]
+pub struct ProjetoNoMapa {
+    /// Id do projeto.
+    pub id: i64,
+    /// Código (PRJ-2026-0001).
+    pub codigo: String,
+    /// Título.
+    pub titulo: String,
+    /// Situação (`planejado`, `em_andamento`…), que vira a cor no mapa.
+    pub status: String,
+    /// O nome do cliente.
+    pub cliente: String,
+    /// Rua e número do cliente.
+    pub endereco: Option<String>,
+    /// Bairro do cliente.
+    pub bairro: Option<String>,
+    /// Cidade do cliente.
+    pub cidade: Option<String>,
+    /// UF do cliente.
+    pub uf: Option<String>,
+    /// CEP do cliente.
+    pub cep: Option<String>,
+}
+
 /// Todo o SQL dos projetos.
 pub struct Projetos;
 
 impl Projetos {
+    /// Os projetos não arquivados com o endereço do cliente: os abertos (planejado, em andamento,
+    /// pausado) ou, com `todos`, também os concluídos e cancelados.
+    pub async fn com_endereco(db: &Db, todos: bool) -> Resultado<Vec<ProjetoNoMapa>> {
+        Ok(sqlx::query_as(
+            "SELECT p.id, p.codigo, p.titulo, p.status, coalesce(nullif(c.nome_fantasia, ''), c.nome) AS cliente, \
+             c.endereco, c.bairro, c.cidade, c.uf, c.cep \
+             FROM projeto.projeto p JOIN cadastro.parceiro c ON c.id = p.parceiro_id \
+             WHERE p.arquivado_em IS NULL AND ($1 OR p.status IN ('planejado', 'em_andamento', 'pausado')) \
+             ORDER BY p.codigo",
+        )
+        .bind(todos)
+        .fetch_all(db)
+        .await?)
+    }
+
     /// Os projetos (até 1000): os em andamento e os com entrega mais perto primeiro.
     pub async fn listar(db: &Db, f: &Filtro<'_>) -> Resultado<Vec<Linha>> {
         let busca = f.busca.map(str::trim).filter(|b| !b.is_empty());

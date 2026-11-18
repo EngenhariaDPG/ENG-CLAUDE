@@ -9,9 +9,12 @@
 - Peças da 2.42: `aba` em `$lib/roteador` + `abasDoConjunto`/`teclasDasAbas` em `modulos/rotas.ts` +
   `$lib/ui/AbasDaSecao.svelte` (o App desenha as abas acima da tela); Configurações em lista lateral
   (`modulos/sistema/telas/Configuracoes.svelte`, `ConfigEscritorio.svelte`, `ConfigBanco.svelte`).
-- O ERP usa o mesmo roteador: a fase do ERP reaproveita `aba` e `AbasDaSecao`.
+- **ERP 1.4 (fase 2) feito:** menu novo, engrenagem (`erp/telas/Configuracoes.svelte`), Hoje (`erp/telas/Hoje.svelte`
+  + `erp/hoje.ts`), sininho (`erp/ui/Sininho.svelte`), recentes/fixados/tela inicial (`erp/recentes.ts`), busca no
+  Ctrl K (`erp/busca.ts` + `buscador` da `Paleta`), mapa dos projetos (`projeto_mapa`). Próxima: ERP 1.5 + Financeiro
+  1.4 (fichas que abrem em leitura, caminho no topo, aviso de duplicado, Cadastros do Financeiro na engrenagem).
 - O repositório agora é `EngenhariaDPG/ENG-CLAUDE` (o `origin` antigo redireciona). Build de teste:
-  `CARGO_TARGET_DIR=/home/claude/src/target`; Windows: `CARGO_TARGET_DIR=/home/claude/src/target-windows`.
+  `CARGO_TARGET_DIR=/home/claude/src/target CARGO_PROFILE_DEV_DEBUG=0` (sem debuginfo: o disco é curto); Windows: `CARGO_TARGET_DIR=/home/claude/src/target-windows`.
 
 ## O código mora no GitHub: `muitozika12/eng-claude` (privado), ramo `main`
 - Em 15/11 o espaço de trabalho na nuvem reiniciou e levou a cópia local e o trabalho não salvo. O repositório foi

@@ -81,7 +81,7 @@ pub struct ResumoContrato {
     pub status: StatusContrato,
     /// Cliente.
     pub parceiro_nome: String,
-    /// Início.
+    /// Hoje.
     pub inicio: NaiveDate,
     /// Fim.
     pub fim: Option<NaiveDate>,
@@ -94,7 +94,7 @@ pub struct ResumoContrato {
     pub avisos: Avisos,
 }
 
-/// O resumo do Início: contratos ativos e o que pede atenção.
+/// O resumo do Hoje: contratos ativos e o que pede atenção.
 #[derive(Debug, Clone, Default, Serialize, TS)]
 pub struct Painel {
     /// Contratos ativos.
@@ -152,7 +152,7 @@ pub async fn listar(
     Ok(l)
 }
 
-/// O resumo do Início.
+/// O resumo do Hoje.
 pub async fn painel(db: &Db) -> Resultado<Painel> {
     let hoje = hoje();
     let ativos = listar(db, None, Some("ativo"), None).await?;

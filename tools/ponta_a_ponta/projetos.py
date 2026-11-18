@@ -2,7 +2,7 @@
 # "Novo projeto", o cronograma montado na tela (grupo, etapas, predecessoras, marco), salvar, linha de
 # base e o Gantt; ligar um orçamento e ver o contrato dele entrar sozinho; os documentos que faltam; a
 # despesa lançada no projeto pelo Financeiro e o resultado; a situação (começar, pausar com motivo); o
-# projeto no contrato; a lista e o Início. Sobe só o ERP com o complemento (so-erp.sh). Fotos em
+# projeto no contrato; a lista e o Hoje. Sobe só o ERP com o complemento (so-erp.sh). Fotos em
 # /tmp/claude-0/e2e8/prj-*.png.
 import json, datetime, sys
 from playwright.sync_api import sync_playwright
@@ -138,7 +138,9 @@ def situacao_e_telas(pg, pid, ct):
     pg.get_by_text('Inspeção da caldeira 2').wait_for()
     pg.screenshot(path=F + 'prj-6-lista.png')
     pg.goto(ERP + '#/')
-    pg.get_by_text('Projetos:').wait_for()
+    # 1.4: o Hoje mostra as etapas do projeto em "Precisa de você"
+    pg.get_by_text('Precisa de você').first.wait_for()
+    pg.get_by_text('Etapa', exact=False).first.wait_for()
     pg.screenshot(path=F + 'prj-7-inicio.png', full_page=True)
     r = api(pg, 'resultado_projeto', {'id': pid})
     assert (r['contratado'], r['despesas'], r['resultado']) == ('3000.00', '350.00', '2650.00'), r

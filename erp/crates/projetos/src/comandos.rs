@@ -32,6 +32,7 @@ impl<C: Contexto> Modulo<C> for ModuloProjetos {
         r.registrar::<ProjetoDe>(nome);
         r.registrar::<ProjetoDoContrato>(nome);
         r.registrar::<ProjetoPainel>(nome);
+        r.registrar::<ProjetoMapa>(nome);
     }
 }
 
@@ -270,7 +271,7 @@ impl<C: Contexto> Comando<C> for ProjetoDoContrato {
     }
 }
 
-/// Os projetos e as etapas atrasados ou perto do fim (Início).
+/// Os projetos e as etapas atrasados ou perto do fim (Hoje).
 #[derive(Debug, Deserialize, TS)]
 pub struct ProjetoPainel {}
 
@@ -279,5 +280,21 @@ impl<C: Contexto> Comando<C> for ProjetoPainel {
     type Saida = PainelProjetos;
     async fn executar(self, app: &C) -> Resultado<Self::Saida> {
         servico::painel(&app.db().await?).await
+    }
+}
+
+/// Os projetos no mapa (1.4), no ponto do cliente de cada um; a cor é a situação.
+#[derive(Debug, Deserialize, TS)]
+pub struct ProjetoMapa {
+    /// Também os concluídos e cancelados (sem isto, só os abertos).
+    #[ts(optional = nullable)]
+    pub todos: Option<bool>,
+}
+
+impl<C: Contexto> Comando<C> for ProjetoMapa {
+    const NOME: &'static str = "projeto_mapa";
+    type Saida = eng_geo::Mapa;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        crate::mapa::mapa(&app.db().await?, self.todos.unwrap_or(false)).await
     }
 }

@@ -346,7 +346,7 @@ impl Ordens {
         .await?)
     }
 
-    /// Para o Início: (de hoje, atrasadas, próximos 7 dias) entre as pendentes, e as concluídas com
+    /// Para o Hoje: (de hoje, atrasadas, próximos 7 dias) entre as pendentes, e as concluídas com
     /// valor a faturar (quantas e quanto).
     pub async fn painel(db: &Db, hoje: NaiveDate) -> Resultado<(i64, i64, i64, i64, Decimal)> {
         Ok(sqlx::query_as(

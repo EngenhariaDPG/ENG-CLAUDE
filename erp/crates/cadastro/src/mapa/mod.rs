@@ -53,6 +53,12 @@ pub async fn mapa(db: &Db, papel: Option<&str>) -> Resultado<Mapa> {
     Ok(eng_geo::montar(&l, &Locais::guardados(db).await?))
 }
 
+/// O guardado das buscas (chave do endereço → posição, ou nada se não achou). Público para o mapa dos
+/// projetos (ERP 1.4), que põe cada projeto no ponto do cliente dele.
+pub async fn guardados(db: &Db) -> Resultado<std::collections::HashMap<String, Option<(f64, f64)>>> {
+    Locais::guardados(db).await
+}
+
 /// Procura até `limite` endereços que faltam (um por segundo, como pede o Nominatim) e guarda.
 /// Sem internet, para no primeiro erro e diz qual.
 pub async fn localizar(db: &Db, limite: usize, programa: &str) -> Resultado<Localizados> {

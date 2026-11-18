@@ -16,12 +16,13 @@ async fn clientes_no_mapa() {
         json!({ "dados": { "nome": nome, "cliente": !fornecedor, "fornecedor": fornecedor, "endereco": "Rua Exemplo, 100",
             "cidade": cidade, "uf": cidade.map(|_| "MG") } })
     };
-    app.chamar(
-        "parceiro_salvar",
-        novo("Condomínio Exemplo", Some("Juiz de Fora"), false),
-    )
-    .await
-    .unwrap();
+    let c1 = app
+        .chamar(
+            "parceiro_salvar",
+            novo("Condomínio Exemplo", Some("Juiz de Fora"), false),
+        )
+        .await
+        .unwrap();
     app.chamar(
         "parceiro_salvar",
         novo("Indústria Exemplo", Some("Matias Barbosa"), false),
@@ -82,5 +83,36 @@ async fn clientes_no_mapa() {
         .await
         .unwrap();
     assert_eq!(f["marcadores"][0]["grupo"], "fornecedor");
+    projetos_no_mapa(&app, c1["id"].as_i64().unwrap()).await;
     comum::apagar_banco(&cfg).await;
+}
+
+/// 1.4: os projetos no ponto do cliente (o condomínio, achado pela rua); dois do mesmo cliente não
+/// ficam um em cima do outro; o concluído só aparece com `todos`.
+async fn projetos_no_mapa(app: &eng_erp_nucleo::App, cliente: i64) {
+    let mut ids = Vec::new();
+    for titulo in ["Inspeção da caldeira", "PMOC do bloco B", "Laudo antigo"] {
+        let p = app
+            .chamar("projeto_salvar", json!({ "dados": { "parceiro_id": cliente, "titulo": titulo,
+                "inicio": "2026-11-16", "calendario": "uteis" } }))
+            .await
+            .unwrap();
+        ids.push(p["resumo"]["id"].as_i64().unwrap());
+    }
+    for s in ["em_andamento", "concluido"] {
+        app.chamar("projeto_situacao", json!({ "id": ids[2], "status": s }))
+            .await
+            .unwrap();
+    }
+    let m = app.chamar("projeto_mapa", json!({})).await.unwrap();
+    let l = m["marcadores"].as_array().unwrap();
+    assert_eq!(l.len(), 2, "o concluído fica de fora");
+    assert!(l[0]["nome"].as_str().unwrap().ends_with("Inspeção da caldeira"));
+    assert_eq!(l[0]["rota"], format!("/projetos/{}", ids[0]));
+    assert_eq!(l[0]["grupo"], "planejado");
+    assert!(l[0]["detalhe"].as_str().unwrap().contains("Condomínio Exemplo"));
+    assert_eq!(l[0]["lat"], -21.761, "no ponto achado do cliente");
+    assert_ne!(l[1]["lat"], l[0]["lat"], "o segundo sai um pouco do ponto");
+    let todos = app.chamar("projeto_mapa", json!({ "todos": true })).await.unwrap();
+    assert_eq!(todos["marcadores"].as_array().unwrap().len(), 3);
 }

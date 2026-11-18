@@ -10,7 +10,8 @@ import os; os.makedirs(OUT, exist_ok=True)
 
 ROTAS = ['/', '/orcamentos', '/orcamentos/novo', '/orcamentos/1', '/contratos', '/contratos/novo', '/contratos/1',
          '/crm', '/os', '/os/nova', '/os/1', '/financeiro', '/clientes', '/clientes/novo', '/clientes/1',
-         '/catalogo', '/catalogo/novo', '/catalogo/1', '/custo-hora', '/empresa', '/config', '/ajuda', '/documentos', '/documentos/1', '/projetos', '/projetos/1', '/mapa']
+         '/catalogo', '/catalogo/novo', '/catalogo/1', '/custo-hora', '/empresa', '/config', '/ajuda', '/documentos', '/documentos/1', '/projetos', '/projetos/1', '/mapa',
+         '/projetos/mapa', '/config?secao=inicio', '/config?secao=ia', '/config?secao=backup', '/custo-hora']
 
 PROBLEMAS = r"""() => {
   const achados = [];
@@ -78,7 +79,7 @@ def revisar(pg, largura, altura):
         pg.screenshot(path=f'{OUT}{largura}-fin-{aba}.png', full_page=True)
     # os grupos do menu abertos
     pg.goto(ERP + '#/'); pg.wait_for_timeout(1200)
-    for g in ['Vender', 'Executar', 'Cadastros', 'Sistema']:
+    for g in ['Orçamentos e contratos']:  # 1.4: o único grupo com lista (o resto é link direto)
         b = pg.get_by_role('button', name=g)
         if b.count():
             b.first.click(); pg.wait_for_timeout(300)

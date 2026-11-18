@@ -95,7 +95,7 @@ impl<C: Contexto> Comando<C> for OsListar {
     }
 }
 
-/// O resumo das OS para o Início (hoje, atrasadas, próximos 7 dias, a faturar).
+/// O resumo das OS para o Hoje (hoje, atrasadas, próximos 7 dias, a faturar).
 #[derive(Debug, Deserialize, TS)]
 pub struct OsPainel {}
 

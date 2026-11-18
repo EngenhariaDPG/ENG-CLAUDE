@@ -36,6 +36,22 @@ ERP é o dono do catálogo e do preço** (fase 4, mexe na ligação); **os insta
    perguntas.
 6. Os textos que apontavam para o menu antigo ("Cadastros → …", "Vendas → …") passaram a apontar para o novo.
 
+## Decisão para o Eng ERP 1.4 (fase 2)
+
+1. **Menu:** Hoje · Projetos · Clientes · Orçamentos e contratos · Ordens de serviço · Documentos · Financeiro; os
+   grupos "Cadastros" e "Sistema" saíram. Projetos e Clientes com as abas Lista · Mapa (o mesmo `aba` do CRM).
+2. **Engrenagem → Configurações** (`erp/telas/Configuracoes.svelte`): as páginas com caminho próprio continuam nele
+   (`/empresa`, `/catalogo`, `/custo-hora`, `/crm`) e guardaram as teclas (`tecla` na rota fora do menu).
+3. **Hoje** (`erp/telas/Hoje.svelte` + `erp/hoje.ts`): as pendências saem dos painéis que já existiam (projetos,
+   documentos, OS, contratos, integração e `fin_painel` do complemento), ordenadas por gravidade. O **sininho**
+   (`erp/ui/Sininho.svelte`) usa a mesma conta e confere a cada 5 minutos.
+4. **Recentes, fixados e tela inicial** (`erp/recentes.ts`) ficam no armazenamento local da janela: são preferências
+   deste computador, como o tema; sem ele tudo funciona, só não lembra.
+5. **Busca no Ctrl K:** a `Paleta` passou a receber o `buscador` do programa; o do ERP (`erp/busca.ts`) usa a busca que
+   cada lista já tinha (`*_listar` com `busca`), sem comando novo no servidor.
+6. **Mapa dos projetos** (`projeto_mapa`, `eng_erp_projetos::mapa`): o projeto no ponto do cliente (o guardado de
+   `cadastro.local`, exposto por `eng_erp_cadastro::mapa::guardados`); vários do mesmo cliente abrem em espiral (~30 m).
+
 ## Fases seguintes
 
 ERP 1.4 (menu, Hoje, tela inicial escolhível, Ctrl+K, sininho, mapa como vista); ERP 1.5 + Financeiro 1.4 (fichas

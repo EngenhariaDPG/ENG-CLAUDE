@@ -19,6 +19,7 @@
   import Financeiro from './projetos/Financeiro.svelte';
   import Itens from './projetos/Itens.svelte';
   import { rotuloAcao, STATUS } from './projetos/comum';
+  import { alternarFixado, esquecerProjeto, fixado, lembrarProjeto } from '../recentes';
 
   let { id }: { id?: number } = $props();
   let p = $state<ProjetoCompleto | null>(null);
@@ -30,9 +31,22 @@
   let entregue = $state(hojeISO());
   let arquivar = $state(false);
 
+  /** Fixado (estrela): aparece em "Fixados" na tela Hoje (1.4). */
+  let estrela = $state(false);
   function mostrar(r: ProjetoCompleto) {
     p = r;
     dados = structuredClone($state.snapshot(r.resumo.dados));
+    // 1.4: lembra para os "Recentes" e para a tela inicial "último projeto aberto"; o arquivado sai
+    const lembrado = { id: r.resumo.id, codigo: r.resumo.codigo, titulo: r.resumo.dados.titulo, cliente: r.resumo.parceiro_nome };
+    if (r.resumo.arquivado) esquecerProjeto(r.resumo.id);
+    else lembrarProjeto(lembrado);
+    estrela = fixado(r.resumo.id);
+  }
+  function trocarEstrela() {
+    if (!p) return;
+    const r = p.resumo;
+    estrela = alternarFixado({ id: r.id, codigo: r.codigo, titulo: r.dados.titulo, cliente: r.parceiro_nome });
+    toast.ok(estrela ? 'Projeto fixado no Hoje' : 'Projeto solto do Hoje');
   }
   $effect(() => {
     if (id) chamar('projeto_ver', { id }).then(mostrar, tratarErro);
@@ -100,6 +114,10 @@
       <Badge texto={STATUS[r.status][0]} tom={STATUS[r.status][1]} />
       {#if r.atrasado}<Badge texto="atrasado" tom="vermelho" />{/if}
       {#if r.arquivado}<Badge texto="arquivado" tom="cinza" />{/if}
+      {#if !r.arquivado}
+        <button class="btn btn-fantasma btn-sm {estrela ? 'text-alerta' : 'text-texto-3'}" onclick={trocarEstrela}
+          aria-pressed={estrela} title={estrela ? 'Soltar do Hoje' : 'Fixar no Hoje'} aria-label={estrela ? 'Soltar do Hoje' : 'Fixar no Hoje'}>{estrela ? '★' : '☆'}</button>
+      {/if}
       <div class="ml-auto flex flex-wrap gap-2">
         {#if !r.arquivado}
           {#each p.proximas as s (s)}
@@ -188,4 +206,4 @@
     <button class="btn btn-primario" onclick={confirmarSituacao}>Confirmar</button>
   {/snippet}
 </Modal>
-<Confirmar bind:aberto={arquivar} titulo="Arquivar o projeto?" texto="Ele sai das listas e do Início. Nada é apagado: os orçamentos, contratos, OS e documentos continuam onde estão, e dá para desarquivar." rotulo="Arquivar" onconfirmar={() => trocarArquivado(true)} />
+<Confirmar bind:aberto={arquivar} titulo="Arquivar o projeto?" texto="Ele sai das listas e do Hoje. Nada é apagado: os orçamentos, contratos, OS e documentos continuam onde estão, e dá para desarquivar." rotulo="Arquivar" onconfirmar={() => trocarArquivado(true)} />

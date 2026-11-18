@@ -2,13 +2,10 @@
 // Alt+número saem desta tabela, como no Comercial).
 
 import type { RotaBase } from '$lib/roteador';
-import Inicio from './telas/Inicio.svelte';
-import Empresa from './telas/Empresa.svelte';
+import Hoje from './telas/Hoje.svelte';
 import Configuracoes from './telas/Configuracoes.svelte';
 import Parceiros from './telas/Parceiros.svelte';
 import Parceiro from './telas/Parceiro.svelte';
-import CustosHora from './telas/CustosHora.svelte';
-import Catalogo from './telas/Catalogo.svelte';
 import Servico from './telas/Servico.svelte';
 import Orcamentos from './telas/Orcamentos.svelte';
 import Orcamento from './telas/Orcamento.svelte';
@@ -17,24 +14,28 @@ import Contrato from './telas/Contrato.svelte';
 import OrdensServico from './telas/OrdensServico.svelte';
 import OrdemServico from './telas/OrdemServico.svelte';
 import Financeiro from './telas/Financeiro.svelte';
-import EngCrm from './telas/EngCrm.svelte';
 import Ajuda from './telas/Ajuda.svelte';
 import Documentos from './telas/Documentos.svelte';
 import Documento from './telas/Documento.svelte';
 import Projetos from './telas/Projetos.svelte';
 import MapaClientes from './telas/MapaClientes.svelte';
 import Projeto from './telas/Projeto.svelte';
+import MapaProjetos from './telas/MapaProjetos.svelte';
 
-/** Os grupos do menu do topo do ERP, na ordem (crescem a cada versão; 1.2.1: "Vender" virou "Orçamentos e contratos" — vender é no Eng CRM). */
+/**
+ * Os grupos do menu do topo do ERP, na ordem. 1.4 (ADR 0049, o "banho de loja"): o menu segue o
+ * trabalho — Hoje, Projetos, Clientes, Orçamentos e contratos, Ordens de serviço, Documentos e
+ * Financeiro. "Cadastros" e "Sistema" saíram: o que se ajusta uma vez foi para a engrenagem
+ * (Configurações), e o mapa virou a aba Mapa de Clientes e de Projetos.
+ */
 export const GRUPOS = [
-  ['inicio', 'Início'],
+  ['hoje', 'Hoje'],
   ['projetos', 'Projetos'],
+  ['clientes', 'Clientes'],
   ['vender', 'Orçamentos e contratos'],
   ['executar', 'Ordens de serviço'],
   ['documentos', 'Documentos'],
   ['financeiro', 'Financeiro'],
-  ['cadastros', 'Cadastros'],
-  ['sistema', 'Sistema'],
 ] as const;
 
 /** Um grupo do menu do ERP. */
@@ -43,14 +44,31 @@ export type GrupoErp = (typeof GRUPOS)[number][0];
 /** Uma rota do ERP, com o item do menu dele. */
 export interface RotaErp extends RotaBase {
   menu?: { grupo: GrupoErp; rotulo: string; icone: string; tecla?: string; ordem: number };
+  /** tecla Alt+número de uma tela fora do menu (as das Configurações guardaram as delas) */
+  tecla?: string;
 }
 
-/** Todas as rotas do ERP (1.2: projetos, orçamentos, contratos, ordens de serviço, documentos, o Financeiro, cadastros e catálogo). */
+/** As páginas das Configurações com caminho próprio (a engrenagem acende nelas). */
+const config = (pagina?: string, tecla?: string): Omit<RotaErp, 'padrao'> => ({
+  tela: Configuracoes, secao: 'config', props: () => (pagina ? { pagina } : {}), tecla,
+});
+
+/** Todas as rotas do ERP. */
 export const ROTAS: RotaErp[] = [
-  { padrao: '/', tela: Inicio, menu: { grupo: 'inicio', rotulo: 'Início', icone: 'inicio', tecla: '1', ordem: 10 } },
-  { padrao: '/mapa', tela: MapaClientes, menu: { grupo: 'cadastros', rotulo: 'Mapa dos clientes', icone: 'mapa', ordem: 210 } },
-  { padrao: '/projetos', tela: Projetos, menu: { grupo: 'projetos', rotulo: 'Projetos', icone: 'projeto', ordem: 50 } },
+  { padrao: '/', tela: Hoje, menu: { grupo: 'hoje', rotulo: 'Hoje', icone: 'inicio', tecla: '1', ordem: 10 } },
+  {
+    padrao: '/projetos', tela: Projetos, menu: { grupo: 'projetos', rotulo: 'Projetos', icone: 'projeto', ordem: 50 },
+    aba: { grupo: '/projetos', rotulo: 'Lista', ordem: 1 },
+  },
+  { padrao: '/projetos/mapa', tela: MapaProjetos, secao: 'projetos', aba: { grupo: '/projetos', rotulo: 'Mapa', ordem: 2 } },
   { padrao: '/projetos/:id', tela: Projeto },
+  {
+    padrao: '/clientes', tela: Parceiros, menu: { grupo: 'clientes', rotulo: 'Clientes e fornecedores', icone: 'clientes', tecla: '2', ordem: 60 },
+    aba: { grupo: '/clientes', rotulo: 'Lista', ordem: 1 },
+  },
+  { padrao: '/mapa', tela: MapaClientes, secao: 'clientes', aba: { grupo: '/clientes', rotulo: 'Mapa', ordem: 2 } },
+  { padrao: '/clientes/novo', tela: Parceiro },
+  { padrao: '/clientes/:id', tela: Parceiro },
   { padrao: '/orcamentos', tela: Orcamentos, menu: { grupo: 'vender', rotulo: 'Orçamentos', icone: 'orcamento', tecla: '4', ordem: 100 } },
   { padrao: '/orcamentos/novo', tela: Orcamento },
   { padrao: '/orcamentos/novo/projeto/:projeto', tela: Orcamento, props: (p) => ({ projeto: Number(p.projeto) }) },
@@ -59,7 +77,6 @@ export const ROTAS: RotaErp[] = [
   { padrao: '/contratos/novo', tela: Contrato },
   { padrao: '/contratos/do-orcamento/:orcamento', tela: Contrato, props: (p) => ({ orcamento: Number(p.orcamento) }) },
   { padrao: '/contratos/:id', tela: Contrato },
-  { padrao: '/crm', tela: EngCrm, menu: { grupo: 'vender', rotulo: 'Do Eng CRM', icone: 'funil', ordem: 90 } },
   { padrao: '/os', tela: OrdensServico, menu: { grupo: 'executar', rotulo: 'Ordens de serviço', icone: 'os', tecla: '6', ordem: 150 } },
   { padrao: '/os/nova', tela: OrdemServico },
   { padrao: '/os/nova/projeto/:projeto', tela: OrdemServico, props: (p) => ({ projeto: Number(p.projeto) }) },
@@ -69,16 +86,15 @@ export const ROTAS: RotaErp[] = [
   { padrao: '/documentos', tela: Documentos, menu: { grupo: 'documentos', rotulo: 'Documentos', icone: 'documentos', tecla: '0', ordem: 160 } },
   { padrao: '/documentos/:id', tela: Documento },
   { padrao: '/financeiro', tela: Financeiro, menu: { grupo: 'financeiro', rotulo: 'Financeiro', icone: 'financeiro', tecla: '7', ordem: 170 } },
-  { padrao: '/clientes', tela: Parceiros, menu: { grupo: 'cadastros', rotulo: 'Clientes e fornecedores', icone: 'clientes', tecla: '2', ordem: 200 } },
-  { padrao: '/clientes/novo', tela: Parceiro },
-  { padrao: '/clientes/:id', tela: Parceiro },
-  { padrao: '/catalogo', tela: Catalogo, menu: { grupo: 'cadastros', rotulo: 'Catálogo de serviços', icone: 'catalogo', tecla: '3', ordem: 300 } },
-  { padrao: '/catalogo/novo', tela: Servico },
-  { padrao: '/catalogo/:id', tela: Servico },
-  { padrao: '/custo-hora', tela: CustosHora, menu: { grupo: 'cadastros', rotulo: 'Custo da hora', icone: 'financeiro', ordem: 400 } },
-  { padrao: '/empresa', tela: Empresa, menu: { grupo: 'cadastros', rotulo: 'Dados da empresa', icone: 'empresa', tecla: '8', ordem: 800 } },
-  { padrao: '/config', tela: Configuracoes, menu: { grupo: 'sistema', rotulo: 'Configurações', icone: 'config', tecla: '9', ordem: 900 } },
-  { padrao: '/ajuda', tela: Ajuda, menu: { grupo: 'sistema', rotulo: 'Ajuda (F1)', icone: 'ajuda', ordem: 950 } },
+  // a engrenagem: Configurações com as páginas que tinham menu próprio (mesmos caminhos e teclas)
+  { padrao: '/config', ...config(undefined, '9') },
+  { padrao: '/empresa', ...config('empresa', '8') },
+  { padrao: '/catalogo', ...config('catalogo', '3') },
+  { padrao: '/custo-hora', ...config('custo-hora') },
+  { padrao: '/crm', ...config('crm') },
+  { padrao: '/catalogo/novo', tela: Servico, secao: 'config' },
+  { padrao: '/catalogo/:id', tela: Servico, secao: 'config' },
+  { padrao: '/ajuda', tela: Ajuda, secao: 'config' },
 ];
 
 /** O menu do topo: os grupos na ordem, cada um com as suas telas (grupo vazio sai). */

@@ -58,7 +58,7 @@ pub async fn salvar(db: &Db, d: DadosConexao) -> Resultado<TelaIntegracao> {
     tela(db).await
 }
 
-/// Quantos pedidos do Eng CRM esperam (para o Início).
+/// Quantos pedidos do Eng CRM esperam (para o Hoje).
 pub async fn pendentes(db: &Db) -> Resultado<usize> {
     Ok(Integracao::entradas(db)
         .await?

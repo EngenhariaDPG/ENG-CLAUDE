@@ -1,5 +1,5 @@
 //! Os documentos para as telas: listar, ver, gravar a ficha, anexar o arquivo (revisão nova),
-//! arquivar, o painel do Início (vencidos e vencendo) e abrir o arquivo.
+//! arquivar, o painel do Hoje (vencidos e vencendo) e abrir o arquivo.
 //!
 //! O arquivo vai para o cofre (`eng_sistema::arquivos`: fora do banco, um por conteúdo, entra no
 //! backup) antes da transação; a revisão guarda só o SHA-256. Se a transação falhar, o arquivo fica
@@ -47,7 +47,7 @@ pub struct DocumentoCompleto {
     pub revisoes: Vec<Revisao>,
 }
 
-/// O painel dos documentos (Início).
+/// O painel dos documentos (Hoje).
 #[derive(Debug, Clone, Serialize, TS, PartialEq)]
 pub struct PainelDocumentos {
     /// Quantos vencidos.

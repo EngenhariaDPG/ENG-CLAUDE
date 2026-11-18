@@ -107,7 +107,7 @@ impl<C: Contexto> Comando<C> for ContratoListar {
     }
 }
 
-/// O resumo dos contratos para o Início (a renovar, a reajustar, parcelas vencidas e próximas).
+/// O resumo dos contratos para o Hoje (a renovar, a reajustar, parcelas vencidas e próximas).
 #[derive(Debug, Deserialize, TS)]
 pub struct ContratoPainel {}
 

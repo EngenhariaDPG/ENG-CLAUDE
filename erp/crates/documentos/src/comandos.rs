@@ -99,7 +99,7 @@ impl<C: Contexto> Comando<C> for DocumentoVer {
     }
 }
 
-/// Os vencidos e os que vencem em 30 dias (Início).
+/// Os vencidos e os que vencem em 30 dias (Hoje).
 #[derive(Debug, Deserialize, TS)]
 pub struct DocumentoPainel {}
 

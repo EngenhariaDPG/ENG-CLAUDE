@@ -1,13 +1,60 @@
 <script lang="ts">
-  // Configurações do Eng ERP: a IA local, o atalho da integração com o Eng CRM (0.7) e o backup. (Os dados da empresa têm tela própria, em
-  // Cadastros.)
+  // Configurações do Eng ERP — a engrenagem da barra do topo (1.4, ADR 0049). Uma lista à esquerda e
+  // uma página por vez, como no Eng CRM 2.42. Juntou o que antes ficava em "Cadastros" e "Sistema":
+  // dados da empresa, catálogo de serviços, custo da hora, a integração com o Eng CRM, a IA local, o
+  // backup e a tela inicial. Cada página que tinha caminho próprio continua nele (`/empresa`,
+  // `/catalogo`, `/custo-hora`, `/crm`); as outras abrem com `/config?secao=<id>`.
   import { onMount } from 'svelte';
   import { chamar, executar, tratarErro } from '../api';
   import type { Backups } from '../gerado/api';
+  import { rota } from '$lib/rota.svelte';
   import { data as dataBr, tamanho } from '$lib/formato';
+  import { toast } from '$lib/toast.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
   import IaLocal from './IaLocal.svelte';
+  import Empresa from './Empresa.svelte';
+  import Catalogo from './Catalogo.svelte';
+  import CustosHora from './CustosHora.svelte';
+  import EngCrm from './EngCrm.svelte';
+  import { escolherTelaInicial, telaInicial, TELAS_INICIAIS, type TelaInicial } from '../recentes';
 
+  // `pagina` vem da rota (`/catalogo` → 'catalogo'); sem ela, vale o `?secao=` do link
+  let { pagina }: { pagina?: string } = $props();
+
+  type Item = { id: string; rotulo: string; caminho?: string };
+  /** A lista lateral, em grupos. */
+  const GRUPOS: { titulo: string; itens: Item[] }[] = [
+    {
+      titulo: 'Empresa',
+      itens: [
+        { id: 'empresa', rotulo: 'Dados da empresa', caminho: '/empresa' },
+        { id: 'catalogo', rotulo: 'Catálogo de serviços', caminho: '/catalogo' },
+        { id: 'custo-hora', rotulo: 'Custo da hora', caminho: '/custo-hora' },
+      ],
+    },
+    {
+      titulo: 'Programa',
+      itens: [
+        { id: 'inicio', rotulo: 'Tela inicial' },
+        { id: 'crm', rotulo: 'Integração com o Eng CRM', caminho: '/crm' },
+        { id: 'ia', rotulo: 'IA local' },
+        { id: 'backup', rotulo: 'Backup' },
+      ],
+    },
+  ];
+
+  const atual = $derived(pagina ?? rota.consulta.get('secao') ?? 'empresa');
+  const hrefDe = (i: Item) => '#' + (i.caminho ?? `/config?secao=${i.id}`);
+
+  // ---------------------------------------------------------------- tela inicial (1.4)
+  let inicio = $state<TelaInicial>(telaInicial());
+  function trocarInicio(t: TelaInicial) {
+    inicio = t;
+    escolherTelaInicial(t);
+    toast.ok('Tela inicial guardada: vale da próxima vez que abrir o Eng ERP');
+  }
+
+  // ---------------------------------------------------------------- backup
   let b = $state<Backups | null>(null);
   let fazendo = $state(false);
   onMount(async () => {
@@ -25,38 +72,71 @@
   }
 </script>
 
-<div class="w-full space-y-4 px-6 py-5">
-  <h1 class="text-lg font-semibold">Configurações</h1>
-  <IaLocal />
-  <section class="card flex items-center gap-3 px-4 py-3 text-[13px]">
-    <div class="flex-1">
-      <div class="font-medium">Integração com o Eng CRM</div>
-      <div class="text-[12px] text-texto-2">Clientes e serviços vindos do CRM, vendas que viram contrato ou OS e avisos de volta.</div>
-    </div>
-    <a class="btn btn-sm" href="#/crm">Abrir</a>
-  </section>
-  <section class="card" id="backup">
-    <div class="card-titulo">Backup</div>
-    {#if !b}
-      <Carregando />
+<div class="flex min-h-full">
+  <aside class="sticky top-0 flex max-h-[calc(100vh-4.25rem)] w-60 shrink-0 flex-col self-start overflow-y-auto border-r border-borda px-3 py-5">
+    <h1 class="mb-3 px-2 text-lg font-semibold">Configurações</h1>
+    <nav class="flex flex-col gap-3" aria-label="Configurações">
+      {#each GRUPOS as g (g.titulo)}
+        <div>
+          <div class="px-2 pb-1 text-[11px] font-semibold tracking-wider text-texto-3 uppercase">{g.titulo}</div>
+          {#each g.itens as i (i.id)}
+            <a href={hrefDe(i)} aria-current={atual === i.id ? 'page' : undefined}
+              class="block rounded-[2px] px-2 py-1.5 text-[13px] {atual === i.id ? 'bg-acento-suave text-acento' : 'text-texto-2 hover:bg-superficie-2 hover:text-texto'}">
+              {i.rotulo}
+            </a>
+          {/each}
+        </div>
+      {/each}
+      <a href="#/ajuda" class="block rounded-[2px] px-2 py-1.5 text-[13px] text-texto-2 hover:bg-superficie-2 hover:text-texto">Ajuda e manual (F1)</a>
+    </nav>
+  </aside>
+
+  <div class="min-w-0 flex-1">
+    {#if atual === 'empresa'}<Empresa />
+    {:else if atual === 'catalogo'}<Catalogo />
+    {:else if atual === 'custo-hora'}<CustosHora />
+    {:else if atual === 'crm'}<EngCrm />
     {:else}
-      <div class="space-y-3 p-4 text-[13px]">
-        <p class="text-[12px] text-texto-2">
-          {b.automatico ? 'O backup automático roda uma vez por dia com o programa aberto.' : 'O backup automático está desligado.'}
-          Os arquivos ficam em <span class="font-mono">{b.pasta}</span>.
-        </p>
-        <button class="btn" disabled={fazendo} onclick={fazer}>{fazendo ? 'Fazendo o backup…' : 'Fazer backup agora'}</button>
-        {#if b.arquivos.length}
-          <table class="tabela">
-            <thead><tr><th>Dia</th><th>Arquivo</th><th class="text-right">Tamanho</th></tr></thead>
-            <tbody>
-              {#each b.arquivos.slice(0, 10) as a (a.caminho)}
-                <tr><td class="whitespace-nowrap">{dataBr(a.data ?? null)}</td><td class="font-mono text-[12px]">{a.nome}</td><td class="text-right">{tamanho(a.bytes)}</td></tr>
+      <div class="max-w-4xl space-y-4 px-6 py-5">
+        {#if atual === 'inicio'}
+          <section class="card" id="inicio">
+            <div class="card-titulo">Tela inicial <span class="font-normal text-texto-3">o que abre primeiro neste computador</span></div>
+            <div class="space-y-2 p-4 text-[13px]">
+              {#each TELAS_INICIAIS as [t, rotulo] (t)}
+                <label class="flex items-center gap-2"><input type="radio" name="inicio" checked={inicio === t} onchange={() => trocarInicio(t)} /> {rotulo}</label>
               {/each}
-            </tbody>
-          </table>
+              <p class="pt-1 text-[12px] text-texto-3">Se o último projeto aberto foi arquivado, abre a lista de projetos. Quando a primeira tela não é o Hoje, o sininho no alto mostra o que precisa de você.</p>
+            </div>
+          </section>
+        {:else if atual === 'ia'}
+          <IaLocal />
+        {:else}
+          <section class="card" id="backup">
+            <div class="card-titulo">Backup</div>
+            {#if !b}
+              <Carregando />
+            {:else}
+              <div class="space-y-3 p-4 text-[13px]">
+                <p class="text-[12px] text-texto-2">
+                  {b.automatico ? 'O backup automático roda uma vez por dia com o programa aberto.' : 'O backup automático está desligado.'}
+                  Os arquivos ficam em <span class="font-mono">{b.pasta}</span>.
+                </p>
+                <button class="btn" disabled={fazendo} onclick={fazer}>{fazendo ? 'Fazendo o backup…' : 'Fazer backup agora'}</button>
+                {#if b.arquivos.length}
+                  <table class="tabela">
+                    <thead><tr><th>Dia</th><th>Arquivo</th><th class="text-right">Tamanho</th></tr></thead>
+                    <tbody>
+                      {#each b.arquivos.slice(0, 10) as a (a.caminho)}
+                        <tr><td class="whitespace-nowrap">{dataBr(a.data ?? null)}</td><td class="font-mono text-[12px]">{a.nome}</td><td class="text-right">{tamanho(a.bytes)}</td></tr>
+                      {/each}
+                    </tbody>
+                  </table>
+                {/if}
+              </div>
+            {/if}
+          </section>
         {/if}
       </div>
     {/if}
-  </section>
+  </div>
 </div>

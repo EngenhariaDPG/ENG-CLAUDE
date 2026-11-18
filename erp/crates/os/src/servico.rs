@@ -83,7 +83,7 @@ pub struct ResumoOs {
     pub valor_a_faturar: Option<Decimal>,
 }
 
-/// O resumo das OS para o Início.
+/// O resumo das OS para o Hoje.
 #[derive(Debug, Clone, Default, Serialize, TS)]
 pub struct PainelOs {
     /// Pendentes previstas para hoje.
@@ -128,7 +128,7 @@ pub async fn listar(db: &Db, f: &Filtro<'_>) -> Resultado<Vec<ResumoOs>> {
     Ok(l)
 }
 
-/// O resumo do Início.
+/// O resumo do Hoje.
 pub async fn painel(db: &Db) -> Resultado<PainelOs> {
     let (hoje, atrasadas, proximos_7, a_faturar, valor) = Ordens::painel(db, hoje()).await?;
     Ok(PainelOs {

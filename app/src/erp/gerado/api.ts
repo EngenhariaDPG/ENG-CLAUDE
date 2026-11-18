@@ -3174,6 +3174,12 @@ parceiro_id?: number | null,
  */
 arquivados?: boolean | null, };
 
+export type ProjetoMapa = { 
+/**
+ * Também os concluídos e cancelados (sem isto, só os abertos).
+ */
+todos?: boolean | null, };
+
 export type ProjetoPainel = Record<symbol, never>;
 
 export type ProjetoResultado = { 
@@ -3407,7 +3413,7 @@ status: StatusContrato,
  */
 parceiro_nome: string, 
 /**
- * Início.
+ * Hoje.
  */
 inicio: string, 
 /**
@@ -4428,6 +4434,7 @@ export interface Comandos {
   projeto_ligar: { entrada: ProjetoLigar; saida: ProjetoCompleto };
   projeto_linha_base: { entrada: ProjetoLinhaBase; saida: ProjetoCompleto };
   projeto_listar: { entrada: ProjetoListar; saida: Array<ResumoProjeto> };
+  projeto_mapa: { entrada: ProjetoMapa; saida: Mapa };
   projeto_painel: { entrada: ProjetoPainel; saida: PainelProjetos };
   projeto_salvar: { entrada: ProjetoSalvar; saida: ProjetoCompleto };
   projeto_situacao: { entrada: ProjetoSituacao; saida: ProjetoCompleto };

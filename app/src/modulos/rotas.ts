@@ -1,7 +1,7 @@
 // Todas as rotas do Eng: a tabela de cada módulo junta aqui (etapa 6 da ADR 0022). Rota nova
 // entra no `rotas.ts` do módulo dono; o programa dono dela está em `$lib/programas`.
 
-import { GRUPOS_MENU, type AbaDeSecao, type AtalhoCriar, type GrupoMenu, type ItemDeMenu, type Rota } from '$lib/roteador';
+import { GRUPOS_MENU, abasDoConjunto as abasNoRoteador, type AbaComCaminho, type AtalhoCriar, type GrupoMenu, type ItemDeMenu, type Rota } from '$lib/roteador';
 import * as base from './base/rotas';
 import * as crm from './crm/rotas';
 import * as painel from './painel/rotas';
@@ -50,18 +50,9 @@ export function atalhosDaPaleta(): { grupo: string; rotulo: string; caminho: str
   return [...ir, ...novos];
 }
 
-/** Uma aba de um conjunto de telas irmãs, já com o caminho. */
-export type AbaComCaminho = AbaDeSecao & { caminho: string };
-
-/**
- * As abas do conjunto `grupo` (2.42): as telas irmãs na ordem, ex.: `/campanhas` → Campanhas, Personas,
- * Setores. Vale para qualquer tabela de rotas (o Eng ERP usa a mesma função com as rotas dele).
- */
+/** As abas do conjunto `grupo` nas rotas do Eng CRM (a função comum está em `$lib/roteador`). */
 export function abasDoConjunto(grupo: string, rotas: Rota[] = ROTAS): AbaComCaminho[] {
-  return rotas
-    .filter((r) => r.aba?.grupo === grupo)
-    .map((r) => ({ ...(r.aba as AbaDeSecao), caminho: r.padrao }))
-    .sort((a, b) => a.ordem - b.ordem);
+  return abasNoRoteador(grupo, rotas);
 }
 
 /** As teclas Alt+número das abas que não estão no menu (a Agenda). */

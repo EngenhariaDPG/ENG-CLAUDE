@@ -10,6 +10,7 @@
 //! | modelo | [`modelo`] | a ficha do projeto, a situação e o que pode mudar de situação |
 //! | repositório | [`repositorio`] | todo o SQL (`projeto.projeto`, `projeto.ligacao`, a vista `projeto.membro`) |
 //! | serviço | [`servico`] | listar, ver (com o que pertence ao projeto), salvar, situação, cronograma, ligar e desligar |
+//! | mapa | [`mapa`] | os projetos no mapa, no ponto do cliente de cada um (1.4) |
 //! | comandos | [`comandos`] | a porta das telas (`projeto_*`) |
 //!
 //! O que pertence ao projeto: o orçamento, o contrato e a OS ligados à mão e o que vem deles (o
@@ -18,6 +19,7 @@
 
 pub mod comandos;
 pub mod cronograma;
+pub mod mapa;
 pub mod modelo;
 pub mod repositorio;
 pub mod servico;

@@ -15,7 +15,7 @@
 //! Regras: cada arquivo novo é uma **revisão** (a anterior fica; a maior é a que vale); o arquivo
 //! fica no cofre (fora do banco, entra no backup) e a revisão guarda só o SHA-256; nada é apagado
 //! (o documento é arquivado); toda gravação é auditada na mesma transação. A validade avisa 30 dias
-//! antes (vencendo) e depois (vencido), no Início e na lista.
+//! antes (vencendo) e depois (vencido), no Hoje e na lista.
 
 pub mod comandos;
 pub mod modelo;
