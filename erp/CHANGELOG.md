@@ -1,5 +1,25 @@
 # Changelog do Eng ERP
 
+## 1.7.0 — 2026-11-20
+
+**Banho de loja, fase 6: o mesmo visual nos dois programas** (ADR 0049, `docs/acabamento/fase-6.md`). Nenhum dado muda.
+
+- **Criar numa janela curta:** Novo cliente, Novo projeto, Novo orçamento, Novo contrato e Nova OS abrem uma janela só
+  com os campos mínimos (o cliente e o título; no contrato, o que o rascunho pede) e, ao criar, abrem a ficha, onde o
+  resto se completa. O cliente novo mantém "Buscar na Receita" e o aviso de cadastro parecido. Da ficha do cliente,
+  o cliente vem travado; de dentro do projeto, vem dele e a coisa nova fica ligada ao projeto. Os endereços antigos
+  (`#/orcamentos/novo`…) e o Ctrl K abrem a mesma janela.
+- **Listas no mesmo molde** (Orçamentos, Contratos, OS, Clientes, Catálogo, Documentos, Projetos, Custo da hora): o
+  título com uma linha de explicação, a busca à esquerda, uma ação principal à direita e as abas com a contagem.
+  "Arquivados" é sempre a caixa "Ver arquivados" (Documentos e Projetos perderam a aba). Custo da hora ganhou a busca.
+- **Cinco cores de situação**, **quatro tamanhos de texto** e **uma ação principal por tela**, como no Eng CRM 2.45.
+  O filtro de prazo das OS e o checklist marcam a escolha sem o azul cheio.
+- **Ícones da mesma família do Eng CRM** (traço igual; um desenho para cada coisa). O índigo do ERP continua no acento e
+  no logotipo; as situações usam o azul comum.
+- **Correção:** fechar uma tela do Financeiro antes da resposta não trava mais o complemento ("O complemento respondeu
+  fora de ordem" em todo comando até reabrir o ERP).
+- Financeiro 1.5.0 (A receber e A pagar no molde de lista).
+
 ## 1.6.0 — 2026-11-20
 
 **Banho de loja, fase 5: o ERP é o dono do catálogo e do preço** (ADR 0049, `docs/acabamento/fase-5.md`).

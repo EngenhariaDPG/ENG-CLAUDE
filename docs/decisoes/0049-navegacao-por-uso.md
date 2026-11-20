@@ -99,7 +99,21 @@ seguir o que está estabelecido na etapa". Decisão:
 4. **O atalho entre as fichas** abre o programa irmão pela pasta de instalação (`eng_protocolo::abrir_o_outro`) com
    `--rota`; o ERP ganhou a mesma instância única com rota que o CRM já tinha.
 
+## O que entrou no CRM 2.45 e no ERP 1.7 + Financeiro 1.5 (fase 6, 20/11)
+
+1. **Regras escritas uma vez e conferidas por ferramenta:** as cinco cores em `$lib/situacao.ts` (o azul com token
+   próprio, `--azul`, porque o acento do ERP é índigo), os quatro tamanhos em `app.css` (`t-pagina`, `t-cartao`,
+   `t-texto`, `t-legenda`), o molde de lista em `$lib/ui/lista/MoldeLista.svelte` e a família de ícones em
+   `$lib/ui/icones.ts`. `tools/ponta_a_ponta/revisao.py erp|crm` aponta cor, tamanho, segunda ação principal, pouco
+   contraste e tela de lista fora do molde, nos modos claro e escuro, a 1366 e 1920 px.
+2. **As abas filtram na tela:** a lista carrega tudo (a busca vai ao servidor) para cada aba mostrar a contagem. Para
+   os volumes de um escritório, é rápido; as visões calculadas no servidor (Carteira) continuam lá.
+3. **Fila de trabalho não é lista de cadastro:** Entradas e Licitações usam o molde com `semFicha`, porque a linha tem
+   os botões dela e não há ficha a abrir.
+4. **Criar é uma janela do kit** (`erp/criar.svelte.ts`, `erp/ui/criar/`), montada uma vez no App; fecha quando a tela
+   muda. Os endereços `/…/novo` ficaram como atalhos para ela. Substitui o ícone próprio do ERP da ADR 0040 (a
+   identidade fica no logotipo e no acento).
+
 ## Fases seguintes
 
-Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4) e ERP 1.6 + CRM 2.44 (fase 5). A seguir, pelos arquivos de `docs/acabamento/`: os dois (moldes de lista e ficha, cores, claro e escuro,
-o ERP dono do catálogo e do preço); instaladores e assistente da primeira abertura.
+Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5) e CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6). A seguir: a fase 7 (`docs/acabamento/fase-7.md`), instaladores e assistente da primeira abertura.

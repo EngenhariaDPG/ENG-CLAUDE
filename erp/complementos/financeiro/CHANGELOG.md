@@ -1,5 +1,12 @@
 # Changelog do Eng ERP Financeiro
 
+## 1.5.0 — 2026-11-20
+
+- **A receber e A pagar no molde de lista** (com o Eng ERP 1.7, fase 6 do acabamento): uma linha de explicação, a
+  busca à esquerda, "Nova conta" à direita e as abas Em aberto · Vencidos · Pagos · Cancelados · Todos com a contagem.
+  O saldo da aba fica à direita das abas.
+- Nenhuma migração; o banco do complemento não muda.
+
 ## 1.4.0 — 2026-11-20
 
 - **Seis abas** (com o Eng ERP 1.5, ADR 0049): Resumo · A receber · A pagar · Conciliação · Cobrança · Relatórios.

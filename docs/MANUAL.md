@@ -3,6 +3,11 @@
 O Eng é o programa comercial do escritório: clientes, funil, propostas e prospecção (desde a 2.22 é só isso; ADR 0025).
 O atalho "Eng" abre direto no Hoje.
 
+**Listas** (2.45). Toda lista tem a mesma cara do Eng ERP: o título e uma linha de explicação, a busca à esquerda,
+os filtros ("Ver arquivadas"), a ação principal à direita e as abas com a contagem (por exemplo, nas Entradas: Todas ·
+Sem resposta · Respondido · Virou oportunidade · Descartado). As situações usam as mesmas cinco cores nos dois
+programas: cinza, azul, amarelo, vermelho e verde.
+
 **Menu** (2.42). Cinco itens na barra do topo, na ordem do dia de trabalho:
 
 | Item | O que tem |

@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.45.0 — 2026-11-20
+
+**Banho de loja, fase 6: o mesmo visual nos dois programas** (ADR 0049, `docs/acabamento/fase-6.md`). Só muda a
+aparência e o lugar das coisas; nenhum dado muda.
+
+- **Listas no mesmo molde** (Empresas, Propostas, Carteira, Entradas, Parceiros, Campanhas, Personas, Licitações): o
+  título com uma linha de explicação, a busca à esquerda, os filtros, uma ação principal à direita e as abas com a
+  contagem. Os filtros de situação que eram uma lista de escolha viraram abas; "arquivadas" é sempre a caixa
+  "Ver arquivadas"; Propostas ganhou "Ver substituídas".
+- **Cinco cores de situação** iguais às do ERP: cinza (rascunho), azul (em andamento), amarelo (atenção), vermelho
+  (atrasado) e verde (concluído). O roxo saiu. O azul das situações tem cor própria, a mesma nos dois programas.
+- **Quatro tamanhos de texto**: título da página, título do cartão, texto e legenda.
+- **Uma ação principal por tela**: a lista vazia, as escolhas (filtro, classificação) e o "Responder" da linha usam o
+  botão comum.
+- **Modo escuro revisado**: o texto sobre as cores cheias (botão principal, contador do sininho) ficou escuro, com
+  contraste; listas de escolha que cortavam o texto ficaram mais largas.
+- **Os mesmos ícones do ERP** (uma família só, `$lib/ui/icones.ts`); o logotipo de cada programa continua na barra.
+
 ## 2.44.0 — 2026-11-20
 
 **Banho de loja, fase 5: um dono para cada coisa** (ADR 0049, `docs/acabamento/fase-5.md`). Com o Eng ERP 1.6 ligado,

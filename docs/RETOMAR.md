@@ -1,6 +1,6 @@
 # Onde parou (20/11/2026)
 
-## Acabamento por fases (`docs/acabamento/`) — fase 5 entregue (ERP 1.6.0 + CRM 2.44.0); fases 3 e 4 antes
+## Acabamento por fases (`docs/acabamento/`) — fase 6 entregue (CRM 2.45.0 + ERP 1.7.0 + Financeiro 1.5.0); 3 a 5 antes
 - Cada fase tem um arquivo `docs/acabamento/fase-N.md` com requisitos `FN-Rxx` escritos no estilo ASD-STE100 (regras e
   glossário em `docs/acabamento/LEIA-ME.md`). `tools/rastreio.py --conferir` recusa texto fora da regra, teste que cita
   requisito que não existe ou não foi aceito, commit da fase sem código, fase feita sem teste; `--entrega N` antes do
@@ -18,7 +18,17 @@
   `eng-erp-integracao::v2` (manda catálogo e contratos, traz a empresa), `/clientes/do-crm/:id`, `--rota` no EngERP.exe.
   Atalho: `eng_protocolo::abrir_o_outro`. Ponta a ponta: `fase5.py` (rodar com `ENG_PASTA_OUTRO=/tmp/claude-0/e2e8/outro`
   antes do `zerar.sh`).
-- **Próxima: fase 6** (`docs/acabamento/fase-6.md`, ainda "a fazer"): mudar para "em andamento", commit de início, e
+- Fase 6 feita: o mesmo visual. `$lib/situacao.ts` (cinco cores; o azul é o token `--azul`, não o acento),
+  `t-pagina`/`t-cartao`/`t-texto`/`t-legenda` no `app.css`, `$lib/ui/lista/MoldeLista.svelte` (listas dos dois e
+  `embutida` no Financeiro), `$lib/ui/icones.ts` (uma família; o `erp/ui/Icone.svelte` saiu), `erp/criar.svelte.ts` +
+  `erp/ui/criar/` (janela curta de criar; `/…/novo` vira `telas/CriarPelaRota.svelte`). Conferência:
+  `revisao.py erp|crm` (claro e escuro, 1366 e 1920; sai com 1 se houver o que apontar), `fase6.py`, `icones.test.ts`,
+  `situacao.test.ts`. Antes da revisão do ERP: `ENG_CHAVE_COMPLEMENTOS=… bash tools/ponta_a_ponta/financeiro-e2e.sh`
+  (senão o ERP dos testes usa o Financeiro velho). Correção fora da fase: o pedido largado ao complemento
+  (`complementos/processo.rs`, `resposta_de`).
+- Sobra para limpar depois: o ramo "novo" das telas Orcamento, OrdemServico e Parceiro (sem id) e a prop `projeto`
+  delas ficaram sem uso com a janela curta (o Contrato e a OS ainda usam o ramo para "do orçamento" e "do contrato").
+- **Próxima: fase 7** (`docs/acabamento/fase-7.md`, ainda "a fazer"): mudar para "em andamento", commit de início, e
   seguir só os requisitos aceitos.
 - Depois de reiniciar o espaço de trabalho: `service postgresql start` e `mkdir -p /run/user/0`. O disco é curto:
   `target-windows` (cerca de 8 GB) pode ser apagado entre as entregas.

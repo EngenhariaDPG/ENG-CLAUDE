@@ -35,6 +35,17 @@ e três números do mês (cada um abre a lista dele). O **sininho** mostra quant
 **Tela inicial:** em Configurações → Tela inicial, escolha o que abre primeiro neste computador: Hoje, Projetos, o
 mapa dos projetos ou o último projeto aberto (se ele foi arquivado, abre a lista de projetos).
 
+## As listas e o "Novo" (1.7)
+
+Toda lista tem a mesma cara: o título e uma linha dizendo o que ela mostra, a **busca à esquerda**, os filtros
+("Ver arquivados"), a **ação principal à direita** (Novo…) e as **abas com a contagem** (Em aberto 4, Vencidos 1…).
+Clique em qualquer lugar da linha para abrir a ficha.
+
+**Novo** abre uma janela curta, só com o mínimo: o cliente e o título (o contrato pede também o início, o fim, o
+período e o valor; o cliente novo, o CNPJ ou CPF, o nome e o papel). **Criar** abre a ficha da coisa nova, onde você
+completa o resto. Pela ficha do cliente, o cliente já vem escolhido; pela aba "Orçamentos, contratos e OS" do projeto,
+o orçamento e a OS nascem ligados ao projeto.
+
 ## As fichas (1.5)
 
 Desde a 1.5, cada ficha (cliente, projeto, orçamento, contrato e OS) abre na situação da coisa:
