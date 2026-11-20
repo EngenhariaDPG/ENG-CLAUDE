@@ -22,7 +22,7 @@ def api(pg, cmd, args):
 
 def preparar(pg):
     st = api(pg, 'complemento_status', {})
-    assert st['ligado'] and st['versao'] == '1.3.0', st
+    assert st['ligado'] and st['versao'] == '1.4.0', st
     api(pg, 'empresa_salvar', {'dados': {'razao_social': 'Engenharia Exemplo Ltda'}})
     c = api(pg, 'parceiro_salvar', {'dados': {'nome': 'Condomínio Exemplo', 'cliente': True}})
     o = api(pg, 'orcamento_novo', {})

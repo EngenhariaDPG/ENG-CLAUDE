@@ -164,7 +164,8 @@
         </fieldset>
 {/snippet}
 
-<div class="w-full px-6 py-5">
+<!-- ficha só de leitura: os campos desligados ganham o jeito de texto (app.css, .so-leitura) -->
+<div class="w-full px-6 py-5" class:so-leitura={!editavel}>
   {#if !d}
     <Carregando />
   {:else}

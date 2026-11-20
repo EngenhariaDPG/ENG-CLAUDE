@@ -142,14 +142,18 @@ body {
   }
   /* F3-R07/R08 (ADR 0049): numa ficha que abre só para ler (o grupo de campos desligado), o campo
      perde a cara de caixa de digitar e vira texto: sem borda, sem fundo, sem a seta da lista */
-  fieldset:disabled .input {
+  /* campo só de leitura (F3-R07..R09): o fieldset desligado, ou o campo desligado numa ficha fora do rascunho */
+  fieldset:disabled .input,
+  .so-leitura .input:disabled {
     @apply border-transparent bg-transparent px-0 text-texto shadow-none;
     appearance: none;
   }
-  fieldset:disabled textarea.input {
+  fieldset:disabled textarea.input,
+  .so-leitura textarea.input:disabled {
     @apply min-h-0 resize-none;
   }
-  fieldset:disabled .input::placeholder {
+  fieldset:disabled .input::placeholder,
+  .so-leitura .input:disabled::placeholder {
     color: transparent;
   }
   .rotulo {
