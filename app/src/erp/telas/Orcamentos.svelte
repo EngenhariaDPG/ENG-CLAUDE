@@ -1,12 +1,12 @@
 <script lang="ts">
   // Orçamentos: a lista por status (sem as revisões substituídas), com busca no código, título ou
-  // cliente. "Novo orçamento" abre um rascunho em branco.
-  import { untrack } from 'svelte';
+  // cliente. "Novo orçamento" abre um rascunho em branco. No molde de lista desde a 1.7 [F6-R02].
+  import { onMount } from 'svelte';
   import { chamar, tratarErro } from '../api';
   import type { ResumoOrcamento } from '../gerado/api';
   import { data as dataBr, moeda } from '$lib/formato';
   import { ir } from '$lib/rota.svelte';
-  import Abas from '$lib/ui/Abas.svelte';
+  import MoldeLista from '$lib/ui/lista/MoldeLista.svelte';
   import Badge from '$lib/ui/Badge.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
   import Vazio from '$lib/ui/Vazio.svelte';
@@ -15,42 +15,29 @@
   let lista = $state<ResumoOrcamento[] | null>(null);
   let busca = $state('');
   let status = $state('');
-  let espera: ReturnType<typeof setTimeout> | undefined;
 
+  /** Carrega todos (a busca vai ao servidor); as abas filtram aqui, para cada uma mostrar a contagem. */
   async function carregar() {
     try {
-      lista = await chamar('orcamento_listar', { busca, status });
+      lista = await chamar('orcamento_listar', { busca, status: '' });
     } catch (e) {
       tratarErro(e);
     }
   }
-  $effect(() => {
-    void status;
-    untrack(carregar);
-  });
-  const abas = [
-    { id: '', rotulo: 'Todos' }, { id: 'rascunho', rotulo: 'Rascunhos' }, { id: 'enviado', rotulo: 'Enviados' },
-    { id: 'aceito', rotulo: 'Aceitos' }, { id: 'recusado', rotulo: 'Recusados' },
-  ];
+  onMount(carregar);
+  const ROTULOS: [string, string][] = [['', 'Todos'], ['rascunho', 'Rascunhos'], ['enviado', 'Enviados'], ['aceito', 'Aceitos'], ['recusado', 'Recusados']];
+  const abas = $derived(ROTULOS.map(([id, rotulo]) => ({ id, rotulo, contagem: (lista ?? []).filter((o) => !id || o.status === id).length })));
+  const vistos = $derived((lista ?? []).filter((o) => !status || o.status === status));
   const totalAberto = $derived((lista ?? []).filter((o) => o.status === 'enviado').reduce((s, o) => s + Number(o.valor), 0));
 </script>
 
-<div class="w-full space-y-3 px-6 py-5">
-  <div class="flex flex-wrap items-center gap-3">
-    <h1 class="t-pagina font-semibold">Orçamentos</h1>
-    <div class="ml-auto flex items-center gap-2">
-      <input class="input w-72" placeholder="Buscar por código, título ou cliente" bind:value={busca} oninput={() => { clearTimeout(espera); espera = setTimeout(carregar, 300); }} />
-      <a class="btn btn-primario" href="#/orcamentos/novo">Novo orçamento</a>
-    </div>
-  </div>
-  <div class="flex items-end gap-3">
-    <Abas {abas} bind:atual={status} />
-    {#if totalAberto > 0}<span class="ml-auto pb-2 t-legenda text-texto-2">Esperando resposta: <b class="num">{moeda(totalAberto)}</b></span>{/if}
-  </div>
-  <section class="card">
+<MoldeLista titulo="Orçamentos" explicacao="As propostas de preço aos clientes, do rascunho à resposta. A linha abre o orçamento."
+  bind:busca dicaBusca="Buscar por código, título ou cliente" onbuscar={carregar} {abas} bind:aba={status}>
+  {#snippet acao()}<a class="btn btn-primario" href="#/orcamentos/novo">Novo orçamento</a>{/snippet}
+  {#snippet resumo()}{#if totalAberto > 0}Esperando resposta: <b class="num">{moeda(totalAberto)}</b>{/if}{/snippet}
     {#if !lista}
       <Carregando />
-    {:else if !lista.length}
+    {:else if !vistos.length}
       <Vazio titulo={busca || status ? 'Nada encontrado' : 'Nenhum orçamento ainda'}
         texto={busca || status ? '' : 'Monte o primeiro a partir do catálogo: o custo, os impostos e a margem saem sozinhos.'}>
         {#snippet acao()}{#if !busca && !status}<a class="btn" href="#/orcamentos/novo">Novo orçamento</a>{/if}{/snippet}
@@ -60,7 +47,7 @@
         <table class="tabela">
           <thead><tr><th>Código</th><th>Título</th><th>Cliente</th><th>Data</th><th>Validade</th><th class="text-right">Valor</th><th>Status</th></tr></thead>
           <tbody>
-            {#each lista as o (o.id)}
+            {#each vistos as o (o.id)}
               <tr class="clicavel" onclick={() => ir(`/orcamentos/${o.id}`)}>
                 <td class="font-mono t-legenda whitespace-nowrap">{o.codigo}{o.revisao > 1 ? ` · R${o.revisao}` : ''}</td>
                 <td class="font-medium">{o.titulo}{#if o.opcoes > 1}<span class="ml-1 t-legenda text-texto-3">({o.opcoes} opções)</span>{/if}</td>
@@ -75,5 +62,4 @@
         </table>
       </div>
     {/if}
-  </section>
-</div>
+</MoldeLista>

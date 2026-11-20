@@ -1,6 +1,7 @@
 <script lang="ts">
   // Editais abertos (ADR 0033): licitações com proposta aberta no PNCP cujo objeto fala dos seus
-  // serviços. Busca em segundo plano; interesse vira oportunidade (origem licitação).
+  // serviços. Busca em segundo plano; interesse vira oportunidade (origem licitação). No molde de
+  // lista desde a 2.45 [F6-R02]: as situações viraram abas com a contagem.
   import { onDestroy, onMount } from 'svelte';
   import { abrirLink, chamar, executar, tratarErro } from '$lib/api';
   import { ir } from '$lib/rota.svelte';
@@ -11,25 +12,28 @@
   import Campo from '$lib/ui/Campo.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
   import Vazio from '$lib/ui/Vazio.svelte';
+  import MoldeLista from '$lib/ui/lista/MoldeLista.svelte';
   import FormModal from '$lib/kit/FormModal.svelte';
   import { Formulario } from '$lib/kit/formulario.svelte';
 
   const MODALIDADES: Record<number, string> = { 6: 'Pregão eletrônico', 8: 'Dispensa', 4: 'Concorrência eletrônica', 7: 'Pregão presencial', 5: 'Concorrência presencial', 9: 'Inexigibilidade' };
 
   let p = $state<PainelEditais | null>(null);
+  // os descartados vêm à parte (o painel sem situação traz os novos e os com interesse)
+  let descartados = $state<Edital[]>([]);
   let situacao = $state('');
   let texto = $state('');
   let busca = $state<Progresso | null>(null);
-  let timer: ReturnType<typeof setTimeout> | undefined;
   let timerBusca: ReturnType<typeof setTimeout> | undefined;
   onDestroy(() => {
-    clearTimeout(timer);
     clearTimeout(timerBusca);
   });
 
   async function carregar() {
     try {
-      p = await chamar('edital_painel', { filtro: { situacao: situacao || null, texto: texto || null } });
+      const filtro = { situacao: null, texto: texto || null };
+      const [todos, fora] = await Promise.all([chamar('edital_painel', { filtro }), chamar('edital_painel', { filtro: { ...filtro, situacao: 'descartado' } })]);
+      [p, descartados] = [todos, fora.editais];
     } catch (e) {
       tratarErro(e);
     }
@@ -55,7 +59,14 @@
   async function buscar() {
     if (await executar('edital_buscar', {})) acompanhar(true);
   }
-  const filtrar = () => { clearTimeout(timer); timer = setTimeout(carregar, 250); };
+  /** Os editais da aba; as abas filtram aqui, para mostrar a contagem. */
+  const editais = $derived(!p ? [] : situacao === 'descartado' ? descartados : p.editais.filter((e) => !situacao || e.situacao === situacao));
+  const abas = $derived([
+    { id: '', rotulo: 'Novos e com interesse', contagem: p?.editais.length ?? 0 },
+    { id: 'novo', rotulo: 'Novos', contagem: (p?.editais ?? []).filter((e) => e.situacao === 'novo').length },
+    { id: 'interesse', rotulo: 'Com interesse', contagem: (p?.editais ?? []).filter((e) => e.situacao === 'interesse').length },
+    { id: 'descartado', rotulo: 'Descartados', contagem: descartados.length },
+  ]);
 
   // ---- configuração
   let abrirConfig = $state(false);
@@ -96,45 +107,36 @@
   }
 </script>
 
-<div class="w-full px-6 py-5">
-  <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
-    <div>
-      <h1 class="titulo-pagina">Licitações</h1>
-      <p class="sub">Editais com proposta aberta no PNCP (todo o país, Lei 14.133) cujo objeto fala dos seus serviços. "Interesse" cadastra o órgão e cria a oportunidade (origem licitação) com o próximo passo 3 dias antes de encerrar.</p>
-    </div>
-    <div class="flex gap-2">
-      <button class="btn" onclick={editarConfig}>O que buscar</button>
-      {#if busca?.ativo}
-        <button class="btn" onclick={() => chamar('edital_busca', { cancelar: true }).then(() => acompanhar(true))}>Parar ({busca.feito}/{busca.total})</button>
-      {:else}
-        <button class="btn btn-primario" onclick={buscar}>Buscar agora</button>
-      {/if}
-    </div>
-  </div>
-  {#if p}
-    <p class="mb-3 t-legenda text-texto-3">
-      {p.config.ufs.join(', ')} · {p.config.modalidades.map((m) => MODALIDADES[m] ?? m).join(', ')} · propostas até {p.config.dias} dias · {p.config.palavras.length} palavras ·
-      {p.buscado_em ? `última busca ${relativo(p.buscado_em)}` : 'ainda não buscou'}
-    </p>
-  {/if}
-  <div class="card">
-    <div class="flex flex-wrap items-center gap-2 border-b border-borda px-3 py-2">
-      <input class="input max-w-xs" placeholder="Objeto, órgão ou cidade…" bind:value={texto} oninput={filtrar} />
-      <select class="input w-56" bind:value={situacao} onchange={carregar}>
-        <option value="">Novos e com interesse</option><option value="novo">Novos</option><option value="interesse">Com interesse</option><option value="descartado">Descartados</option>
-      </select>
-      <span class="ml-auto t-legenda text-texto-3">{inteiro(p?.editais.length ?? 0)} edital(is)</span>
-    </div>
+<MoldeLista titulo="Licitações" semFicha
+  explicacao="Editais com proposta aberta no PNCP cujo objeto fala dos seus serviços; “Interesse” cria a oportunidade com origem licitação."
+  bind:busca={texto} dicaBusca="Buscar por objeto, órgão ou cidade" onbuscar={carregar} {abas} bind:aba={situacao}>
+  {#snippet numeros()}
+    {#if p}
+      <p class="t-legenda text-texto-3">
+        {p.config.ufs.join(', ')} · {p.config.modalidades.map((m) => MODALIDADES[m] ?? m).join(', ')} · propostas até {p.config.dias} dias · {p.config.palavras.length} palavras ·
+        {p.buscado_em ? `última busca ${relativo(p.buscado_em)}` : 'ainda não buscou'}
+      </p>
+    {/if}
+  {/snippet}
+  {#snippet outras()}<button class="btn" onclick={editarConfig}>O que buscar</button>{/snippet}
+  {#snippet acao()}
+    {#if busca?.ativo}
+      <button class="btn" onclick={() => chamar('edital_busca', { cancelar: true }).then(() => acompanhar(true))}>Parar ({busca.feito}/{busca.total})</button>
+    {:else}
+      <button class="btn btn-primario" onclick={buscar}>Buscar agora</button>
+    {/if}
+  {/snippet}
+  {#snippet resumo()}{inteiro(editais.length)} edital(is){/snippet}
     {#if !p}
       <Carregando />
-    {:else if !p.editais.length}
+    {:else if !editais.length}
       <Vazio titulo="Nenhum edital aqui" texto={p.buscado_em ? 'Nenhum edital aberto com as suas palavras. Ajuste em "O que buscar".' : 'Clique em "Buscar agora" (leva de 1 a 3 minutos).'} />
     {:else}
       <div class="overflow-x-auto">
         <table class="tabela">
           <thead><tr><th>Encerra</th><th>Órgão</th><th>Objeto</th><th class="num">Estimado</th><th></th></tr></thead>
           <tbody>
-            {#each p.editais as e (e.numero)}
+            {#each editais as e (e.numero)}
               <tr>
                 <td class="whitespace-nowrap t-legenda">{e.encerra_em ? dataHora(e.encerra_em) : '—'}<div class="text-texto-3">{e.encerra_em ? relativo(e.encerra_em) : ''}</div></td>
                 <td class="t-legenda"><div class="font-medium">{e.orgao}</div><div class="text-texto-3">{e.municipio ?? ''}{e.uf ? `/${e.uf}` : ''} · {e.modalidade}</div></td>
@@ -148,7 +150,7 @@
                 <td><div class="flex flex-col items-end gap-1">
                   {#if e.link}<button class="btn btn-sm" onclick={() => e.link && abrirLink(e.link)}>Abrir edital</button>{/if}
                   {#if e.situacao === 'novo'}
-                    <button class="btn btn-sm btn-primario" onclick={() => interesse(e)}>Interesse</button>
+                    <button class="btn btn-sm" onclick={() => interesse(e)}>Interesse</button>
                     <button class="btn btn-sm btn-fantasma" onclick={() => descartar(e)}>Descartar</button>
                   {:else if e.situacao === 'descartado'}
                     <button class="btn btn-sm" onclick={() => executar('edital_reabrir', { numero: e.numero }, 'Edital reaberto').then(carregar)}>Reabrir</button>
@@ -160,8 +162,7 @@
         </table>
       </div>
     {/if}
-  </div>
-</div>
+</MoldeLista>
 
 <FormModal bind:aberto={abrirConfig} titulo="O que buscar no PNCP" form={formConfig} rotulo="Salvar">
   <Campo rotulo="UFs" dica="ex.: MG, RJ, SP" erro={formConfig.de('ufs', 'Ao menos uma UF')}><input class="input uppercase" bind:value={cfg.ufs} /></Campo>

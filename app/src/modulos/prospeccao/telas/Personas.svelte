@@ -1,7 +1,8 @@
 <script lang="ts">
   // Personas (ADR 0038): para quem as campanhas falam — cargo, empresa, dores, ganhos, objeções e
   // como falar. A IA usa a persona da campanha nas mensagens; o roteiro de ligação, na abertura,
-  // nos motivos, nas perguntas e nas objeções.
+  // nos motivos, nas perguntas e nas objeções. No molde de lista desde a 2.45 [F6-R02]; a busca
+  // filtra aqui (a lista é curta).
   import { onMount } from 'svelte';
   import { chamar, executar, tratarErro } from '$lib/api';
   import { aoNovo } from '$lib/atalhos';
@@ -11,6 +12,7 @@
   import Campo from '$lib/ui/Campo.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
   import Vazio from '$lib/ui/Vazio.svelte';
+  import MoldeLista from '$lib/ui/lista/MoldeLista.svelte';
   import FormModal from '$lib/kit/FormModal.svelte';
   import { Formulario } from '$lib/kit/formulario.svelte';
 
@@ -36,6 +38,8 @@
 
   let lista = $state<Persona[] | null>(null);
   let arquivadas = $state(false);
+  let busca = $state('');
+  const vistos = $derived((lista ?? []).filter((p) => `${p.nome} ${p.cargo ?? ''} ${p.empresa ?? ''}`.toLowerCase().includes(busca.trim().toLowerCase())));
   async function carregar() {
     try {
       lista = await chamar('persona_listar', { incluir_arquivadas: arquivadas });
@@ -81,25 +85,18 @@
   const linhas = (s: string | null) => (s ?? '').split('\n').map((l) => l.replace(/^[-•*]\s*/, '').trim()).filter(Boolean);
 </script>
 
-<div class="w-full px-6 py-5">
-  <div class="mb-4 flex items-start justify-between gap-3">
-    <div>
-      <h1 class="titulo-pagina">Personas</h1>
-      <p class="sub">Para quem as campanhas falam: o cargo, a empresa, o que pressiona essa pessoa, o que ela ganha resolvendo e as objeções. Escolha a persona na campanha — a IA escreve as mensagens para ela e o roteiro de ligação usa o cargo, as dores e as objeções.</p>
-    </div>
-    <button class="btn btn-primario shrink-0" onclick={() => abrir(null)}>Nova persona</button>
-  </div>
-  <div class="card">
-    <div class="flex items-center gap-3 border-b border-borda px-3 py-2">
-      <label class="flex items-center gap-1.5 t-legenda text-texto-2"><input type="checkbox" bind:checked={arquivadas} onchange={carregar} /> mostrar arquivadas</label>
-    </div>
+<MoldeLista titulo="Personas"
+  explicacao="Para quem as campanhas falam: cargo, dores, ganhos e objeções; a IA escreve as mensagens para ela. O cartão abre a persona."
+  bind:busca dicaBusca="Buscar pelo nome, cargo ou empresa">
+  {#snippet filtros()}<label class="flex items-center gap-2 t-legenda text-texto-2"><input type="checkbox" bind:checked={arquivadas} onchange={carregar} /> Ver arquivadas</label>{/snippet}
+  {#snippet acao()}<button class="btn btn-primario" onclick={() => abrir(null)}>Nova persona</button>{/snippet}
     {#if !lista}
       <Carregando />
-    {:else if !lista.length}
+    {:else if !vistos.length}
       <Vazio titulo="Nenhuma persona" texto="Comece por quem mais compra de você — por exemplo, o gestor de manutenção da indústria ou o dono da construtora. 'Nova persona' traz exemplos para adaptar." />
     {:else}
       <div class="grid gap-3 p-3 md:grid-cols-2 xl:grid-cols-3">
-        {#each lista as p (p.id)}
+        {#each vistos as p (p.id)}
           <button class="rounded-[3px] border border-borda p-3 text-left hover:border-acento {p.arquivado_em ? 'opacity-60' : ''}" onclick={() => abrir(p)}>
             <div class="flex items-baseline justify-between gap-2">
               <span class="font-medium">{p.nome}</span>
@@ -113,8 +110,7 @@
         {/each}
       </div>
     {/if}
-  </div>
-</div>
+</MoldeLista>
 
 <FormModal bind:aberto titulo={sel ? 'Editar persona' : 'Nova persona'} {form}>
   {#if !sel}

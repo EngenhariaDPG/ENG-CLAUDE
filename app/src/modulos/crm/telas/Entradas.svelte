@@ -1,6 +1,7 @@
 <script lang="ts">
   // Entradas (ADR 0031): o contato que chegou — formulário do site, WhatsApp, telefone, Instagram,
-  // indicação. Responder em até 2 horas, virar oportunidade e os números de cada canal.
+  // indicação. Responder em até 2 horas, virar oportunidade e os números de cada canal. No molde de
+  // lista desde a 2.45 [F6-R02]: as situações viraram abas com a contagem.
   import { onMount } from 'svelte';
   import { chamar, executar, tratarErro } from '$lib/api';
   import { ir, rota } from '$lib/rota.svelte';
@@ -11,6 +12,7 @@
   import Campo from '$lib/ui/Campo.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
   import Kpi from '$lib/ui/Kpi.svelte';
+  import MoldeLista from '$lib/ui/lista/MoldeLista.svelte';
   import Vazio from '$lib/ui/Vazio.svelte';
   import FormModal from '$lib/kit/FormModal.svelte';
   import { Formulario } from '$lib/kit/formulario.svelte';
@@ -23,22 +25,36 @@
   const TOM: Record<SituacaoEntrada, 'vermelho' | 'azul' | 'verde' | 'cinza'> = { nova: 'vermelho', respondida: 'azul', oportunidade: 'verde', descartada: 'cinza' };
 
   let painel = $state<PainelEntradas | null>(null);
-  let lista = $state<Entrada[] | null>(null);
+  // as ativas (sem as descartadas) e as descartadas: as abas filtram aqui, para mostrar a contagem [F6-R02]
+  let ativas = $state<Entrada[] | null>(null);
+  let descartadas = $state<Entrada[]>([]);
   // `?situacao=nova` vem do Hoje e do sininho (2.43, F4-R01): a lista já abre filtrada
   let situacao = $state<SituacaoEntrada | ''>((rota.consulta.get('situacao') as SituacaoEntrada | null) ?? '');
   let canal = $state<CanalEntrada | ''>('');
   let texto = $state('');
   let dias = $state(90);
   let sel = $state<number[]>([]);
-  let timer: ReturnType<typeof setTimeout> | undefined;
 
   const filtro = $derived<FiltroEntrada>({ situacao: situacao || null, canal: canal || null, texto: texto || null, dias });
+  /** A lista da aba: "Todas" são as ativas; as ações em lote usam o mesmo filtro no servidor (`filtro`). */
+  const lista = $derived(!ativas ? null : situacao === 'descartada' ? descartadas : ativas.filter((e) => !situacao || e.situacao === situacao));
+  const abas = $derived([
+    { id: '', rotulo: 'Todas', contagem: ativas?.length ?? 0 },
+    ...(Object.entries(SITUACOES) as [SituacaoEntrada, string][]).map(([id, rotulo]) => ({
+      id, rotulo, contagem: id === 'descartada' ? descartadas.length : (ativas ?? []).filter((e) => e.situacao === id).length,
+    })),
+  ]);
   const alvo = $derived<FiltroEntrada>(sel.length ? { ...filtro, ids: sel } : filtro);
   const n = $derived(sel.length || (lista?.length ?? 0));
 
   async function carregar() {
     try {
-      [painel, lista] = await Promise.all([chamar('entrada_painel', { dias }), chamar('entrada_listar', { filtro })]);
+      const base = { ...filtro, situacao: null };
+      [painel, ativas, descartadas] = await Promise.all([
+        chamar('entrada_painel', { dias }),
+        chamar('entrada_listar', { filtro: base }),
+        chamar('entrada_listar', { filtro: { ...base, situacao: 'descartada' } }),
+      ]);
     } catch (e) {
       tratarErro(e);
     }
@@ -48,7 +64,8 @@
     if (rota.consulta.get('novo') === '1') novo = true;
   });
   const refiltrar = () => { sel = []; carregar(); };
-  const buscar = () => { clearTimeout(timer); sel = []; timer = setTimeout(carregar, 250); };
+  /** Trocar de aba só filtra aqui; a seleção de linhas recomeça. */
+  const trocarAba = (s: SituacaoEntrada | '') => { sel = []; situacao = s; };
   const marcar = (id: number) => (sel = sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]);
   const todos = $derived(!!lista?.length && lista.every((e) => sel.includes(e.id)));
 
@@ -86,45 +103,33 @@
   const canalRot = (c: string) => CANAIS_ENTRADA[c as CanalEntrada] ?? c;
 </script>
 
-<div class="w-full px-6 py-5">
-  <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
-    <div>
-      <h1 class="titulo-pagina">Entradas</h1>
-      <p class="sub">Quem procurou o escritório: formulário do site (lido do seu e-mail), WhatsApp, telefone, Instagram, indicação. Responda em até 2 horas — a agenda avisa com a mensagem pronta — e transforme em oportunidade com a origem certa.</p>
-    </div>
-    <div class="flex gap-2">
-      <button class="btn" onclick={() => (custos = true)}>Custos de anúncio</button>
-      <button class="btn btn-primario" onclick={() => (novo = true)}>Registrar contato</button>
-    </div>
-  </div>
-
-  {#if painel}
-    {@const tot = painel.canais.reduce((a, c) => ({ e: a.e + c.entradas, r: a.r + c.rapidas, o: a.o + c.oportunidades }), { e: 0, r: 0, o: 0 })}
-    <!-- 2.43 (F4-R08): cada número abre a lista dele (o filtro da tabela abaixo). "Vendas" e "Custo
-         por venda" saíram daqui: não têm lista nesta tela; os números por canal ficam na tabela de canais -->
-    <div class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3" data-numeros>
-      <Kpi rotulo="Sem resposta" valor={inteiro(painel.sem_resposta)} detalhe={painel.atrasados ? `${inteiro(painel.atrasados)} há mais de 2 horas` : 'nenhum atrasado'} tom={painel.atrasados ? 'perigo' : painel.sem_resposta ? 'alerta' : 'ok'} onclick={() => { situacao = 'nova'; refiltrar(); }} />
-      <Kpi rotulo={`Chegaram (${dias} dias)`} valor={inteiro(tot.e)} detalhe={tot.e ? `${Math.round((100 * tot.r) / tot.e)}% respondidos em até 2 h` : ''} onclick={() => { situacao = ''; refiltrar(); }} />
-      <Kpi rotulo="Viraram oportunidade" valor={inteiro(tot.o)} detalhe={tot.e ? `${Math.round((100 * tot.o) / tot.e)}% dos contatos` : ''} onclick={() => { situacao = 'oportunidade'; refiltrar(); }} />
-    </div>
-  {/if}
-
-  <div class="card mb-4">
-    <div class="flex flex-wrap items-center gap-2 border-b border-borda px-3 py-2">
-      <input class="input max-w-xs" placeholder="Nome, telefone, e-mail, mensagem…" bind:value={texto} oninput={buscar} />
-      <select class="input w-60" bind:value={situacao} onchange={refiltrar}>
-        <option value="">Todas (sem descartadas)</option>
-        {#each Object.entries(SITUACOES) as [k, v] (k)}<option value={k}>{v}</option>{/each}
-      </select>
-      <select class="input w-48" bind:value={canal} onchange={refiltrar}>
-        <option value="">Todos os canais</option>
-        {#each Object.entries(CANAIS_ENTRADA) as [k, v] (k)}<option value={k}>{v}</option>{/each}
-      </select>
-      <select class="input w-36" bind:value={dias} onchange={refiltrar}>
-        <option value={7}>7 dias</option><option value={30}>30 dias</option><option value={90}>90 dias</option><option value={365}>12 meses</option>
-      </select>
-      <span class="ml-auto t-legenda text-texto-3">{inteiro(lista?.length ?? 0)} contato(s)</span>
-    </div>
+<MoldeLista titulo="Entradas" semFicha
+  explicacao="Quem procurou o escritório (site, WhatsApp, telefone, indicação). Responda em até 2 horas e transforme em oportunidade."
+  bind:busca={texto} dicaBusca="Buscar por nome, telefone, e-mail ou mensagem" onbuscar={refiltrar} {abas} bind:aba={situacao}>
+  {#snippet numeros()}
+    {#if painel}
+      {@const tot = painel.canais.reduce((a, c) => ({ e: a.e + c.entradas, r: a.r + c.rapidas, o: a.o + c.oportunidades }), { e: 0, r: 0, o: 0 })}
+      <!-- 2.43 (F4-R08): cada número abre a lista dele (a aba da lista abaixo). "Vendas" e "Custo
+           por venda" saíram daqui: não têm lista nesta tela; os números por canal ficam na tabela de canais -->
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3" data-numeros>
+        <Kpi rotulo="Sem resposta" valor={inteiro(painel.sem_resposta)} detalhe={painel.atrasados ? `${inteiro(painel.atrasados)} há mais de 2 horas` : 'nenhum atrasado'} tom={painel.atrasados ? 'perigo' : painel.sem_resposta ? 'alerta' : 'ok'} onclick={() => trocarAba('nova')} />
+        <Kpi rotulo={`Chegaram (${dias} dias)`} valor={inteiro(tot.e)} detalhe={tot.e ? `${Math.round((100 * tot.r) / tot.e)}% respondidos em até 2 h` : ''} onclick={() => trocarAba('')} />
+        <Kpi rotulo="Viraram oportunidade" valor={inteiro(tot.o)} detalhe={tot.e ? `${Math.round((100 * tot.o) / tot.e)}% dos contatos` : ''} onclick={() => trocarAba('oportunidade')} />
+      </div>
+    {/if}
+  {/snippet}
+  {#snippet filtros()}
+    <select class="input w-48" bind:value={canal} onchange={refiltrar} aria-label="Canal">
+      <option value="">Todos os canais</option>
+      {#each Object.entries(CANAIS_ENTRADA) as [k, v] (k)}<option value={k}>{v}</option>{/each}
+    </select>
+    <select class="input w-36" bind:value={dias} onchange={refiltrar} aria-label="Período">
+      <option value={7}>7 dias</option><option value={30}>30 dias</option><option value={90}>90 dias</option><option value={365}>12 meses</option>
+    </select>
+  {/snippet}
+  {#snippet outras()}<button class="btn" onclick={() => (custos = true)}>Custos de anúncio</button>{/snippet}
+  {#snippet acao()}<button class="btn btn-primario" onclick={() => (novo = true)}>Registrar contato</button>{/snippet}
+  {#snippet resumo()}{inteiro(lista?.length ?? 0)} contato(s){/snippet}
     <div class="flex flex-wrap items-center gap-1.5 border-b border-borda bg-superficie-2 px-3 py-2 t-legenda">
       <span class="mr-1">Para <b>{sel.length ? `${inteiro(sel.length)} selecionado(s)` : `todos os ${inteiro(lista?.length ?? 0)} da lista`}</b>:</span>
       <button class="btn btn-sm" disabled={!n} onclick={respondidas}>Marcar respondidos</button>
@@ -171,8 +176,7 @@
         </table>
       </div>
     {/if}
-  </div>
-
+  {#snippet depois()}
   {#if painel?.canais.length}
     <section class="card">
       <div class="card-titulo">Por canal <span class="font-normal text-texto-3">últimos {dias} dias · o custo vem de "Custos de anúncio"</span></div>
@@ -198,7 +202,8 @@
       </div>
     </section>
   {/if}
-</div>
+  {/snippet}
+</MoldeLista>
 
 <FormEntrada bind:aberto={novo} onsalvo={carregar} />
 <MensagemTarefa bind:aberto={responder} {tarefa} onmudou={carregar} />

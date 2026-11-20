@@ -1,8 +1,9 @@
 <script lang="ts">
   // Carteira (ADR 0030): o que cada cliente comprou, quando foi entregue, quando vence e o
-  // pós-venda. Ações em lote para a seleção ou para todos da aba.
+  // pós-venda. Ações em lote para a seleção ou para todos da aba. No molde de lista desde a 2.45
+  // [F6-R02]: as visões são as abas, com a contagem.
   import ContratosDoErp from '../ContratosDoErp.svelte';
-  import { onMount } from 'svelte';
+  import { untrack } from 'svelte';
   import { chamar, copiar, executar, tratarErro } from '$lib/api';
   import { ir, rota } from '$lib/rota.svelte';
   import { toast } from '$lib/toast.svelte';
@@ -12,6 +13,7 @@
   import Campo from '$lib/ui/Campo.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
   import Kpi from '$lib/ui/Kpi.svelte';
+  import MoldeLista from '$lib/ui/lista/MoldeLista.svelte';
   import Confirmar from '$lib/ui/Confirmar.svelte';
   import Vazio from '$lib/ui/Vazio.svelte';
   import FormModal from '$lib/kit/FormModal.svelte';
@@ -31,11 +33,12 @@
 
   let painel = $state<PainelCarteira | null>(null);
   let itens = $state<ItemCarteira[] | null>(null);
+  // quantos itens há ao todo (a contagem da aba "Todos"; as outras vêm do painel)
+  let total = $state(0);
   // `?visao=vencidos` vem do Hoje e do sininho (2.43, F4-R01): a carteira já abre na aba
   let visao = $state(rota.consulta.get('visao') ?? '');
   let texto = $state('');
   let sel = $state<number[]>([]);
-  let timer: ReturnType<typeof setTimeout> | undefined;
 
   const filtro = $derived<FiltroCarteira>({ visao: visao || null, texto: texto || null, dias: 90 });
   const alvo = $derived<FiltroCarteira>(sel.length ? { ...filtro, ids: sel } : filtro);
@@ -43,19 +46,25 @@
 
   async function carregar() {
     try {
+      const todos = visao ? chamar('carteira_listar', { filtro: { ...filtro, visao: null } }) : null;
       [painel, itens] = await Promise.all([chamar('carteira_painel', { dias: 90 }), chamar('carteira_listar', { filtro })]);
+      total = todos ? (await todos).length : itens.length;
     } catch (e) {
       tratarErro(e);
     }
   }
-  onMount(carregar);
-  function aba(v: string) {
-    visao = v;
-    sel = [];
-    carregar();
-  }
-  const buscar = () => { clearTimeout(timer); sel = []; timer = setTimeout(carregar, 250); };
-  const contagem = (v: string) => (v ? painel?.visoes.find(([k]) => k === v)?.[1] ?? 0 : null);
+  // a aba (visão) escolhida recarrega a lista: as visões são calculadas no servidor
+  $effect(() => {
+    void visao;
+    untrack(() => {
+      sel = [];
+      carregar();
+    });
+  });
+  const buscar = () => { sel = []; carregar(); };
+  /** As abas do molde [F6-R02], com a contagem: a de cada visão vem do painel; "Todos" é o total. */
+  const abas = $derived(ABAS.map(([id, rotulo]) => ({ id, rotulo, contagem: id ? (painel?.visoes.find(([k]) => k === id)?.[1] ?? 0) : total })));
+
   const todosMarcados = $derived(!!itens?.length && itens.every((i) => sel.includes(i.id)));
   const marcarTodos = () => (sel = todosMarcados ? [] : (itens ?? []).map((i) => i.id));
   const marcar = (id: number) => (sel = sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]);
@@ -109,38 +118,24 @@
   }
 </script>
 
-<div class="w-full px-6 py-5">
-  <div class="mb-4">
-    <h1 class="titulo-pagina">Carteira</h1>
-    <p class="sub">O que cada cliente comprou, quando foi entregue e quando vence. Venda ganha entra aqui sozinha; marque a entrega e o Eng avisa a renovação, o pedido de avaliação e indicação e os serviços relacionados para oferecer.</p>
-  </div>
-
-  {#if painel}
-    {@const r = painel.resumo}
-    <div class="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
-      <Kpi rotulo="Clientes" valor={inteiro(r.clientes)} />
-      <Kpi rotulo="A entregar" valor={inteiro(r.a_entregar)} onclick={() => aba('a_entregar')} />
-      <Kpi rotulo="Vencem em 90 dias" valor={inteiro(r.vencendo)} detalhe={moeda(r.valor_vencendo)} tom={r.vencendo ? 'alerta' : 'normal'} onclick={() => aba('vencendo')} />
-      <Kpi rotulo="Vencidos sem tratar" valor={inteiro(r.vencidos)} detalhe={moeda(r.valor_vencidos)} tom={r.vencidos ? 'perigo' : 'normal'} onclick={() => aba('vencidos')} />
-      <Kpi rotulo="Recorrente por mês" valor={moeda(r.recorrente_mensal)} detalhe={`renovável em 12 meses: ${moeda(r.renovavel_12m)}`} />
-      <Kpi rotulo="Renovados (12 meses)" valor={r.venceram_12m ? `${Math.round((100 * r.renovados_12m) / r.venceram_12m)}%` : '—'} detalhe={`${inteiro(r.renovados_12m)} de ${inteiro(r.venceram_12m)} que venceram`} tom={!r.venceram_12m ? 'normal' : r.renovados_12m / r.venceram_12m >= 0.7 ? 'ok' : 'alerta'} />
-      <Kpi rotulo="Nota dos clientes" valor={r.nota_media === null ? '—' : r.nota_media.toFixed(1).replace('.', ',')} detalhe={`${r.nps === null ? '' : `NPS ${r.nps} · `}${inteiro(r.pos_entrega)} esperando avaliação`} tom={r.nps === null ? 'normal' : r.nps >= 50 ? 'ok' : r.nps < 0 ? 'perigo' : 'alerta'} onclick={() => aba('pos_entrega')} />
-    </div>
-  {/if}
-
-  <div class="mb-3 flex flex-wrap gap-1.5">
-    {#each ABAS as [k, rot] (k)}
-      <button class="rounded-[2px] border px-3 py-1.5 t-legenda {visao === k ? 'border-acento bg-acento-suave text-acento' : 'border-borda bg-superficie hover:border-acento/40'}" onclick={() => aba(k)}>
-        {rot}{#if contagem(k) !== null}<b class="ml-1 tabular-nums">{inteiro(contagem(k))}</b>{/if}
-      </button>
-    {/each}
-  </div>
-
-  <div class="card mb-4">
-    <div class="flex flex-wrap items-center gap-3 border-b border-borda px-3 py-2">
-      <input class="input max-w-xs" placeholder="Cliente ou serviço…" bind:value={texto} oninput={buscar} />
-      <span class="ml-auto t-legenda text-texto-3">{inteiro(itens?.length ?? 0)} item(ns)</span>
-    </div>
+<MoldeLista titulo="Carteira"
+  explicacao="O que cada cliente comprou, quando foi entregue e quando vence; o Eng avisa a renovação e o pós-venda. A linha abre o item."
+  bind:busca={texto} dicaBusca="Buscar por cliente ou serviço" onbuscar={buscar} {abas} bind:aba={visao}>
+  {#snippet numeros()}
+    {#if painel}
+      {@const r = painel.resumo}
+      <div class="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
+        <Kpi rotulo="Clientes" valor={inteiro(r.clientes)} />
+        <Kpi rotulo="A entregar" valor={inteiro(r.a_entregar)} onclick={() => (visao = 'a_entregar')} />
+        <Kpi rotulo="Vencem em 90 dias" valor={inteiro(r.vencendo)} detalhe={moeda(r.valor_vencendo)} tom={r.vencendo ? 'alerta' : 'normal'} onclick={() => (visao = 'vencendo')} />
+        <Kpi rotulo="Vencidos sem tratar" valor={inteiro(r.vencidos)} detalhe={moeda(r.valor_vencidos)} tom={r.vencidos ? 'perigo' : 'normal'} onclick={() => (visao = 'vencidos')} />
+        <Kpi rotulo="Recorrente por mês" valor={moeda(r.recorrente_mensal)} detalhe={`renovável em 12 meses: ${moeda(r.renovavel_12m)}`} />
+        <Kpi rotulo="Renovados (12 meses)" valor={r.venceram_12m ? `${Math.round((100 * r.renovados_12m) / r.venceram_12m)}%` : '—'} detalhe={`${inteiro(r.renovados_12m)} de ${inteiro(r.venceram_12m)} que venceram`} tom={!r.venceram_12m ? 'normal' : r.renovados_12m / r.venceram_12m >= 0.7 ? 'ok' : 'alerta'} />
+        <Kpi rotulo="Nota dos clientes" valor={r.nota_media === null ? '—' : r.nota_media.toFixed(1).replace('.', ',')} detalhe={`${r.nps === null ? '' : `NPS ${r.nps} · `}${inteiro(r.pos_entrega)} esperando avaliação`} tom={r.nps === null ? 'normal' : r.nps >= 50 ? 'ok' : r.nps < 0 ? 'perigo' : 'alerta'} onclick={() => (visao = 'pos_entrega')} />
+      </div>
+    {/if}
+  {/snippet}
+  {#snippet resumo()}{inteiro(itens?.length ?? 0)} item(ns){/snippet}
     <div class="flex flex-wrap items-center gap-1.5 border-b border-borda bg-superficie-2 px-3 py-2 t-legenda">
       <span class="mr-1">Para <b>{sel.length ? `${inteiro(sel.length)} selecionado(s)` : `todos os ${inteiro(itens?.length ?? 0)} desta aba`}</b>:</span>
       <button class="btn btn-sm" disabled={!n} onclick={() => { entregaEm = hojeISO(); abrirEntrega = true; }}>Marcar entregue…</button>
@@ -184,8 +179,7 @@
         </table>
       </div>
     {/if}
-  </div>
-
+  {#snippet depois()}
   <!-- 2.44 (F5-R05): os contratos ativos do Eng ERP, só para ler (some sem o ERP) -->
   <ContratosDoErp />
 
@@ -227,7 +221,8 @@
       </table>
     </section>
   {/if}
-</div>
+  {/snippet}
+</MoldeLista>
 
 <FormModal bind:aberto={abrirEntrega} titulo={`Marcar ${inteiro(n)} item(ns) como entregue`} largura="max-w-sm" form={formEntrega} rotulo="Marcar entregue" classe="">
   <Campo rotulo="Data da entrega"><input class="input" type="date" bind:value={entregaEm} /></Campo>

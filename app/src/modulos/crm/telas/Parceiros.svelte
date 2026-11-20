@@ -1,5 +1,6 @@
 <script lang="ts">
   // Parceiros (ADR 0033): quem indica clientes, com as indicações, as vendas e a comissão de cada um.
+  // No molde de lista desde a 2.45 [F6-R02]; a busca filtra aqui (a lista é curta).
   import { onMount } from 'svelte';
   import { abrirLink, chamar, executar, tratarErro } from '$lib/api';
   import { aoNovo } from '$lib/atalhos';
@@ -10,6 +11,7 @@
   import Campo from '$lib/ui/Campo.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
   import Kpi from '$lib/ui/Kpi.svelte';
+  import MoldeLista from '$lib/ui/lista/MoldeLista.svelte';
   import Vazio from '$lib/ui/Vazio.svelte';
   import FormModal from '$lib/kit/FormModal.svelte';
   import { Formulario } from '$lib/kit/formulario.svelte';
@@ -21,6 +23,8 @@
 
   let lista = $state<Parceiro[] | null>(null);
   let arquivados = $state(false);
+  let busca = $state('');
+  const vistos = $derived((lista ?? []).filter((p) => `${p.nome} ${p.contato ?? ''} ${p.cidade ?? ''}`.toLowerCase().includes(busca.trim().toLowerCase())));
   async function carregar() {
     try {
       lista = await chamar('parceiro_listar', { incluir_arquivados: arquivados });
@@ -69,36 +73,31 @@
   }
 </script>
 
-<div class="w-full px-6 py-5">
-  <div class="mb-4 flex items-start justify-between gap-3">
-    <div>
-      <h1 class="titulo-pagina">Parceiros</h1>
-      <p class="sub">Quem indica clientes: instaladores, locadoras, contadores, técnicos de segurança, clientes. Na oportunidade com origem "Indicação" ou "Parceiro", escolha o parceiro — as indicações, as vendas e a comissão aparecem aqui, e a agenda lembra de agradecer quando a indicação vira venda.</p>
-    </div>
-    <button class="btn btn-primario shrink-0" onclick={() => abrir(null)}>Novo parceiro</button>
-  </div>
-  {#if lista}
-    <div class="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-      <Kpi rotulo="Parceiros" valor={inteiro(lista.filter((p) => !p.arquivado_em).length)} />
-      <Kpi rotulo="Indicações" valor={inteiro(tot.i)} />
-      <Kpi rotulo="Vendas por indicação" valor={inteiro(tot.g)} detalhe={moeda(tot.v)} tom={tot.g ? 'ok' : 'normal'} />
-      <Kpi rotulo="Comissões" valor={moeda(tot.c)} detalhe="pelo % combinado de cada um" />
-    </div>
-  {/if}
-  <div class="card">
-    <div class="flex items-center gap-3 border-b border-borda px-3 py-2">
-      <label class="flex items-center gap-1.5 t-legenda text-texto-2"><input type="checkbox" bind:checked={arquivados} onchange={carregar} /> mostrar arquivados</label>
-    </div>
+<MoldeLista titulo="Parceiros"
+  explicacao="Quem indica clientes, com as indicações, as vendas e a comissão; escolha o parceiro na oportunidade de origem “Indicação”. A linha abre o parceiro."
+  bind:busca dicaBusca="Buscar pelo nome, contato ou cidade">
+  {#snippet numeros()}
+    {#if lista}
+      <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Kpi rotulo="Parceiros" valor={inteiro(lista.filter((p) => !p.arquivado_em).length)} />
+        <Kpi rotulo="Indicações" valor={inteiro(tot.i)} />
+        <Kpi rotulo="Vendas por indicação" valor={inteiro(tot.g)} detalhe={moeda(tot.v)} tom={tot.g ? 'ok' : 'normal'} />
+        <Kpi rotulo="Comissões" valor={moeda(tot.c)} detalhe="pelo % combinado de cada um" />
+      </div>
+    {/if}
+  {/snippet}
+  {#snippet filtros()}<label class="flex items-center gap-2 t-legenda text-texto-2"><input type="checkbox" bind:checked={arquivados} onchange={carregar} /> Ver arquivados</label>{/snippet}
+  {#snippet acao()}<button class="btn btn-primario" onclick={() => abrir(null)}>Novo parceiro</button>{/snippet}
     {#if !lista}
       <Carregando />
-    {:else if !lista.length}
+    {:else if !vistos.length}
       <Vazio titulo="Nenhum parceiro" texto="Cadastre quem já te indicou cliente — a comunidade de instaladores, a locadora, o contador." />
     {:else}
       <div class="overflow-x-auto">
         <table class="tabela">
           <thead><tr><th>Parceiro</th><th>Tipo</th><th>Contato</th><th class="num">Indicações</th><th class="num">Abertas</th><th class="num">Vendas</th><th class="num">Vendido</th><th class="num">Comissão</th><th>Última</th><th></th></tr></thead>
           <tbody>
-            {#each lista as p (p.id)}
+            {#each vistos as p (p.id)}
               <tr class="clicavel {p.arquivado_em ? 'opacity-60' : ''}" onclick={() => abrir(p)}>
                 <td class="font-medium">{p.nome}{#if p.cidade}<div class="t-legenda font-normal text-texto-3">{p.cidade}</div>{/if}</td>
                 <td class="t-legenda">{TIPOS[p.tipo] ?? p.tipo}</td>
@@ -118,8 +117,7 @@
         </table>
       </div>
     {/if}
-  </div>
-</div>
+</MoldeLista>
 
 <FormModal bind:aberto titulo={sel ? 'Editar parceiro' : 'Novo parceiro'} {form}>
   <Campo rotulo="Nome" obrigatorio erro={form.de('nome', 'Obrigatório')}><input class="input" bind:value={d.nome} /></Campo>

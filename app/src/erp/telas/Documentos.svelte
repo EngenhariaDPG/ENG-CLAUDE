@@ -3,12 +3,12 @@
   // assinados, certificados, licenças — com busca (título, nº, código, arquivo, de quem), filtro por
   // tipo e pela validade. Os que vencem primeiro ficam no alto. "Novo documento" cadastra a ficha e
   // anexa o arquivo; clicar abre o documento com as revisões.
-  import { untrack } from 'svelte';
+  import { onMount } from 'svelte';
   import { chamar, tratarErro } from '../api';
   import type { ResumoDocumento, TipoUsado } from '../gerado/api';
   import { data as dataBr } from '$lib/formato';
   import { ir } from '$lib/rota.svelte';
-  import Abas from '$lib/ui/Abas.svelte';
+  import MoldeLista from '$lib/ui/lista/MoldeLista.svelte';
   import Badge from '$lib/ui/Badge.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
   import Vazio from '$lib/ui/Vazio.svelte';
@@ -19,51 +19,42 @@
   let busca = $state('');
   let tipo = $state('');
   let situacao = $state('');
+  let arquivados = $state(false);
   let novo = $state(false);
   // os tipos do filtro: os do ERP e os escritos (1.3)
   let tipos = $state<TipoUsado[]>([]);
   $effect(() => {
     chamar('documento_tipos').then((l) => (tipos = l), tratarErro);
   });
-  let espera: ReturnType<typeof setTimeout> | undefined;
 
+  /** Carrega todos do tipo (a busca, o tipo e "ver arquivados" vão ao servidor); a situação filtra
+   * aqui, para cada aba mostrar a contagem. */
   async function carregar() {
     try {
-      const arquivados = situacao === 'arquivados';
-      lista = await chamar('documento_listar', { busca, tipo: tipo || null, situacao: arquivados ? null : situacao || null, arquivados });
+      lista = await chamar('documento_listar', { busca, tipo: tipo || null, situacao: null, arquivados });
     } catch (e) {
       tratarErro(e);
     }
   }
-  $effect(() => {
-    void tipo;
-    void situacao;
-    untrack(carregar);
-  });
-  const abas = [
-    { id: '', rotulo: 'Todos' }, { id: 'vencido', rotulo: 'Vencidos' }, { id: 'vencendo', rotulo: 'Vencem em 30 dias' },
-    { id: 'valido', rotulo: 'Válidos' }, { id: 'sem_validade', rotulo: 'Sem validade' }, { id: 'arquivados', rotulo: 'Arquivados' },
-  ];
+  onMount(carregar);
+  const ROTULOS: [string, string][] = [['', 'Todos'], ['vencido', 'Vencidos'], ['vencendo', 'Vencem em 30 dias'], ['valido', 'Válidos'], ['sem_validade', 'Sem validade']];
+  const abas = $derived(ROTULOS.map(([id, rotulo]) => ({ id, rotulo, contagem: (lista ?? []).filter((d) => !id || d.situacao === id).length })));
+  const vistos = $derived((lista ?? []).filter((d) => !situacao || d.situacao === situacao));
 </script>
 
-<div class="w-full space-y-3 px-6 py-5">
-  <div class="flex flex-wrap items-center gap-3">
-    <h1 class="t-pagina font-semibold">Documentos</h1>
-    <div class="ml-auto flex flex-wrap items-center gap-2">
-      <select class="input w-56" bind:value={tipo} aria-label="Tipo">
-        <option value="">Todos os tipos</option>
-        {#each tipos as t (t.valor)}<option value={t.valor}>{t.rotulo}</option>{/each}
-      </select>
-      <input class="input w-96" placeholder="Buscar por título, número, cliente ou arquivo" bind:value={busca}
-        oninput={() => { clearTimeout(espera); espera = setTimeout(carregar, 300); }} />
-      <button class="btn btn-primario" onclick={() => (novo = true)}>Novo documento</button>
-    </div>
-  </div>
-  <Abas {abas} bind:atual={situacao} />
-  <section class="card">
+<MoldeLista titulo="Documentos" explicacao="ART, laudos, projetos, contratos assinados e licenças, com a validade; os que vencem primeiro ficam no alto. A linha abre o documento."
+  bind:busca dicaBusca="Buscar por título, número, cliente ou arquivo" onbuscar={carregar} {abas} bind:aba={situacao}>
+  {#snippet filtros()}
+    <select class="input w-56" bind:value={tipo} onchange={carregar} aria-label="Tipo">
+      <option value="">Todos os tipos</option>
+      {#each tipos as t (t.valor)}<option value={t.valor}>{t.rotulo}</option>{/each}
+    </select>
+    <label class="flex items-center gap-2 t-legenda text-texto-2"><input type="checkbox" bind:checked={arquivados} onchange={carregar} /> Ver arquivados</label>
+  {/snippet}
+  {#snippet acao()}<button class="btn btn-primario" onclick={() => (novo = true)}>Novo documento</button>{/snippet}
     {#if !lista}
       <Carregando />
-    {:else if !lista.length}
+    {:else if !vistos.length}
       <Vazio titulo={busca || tipo || situacao ? 'Nada encontrado' : 'Nenhum documento ainda'}
         texto={busca || tipo || situacao ? '' : 'Guarde aqui as ART, os laudos, os projetos, os contratos assinados e as certidões, com a validade e as revisões. Também dá para anexar pelo cliente, pelo contrato e pela OS.'}>
         {#snippet acao()}{#if !busca && !tipo && !situacao}<button class="btn" onclick={() => (novo = true)}>Novo documento</button>{/if}{/snippet}
@@ -73,7 +64,7 @@
         <table class="tabela">
           <thead><tr><th>Tipo</th><th>Título</th><th>De quem</th><th>Vale até</th><th>Arquivo</th><th>Código</th></tr></thead>
           <tbody>
-            {#each lista as d (d.id)}
+            {#each vistos as d (d.id)}
               <tr class="clicavel" onclick={() => ir(`/documentos/${d.id}`)}>
                 <td class="whitespace-nowrap t-legenda">{tipoCurto(d.dados.tipo)}</td>
                 <td class="font-medium">{d.dados.titulo}{#if d.dados.numero}<span class="ml-1 t-legenda font-normal text-texto-3">nº {d.dados.numero}</span>{/if}</td>
@@ -90,7 +81,6 @@
         </table>
       </div>
     {/if}
-  </section>
-</div>
+</MoldeLista>
 
 <NovoDocumento bind:aberto={novo} onsalvo={(d) => ir(`/documentos/${d.resumo.id}`)} />

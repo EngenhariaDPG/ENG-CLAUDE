@@ -1,4 +1,6 @@
 <script lang="ts">
+  // Campanhas de prospecção: cada uma com o andamento dos leads. No molde de lista desde a 2.45
+  // [F6-R02]: a busca e as abas da situação filtram aqui (a lista é curta).
   import { onMount } from 'svelte';
   import { chamar, tratarErro } from '$lib/api';
   import { ir } from '$lib/rota.svelte';
@@ -9,10 +11,13 @@
   import Carregando from '$lib/ui/Carregando.svelte';
   import Icone from '$lib/ui/Icone.svelte';
   import Vazio from '$lib/ui/Vazio.svelte';
+  import MoldeLista from '$lib/ui/lista/MoldeLista.svelte';
   import StatusFila from '../StatusFila.svelte';
 
   let lista = $state<Campanha[] | null>(null);
   let arquivadas = $state(false);
+  let busca = $state('');
+  let status = $state('');
 
   async function carregar() {
     try {
@@ -26,33 +31,32 @@
     return aoNovo(() => ir('/campanhas/nova'));
   });
 
+  const naBusca = (c: Campanha) => `${c.nome} ${c.codigo}`.toLowerCase().includes(busca.trim().toLowerCase());
+  const abas = $derived([
+    { id: '', rotulo: 'Todas', contagem: (lista ?? []).filter(naBusca).length },
+    ...(Object.entries(STATUS_CAMPANHA) as [string, string][]).map(([id, r]) => ({ id, rotulo: r, contagem: (lista ?? []).filter((c) => naBusca(c) && c.status === id).length })),
+  ]);
+  const vistos = $derived((lista ?? []).filter((c) => naBusca(c) && (!status || c.status === status)));
+
   function pct(c: Campanha, n: number) {
     return c.numeros.total ? (n / c.numeros.total) * 100 : 0;
   }
 </script>
 
-<div class="w-full px-6 py-5">
-  <div class="mb-4 flex items-end justify-between gap-4">
-    <div>
-      <h1 class="titulo-pagina">Campanhas</h1>
-      <p class="sub">Encontre empresas de um setor numa região, deixe a IA pesquisar cada uma e escrever o primeiro contato.</p>
-    </div>
-    <button class="btn btn-primario" onclick={() => ir('/campanhas/nova')}><Icone nome="mais" tamanho={14} />Nova campanha</button>
-  </div>
-
-  <div class="mb-4"><StatusFila onmudou={carregar} /></div>
-
+<MoldeLista titulo="Campanhas"
+  explicacao="Empresas de um setor numa região: a IA pesquisa cada uma e escreve o primeiro contato. A linha abre a campanha."
+  bind:busca dicaBusca="Buscar pelo nome ou código" {abas} bind:aba={status}>
+  {#snippet numeros()}<StatusFila onmudou={carregar} />{/snippet}
+  {#snippet filtros()}<label class="flex items-center gap-2 t-legenda text-texto-2"><input type="checkbox" bind:checked={arquivadas} onchange={carregar} /> Ver arquivadas</label>{/snippet}
+  {#snippet acao()}<button class="btn btn-primario" onclick={() => ir('/campanhas/nova')}><Icone nome="mais" tamanho={14} />Nova campanha</button>{/snippet}
   {#if !lista}
     <Carregando />
-  {:else if !lista.length}
-    <div class="card">
-      <Vazio titulo="Nenhuma campanha ainda" texto="Escolha estados, cidades e atividades (CNAE); o Eng monta a lista de empresas pela base da Receita e a IA prepara cada abordagem." />
-      <div class="pb-6 text-center"><button class="btn btn-primario" onclick={() => ir('/campanhas/nova')}>Criar a primeira campanha</button></div>
-    </div>
+  {:else if !vistos.length}
+    <Vazio titulo={busca || status ? 'Nada encontrado' : 'Nenhuma campanha ainda'} texto={busca || status ? '' : 'Escolha estados, cidades e atividades (CNAE); o Eng monta a lista de empresas pela base da Receita e a IA prepara cada abordagem.'} />
   {:else}
-    <div class="grid gap-3">
-      {#each lista as c (c.id)}
-        <button class="card px-4 py-3 text-left transition-colors hover:border-acento/40" onclick={() => ir(`/campanhas/${c.id}`)}>
+    <div class="divide-y divide-borda">
+      {#each vistos as c (c.id)}
+        <button class="block w-full px-4 py-3 text-left transition-colors hover:bg-superficie-2" onclick={() => ir(`/campanhas/${c.id}`)} data-linha>
           <div class="flex flex-wrap items-center gap-2">
             <span class="t-cartao font-semibold">{c.nome}</span>
             <Badge texto={rotulo(STATUS_CAMPANHA, c.status)} tom={tom(c.status)} />
@@ -81,5 +85,4 @@
       {/each}
     </div>
   {/if}
-  <label class="mt-4 flex items-center gap-2 t-legenda text-texto-2"><input type="checkbox" bind:checked={arquivadas} onchange={carregar} /> Mostrar arquivadas</label>
-</div>
+</MoldeLista>

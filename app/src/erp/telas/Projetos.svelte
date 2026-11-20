@@ -2,12 +2,12 @@
   // Projetos (1.2): o trabalho de cada cliente, com a situação, o % feito pelo cronograma, o fim
   // previsto e a entrega combinada. Os em andamento e com entrega mais perto ficam no alto; o
   // atrasado tem o aviso. Clicar abre o projeto com tudo dentro.
-  import { untrack } from 'svelte';
+  import { onMount } from 'svelte';
   import { chamar, tratarErro } from '../api';
   import type { ResumoProjeto } from '../gerado/api';
   import { data as dataBr } from '$lib/formato';
   import { ir } from '$lib/rota.svelte';
-  import Abas from '$lib/ui/Abas.svelte';
+  import MoldeLista from '$lib/ui/lista/MoldeLista.svelte';
   import Badge from '$lib/ui/Badge.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
   import Vazio from '$lib/ui/Vazio.svelte';
@@ -17,44 +17,33 @@
   let lista = $state<ResumoProjeto[] | null>(null);
   let busca = $state('');
   let aba = $state('abertos');
+  let arquivados = $state(false);
   let novo = $state(false);
-  let espera: ReturnType<typeof setTimeout> | undefined;
 
+  /** Carrega todos (a busca e "ver arquivados" vão ao servidor); as abas filtram aqui, para as contagens. */
   async function carregar() {
     try {
-      const status = ['planejado', 'em_andamento', 'pausado', 'concluido', 'cancelado'].includes(aba) ? aba : null;
-      const l = await chamar('projeto_listar', { busca, status, arquivados: aba === 'arquivados' });
-      // "Abertos" = planejados, em andamento e pausados
-      lista = aba === 'abertos' ? l.filter((p) => ['planejado', 'em_andamento', 'pausado'].includes(p.status)) : l;
+      lista = await chamar('projeto_listar', { busca, status: null, arquivados });
     } catch (e) {
       tratarErro(e);
     }
   }
-  $effect(() => {
-    void aba;
-    untrack(carregar);
-  });
-  const abas = [
-    { id: 'abertos', rotulo: 'Abertos' }, { id: 'em_andamento', rotulo: 'Em andamento' }, { id: 'planejado', rotulo: 'Planejados' },
-    { id: 'pausado', rotulo: 'Pausados' }, { id: 'concluido', rotulo: 'Concluídos' }, { id: 'todos', rotulo: 'Todos' },
-    { id: 'arquivados', rotulo: 'Arquivados' },
-  ];
+  onMount(carregar);
+  /** "Abertos" = planejados, em andamento e pausados. */
+  const naAba = (p: ResumoProjeto, aba: string) =>
+    aba === 'todos' || (aba === 'abertos' ? ['planejado', 'em_andamento', 'pausado'].includes(p.status) : p.status === aba);
+  const ROTULOS: [string, string][] = [['abertos', 'Abertos'], ['em_andamento', 'Em andamento'], ['planejado', 'Planejados'], ['pausado', 'Pausados'], ['concluido', 'Concluídos'], ['todos', 'Todos']];
+  const abas = $derived(ROTULOS.map(([id, rotulo]) => ({ id, rotulo, contagem: (lista ?? []).filter((p) => naAba(p, id)).length })));
+  const vistos = $derived((lista ?? []).filter((p) => naAba(p, aba)));
 </script>
 
-<div class="w-full space-y-3 px-6 py-5">
-  <div class="flex flex-wrap items-center gap-3">
-    <h1 class="t-pagina font-semibold">Projetos</h1>
-    <div class="ml-auto flex flex-wrap items-center gap-2">
-      <input class="input w-96" placeholder="Buscar por título, código, cliente ou local" bind:value={busca}
-        oninput={() => { clearTimeout(espera); espera = setTimeout(carregar, 300); }} />
-      <button class="btn btn-primario" onclick={() => (novo = true)}>Novo projeto</button>
-    </div>
-  </div>
-  <Abas {abas} bind:atual={aba} />
-  <section class="card">
+<MoldeLista titulo="Projetos" explicacao="O trabalho de cada cliente, com o % feito pelo cronograma e a entrega combinada. A linha abre o projeto."
+  bind:busca dicaBusca="Buscar por título, código, cliente ou local" onbuscar={carregar} {abas} bind:aba>
+  {#snippet filtros()}<label class="flex items-center gap-2 t-legenda text-texto-2"><input type="checkbox" bind:checked={arquivados} onchange={carregar} /> Ver arquivados</label>{/snippet}
+  {#snippet acao()}<button class="btn btn-primario" onclick={() => (novo = true)}>Novo projeto</button>{/snippet}
     {#if !lista}
       <Carregando />
-    {:else if !lista.length}
+    {:else if !vistos.length}
       <Vazio titulo={busca || aba !== 'abertos' ? 'Nada encontrado' : 'Nenhum projeto aberto'}
         texto={busca || aba !== 'abertos' ? '' : 'O projeto junta o trabalho de um cliente: o cronograma, os orçamentos, o contrato, as OS, os documentos e o financeiro.'}>
         {#snippet acao()}{#if !busca && aba === 'abertos'}<button class="btn" onclick={() => (novo = true)}>Novo projeto</button>{/if}{/snippet}
@@ -64,7 +53,7 @@
         <table class="tabela">
           <thead><tr><th>Código</th><th>Projeto</th><th>Cliente</th><th>Situação</th><th class="w-40">Feito</th><th>Fim previsto</th><th>Entrega combinada</th></tr></thead>
           <tbody>
-            {#each lista as p (p.id)}
+            {#each vistos as p (p.id)}
               <tr class="clicavel" onclick={() => ir(`/projetos/${p.id}`)}>
                 <td class="font-mono t-legenda whitespace-nowrap">{p.codigo}</td>
                 <td class="font-medium">{p.dados.titulo}{#if p.dados.responsavel}<div class="t-legenda font-normal text-texto-3">{p.dados.responsavel}</div>{/if}</td>
@@ -86,7 +75,6 @@
         </table>
       </div>
     {/if}
-  </section>
-</div>
+</MoldeLista>
 
 <NovoProjeto bind:aberto={novo} />

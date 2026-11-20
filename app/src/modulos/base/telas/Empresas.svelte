@@ -1,4 +1,6 @@
 <script lang="ts">
+  // Empresas: clientes e prospects, com busca, importação de CSV e navegação pelo teclado (↑↓ e
+  // Enter). No molde de lista desde a 2.45 [F6-R02].
   import { onMount } from 'svelte';
   import { chamar, tratarErro } from '$lib/api';
   import { aoNovo } from '$lib/atalhos';
@@ -8,6 +10,7 @@
   import { cnpj, nomeEmpresa, telefone } from '$lib/formato';
   import FormEmpresa from '../FormEmpresa.svelte';
   import Vazio from '$lib/ui/Vazio.svelte';
+  import MoldeLista from '$lib/ui/lista/MoldeLista.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
 
   const POR_PAGINA = 200;
@@ -20,7 +23,6 @@
   let novo = $state(rota.consulta.get('novo') === '1');
   let importando = $state(false);
   let arquivoInput: HTMLInputElement | undefined = $state();
-  let timer: ReturnType<typeof setTimeout> | undefined;
 
   async function carregar(mais = false) {
     try {
@@ -36,10 +38,6 @@
   onMount(() => carregar());
   $effect(() => aoNovo(() => (novo = true)));
 
-  function filtrar() {
-    clearTimeout(timer);
-    timer = setTimeout(() => carregar(), 180);
-  }
 
   function tecla(e: KeyboardEvent) {
     if (!lista?.length || document.querySelector('[role=dialog]')) return;
@@ -84,27 +82,18 @@
 
 <svelte:window onkeydown={tecla} />
 
-<div class="w-full px-6 py-5">
-  <div class="mb-4 flex items-center justify-between gap-3">
-    <div>
-      <h1 class="titulo-pagina">Empresas</h1>
-      <p class="sub">Clientes e prospects. <span class="kbd">↑↓</span> navega, <span class="kbd">Enter</span> abre a ficha.</p>
-    </div>
-    <div class="flex gap-2">
-      <input type="file" accept=".csv,text/csv" class="hidden" bind:this={arquivoInput} onchange={importar} />
-      <button class="btn" disabled={importando} onclick={() => arquivoInput?.click()} title="Colunas: razao_social; cnpj; cidade; uf; telefone; email…">
-        {importando ? 'Importando…' : 'Importar CSV'}
-      </button>
-      <button class="btn btn-primario" onclick={() => (novo = true)}>Nova empresa <span class="kbd ml-1 border-sobre-cor/30 bg-sobre-cor/10 text-sobre-cor">N</span></button>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="flex items-center gap-3 border-b border-borda px-3 py-2">
-      <input id="filtro-empresas" class="input max-w-sm" placeholder="Filtrar por nome, CNPJ, cidade, contato…" bind:value={texto} oninput={filtrar} />
-      <label class="flex items-center gap-1.5 t-legenda text-texto-2"><input type="checkbox" bind:checked={arquivadas} onchange={() => carregar()} /> mostrar arquivadas</label>
-      {#if lista}<span class="ml-auto t-legenda text-texto-3">{lista.length}{temMais ? '+' : ''} empresas</span>{/if}
-    </div>
+<MoldeLista titulo="Empresas" idBusca="filtro-empresas"
+  explicacao="Clientes e prospects. ↑↓ escolhe a linha e Enter abre a ficha; a linha também abre com um clique."
+  bind:busca={texto} dicaBusca="Buscar por nome, CNPJ, cidade ou contato" onbuscar={() => carregar()}>
+  {#snippet filtros()}<label class="flex items-center gap-2 t-legenda text-texto-2"><input type="checkbox" bind:checked={arquivadas} onchange={() => carregar()} /> Ver arquivadas</label>{/snippet}
+  {#snippet outras()}
+    <input type="file" accept=".csv,text/csv" class="hidden" bind:this={arquivoInput} onchange={importar} />
+    <button class="btn" disabled={importando} onclick={() => arquivoInput?.click()} title="Colunas: razao_social; cnpj; cidade; uf; telefone; email…">
+      {importando ? 'Importando…' : 'Importar CSV'}
+    </button>
+  {/snippet}
+  {#snippet acao()}<button class="btn btn-primario" onclick={() => (novo = true)}>Nova empresa <span class="kbd ml-1 border-sobre-cor/30 bg-sobre-cor/10 text-sobre-cor">N</span></button>{/snippet}
+  {#snippet resumo()}{#if lista}{lista.length}{temMais ? '+' : ''} empresas{/if}{/snippet}
     {#if !lista}
       <Carregando />
     {:else if !lista.length}
@@ -139,7 +128,6 @@
         {#if temMais}<div class="p-3 text-center"><button class="btn btn-sm" onclick={() => carregar(true)}>Carregar mais</button></div>{/if}
       </div>
     {/if}
-  </div>
-</div>
+</MoldeLista>
 
 <FormEmpresa bind:aberto={novo} onsalvo={(e) => ir(`/empresas/${e.id}`)} />

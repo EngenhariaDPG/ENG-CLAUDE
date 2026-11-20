@@ -5,7 +5,9 @@
 #   controles de uma linha (botões, menus, cabeçalhos de tabela, etiquetas), rolagem de lado;
 # - [F6-R06] tamanho de texto fora dos quatro (`t-pagina`, `t-cartao`, `t-texto`, `t-legenda`) [F6-R03],
 #   cor de situação fora das cinco (`$lib/situacao`) [F6-R01] e mais de uma ação principal na tela;
-# - [F6-R05] texto com pouco contraste (menos de 3:1 contra o fundo).
+# - [F6-R05] texto com pouco contraste (menos de 3:1 contra o fundo);
+# - [F6-R02] nas telas de lista (LISTAS): o molde (`MoldeLista`), a explicação numa linha, a busca à
+#   esquerda da ação principal, a contagem em cada aba e a linha da tabela que abre a ficha.
 # Tira um print de cada tela para conferir de olho.
 #
 # Uso: python3 revisao.py [erp|crm] [claro|escuro|ambos]   (padrão: erp ambos)
@@ -27,6 +29,35 @@ ROTAS_ERP = ['/', '/orcamentos', '/orcamentos/novo', '/orcamentos/1', '/contrato
          '/catalogo', '/catalogo/novo', '/catalogo/1', '/custo-hora', '/empresa', '/config', '/ajuda', '/documentos', '/documentos/1', '/projetos', '/projetos/1', '/mapa',
          '/projetos/mapa', '/config?secao=inicio', '/config?secao=ia', '/config?secao=backup', '/custo-hora']
 ROTAS = ROTAS_ERP if PROGRAMA == 'erp' else ROTAS_CRM
+# [F6-R02] as telas de lista de cada programa: têm de estar no molde
+LISTAS = {
+    'erp': {'/orcamentos', '/contratos', '/os', '/clientes', '/catalogo', '/documentos', '/projetos', '/custo-hora'},
+    'crm': {'/empresas', '/propostas', '/carteira', '/entradas', '/parceiros', '/campanhas', '/personas', '/licitacoes'},
+}[PROGRAMA]
+
+# [F6-R02] o que o molde de lista promete (vale para toda tela que usa o molde)
+MOLDE = r"""() => {
+  const achados = [];
+  const m = document.querySelector('[data-molde-lista]');
+  if (!m) return [['fora do molde de lista', '', '']];
+  const exp = m.querySelector('[data-explicacao]');
+  const lh = exp ? parseFloat(getComputedStyle(exp).lineHeight) : 0;
+  if (!exp || !exp.innerText.trim()) achados.push(['lista sem explicação', '', '']);
+  else if (exp.getBoundingClientRect().height > lh * 1.5) achados.push(['explicação em mais de uma linha', '', exp.innerText.slice(0, 60)]);
+  const busca = m.querySelector('[data-busca]');
+  const principal = m.querySelector('[data-acoes] .btn-primario');
+  if (!busca) achados.push(['lista sem busca', '', '']);
+  else if (principal && principal.getBoundingClientRect().left < busca.getBoundingClientRect().left) achados.push(['busca à direita da ação', '', '']);
+  for (const t of m.querySelectorAll('[role=tab]')) {
+    if (!/\d/.test(t.querySelector('span')?.innerText ?? '')) achados.push(['aba sem contagem', '', t.innerText.trim()]);
+  }
+  if (!m.hasAttribute('data-sem-ficha')) {
+    for (const tr of m.querySelectorAll('[data-lista] tbody tr')) {
+      if (!tr.classList.contains('clicavel')) { achados.push(['linha não abre a ficha', '', tr.innerText.slice(0, 40)]); break; }
+    }
+  }
+  return achados;
+}"""
 
 PROBLEMAS = r"""() => {
   const achados = [];
@@ -110,6 +141,9 @@ def revisar(pg, largura, altura, modo=''):
         # (o filtro vale só para as conferências antigas de corte e quebra; as da fase 6 não têm exceção)
         antigas = ('quebrou', 'cortado')
         achados = [x for x in pg.evaluate(PROBLEMAS) if not (x[0] in antigas and ('R$' in x[2] and x[0] == 'quebrou' or x[2][:1].isupper() and x[2].split(' ')[0].isupper() and len(x[2].split(' ')[0]) > 3))]
+        # [F6-R02] a tela de lista no molde (e toda tela que usa o molde, conferida do mesmo jeito)
+        if r in LISTAS or pg.locator('[data-molde-lista]').count():
+            achados += pg.evaluate(MOLDE)
         nome = (r.strip('/').replace('/', '_') or 'inicio')
         pg.screenshot(path=f'{OUT}{modo}-{largura}-{nome}.png', full_page=True)
         pg.evaluate("() => document.querySelector('[role=dialog]') && document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}))")
@@ -126,6 +160,8 @@ def revisar(pg, largura, altura, modo=''):
         if not b.count(): continue
         b.first.click(); pg.wait_for_timeout(900)
         a = [x for x in pg.evaluate(PROBLEMAS) if 'R$' not in x[2]]
+        if aba in ('A receber', 'A pagar'):  # [F6-R02] as listas do Financeiro, no molde embutido
+            a += pg.evaluate(MOLDE)
         if a: todos[f'financeiro/{aba}'] = {'achados': sorted({tuple(x) for x in a}), 'erros': []}
         pg.screenshot(path=f'{OUT}{modo}-{largura}-fin-{aba}.png', full_page=True)
     # os grupos do menu abertos

@@ -10,6 +10,7 @@
   import { moeda, paraDecimal } from '$lib/formato';
   import { toast } from '$lib/toast.svelte';
   import Badge from '$lib/ui/Badge.svelte';
+  import MoldeLista from '$lib/ui/lista/MoldeLista.svelte';
   import Campo from '$lib/ui/Campo.svelte';
   import CampoValor from '$lib/ui/CampoValor.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
@@ -17,6 +18,7 @@
 
   let lista = $state<CustoHora[] | null>(null);
   let arquivados = $state(false);
+  let busca = $state('');
   let aberto = $state(false);
   let editando = $state<number | null>(null);
   let d = $state<DadosCustoHora>(novo());
@@ -48,6 +50,8 @@
   async function arquivar(c: CustoHora) {
     if (await executar('custo_hora_arquivar', { id: c.id, arquivar: !c.arquivado_em }, c.arquivado_em ? 'Reativado' : 'Arquivado')) carregar();
   }
+  /** A busca filtra aqui pelo nome (a lista é curta). */
+  const vistos = $derived((lista ?? []).filter((c) => c.dados.nome.toLowerCase().includes(busca.trim().toLowerCase())));
   /** a prévia da hora própria: custo do mês ÷ horas */
   const previa = $derived.by(() => {
     const c = Number(d.custo_mensal);
@@ -56,28 +60,21 @@
   });
 </script>
 
-<div class="w-full space-y-3 px-6 py-5">
-  <div class="flex items-center gap-3">
-    <h1 class="t-pagina font-semibold">Custo da hora</h1>
-    <label class="ml-auto flex items-center gap-2 t-legenda text-texto-2"><input type="checkbox" bind:checked={arquivados} onchange={carregar} /> Ver arquivados</label>
-    <button class="btn btn-primario" onclick={() => abrir()}>Novo</button>
-  </div>
-  <p class="t-texto text-texto-2">
-    O seu custo da hora é o que o mês custa (pró-labore, aluguel, carro, contador, programas, encargos) dividido pelas horas que você
-    consegue <b>vender</b> no mês — deslocamento, administração e proposta não entram. É a base do custo dos serviços e dos orçamentos.
-  </p>
-  <section class="card">
+<MoldeLista titulo="Custo da hora" explicacao="O que custa uma hora sua ou de quem você contrata; o padrão entra nas horas dos serviços novos. A linha abre a conta."
+  bind:busca dicaBusca="Buscar pelo nome">
+  {#snippet filtros()}<label class="flex items-center gap-2 t-legenda text-texto-2"><input type="checkbox" bind:checked={arquivados} onchange={carregar} /> Ver arquivados</label>{/snippet}
+  {#snippet acao()}<button class="btn btn-primario" onclick={() => abrir()}>Novo</button>{/snippet}
     {#if !lista}
       <Carregando />
-    {:else if !lista.length}
-      <Vazio titulo="Nenhum custo da hora" texto="Comece pelo seu: quanto o mês custa e quantas horas você vende.">
+    {:else if !vistos.length}
+      <Vazio titulo={busca ? 'Nada encontrado' : 'Nenhum custo da hora'} texto="Comece pelo seu: quanto o mês custa e quantas horas você vende.">
         {#snippet acao()}<button class="btn" onclick={() => abrir()}>Calcular o meu</button>{/snippet}
       </Vazio>
     {:else}
       <table class="tabela">
         <thead><tr><th>Nome</th><th>De quem</th><th class="text-right">Conta</th><th class="text-right">Valor da hora</th><th></th></tr></thead>
         <tbody>
-          {#each lista as c (c.id)}
+          {#each vistos as c (c.id)}
             <tr class="clicavel" onclick={() => abrir(c)}>
               <td class="font-medium">{c.dados.nome} {#if c.dados.padrao}<Badge texto="padrão" tom="verde" />{/if}{#if c.arquivado_em}<Badge texto="arquivado" />{/if}</td>
               <td>{c.dados.tipo === 'proprio' ? 'Própria' : 'Terceiro'}</td>
@@ -89,10 +86,13 @@
         </tbody>
       </table>
     {/if}
-  </section>
-</div>
+</MoldeLista>
 
 <FormModal bind:aberto titulo={editando ? 'Custo da hora' : 'Novo custo da hora'} {form}>
+  <p class="inteiro t-texto text-texto-2">
+    O seu custo da hora é o que o mês custa (pró-labore, aluguel, carro, contador, programas, encargos) dividido pelas horas que você
+    consegue <b>vender</b> no mês — deslocamento, administração e proposta não entram. É a base do custo dos serviços e dos orçamentos.
+  </p>
   <Campo rotulo="Nome" obrigatorio erro={form.de('nome', 'Dê um nome')} classe="inteiro"><input class="input" bind:value={d.nome} placeholder="Engenheiro — eu" /></Campo>
   <Campo rotulo="De quem é a hora" classe="inteiro">
     <div class="flex gap-4 pt-1.5">

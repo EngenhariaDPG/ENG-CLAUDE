@@ -8,6 +8,7 @@
   import { moeda, pct } from '$lib/formato';
   import { ir } from '$lib/rota.svelte';
   import Badge from '$lib/ui/Badge.svelte';
+  import MoldeLista from '$lib/ui/lista/MoldeLista.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
   import Modal from '$lib/ui/Modal.svelte';
   import Vazio from '$lib/ui/Vazio.svelte';
@@ -19,7 +20,6 @@
   let modelos = $state<DadosServico[] | null>(null);
   let escolhendo = $state(false);
 
-  let espera: ReturnType<typeof setTimeout> | undefined;
   async function carregar() {
     try {
       lista = await chamar('servico_listar', { busca, arquivados });
@@ -46,17 +46,11 @@
   }
 </script>
 
-<div class="w-full space-y-3 px-6 py-5">
-  <div class="flex flex-wrap items-center gap-3">
-    <h1 class="t-pagina font-semibold">Catálogo de serviços</h1>
-    <div class="ml-auto flex items-center gap-2">
-      <input class="input w-80" placeholder="Buscar por nome, código ou categoria" bind:value={busca} oninput={() => { clearTimeout(espera); espera = setTimeout(carregar, 300); }} />
-      <label class="flex items-center gap-2 t-legenda text-texto-2"><input type="checkbox" bind:checked={arquivados} onchange={carregar} /> Arquivados</label>
-      <button class="btn" onclick={abrirModelos}>Começar de um modelo</button>
-      <a class="btn btn-primario" href="#/catalogo/novo">Novo</a>
-    </div>
-  </div>
-  <section class="card">
+<MoldeLista titulo="Catálogo de serviços" explicacao="O que a empresa vende, com o custo pela composição e a margem sobre o preço. A linha abre o serviço."
+  bind:busca dicaBusca="Buscar por nome, código ou categoria" onbuscar={carregar}>
+  {#snippet filtros()}<label class="flex items-center gap-2 t-legenda text-texto-2"><input type="checkbox" bind:checked={arquivados} onchange={carregar} /> Ver arquivados</label>{/snippet}
+  {#snippet outras()}<button class="btn" onclick={abrirModelos}>Começar de um modelo</button>{/snippet}
+  {#snippet acao()}<a class="btn btn-primario" href="#/catalogo/novo">Novo</a>{/snippet}
     {#if !lista}
       <Carregando />
     {:else if !lista.length}
@@ -90,8 +84,7 @@
         </table>
       </div>
     {/if}
-  </section>
-</div>
+</MoldeLista>
 
 <Modal bind:aberto={escolhendo} titulo="Começar de um modelo" largura="max-w-2xl">
   {#if !modelos}

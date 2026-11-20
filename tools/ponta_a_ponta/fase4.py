@@ -16,6 +16,11 @@ hoje = datetime.date.today()
 erros = []
 
 
+def aba_escolhida(pg):
+    """O texto da aba escolhida do molde de lista (a fase 6 trocou os selects de filtro por abas)."""
+    return pg.locator('[data-molde-lista] [role=tab][aria-selected=true]').first.inner_text().strip()
+
+
 def api(pg, cmd, args):
     """Chama um comando do CRM pelo servidor local (o mesmo caminho da tela)."""
     r = pg.evaluate("""async ([c, a]) => { const r = await fetch('/api/' + c, {method: 'POST',
@@ -111,7 +116,8 @@ def hoje_crm(pg, ids):
     lista.filter(has_text='contato sem resposta').get_by_role('link').click()
     pg.wait_for_url('**/entradas?situacao=nova')
     pg.wait_for_timeout(500)
-    conferir(pg.locator('select').first.input_value() == 'nova', '[F4-R01] as Entradas não abriram filtradas')
+    # desde a fase 6 (F6-R02, molde de lista) o filtro é a aba escolhida, não mais um select
+    conferir(aba_escolhida(pg).startswith('Sem resposta'), '[F4-R01] as Entradas não abriram filtradas')
     print('Hoje: uma lista, a mais urgente no alto; três números sem repetir; o botão abre a lista filtrada')
 
 
@@ -247,7 +253,7 @@ def numeros(pg, ids):
     conferir(len(rotulos) == 3 and 'vendas' not in rotulos and 'custo por venda' not in rotulos, f'[F4-R08] números das Entradas: {rotulos}')
     nums.filter(has_text='Viraram oportunidade').click()
     pg.wait_for_timeout(400)
-    conferir(pg.locator('select').first.input_value() == 'oportunidade', '[F4-R08] "Viraram oportunidade" não filtrou')
+    conferir(aba_escolhida(pg).startswith('Virou oportunidade'), '[F4-R08] "Viraram oportunidade" não filtrou')
     pg.goto(CRM + '#/vendas')
     link = pg.get_by_role('link', name='Propostas enviadas')
     link.wait_for()
@@ -256,7 +262,7 @@ def numeros(pg, ids):
     link.click()
     pg.wait_for_url('**/propostas?status=enviada')
     pg.wait_for_timeout(500)
-    conferir(pg.locator('select').first.input_value() == 'enviada', '[F4-R08] Propostas não abriu filtrada')
+    conferir(aba_escolhida(pg).startswith('Enviadas'), '[F4-R08] Propostas não abriu filtrada')
     pg.screenshot(path=F + 'f4-8-propostas-enviadas.png')
     print('números de Entradas e Resultados abrem a lista deles')
 
