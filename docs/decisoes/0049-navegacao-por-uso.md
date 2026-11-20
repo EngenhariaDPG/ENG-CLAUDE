@@ -77,7 +77,17 @@ seguir o que está estabelecido na etapa". Decisão:
 3. **O Financeiro separa o dia a dia do ajuste:** seis abas no complemento; contas e plano de contas na engrenagem do
    ERP pela página `cadastros` do `montar` (o complemento continua dono das telas e dos dados).
 
+## O que entrou no Eng CRM 2.43 (fase 4, 20/11)
+
+1. **"Precisa de você" é um formato comum:** `$lib/pendencias.ts` (gravidade, ordem) e `$lib/ui/Sininho.svelte`
+   servem aos dois programas; cada um junta as suas pendências (`erp/hoje.ts`, `modulos/painel/hoje.ts`) a partir dos
+   painéis que já existiam. Nenhum comando novo; a única coluna nova é `proximo_passo` na leitura da oportunidade (a
+   atividade aberta mais próxima, por subconsulta).
+2. **As fichas do CRM usam o molde da fase 3** (`CabecalhoFicha`, `BarraEtapas`, `.so-leitura`). A barra ganhou
+   `onescolher` para a oportunidade, que muda de estágio por ela, como antes.
+3. **Número sem lista sai da tela:** cada indicador abre a lista dele, filtrada pelo endereço.
+
 ## Fases seguintes
 
-Feitas: ERP 1.4 (fase 2) e ERP 1.5 + Financeiro 1.4 (fase 3). A seguir, pelos arquivos de `docs/acabamento/`: os dois (moldes de lista e ficha, cores, claro e escuro,
+Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3) e Eng CRM 2.43 (fase 4). A seguir, pelos arquivos de `docs/acabamento/`: os dois (moldes de lista e ficha, cores, claro e escuro,
 o ERP dono do catálogo e do preço); instaladores e assistente da primeira abertura.

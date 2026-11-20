@@ -19,9 +19,17 @@ resto do que se ajusta uma vez. Clique no grupo para abrir a lista; Esc fecha. A
 (Alt+2 abre a Agenda). Telas que servem a outra aparecem como abas no alto dela: Hoje · Agenda, Lista · Mapa,
 Campanhas · Personas · Setores.
 
-**Hoje (o painel).** Abre todo dia. Mostra o funil aberto, os retornos vencidos, as oportunidades sem próximo passo, os e-mails
-de clientes para conferir, o Raio-X de oportunidades e as tarefas de hoje (da agenda) com as atividades agendadas.
-Clique em qualquer número para ir ao detalhe.
+**Hoje (o painel).** Abre todo dia. Desde a 2.43, uma lista só, **Precisa de você**, a mais urgente no alto (ponto
+vermelho: passou do prazo; amarelo: pede atenção; cinza: para saber): os retornos vencidos (uma linha por oportunidade),
+os contatos sem resposta nas Entradas, os serviços vencidos da carteira, as propostas enviadas há 7 dias ou mais sem
+retorno, as oportunidades sem próximo passo, as respostas de e-mail e as renovações dos próximos 90 dias. Cada linha
+tem o botão da tela que resolve (as listas já abrem filtradas). Em cima, três números que abrem a lista deles (funil
+aberto, contatos em 30 dias, clientes na carteira); à direita, a agenda de hoje (marque como feito ali mesmo) e o
+Raio-X de oportunidades.
+
+**Sininho e tela inicial** (2.43). O sininho no alto, ao lado do Prumo, mostra quantas coisas precisam de você e as
+primeiras da lista, de qualquer tela. Em Configurações → Tela inicial escolha o que abre primeiro neste computador:
+Hoje, Funil, Empresas ou a última oportunidade aberta.
 
 **Agenda.** Tudo o que o Eng não faz sozinho vira tarefa com data: follow-up de proposta (3, 7 e 15 dias), proposta
 vencida, primeiro contato dos leads aprovados, responder cliente que procurou (em até 2 h), retornos
@@ -44,14 +52,20 @@ dela em laranja (os que já viraram empresa não repetem), para ver a prospecç�
 endereço não foi procurado, o ponto fica no centro da cidade (tracejado); "Localizar os endereços" procura cada um na
 internet, um por segundo, e guarda: cada endereço é procurado uma vez. Clique no ponto para o nome e "Abrir".
 
-**Ficha da empresa.** Tudo do cliente numa tela: resumo (vendas fechadas e valor vendido), Raio-X, contatos,
+**Ficha da empresa.** No alto (2.43), o caminho Empresas › empresa, o CNPJ e a cidade; "Nova oportunidade" é a ação
+principal, Editar e Registrar atividade ficam ao lado e Arquivar está no menu "…". Tudo do cliente numa tela: resumo (vendas fechadas e valor vendido), Raio-X, contatos,
 oportunidades e propostas. À direita, o histórico de interações. `N` cria algo na aba aberta.
 
 **Funil.** Kanban das oportunidades. Arraste o card para mudar de estágio; solte em "Perdida" para informar o motivo.
-O vermelho "sem follow-up" significa que ninguém sabe qual é o próximo passo.
+Desde a 2.43 as colunas dividem a largura da tela (Ganha e Perdida sempre à vista) e cada card mostra o **próximo
+passo** e a data dele; "Sem próximo passo" em vermelho significa que ninguém sabe o que fazer a seguir.
 
-**Oportunidade.** Abre na situação (2.42): linha de estágios clicável (com Visita técnica), a qualificação resumida
-com o que falta saber ("Preencher" abre as perguntas), propostas, tarefas e atividades. A origem
+**Oportunidade.** No molde das fichas (2.43): o caminho Empresas › empresa › oportunidade, a situação, a ação
+principal (Nova proposta; Reabrir quando fechada) e o menu "…" (Editar, Orçar no ERP, Marcar como ganha, Marcar como
+perdida). A barra de etapas mostra os estágios do funil: clique num estágio para mover. Abas: **Resumo** (valor,
+probabilidade, origem, o próximo passo, tarefas e as últimas atividades), **Qualificação e visita** (o que falta saber,
+"Preencher" abre as perguntas, o roteiro da visita e as objeções; na ganha ou perdida as objeções e as perguntas
+abertas saem), **Propostas** e **Atividades**. A origem
 (campanha, indicação, parceiro, cliente procurou…) é obrigatória: é o que mostra de onde vêm as vendas. Registre cada ligação ou WhatsApp e já marque
 o próximo follow-up. "Nova proposta" cria a Rev.0 com o serviço e o valor da oportunidade.
 
@@ -65,11 +79,15 @@ um modelo; "Salvar como modelo" guarda o desta proposta para as próximas. A pr�
 *Composição do preço* — horas por etapa × custo da hora, despesas, impostos e margem: mostra o preço sugerido e a
 margem do preço que você está pedindo (só para você; não sai no documento).
 *Negociação* — as revisões, cada uma com o motivo (desconto, escopo, prazo, pagamento…) e uma nota.
-"Imprimir / PDF" abre a impressão do Windows: escolha "Microsoft Print to PDF". "Marcar como enviada" congela a
-revisão; para mudar, "Gerar revisão" (pede o motivo). "Ganha ✓" abre o **aceite da proposta**: registra **como o cliente aceitou** (WhatsApp, e-mail, de boca,
+"Imprimir / PDF" abre a impressão do Windows: escolha "Microsoft Print to PDF". No alto (2.43), o caminho até a
+proposta e a barra Rascunho › Enviada › Aceita. A ação principal muda com a situação: **Enviar** no rascunho (congela a
+revisão: fora do rascunho tudo abre só para ler); **Registrar o aceite** na enviada, com **Registrar a recusa** ao lado;
+**Gerar revisão** na recusada ou expirada (pede o motivo; na enviada fica no menu "…"). "Registrar o aceite" abre o
+**aceite da proposta**: registra **como o cliente aceitou** (WhatsApp, e-mail, de boca,
 assinatura, pedido de compra…), quando, quem, o nº do pedido, o **valor fechado** (se negociou abaixo do proposto) e o
 comprovante (print ou PDF, guardado no cofre). O aceite fecha a venda: a proposta fica aceita e a oportunidade, ganha,
-com o valor fechado. "Ganha ✓" na oportunidade ou no funil faz o mesmo com a proposta enviada.
+com o valor fechado. "Marcar como ganha" na oportunidade (ou soltar o card em Ganha no funil) faz o mesmo com a
+proposta enviada.
 **Opções lado a lado** (2.31): em "Itens e valor", "Oferecer opções" cria duas (Básica e Completa; até três, com nome,
 o que muda e qual você recomenda). Cada item fica "em todas as opções" ou "só na opção N". "Opções pelos pacotes de…"
 monta uma opção por pacote do catálogo (o item comum daquele serviço sai, guardado). O documento mostra o que vale
@@ -115,7 +133,9 @@ mensagem** por canal (com campos como `{primeiro_nome}` e `{empresa}`), se a IA 
 passo 1 para usar em Vendas.
 
 **Campanha.** Leads por etapa (na fila → pesquisado → mensagens prontas → aprovado → contatado → convertido ou
-descartado), em ordem de chance. "Enviar e-mails dos aprovados" põe na fila do Gmail. "Buscar novas empresas" acrescenta quem apareceu depois de atualizar a base. A faixa *Contatos validados*
+descartado), em ordem de chance. No alto (2.43), o caminho Campanhas › campanha e a situação; a ação principal é "Enviar
+e-mails dos aprovados" (quando há) ou Retomar a campanha pausada; Pausar e Editar ficam ao lado; "Buscar novas empresas"
+e Arquivar estão no menu "…". "Enviar e-mails dos aprovados" põe na fila do Gmail. "Buscar novas empresas" acrescenta quem apareceu depois de atualizar a base. A faixa *Contatos validados*
 mostra quantos leads têm o contato confirmado, sem confirmação ou sem contato bom (clique para filtrar), com "Validar os
 pendentes". Em piloto,
 o placar (abordadas, resposta, conversas, propostas, fechadas, recusas) e a sugestão; você decide escalar (cria a
@@ -174,7 +194,8 @@ anúncio, nome, empresa, telefone, e-mail, cidade, serviço, o que pediu). Cada 
 "Responder em até 2 horas" com a mensagem pronta; *Responder* abre a mesma mensagem (WhatsApp ou e-mail) e, ao concluir,
 o contato fica respondido e o tempo de resposta é medido. *Virar oportunidade* acha a empresa pelo CNPJ ou cadastra,
 guarda a pessoa como contato principal e cria a oportunidade (origem "cliente procurou", com o canal e o anúncio).
-Em lote: marcar respondidos e descartar (com motivo; *Reabrir* desfaz). Embaixo, os números por canal (chegaram, em até
+Em lote: marcar respondidos e descartar (com motivo; *Reabrir* desfaz). Os três números do alto (2.43) filtram a lista:
+sem resposta, os que chegaram no período e os que viraram oportunidade. Embaixo, os números por canal (chegaram, em até
 2 horas, tempo médio, oportunidades, vendas, vendido, custo e custo por venda); o gasto de cada mês você lança em
 *Custos de anúncio*.
 

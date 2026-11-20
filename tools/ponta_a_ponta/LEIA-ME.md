@@ -14,6 +14,7 @@ Os testes de navegador que fecham cada versão do ERP. Rodam contra os programas
 | `modais.py` | 0.9: os formulários em janela, com a mesma checagem |
 | `projetos.py` | 1.2: projeto pela ficha do cliente, cronograma na tela, linha de base, ligar o orçamento, documentos, despesa pelo Financeiro 1.3, situação, Início |
 | `fase3.py` | 1.5 (acabamento, fase 3): os doze requisitos `[F3-R01]`…`[F3-R12]` na tela — cabeçalho, barra de etapas, histórico, ficha do cliente, aviso de repetido, Resumo do projeto, leitura fora do rascunho, caminho, as seis abas do Financeiro e as contas na engrenagem. Rode no ERP zerado (`so-erp.sh`); o `modais.py` usa os dados dele |
+| `fase4.py` | CRM 2.43 (acabamento, fase 4): os oito requisitos `[F4-R01]`…`[F4-R08]` na tela — Hoje com uma lista, números sem repetir, sininho e tela inicial, oportunidade e proposta no molde de ficha, empresa e campanha, funil em 1366, números que abrem a lista. Rode no CRM zerado (`zerar.sh`) |
 | `so-erp.sh`, `documentos.py` | 1.1: sobe só o ERP zerado; documentos — novo com arquivo, ver, revisão, o que falta no contrato, cliente, Início, busca, filtro, arquivar |
 
 Os dados são fictícios (LGPD): Condomínio Exemplo, CNPJ 98.765.432/0001-98, Fornecedora Exemplo etc.

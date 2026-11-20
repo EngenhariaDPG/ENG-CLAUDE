@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.43.0 — 2026-11-20
+
+**Banho de loja, fase 4: o CRM fica igual ao ERP de usar** (ADR 0049, `docs/acabamento/fase-4.md`). Nenhuma regra
+de negócio muda; a ligação com o Eng ERP fica como está.
+
+- **Hoje com uma lista só** ("Precisa de você"), a mais urgente no alto, cada linha com o botão da tela que resolve:
+  retornos vencidos, contatos sem resposta, serviços vencidos da carteira, propostas sem retorno há 7 dias,
+  oportunidades sem próximo passo, respostas de e-mail e renovações. Três números do mês que abrem a lista deles, sem
+  repetir a lista; a agenda de hoje à direita.
+- **Sininho e tela inicial**, iguais aos do ERP: o sininho mostra o que precisa de você em qualquer tela;
+  Configurações → Tela inicial escolhe Hoje, Funil, Empresas ou a última oportunidade aberta.
+- **Oportunidade no molde de ficha:** caminho Empresas › empresa › oportunidade, ação principal, menu "…", barra de
+  etapas com os estágios (clique para mover) e as abas Resumo, Qualificação e visita, Propostas e Atividades. Ganha ou
+  perdida não mostra mais objeções nem perguntas abertas.
+- **Proposta em leitura fora do rascunho**, com a barra Rascunho › Enviada › Aceita e a ação principal pela situação:
+  Enviar, Registrar o aceite (com Registrar a recusa ao lado), Gerar revisão.
+- **Empresa e campanha** com o mesmo cabeçalho; as abas e as ações continuam (Arquivar foi para o menu "…").
+- **Funil cabe na tela** (1366 px com Ganha e Perdida à vista) e cada cartão mostra o próximo passo e a data.
+- **Números que abrem a lista:** os de Entradas filtram a tabela (Vendas e Custo por venda ficam na tabela por canal);
+  os de Resultados levam às propostas, à agenda e às campanhas. Entradas, Carteira e Propostas abrem filtradas pelo
+  endereço (`?situacao=`, `?visao=`, `?status=`).
+
 ## 2.42.0 — 2026-11-17
 
 **Banho de loja, fase 1: a navegação segue o dia de trabalho** (ADR 0049). Pedido do Denys. Nenhum dado muda.

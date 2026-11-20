@@ -76,6 +76,7 @@ Só entra como "feito" o que tem verificação registrada na coluna Evidência.
 | 7i | **Curso de uso do Eng** (passo a passo por tela, com exercícios) | planejado | Pedido do Denys. |
 | 8 | Modelos preenchidos com dados do cliente e do equipamento | planejado | Depois da 7e. |
 | — | Fora por decisão do Denys: emissão de NFS-e; WhatsApp além do link; acesso fora da rede do escritório e equipe (por enquanto) | — | ADR 0013, 0015 |
+| 9.40 | **Banho de loja, fase 4 — Eng CRM 2.43** (`docs/acabamento/fase-4.md`, F4-R01 a F4-R08): Hoje com uma lista só "Precisa de você" e três números que abrem a lista deles; sininho e tela inicial iguais aos do ERP (`$lib/pendencias.ts`, `$lib/ui/Sininho.svelte` comuns); oportunidade e proposta no molde de ficha (caminho, ação principal, menu "…", barra de etapas; proposta em leitura fora do rascunho); empresa e campanha com o mesmo cabeçalho; funil em 1366 px com o próximo passo no cartão; números de Entradas e Resultados que abrem a lista | feito, não validado | Testes: `hoje.test.ts` [F4-R01] e os 73 do front; 376 do workspace; clippy limpo; `pnpm check` 0 erros; `metricas.py` e `rastreio.py --entrega 4` aprovados; ponta a ponta `fase4.py` (os 8 requisitos), `crm_e_erp.py` e `fase3.py` sem falha. Wine: 2.43 por cima da 2.42 (`/S`, código 0, registro 2.43.0, `Eng.exe` igual ao do build, `eng --version` 2.43.0), ERP 1.5.0 e Financeiro 1.4.0 intactos. Falta: o Windows de verdade. |
 
 ## Evidências da 2.0 (fases 2, 3 e 4)
 

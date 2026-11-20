@@ -1,6 +1,6 @@
 # Onde parou (20/11/2026)
 
-## Acabamento por fases (`docs/acabamento/`) — fase 3 entregue (ERP 1.5.0 + Financeiro 1.4.0)
+## Acabamento por fases (`docs/acabamento/`) — fase 4 entregue (Eng CRM 2.43.0); fase 3 (ERP 1.5.0 + Financeiro 1.4.0)
 - Cada fase tem um arquivo `docs/acabamento/fase-N.md` com requisitos `FN-Rxx` escritos no estilo ASD-STE100 (regras e
   glossário em `docs/acabamento/LEIA-ME.md`). `tools/rastreio.py --conferir` recusa texto fora da regra, teste que cita
   requisito que não existe ou não foi aceito, commit da fase sem código, fase feita sem teste; `--entrega N` antes do
@@ -10,8 +10,13 @@
   `auditoria_de` (núcleo, `comandos/historico.rs`) e `parceiro_parecidos`; Financeiro com seis abas e `montar(…,
   'cadastros')` na engrenagem; `.so-leitura` no `app.css` para a ficha só de leitura. Ponta a ponta:
   `tools/ponta_a_ponta/fase3.py` (rodar no ERP zerado com `so-erp.sh`; o `modais.py` usa os dados dele).
-- **Próxima: fase 4** (`docs/acabamento/fase-4.md`, ainda "a fazer"): mudar para "em andamento", commit de início, e
+- Fase 4 feita: `modulos/painel/hoje.ts` e `inicio.ts` (lista, tela inicial), `$lib/pendencias.ts` e
+  `$lib/ui/Sininho.svelte` (comuns), oportunidade e proposta no molde de ficha, funil em colunas flexíveis, números que
+  abrem a lista. Ponta a ponta: `tools/ponta_a_ponta/fase4.py` (CRM zerado com `zerar.sh`).
+- **Próxima: fase 5** (`docs/acabamento/fase-5.md`, ainda "a fazer"): mudar para "em andamento", commit de início, e
   seguir só os requisitos aceitos.
+- Depois de reiniciar o espaço de trabalho: `service postgresql start` e `mkdir -p /run/user/0`. O disco é curto:
+  `target-windows` (cerca de 8 GB) pode ser apagado entre as entregas.
 - Wine depois de reiniciar o espaço de trabalho: `mkdir -p /run/user/0 && chmod 700 /run/user/0` (sem a pasta, o Wine 9
   cai com "free(): invalid pointer").
 
