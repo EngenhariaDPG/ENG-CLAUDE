@@ -53,7 +53,7 @@
   <Campo rotulo="Título" obrigatorio erro={form.de('titulo', 'Dê um título ao contrato')} classe="inteiro">
     <input class="input" bind:value={titulo} placeholder="Ex.: PMOC da fábrica" />
   </Campo>
-  <Campo rotulo="Tipo">
+  <Campo rotulo="Tipo" classe="inteiro">
     <select class="input" bind:value={tipo}>{#each Object.entries(TIPOS) as [k, v] (k)}<option value={k}>{v}</option>{/each}</select>
   </Campo>
   <Campo rotulo="Início" obrigatorio erro={form.de('inicio', 'Informe o início')}><input class="input" type="date" bind:value={inicio} /></Campo>

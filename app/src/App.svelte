@@ -132,7 +132,8 @@
 {:else}
   <div class="flex h-full flex-col">
     <header class="relative z-30 flex h-11 shrink-0 items-center gap-3 border-b border-borda bg-barra px-3">
-      <a href="#/" class="flex shrink-0 items-center gap-2" title="Hoje">
+      <!-- o logotipo do programa (F6-R07): a única coisa da barra que muda entre o CRM e o ERP -->
+      <a href="#/" class="flex shrink-0 items-center gap-2" title="Hoje" data-logotipo>
         <img src={iconePrograma} alt="" class="h-5 w-5" />
         <span class="t-texto font-semibold">{prog.nome}</span>
       </a>

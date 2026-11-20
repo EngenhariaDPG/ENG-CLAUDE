@@ -13,7 +13,7 @@
   import { ir } from '$lib/rota.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
   import Kpi from '$lib/ui/Kpi.svelte';
-  import Icone from '../ui/Icone.svelte';
+  import Icone from '$lib/ui/Icone.svelte';
 
   let d = $state<DadosHoje | null>(null);
   let lista = $state<Pendencia[]>([]);

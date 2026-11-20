@@ -2,19 +2,13 @@
   // Menu do topo por grupos (2.34, no lugar do menu lateral): cada grupo abre a lista das telas
   // dele; grupo de uma tela só vira link direto. Com um grupo aberto, passar o mouse em outro troca
   // a lista (como nos menus do Windows); Esc ou clique fora fecha; setas andam entre os itens.
-  import type { Component } from 'svelte';
-  import IconeEng from './Icone.svelte';
+  import Icone from './Icone.svelte';
 
   type Item = { caminho: string; rotulo: string; icone: string; tecla?: string };
   type Grupo = { id: string; rotulo: string; itens: Item[] };
 
-  // `icones`: o conjunto de ícones do produto (o Eng ERP tem os dele, ADR 0040)
-  let {
-    grupos,
-    ativo,
-    icones = IconeEng,
-  }: { grupos: Grupo[]; ativo: (caminho: string) => boolean; icones?: Component<{ nome: string; tamanho?: number }> } = $props();
-  const Icone = $derived(icones);
+  // os ícones são a família dos dois programas (`./icones.ts`, F6-R07)
+  let { grupos, ativo }: { grupos: Grupo[]; ativo: (caminho: string) => boolean } = $props();
 
   let aberto = $state<string | null>(null);
   let raiz: HTMLElement | undefined = $state();

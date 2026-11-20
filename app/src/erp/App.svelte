@@ -18,7 +18,7 @@
   import { carregarHoje, pendencias } from './hoje';
   import { buscarNoErp } from './busca';
   import { caminhoInicial } from './recentes';
-  import Icone from './ui/Icone.svelte';
+  import Icone from '$lib/ui/Icone.svelte';
   import Prumo from '$lib/prumo/Prumo.svelte';
   import BotaoPrumo from '$lib/prumo/BotaoPrumo.svelte';
   import { ROTAS, menuPorGrupo } from './rotas';
@@ -156,12 +156,13 @@
 {:else}
   <div class="flex h-full flex-col">
     <header class="relative z-30 flex h-11 shrink-0 items-center gap-3 border-b border-borda bg-barra px-3">
-      <a href="#/" class="flex shrink-0 items-center gap-2" title="Hoje">
+      <!-- o logotipo do programa (F6-R07): a única coisa da barra que muda entre o CRM e o ERP -->
+      <a href="#/" class="flex shrink-0 items-center gap-2" title="Hoje" data-logotipo>
         <img src="/icone-erp.svg" alt="" class="h-5 w-5" />
         <span class="t-texto font-semibold">Eng ERP</span>
       </a>
       <span class="h-5 border-l border-borda"></span>
-      <MenuSuperior {grupos} {ativo} icones={Icone} />
+      <MenuSuperior {grupos} {ativo} />
       <div class="ml-auto"></div>
       <button class="flex h-7 w-full max-w-56 min-w-32 items-center gap-2 rounded-[2px] border border-borda bg-superficie px-2 t-legenda text-texto-3 hover:border-acento/50"
         onclick={() => (paleta = true)}>
