@@ -87,7 +87,19 @@ seguir o que está estabelecido na etapa". Decisão:
    `onescolher` para a oportunidade, que muda de estágio por ela, como antes.
 3. **Número sem lista sai da tela:** cada indicador abre a lista dele, filtrada pelo endereço.
 
+## O que entrou no ERP 1.6 e no CRM 2.44 (fase 5, 20/11)
+
+1. **O ERP é o dono do catálogo e do preço** (decisão do Denys, 16/11). A ligação ganhou a v2 (`integracao_v2`): o ERP
+   manda o catálogo e os contratos ativos a cada conversa; o CRM guarda uma cópia só para ler e devolve a ligação de
+   cada serviço, que o ERP guarda como vínculo (as vendas e os pedidos que citam a cópia continuam entendidos). A cópia é
+   auditada com a ação `do_erp`, que não volta como aviso. Um CRM velho responde 404 e a conversa segue como na v1.
+2. **Nada é apagado na junção:** o serviço do CRM de mesmo nome fica arquivado com `substituido_por`, só depois da
+   confirmação na conferência; a cópia herda os temas e os motivos dele.
+3. **Sem o ERP, o CRM é o dono de tudo**, como antes: a regra é "integração ligada e catálogo já recebido".
+4. **O atalho entre as fichas** abre o programa irmão pela pasta de instalação (`eng_protocolo::abrir_o_outro`) com
+   `--rota`; o ERP ganhou a mesma instância única com rota que o CRM já tinha.
+
 ## Fases seguintes
 
-Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3) e Eng CRM 2.43 (fase 4). A seguir, pelos arquivos de `docs/acabamento/`: os dois (moldes de lista e ficha, cores, claro e escuro,
+Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4) e ERP 1.6 + CRM 2.44 (fase 5). A seguir, pelos arquivos de `docs/acabamento/`: os dois (moldes de lista e ficha, cores, claro e escuro,
 o ERP dono do catálogo e do preço); instaladores e assistente da primeira abertura.

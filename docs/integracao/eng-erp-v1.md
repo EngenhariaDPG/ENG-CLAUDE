@@ -120,3 +120,25 @@ quebra a v1: o CRM 2.39 responde 404 e o ERP usa o nome e o CNPJ do `/info`.
   "responsavel": "Eng. Exemplo", "telefone": "(32) 0000-0000", "email": "contato@exemplo.com", "endereco": "Rua Exemplo, 1",
   "cidade": "Juiz de Fora", "uf": "MG", "dados_bancarios": "PIX: contato@exemplo.com" }
 ```
+
+## v2: o ERP dono do catálogo e do preço (ERP 1.6 / CRM 2.44)
+
+Decisão do Denys (16/11, fase 5 do acabamento, `docs/acabamento/fase-5.md`): com os dois programas ligados, o **ERP é o
+dono do catálogo e do preço**. A v2 não troca a v1; só acrescenta duas rotas do ERP para o CRM, chamadas a cada conversa
+(tipos em `eng_protocolo::integracao_v2`). Um CRM 2.43 ou mais velho responde 404 e o ERP segue sem elas.
+
+| Rota | Corpo | O CRM faz |
+| --- | --- | --- |
+| `PUT /integracao/v2/catalogo` | `CatalogoV2`: os serviços ativos do ERP, com `id_eng` quando o serviço veio do CRM | guarda a cópia só para ler; o serviço do CRM citado em `id_eng` vira a cópia (não repete); o que some fica arquivado; responde `RecebidoV2` com a `ligacao` (id no ERP → id da cópia), que o ERP guarda como vínculo `servico` |
+| `PUT /integracao/v2/contratos` | `ContratosV2`: os contratos ativos, com o cliente pelo id no CRM ou pelo CNPJ | guarda em `crm.contrato_erp`; a carteira mostra; o que some fica arquivado |
+
+```json
+{ "servicos": [ { "id_erp": 9, "codigo": "LVP-01", "nome": "Laudo de vaso de pressão", "unidade": "serviço",
+  "preco_base": "2400.00", "exige_art": true, "recorrente": false, "validade_meses": 12, "descricao": null,
+  "checklist": ["Visita"], "documentos": ["ART"], "id_eng": null } ] }
+```
+
+As gravações que vêm do ERP são auditadas no CRM com a ação `do_erp`, que **não** vira aviso `servico`: a cópia não volta
+ao ERP. Com a integração ligada e o catálogo recebido, o CRM recusa `servico_salvar` e `servico_arquivar`; desligada, o
+CRM volta a ser o dono (como na v1). Os dados da empresa (`GET /integracao/v1/escritorio`) passam a vir sozinhos a cada
+conversa: o ERP grava só quando mudam.

@@ -53,8 +53,8 @@ Desde a 1.5, cada ficha (cliente, projeto, orçamento, contrato e OS) abre na si
 ## Primeiros passos
 
 Enquanto falta algo do essencial, o Hoje mostra "Para começar". Comece por Configurações → Dados da empresa: razão social, CNPJ, regime tributário (Simples, presumido ou real), anexo do
-Simples e a alíquota de ISS. Com o ERP ligado ao Eng CRM, "Trazer do Eng CRM" preenche o que já está lá (nome, CNPJ,
-CREA, responsável, contato, endereço e dados bancários); confira e salve. Esses dados saem nos orçamentos, nos contratos e nos relatórios de OS.
+Simples e a alíquota de ISS. Com o ERP ligado ao Eng CRM (1.6), o nome, o CNPJ, o CREA, o responsável, o contato, o
+endereço e os dados bancários vêm de lá a cada conversa (mude no Eng CRM); o regime, o ISS e os impostos são só daqui. Esses dados saem nos orçamentos, nos contratos e nos relatórios de OS.
 
 Depois, em Configurações → Custo da hora, informe quanto custa a hora de cada pessoa ou do escritório (custo mensal
 dividido pelas horas trabalhadas). O custo dos serviços e a margem dos orçamentos são calculados a partir dele.
@@ -250,6 +250,11 @@ documento sozinho. A oportunidade perdida aparece só para saber ("Ciente").
 O ERP avisa o CRM quando o orçamento é enviado, aceito ou recusado (a oportunidade anda no funil), quando o contrato
 fica ativo ou termina, quando a OS é concluída e quando a fatura atrasa ou é paga. Aviso que não chegou fica na fila;
 "Mandar de novo" no aviso com erro.
+
+Desde a 1.6 o **ERP é o dono do catálogo e do preço**: a cada conversa ele manda ao Eng CRM o catálogo (lá fica só
+para ler) e os contratos ativos (a carteira de lá mostra), e traz os dados da empresa. O serviço novo é feito aqui, em
+Configurações → Catálogo de serviços; o preço da oportunidade sai do "Orçar no Eng ERP". No menu "…" do cliente, "Abrir
+no Eng CRM" leva à ficha do mesmo cliente lá (e o "Abrir no Eng ERP" de lá chega aqui).
 
 Na primeira vez que o ERP liga ao Eng CRM, se o antigo **Eng Gestão** tiver dados, aparece uma janela com quantos
 contratos ativos e contas em aberto ele tem: "Importar agora" traz os contratos como rascunho a partir do mês que vem

@@ -288,6 +288,15 @@ tira uma correção dos exemplos.
 chave no Eng ERP. O ERP recebe os clientes, o catálogo e as vendas fechadas; devolve contratos, OS concluídas e faturas,
 que entram na carteira (entrega e vencimento), na agenda (cobrança) e na história do cliente.
 
+**O Eng ERP dono do catálogo e do preço (2.44).** Com a integração ligada, o catálogo vem do Eng ERP a cada conversa e
+aqui é só para ler ("Editar no Eng ERP" abre o catálogo de lá). Em Configurações → Catálogo de serviços, o quadro
+"Juntar os dois catálogos" mostra os serviços do CRM com o mesmo nome de um do ERP: "Juntar" arquiva o do CRM, ligado ao
+do ERP (nada é apagado; as oportunidades antigas continuam com ele). Na oportunidade, "Orçar no Eng ERP" é a ação
+principal e o Resumo mostra o orçamento de lá (número, situação e valor); a proposta não tem mais a composição do preço.
+A carteira e a ficha da empresa mostram os contratos ativos do ERP, só para ler, com "Abrir no Eng ERP". Na tabela de
+obrigações, cada regra pode apontar para um serviço do ERP pelo código. No menu "…" da empresa, "Abrir no Eng ERP" leva
+à ficha do mesmo cliente lá. Com a integração desligada, tudo volta a ser do CRM, como antes.
+
 **Configurações** (a engrenagem no alto, à direita). Desde a 2.42 é uma lista à esquerda, em grupos (Escritório,
 Contato com clientes, Prospecção, IA e integração, Sistema), e uma página por vez. *O que está ligado* (a primeira, 2.35): cada função que depende de algo de fora (IA, e-mail, Google,
 Maps, bases, PNCP, backup), se está ligada, o que se perde sem ela e o botão para ajustar. Dados do escritório (vão para as propostas e assinam as mensagens), E-mail (Gmail com senha de

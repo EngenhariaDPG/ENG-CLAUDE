@@ -1,5 +1,18 @@
 # Changelog do Eng ERP
 
+## 1.6.0 — 2026-11-20
+
+**Banho de loja, fase 5: o ERP é o dono do catálogo e do preço** (ADR 0049, `docs/acabamento/fase-5.md`).
+
+- A cada conversa com o Eng CRM 2.44, o ERP manda o **catálogo** (com o serviço do CRM de onde cada um veio) e os
+  **contratos ativos** (contrato v2, `eng_protocolo::integracao_v2`); a ligação de cada serviço com a cópia no CRM volta
+  e fica guardada. Com o CRM 2.43 ou mais velho, segue como antes.
+- **Dados da empresa** vêm do Eng CRM a cada conversa e só são gravados (auditados) quando mudam; o botão "Trazer do
+  Eng CRM" saiu.
+- **"Abrir no Eng CRM"** no menu "…" do cliente; `/clientes/do-crm/:id` recebe o "Abrir no Eng ERP" de lá; o
+  `EngERP.exe` aceita `--rota` (a janela aberta recebe a rota).
+- O Financeiro continua 1.4.0.
+
 ## 1.5.0 — 2026-11-20
 
 **Banho de loja, fase 3: cada ficha abre na situação da coisa** (ADR 0049, `docs/acabamento/fase-3.md`). Nenhum

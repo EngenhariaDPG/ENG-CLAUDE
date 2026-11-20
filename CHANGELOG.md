@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.44.0 — 2026-11-20
+
+**Banho de loja, fase 5: um dono para cada coisa** (ADR 0049, `docs/acabamento/fase-5.md`). Com o Eng ERP 1.6 ligado,
+o **ERP é o dono do catálogo e do preço** (decisão de 16/11). Sem o ERP, nada muda.
+
+- **Catálogo só para ler** com o ERP ligado: a cópia vem a cada conversa (`PUT /integracao/v2/catalogo`), com
+  "Editar no Eng ERP". Salvar ou arquivar um serviço aqui é recusado.
+- **Juntar os dois catálogos:** a conferência mostra os serviços do CRM com o mesmo nome de um do ERP; "Juntar" arquiva
+  o do CRM, ligado ao do ERP (nada é apagado).
+- **Obrigações** podem apontar para o serviço do ERP pelo código; o Raio-X segue indicando.
+- **Preço no ERP:** "Orçar no Eng ERP" é a ação principal da oportunidade; o Resumo mostra o orçamento de lá; a
+  proposta perde a composição do preço.
+- **Contratos do ERP na carteira** e na ficha da empresa, só para ler (`PUT /integracao/v2/contratos`), com "Abrir no
+  Eng ERP".
+- **Atalho entre as fichas:** "Abrir no Eng ERP" no menu "…" da empresa abre a ficha do mesmo cliente no ERP.
+- Migração 0028 (`servico_catalogo.id_erp`, `codigo_erp`, `substituido_por`; `exigencia_cnae.servico_codigo_erp`;
+  `crm.contrato_erp`).
+
 ## 2.43.0 — 2026-11-20
 
 **Banho de loja, fase 4: o CRM fica igual ao ERP de usar** (ADR 0049, `docs/acabamento/fase-4.md`). Nenhuma regra

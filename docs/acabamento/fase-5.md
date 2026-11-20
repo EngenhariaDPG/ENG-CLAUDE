@@ -1,7 +1,8 @@
 # Fase 5 — Eng ERP 1.6 e Eng CRM 2.44: um dono para cada coisa
 
-**Situação da fase:** em andamento
+**Situação da fase:** feita
 **Início:** 6de9644
+**Entrega:** 20/11/2026, com o ponta a ponta `tools/ponta_a_ponta/fase5.py`
 **Versões:** Eng ERP 1.6.0 e Eng CRM 2.44.0
 
 **Objetivo:** com os dois programas instalados, cada informação é editada num lugar só. O outro programa mostra a
