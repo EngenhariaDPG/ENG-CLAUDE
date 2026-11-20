@@ -77,22 +77,86 @@ impl Processo {
         let caiu = |e: std::io::Error| Erro::Regra(format!("O complemento parou: {e}"));
         canal.0.write_all(linha.as_bytes()).await.map_err(caiu)?;
         canal.0.flush().await.map_err(caiu)?;
-        let resposta = tokio::time::timeout(ESPERA, canal.1.next_line())
+        tokio::time::timeout(ESPERA, Self::resposta_de(&mut canal.1, p.id))
             .await
             .map_err(|_| Erro::Regra("O complemento não respondeu a tempo".into()))?
-            .map_err(caiu)?
-            .ok_or_else(|| Erro::Regra("O complemento fechou".into()))?;
-        let r: Resposta = serde_json::from_str(&resposta)
-            .map_err(|e| Erro::Regra(format!("Resposta inválida do complemento: {e}")))?;
-        if r.id != p.id {
-            return Err(Erro::Regra("O complemento respondeu fora de ordem".into()));
+    }
+
+    /// Lê as respostas até a do pedido `id`. Uma resposta com outro número é de um pedido anterior
+    /// que foi cancelado depois de escrito (a tela foi fechada antes da resposta, e o servidor
+    /// largou a espera): ela fica para trás e é descartada. Antes da 1.7 ela era lida como a
+    /// resposta do pedido seguinte, e daí em diante todos davam "fora de ordem" até reabrir o ERP.
+    /// Como só um pedido fica em andamento de cada vez (o `Mutex`), as sobras vêm sempre antes.
+    async fn resposta_de(
+        saida: &mut Lines<BufReader<ChildStdout>>,
+        id: u64,
+    ) -> Resultado<Resposta> {
+        loop {
+            let linha = saida
+                .next_line()
+                .await
+                .map_err(|e| Erro::Regra(format!("O complemento parou: {e}")))?
+                .ok_or_else(|| Erro::Regra("O complemento fechou".into()))?;
+            let r: Resposta = serde_json::from_str(&linha)
+                .map_err(|e| Erro::Regra(format!("Resposta inválida do complemento: {e}")))?;
+            if r.id == id {
+                return Ok(r);
+            }
+            tracing::info!(
+                "complemento: resposta do pedido {} (cancelado) descartada",
+                r.id
+            );
         }
-        Ok(r)
     }
 }
 
 impl Atendente for Processo {
     fn pedir(&self, p: Pedido) -> Pin<Box<dyn Future<Output = Resultado<Resposta>> + Send + '_>> {
         Box::pin(self.conversar(p))
+    }
+}
+
+#[cfg(all(test, unix))]
+mod testes {
+    use super::*;
+    use std::os::unix::fs::PermissionsExt;
+
+    /// Um complemento de mentira: responde cada pedido com o próprio número, depois de 0,3 s.
+    fn complemento_lento(pasta: &Path) -> std::path::PathBuf {
+        let exe = pasta.join("complemento.sh");
+        std::fs::write(
+            &exe,
+            "#!/bin/sh\nwhile read l; do\n  id=$(echo \"$l\" | sed 's/.*\"id\":\\([0-9]*\\).*/\\1/')\n  sleep 0.3\n  echo \"{\\\"id\\\":$id,\\\"ok\\\":$id}\"\ndone\n",
+        )
+        .unwrap();
+        std::fs::set_permissions(&exe, std::fs::Permissions::from_mode(0o755)).unwrap();
+        exe
+    }
+
+    fn pedido(id: u64) -> Pedido {
+        Pedido {
+            id,
+            cmd: "fin_teste".into(),
+            args: serde_json::Value::Null,
+        }
+    }
+
+    /// Um pedido largado no meio (a tela fechou antes da resposta) não estraga os seguintes: a
+    /// resposta dele é descartada e o pedido seguinte recebe a própria.
+    #[tokio::test]
+    async fn pedido_cancelado_nao_atrasa_o_seguinte() {
+        let pasta = std::env::temp_dir().join(format!("eng-complemento-{}", std::process::id()));
+        std::fs::create_dir_all(&pasta).unwrap();
+        let p = Processo::abrir(&complemento_lento(&pasta)).unwrap();
+        let largado = tokio::time::timeout(Duration::from_millis(100), p.pedir(pedido(1))).await;
+        assert!(
+            largado.is_err(),
+            "o primeiro pedido foi largado antes da resposta"
+        );
+        let r = p.pedir(pedido(2)).await.unwrap();
+        assert_eq!((r.id, r.ok), (2, Some(serde_json::json!(2))));
+        let r = p.pedir(pedido(3)).await.unwrap();
+        assert_eq!(r.id, 3);
+        std::fs::remove_dir_all(&pasta).ok();
     }
 }
