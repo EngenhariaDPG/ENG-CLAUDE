@@ -11,7 +11,8 @@
 <ol class="flex flex-wrap items-center gap-1 text-[12px]" aria-label="Etapas">
   {#each etapas as e, i (e.id)}
     {@const feita = i < pos}
-    {@const agora = i === pos && !fora}
+    <!-- a etapa segue acesa quando a situação de fora não é final (pausado, substituído: cinza) -->
+    {@const agora = i === pos && fora?.tom !== 'vermelho'}
     <li class="flex items-center gap-1" aria-current={agora ? 'step' : undefined}>
       <span class="rounded-full border px-2.5 py-0.5 whitespace-nowrap
         {agora ? 'border-acento bg-acento-suave font-semibold text-acento' : feita ? 'border-ok/30 bg-ok-suave text-ok' : 'border-borda text-texto-3'}">
@@ -21,7 +22,7 @@
     </li>
   {/each}
   {#if fora}
-    <li class="ml-1 flex items-center" aria-current="step">
+    <li class="ml-1 flex items-center" aria-current={fora.tom === 'vermelho' ? 'step' : undefined}>
       <span class="rounded-full border px-2.5 py-0.5 font-semibold whitespace-nowrap
         {fora.tom === 'vermelho' ? 'border-perigo/40 bg-perigo-suave text-perigo' : 'border-borda bg-superficie-2 text-texto-2'}">{fora.rotulo}</span>
     </li>

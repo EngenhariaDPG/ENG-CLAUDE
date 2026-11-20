@@ -126,7 +126,9 @@ def situacao_e_telas(pg, pid, ct):
     pg.get_by_role('button', name='Começar').click()
     pg.get_by_role('dialog').get_by_role('button', name='Confirmar').click()
     pg.get_by_text('em andamento', exact=True).first.wait_for()
-    pg.get_by_role('button', name='Pausar').click()
+    # 1.5 (F3-R01): as mudanças de situação que não são a principal ficam no menu "…"
+    pg.get_by_role('button', name='Mais ações').click()
+    pg.get_by_role('menuitem', name='Pausar').click()
     pg.get_by_role('dialog').locator('textarea').fill('Cliente sem acesso à caldeira até dia 10')
     pg.get_by_role('dialog').get_by_role('button', name='Confirmar').click()
     pg.get_by_text('Cliente sem acesso à caldeira até dia 10').wait_for()
