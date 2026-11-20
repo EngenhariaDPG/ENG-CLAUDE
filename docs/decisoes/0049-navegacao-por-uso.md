@@ -52,6 +52,20 @@ ERP é o dono do catálogo e do preço** (fase 4, mexe na ligação); **os insta
 6. **Mapa dos projetos** (`projeto_mapa`, `eng_erp_projetos::mapa`): o projeto no ponto do cliente (o guardado de
    `cadastro.local`, exposto por `eng_erp_cadastro::mapa::guardados`); vários do mesmo cliente abrem em espiral (~30 m).
 
+## As fases 3 a 7 têm especificação e conferência (20/11)
+
+Pedido do Denys: "use ASD-STE100, defina tudo o que tem que ser feito e como […] garanta de alguma forma que sempre vai
+seguir o que está estabelecido na etapa". Decisão:
+
+1. Cada fase tem um arquivo em `docs/acabamento/` com requisitos numerados (`F3-R01`), cada um com o requisito, os
+   passos de "Como fazer" e o "Como conferir", escritos pelas regras do ASD-STE100 adaptadas ao português (a norma é
+   para o inglês; valem as regras que não dependem da língua) e com um glossário de termos.
+2. `tools/rastreio.py --conferir` recusa: frase longa, palavra vaga ou termo fora do glossário nos requisitos; teste
+   que cita requisito inexistente, proposto ou retirado; mais de uma fase em andamento; commit da fase que muda código
+   sem citar requisito; fase feita com requisito sem teste. `--entrega <fase>` recusa o instalador com requisito sem
+   teste. Roda na CI e no gancho `commit-msg`.
+3. Coisa nova entra como requisito "proposto" e só vira "aceito" com a resposta do Denys.
+
 ## Fases seguintes
 
 ERP 1.4 (menu, Hoje, tela inicial escolhível, Ctrl+K, sininho, mapa como vista); ERP 1.5 + Financeiro 1.4 (fichas

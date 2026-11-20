@@ -1,0 +1,4 @@
+#!/bin/sh
+# Gancho do git (ADR 0049): com uma fase do acabamento em andamento, o commit que muda código cita o
+# requisito da fase. Ligue uma vez no clone: git config core.hooksPath scripts/hooks
+exec python3 "$(git rev-parse --show-toplevel)/tools/rastreio.py" --mensagem "$1"

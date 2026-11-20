@@ -13,6 +13,7 @@ jobs:
         options: --health-cmd="pg_isready -U postgres" --health-interval=5s --health-retries=20
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }  # o rastreio confere os commits da fase desde o início dela
       - uses: dtolnay/rust-toolchain@stable
         with: { components: "rustfmt, clippy" }
       - uses: pnpm/action-setup@v4
@@ -24,6 +25,8 @@ jobs:
       - run: cargo fmt --all --check
       - name: Estrutura do código (catraca da 3.0, ADR 0022)
         run: python3 tools/metricas.py --conferir
+      - name: Acabamento por fases (docs/acabamento, ADR 0049)
+        run: python3 tools/rastreio.py --conferir
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
         env:

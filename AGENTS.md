@@ -24,6 +24,18 @@ Leia antes de mexer: `ARCHITECTURE.md` (como é e para onde vai), `MODULES.md` (
   ERP: o que cobrar vem do ERP pelas origens.
 - **Código sempre comentado e fácil de manter** (pedido do Denys, permanente, nos dois produtos).
 
+## Acabamento por fases (ADR 0049, pedido do Denys, permanente enquanto houver fase aberta)
+
+- **O que fazer e como fazer está em `docs/acabamento/`** (requisitos `F<fase>-R<n>`, escritos pelas regras do
+  ASD-STE100 adaptadas ao português). Leia o `LEIA-ME.md` dela e o arquivo da fase "em andamento" antes de mexer em
+  tela ou comando.
+- **Faça só o que os requisitos aceitos da fase dizem.** Coisa nova vira requisito "proposto" e espera o Denys aceitar.
+- **Cada requisito tem teste com o código dele no nome** (`[F3-R01]`); **cada commit da fase cita o código** (ou
+  `[fora da fase: motivo]` para correção de outra coisa).
+- `python3 tools/rastreio.py --conferir` antes de cada commit e `--entrega <fase>` antes do instalador. O gancho
+  `scripts/hooks/commit-msg` (`git config core.hooksPath scripts/hooks`) recusa o commit sem o código. A CI roda o
+  `--conferir`.
+
 ## Regras do código
 
 - **Arquitetura da 3.0 (ADR 0022, `docs/DESENVOLVIMENTO.md`): até a 3.0 só correções, nenhuma função nova** — com as
@@ -78,6 +90,7 @@ cargo clippy --workspace --all-targets -- -D warnings      # precisa de app/dist
 ENG_TEST_PG='postgres:<senha>@127.0.0.1:5432' cargo test --workspace
 cd app && pnpm check && pnpm test && pnpm build
 python3 tools/metricas.py --conferir                    # catraca da 3.0: nada pode piorar
+python3 tools/rastreio.py --conferir                    # acabamento: o trabalho segue a fase (docs/acabamento)
 ```
 
 Mudou SQL? Rode também `tools/auditar_sql.py` contra um banco com o esquema (ver README) — ele prepara cada SQL
