@@ -61,6 +61,27 @@ pub async fn auditar<A: Serialize, N: Serialize>(
     Auditoria::inserir(tx, entidade, entidade_id, acao, (antigo, novo), origem).await
 }
 
+/// Uma linha do histórico de uma coisa: quando, a ação gravada e de onde veio (`None` = a tela).
+#[derive(Debug, Clone)]
+pub struct Mudanca {
+    /// Quando foi gravada (hora local do banco).
+    pub quando: chrono::NaiveDateTime,
+    /// A ação como foi auditada (`criar`, `salvar`, `arquivar`, `revisao_2`…).
+    pub acao: String,
+    /// De onde veio a gravação quando não foi a tela (`integracao:comercial`, `financeiro`…).
+    pub origem: Option<String>,
+}
+
+/// O histórico de uma coisa: as últimas `limite` linhas da auditoria, a mais nova primeiro
+/// (F3-R03, a coluna "Histórico" das fichas).
+pub async fn historico(db: &Db, entidade: &str, id: i64, limite: i64) -> Resultado<Vec<Mudanca>> {
+    Ok(Auditoria::ultimas(db, entidade, id, limite)
+        .await?
+        .into_iter()
+        .map(|(quando, acao, origem)| Mudanca { quando, acao, origem })
+        .collect())
+}
+
 /// Atalho para auditar só a ação, sem dados (ex.: `arquivar`).
 pub async fn auditar_acao(tx: &mut Tx<'_>, entidade: &str, id: i64, acao: &str) -> Resultado<()> {
     auditar::<(), ()>(tx, entidade, id, acao, None, None).await

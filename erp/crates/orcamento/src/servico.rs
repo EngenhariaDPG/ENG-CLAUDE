@@ -78,6 +78,8 @@ pub struct ResumoOrcamento {
     pub vencido: bool,
     /// Cliente.
     pub parceiro_nome: String,
+    /// Id do cliente (a ficha do cliente filtra por ele, F3-R04).
+    pub parceiro_id: i64,
     /// Data.
     pub data: NaiveDate,
     /// Válido até.
@@ -136,6 +138,7 @@ pub async fn listar(
             status,
             vencido: status == StatusOrcamento::Enviado && ate < hoje,
             parceiro_nome: o.parceiro_nome.clone(),
+            parceiro_id: d.parceiro_id,
             data: o.data(),
             valido_ate: ate,
             valor: valor(&d, &totais, o.aceite().as_ref()),

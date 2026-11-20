@@ -25,6 +25,7 @@ impl<C: Contexto> Modulo<C> for Cadastro {
         r.registrar::<ParceiroVer>(nome);
         r.registrar::<ParceiroSalvar>(nome);
         r.registrar::<ParceiroArquivar>(nome);
+        r.registrar::<ParceiroParecidos>(nome);
         r.registrar::<ParceiroConsultarCnpj>(nome);
         r.registrar::<MapaClientes>(nome);
         r.registrar::<MapaLocalizar>(nome);
@@ -139,6 +140,24 @@ impl<C: Contexto> Comando<C> for ParceiroArquivar {
     type Saida = Parceiro;
     async fn executar(self, app: &C) -> Resultado<Self::Saida> {
         parceiro::arquivar(&app.db().await?, self.id, self.arquivar).await
+    }
+}
+
+/// Os cadastros parecidos com o novo (mesmo CNPJ/CPF ou mesmo nome), para o aviso de repetido.
+#[derive(Debug, Deserialize, TS)]
+pub struct ParceiroParecidos {
+    /// O nome digitado.
+    pub nome: String,
+    /// O CNPJ ou CPF digitado (com ou sem pontuação).
+    #[ts(optional = nullable)]
+    pub documento: Option<String>,
+}
+
+impl<C: Contexto> Comando<C> for ParceiroParecidos {
+    const NOME: &'static str = "parceiro_parecidos";
+    type Saida = Vec<parceiro::Parecido>;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        parceiro::parecidos(&app.db().await?, &self.nome, self.documento.as_deref()).await
     }
 }
 

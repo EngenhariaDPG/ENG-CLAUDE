@@ -6,6 +6,7 @@
 //! ([`sistema`]).
 
 pub mod crm;
+pub mod historico;
 pub mod prumo;
 pub mod resultado;
 pub mod resultado_projeto;

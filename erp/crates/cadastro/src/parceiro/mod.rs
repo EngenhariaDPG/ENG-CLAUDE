@@ -82,6 +82,37 @@ pub async fn listar(db: &Db, filtro: &FiltroParceiros<'_>) -> Resultado<Vec<Resu
     Parceiros::listar(db, filtro).await
 }
 
+/// Um cadastro parecido com o que está sendo criado (F3-R05).
+#[derive(Debug, Clone, Serialize, TS)]
+pub struct Parecido {
+    /// Id do cadastro que já existe.
+    pub id: i64,
+    /// Nome (o fantasia, se houver).
+    pub nome: String,
+    /// CNPJ ou CPF, só números.
+    #[ts(optional = nullable)]
+    pub documento: Option<String>,
+    /// Cidade.
+    #[ts(optional = nullable)]
+    pub cidade: Option<String>,
+    /// Por que parece: `documento` (mesmo CNPJ/CPF) ou `nome`.
+    pub motivo: String,
+}
+
+/// Os cadastros ativos com o mesmo CNPJ/CPF ou o mesmo nome (sem acento nem maiúscula), para
+/// avisar antes de criar um repetido. Só avisa: quem decide é o usuário (F3-R05).
+pub async fn parecidos(db: &Db, nome: &str, documento: Option<&str>) -> Resultado<Vec<Parecido>> {
+    let doc: String = documento.unwrap_or("").chars().filter(char::is_ascii_digit).collect();
+    Ok(Parceiros::parecidos(db, nome, &doc)
+        .await?
+        .into_iter()
+        .map(|(id, nome, documento, cidade)| {
+            let motivo = if !doc.is_empty() && documento.as_deref() == Some(doc.as_str()) { "documento" } else { "nome" };
+            Parecido { id, nome, documento, cidade, motivo: motivo.into() }
+        })
+        .collect())
+}
+
 /// Um cliente ou fornecedor com os contatos.
 pub async fn ver(db: &Db, id: i64) -> Resultado<Parceiro> {
     Parceiros::buscar(db, id).await

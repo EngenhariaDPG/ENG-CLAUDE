@@ -152,7 +152,7 @@ continua por aditivo.
 **Como fazer:**
 1. Coloque o checklist e as fotos acima dos dados da OS.
 2. Desligue os campos quando a OS está concluída ou cancelada.
-3. Mostre a barra de etapas com pendente, em andamento e concluída.
+3. Mostre a barra de etapas com aberta, em execução e concluída.
 
 **Como conferir:** ponta a ponta `fase3.py` com o código `[F3-R09]`.
 

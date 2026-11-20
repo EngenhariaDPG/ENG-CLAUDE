@@ -193,6 +193,16 @@ export type AssistentePasso = {
  */
 historico: Array<MensagemPrumo>, };
 
+export type AuditoriaDe = { 
+/**
+ * A coisa: `parceiro`, `projeto`, `orcamento`, `contrato`, `os`, `documento` ou `servico`.
+ */
+entidade: string, 
+/**
+ * O id dela.
+ */
+id: number, };
+
 export type Avisos = { 
 /**
  * Recorrente perto do fim (dentro do aviso) ou já vencido: hora de renovar.
@@ -2355,6 +2365,24 @@ export type MotivoEncerramento = "concluido" | "fim_da_vigencia" | "pedido_do_cl
 
 export type MotivoRecusa = "preco" | "prazo" | "concorrente" | "desistiu" | "sem_resposta" | "outro";
 
+export type MudancaFicha = { 
+/**
+ * Quando (`AAAA-MM-DDTHH:MM:SS`, hora local).
+ */
+quando: string, 
+/**
+ * A ação como foi gravada (para quem quiser o detalhe).
+ */
+acao: string, 
+/**
+ * A frase curta ("enviado ao cliente").
+ */
+frase: string, 
+/**
+ * Quem fez: "você" (a tela), "Eng CRM", "Financeiro", "Prumo"…
+ */
+quem: string, };
+
 export type NaoConformidade = { 
 /**
  * O que está errado.
@@ -2898,6 +2926,16 @@ papel?: string | null,
  */
 arquivados?: boolean | null, };
 
+export type ParceiroParecidos = { 
+/**
+ * O nome digitado.
+ */
+nome: string, 
+/**
+ * O CNPJ ou CPF digitado (com ou sem pontuação).
+ */
+documento?: string | null, };
+
 export type ParceiroSalvar = { 
 /**
  * Id do cadastro; vazio = novo.
@@ -2957,6 +2995,28 @@ valor: string,
  * Vencimento (vazio = sem data ainda, como "na entrega").
  */
 vencimento: string | null, };
+
+export type Parecido = { 
+/**
+ * Id do cadastro que já existe.
+ */
+id: number, 
+/**
+ * Nome (o fantasia, se houver).
+ */
+nome: string, 
+/**
+ * CNPJ ou CPF, só números.
+ */
+documento?: string | null, 
+/**
+ * Cidade.
+ */
+cidade?: string | null, 
+/**
+ * Por que parece: `documento` (mesmo CNPJ/CPF) ou `nome`.
+ */
+motivo: string, };
 
 export type PassoPrumo = { "tipo": "resposta", 
 /**
@@ -3413,6 +3473,10 @@ status: StatusContrato,
  */
 parceiro_nome: string, 
 /**
+ * Id do cliente (a ficha do cliente filtra por ele, F3-R04).
+ */
+parceiro_id: number, 
+/**
  * Hoje.
  */
 inicio: string, 
@@ -3523,6 +3587,10 @@ vencido: boolean,
  */
 parceiro_nome: string, 
 /**
+ * Id do cliente (a ficha do cliente filtra por ele, F3-R04).
+ */
+parceiro_id: number, 
+/**
  * Data.
  */
 data: string, 
@@ -3564,6 +3632,10 @@ status: StatusOs,
  * Cliente.
  */
 parceiro_nome: string, 
+/**
+ * Id do cliente (a ficha do cliente filtra por ele, F3-R04).
+ */
+parceiro_id: number, 
 /**
  * Contrato.
  */
@@ -4336,6 +4408,7 @@ servico: string | null, };
 export interface Comandos {
   assistente_executar: { entrada: AssistenteExecutar; saida: ExecucaoPrumo };
   assistente_passo: { entrada: AssistentePasso; saida: PassoPrumo };
+  auditoria_de: { entrada: AuditoriaDe; saida: Array<MudancaFicha> };
   backup_fazer: { entrada: BackupFazer; saida: Backups };
   backup_listar: { entrada: BackupListar; saida: Backups };
   complemento_ligar: { entrada: ComplementoLigar; saida: SituacaoComplemento };
@@ -4423,6 +4496,7 @@ export interface Comandos {
   parceiro_arquivar: { entrada: ParceiroArquivar; saida: Parceiro };
   parceiro_consultar_cnpj: { entrada: ParceiroConsultarCnpj; saida: ConsultaCnpj };
   parceiro_listar: { entrada: ParceiroListar; saida: Array<ResumoParceiro> };
+  parceiro_parecidos: { entrada: ParceiroParecidos; saida: Array<Parecido> };
   parceiro_salvar: { entrada: ParceiroSalvar; saida: Parceiro };
   parceiro_ver: { entrada: ParceiroVer; saida: Parceiro };
   projeto_arquivar: { entrada: ProjetoArquivar; saida: ProjetoCompleto };

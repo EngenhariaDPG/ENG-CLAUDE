@@ -1,174 +1,185 @@
 <script lang="ts">
-  // Cadastro de um cliente ou fornecedor (`id` vazio = novo). Com o CNPJ, "Buscar na Receita"
-  // preenche os dados públicos (confira antes de salvar). As regras ficam no servidor
-  // (`eng-erp-cadastro`, `parceiro::conferir`): aqui só o formulário e a lista de contatos.
-  import { onMount, untrack } from 'svelte';
+  // A ficha do cliente (ou fornecedor). Desde a 1.5 (F3-R04, docs/acabamento/fase-3.md) ela abre no
+  // Resumo, não no formulário: o cabeçalho com o nome, o CNPJ, a cidade, o telefone (com o link de
+  // WhatsApp) e o e-mail; três números clicáveis; as abas Resumo, Projetos, Orçamentos e contratos, OS,
+  // Documentos, Contatos e Dados (o formulário de antes, em `cliente/DadosCliente.svelte`). O cadastro
+  // novo (`id` vazio) abre direto no formulário, com o aviso de repetido (F3-R05).
+  import { onMount } from 'svelte';
   import { chamar, executar, tratarErro } from '../api';
-  import type { Contato, DadosParceiro, Parceiro } from '../gerado/api';
-  import { Formulario } from '$lib/kit/formulario.svelte';
-  import { cep as fmtCep, mascaraCnpj, mascaraTelefone } from '$lib/formato';
+  import type { Parceiro, ResumoContrato, ResumoDocumento, ResumoOrcamento, ResumoOs, ResumoProjeto } from '../gerado/api';
+  import { chamarCru } from '$lib/canal';
+  import { mascaraCnpj, moeda } from '$lib/formato';
   import { ir } from '$lib/rota.svelte';
-  import { toast } from '$lib/toast.svelte';
-  import Campo from '$lib/ui/Campo.svelte';
+  import Abas from '$lib/ui/Abas.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
   import Confirmar from '$lib/ui/Confirmar.svelte';
+  import Kpi from '$lib/ui/Kpi.svelte';
+  import CabecalhoFicha from '$lib/ui/ficha/CabecalhoFicha.svelte';
   import DocumentosDe from '../ui/DocumentosDe.svelte';
+  import Historico from '../ui/Historico.svelte';
+  import NovoProjeto from '../ui/NovoProjeto.svelte';
   import ProjetosDoCliente from '../ui/ProjetosDoCliente.svelte';
+  import DadosCliente from './cliente/DadosCliente.svelte';
+  import ListasDoCliente from './cliente/ListasDoCliente.svelte';
+  import { caminhoDoCliente, linkWhatsapp } from '../ficha';
 
   let { id }: { id?: number } = $props();
 
-  const VAZIO: DadosParceiro = {
-    tipo_pessoa: 'pj', documento: null, nome: '', nome_fantasia: null, cliente: true, fornecedor: false,
-    telefone: null, email: null, endereco: null, bairro: null, cidade: null, uf: null, cep: null,
-    observacoes: null, situacao_receita: null, contatos: [],
-  };
   let p = $state<Parceiro | null>(null);
-  // a tela é recriada a cada caminho (`{#key}` no App), então o `id` não muda depois de aberta
-  let d = $state<DadosParceiro | null>(untrack(() => id) ? null : structuredClone(VAZIO));
-  let consultando = $state(false);
-  let jaCadastrado = $state<[number, string] | null>(null);
+  let projetos = $state<ResumoProjeto[]>([]);
+  let orcamentos = $state<ResumoOrcamento[]>([]);
+  let contratos = $state<ResumoContrato[]>([]);
+  let ordens = $state<ResumoOs[]>([]);
+  let documentos = $state<ResumoDocumento[]>([]);
+  /** O vencido a receber do cliente no Financeiro (null: complemento desligado). */
+  let vencido = $state<string | null>(null);
+  let aba = $state('resumo');
+  let versao = $state(0);
+  let novoProjeto = $state(false);
   let confirmarArquivo = $state(false);
 
-  onMount(async () => {
+  /** Carrega a ficha e o que é do cliente (as listas do ERP filtradas pelo id dele). */
+  async function carregar() {
     if (!id) return;
     try {
-      p = await chamar('parceiro_ver', { id });
-      d = $state.snapshot(p.dados);
+      const c = id;
+      const [pp, pr, orc, ct, os, docs] = await Promise.all([
+        chamar('parceiro_ver', { id: c }),
+        chamar('projeto_listar', { parceiro_id: c }),
+        chamar('orcamento_listar', {}),
+        chamar('contrato_listar', {}),
+        chamar('os_listar', {}),
+        chamar('documento_listar', { parceiro_id: c }),
+      ]);
+      [p, projetos, documentos] = [pp, pr, docs];
+      orcamentos = orc.filter((o) => o.parceiro_id === c);
+      contratos = ct.filter((o) => o.parceiro_id === c);
+      ordens = os.filter((o) => o.parceiro_id === c);
+      vencido = await vencidoNoFinanceiro(pp);
     } catch (e) {
       tratarErro(e);
     }
-  });
+  }
 
-  const form = new Formulario(async () => {
-    if (!d) return;
-    const salvo = await chamar('parceiro_salvar', { id: id ?? null, dados: d });
-    toast.ok(id ? 'Cadastro salvo' : 'Cadastro criado');
-    if (!id) ir(`/clientes/${salvo.id}`);
-    else {
-      p = salvo;
-      d = $state.snapshot(salvo.dados);
-    }
-  });
-  const erro = (campo: string) => form.de(campo, 'Confira este campo');
-
-  /** Consulta o CNPJ na Receita e preenche o que veio (mantém os contatos e o papel). */
-  async function buscarNaReceita() {
-    if (!d?.documento) return;
-    consultando = true;
-    jaCadastrado = null;
+  /** Com o Financeiro ligado, o vencido do cliente vem da cobrança (pelo CNPJ/CPF). */
+  async function vencidoNoFinanceiro(c: Parceiro): Promise<string | null> {
     try {
-      const r = await chamar('parceiro_consultar_cnpj', { cnpj: d.documento });
-      const s = r.sugestao;
-      d = {
-        ...s,
-        telefone: s.telefone ? mascaraTelefone(s.telefone) : null,
-        cliente: d.cliente,
-        fornecedor: d.fornecedor,
-        contatos: d.contatos,
-        observacoes: d.observacoes,
-      };
-      if (r.ja_cadastrado && r.ja_cadastrado[0] !== id) jaCadastrado = r.ja_cadastrado;
-      toast.ok(`Dados da Receita (${r.receita.fonte}) preenchidos: confira e salve`);
-    } catch (e) {
-      tratarErro(e);
-    } finally {
-      consultando = false;
+      if (!(await chamar('complemento_status')).ligado) return null;
+      const devedores = await chamarCru<{ documento: string | null; total: string }[]>('fin_cobranca', {});
+      return devedores.find((x) => x.documento && x.documento === c.dados.documento)?.total ?? '0';
+    } catch {
+      return null;
     }
   }
+  onMount(carregar);
 
-  function novoContato() {
-    d?.contatos.push({ id: null, nome: '', cargo: null, telefone: null, email: null, principal: !d.contatos.length });
-  }
-  function principal(c: Contato) {
-    d?.contatos.forEach((x) => (x.principal = x === c));
-  }
+  const abertos = $derived(projetos.filter((x) => ['planejado', 'em_andamento', 'pausado'].includes(x.status)));
+  const docsAtencao = $derived(documentos.filter((d) => d.situacao === 'vencendo' || d.situacao === 'vencido'));
+  const ativos = $derived(contratos.filter((c) => c.status === 'ativo'));
+  /** O que pede ação neste cliente: documentos, orçamentos sem resposta vencidos e OS atrasadas. */
+  const pendencias = $derived([
+    ...docsAtencao.map((d) => ({ t: `${d.situacao === 'vencido' ? 'Venceu' : 'Vence'}: ${d.dados.titulo}`, h: `#/documentos/${d.id}`, a: 'Abrir' })),
+    ...orcamentos.filter((o) => o.status === 'enviado' && o.vencido).map((o) => ({ t: `Orçamento sem resposta: ${o.codigo}`, h: `#/orcamentos/${o.id}`, a: 'Abrir' })),
+    ...ordens.filter((o) => o.atrasada).map((o) => ({ t: `OS atrasada: ${o.codigo} · ${o.titulo}`, h: `#/os/${o.id}`, a: 'Abrir' })),
+  ]);
+  const abas = $derived([
+    { id: 'resumo', rotulo: 'Resumo' },
+    { id: 'projetos', rotulo: 'Projetos', contagem: projetos.length },
+    { id: 'vender', rotulo: 'Orçamentos e contratos', contagem: orcamentos.length + contratos.length },
+    { id: 'os', rotulo: 'OS', contagem: ordens.length },
+    { id: 'documentos', rotulo: 'Documentos', contagem: documentos.length },
+    { id: 'contatos', rotulo: 'Contatos', contagem: p?.dados.contatos.length ?? 0 },
+    { id: 'dados', rotulo: 'Dados' },
+  ]);
+  const nome = $derived(p ? (p.dados.nome_fantasia ?? p.dados.nome) : '');
 
   async function arquivar() {
     if (!p) return;
     const r = await executar('parceiro_arquivar', { id: p.id, arquivar: !p.arquivado_em }, p.arquivado_em ? 'Cadastro reativado' : 'Cadastro arquivado');
-    if (r) p = r;
+    if (r) [p, versao] = [r, versao + 1];
   }
 </script>
 
 <div class="w-full px-6 py-5">
-  <div class="mb-3 flex items-center gap-3">
-    <a class="link text-[13px]" href="#/clientes">← Clientes e fornecedores</a>
-    {#if p?.arquivado_em}<span class="text-[12px] text-alerta">arquivado</span>{/if}
-  </div>
-  <h1 class="mb-4 text-lg font-semibold">{id ? (p?.dados.nome_fantasia ?? p?.dados.nome ?? 'Cadastro') : 'Novo cliente ou fornecedor'}</h1>
-  {#if !d}
+  {#if !id}
+    <CabecalhoFicha caminho={[{ rotulo: 'Clientes', href: '#/clientes' }, { rotulo: 'Novo' }]} titulo="Novo cliente ou fornecedor" />
+    <DadosCliente />
+  {:else if !p}
     <Carregando />
   {:else}
-    <form class="card" onsubmit={(e) => { e.preventDefault(); form.enviar(); }}>
-      <div class="grade-form p-4">
-        <Campo rotulo="Tipo">
-          <select class="input" bind:value={d.tipo_pessoa}>
-            <option value="pj">Empresa (CNPJ)</option><option value="pf">Pessoa (CPF)</option>
-          </select>
-        </Campo>
-        <Campo rotulo={d.tipo_pessoa === 'pj' ? 'CNPJ' : 'CPF'} erro={erro('documento')}>
-          <div class="flex gap-2">
-            <input class="input" value={d.documento ? (d.tipo_pessoa === 'pj' ? mascaraCnpj(d.documento) : d.documento) : ''}
-              oninput={(e) => d && (d.documento = e.currentTarget.value || null)} />
-            {#if d.tipo_pessoa === 'pj'}
-              <button type="button" class="btn shrink-0" disabled={consultando || !d.documento} onclick={buscarNaReceita}>{consultando ? 'Buscando…' : 'Buscar na Receita'}</button>
-            {/if}
-          </div>
-        </Campo>
-        {#if jaCadastrado}
-          <div class="inteiro rounded-[2px] border border-alerta/25 bg-alerta-suave px-3 py-2 text-[12px] text-alerta">
-            Esse CNPJ já está cadastrado: <a class="link" href={`#/clientes/${jaCadastrado[0]}`}>{jaCadastrado[1]}</a>.
-          </div>
-        {/if}
-        {#if d.situacao_receita && d.situacao_receita !== 'ATIVA'}
-          <div class="inteiro rounded-[2px] border border-perigo/25 bg-perigo-suave px-3 py-2 text-[12px] text-perigo">Situação na Receita: {d.situacao_receita}.</div>
-        {/if}
-        <Campo rotulo={d.tipo_pessoa === 'pj' ? 'Razão social' : 'Nome completo'} obrigatorio erro={erro('nome')} classe="inteiro"><input class="input" bind:value={d.nome} /></Campo>
-        {#if d.tipo_pessoa === 'pj'}<Campo rotulo="Nome fantasia"><input class="input" bind:value={d.nome_fantasia} /></Campo>{/if}
-        <Campo rotulo="Papel" erro={erro('cliente')}>
-          <div class="flex gap-4 pt-1.5">
-            <label class="flex items-center gap-2"><input type="checkbox" bind:checked={d.cliente} /> Cliente</label>
-            <label class="flex items-center gap-2"><input type="checkbox" bind:checked={d.fornecedor} /> Fornecedor</label>
-          </div>
-        </Campo>
-        <Campo rotulo="Telefone"><input class="input" value={d.telefone ?? ''} oninput={(e) => d && (d.telefone = mascaraTelefone(e.currentTarget.value) || null)} /></Campo>
-        <Campo rotulo="E-mail" erro={erro('email')}><input class="input" type="email" bind:value={d.email} /></Campo>
-        <Campo rotulo="Endereço" classe="inteiro"><input class="input" bind:value={d.endereco} /></Campo>
-        <Campo rotulo="Bairro"><input class="input" bind:value={d.bairro} /></Campo>
-        <Campo rotulo="CEP" erro={erro('cep')}><input class="input w-36" value={d.cep ? fmtCep(d.cep) : ''} oninput={(e) => d && (d.cep = e.currentTarget.value || null)} /></Campo>
-        <Campo rotulo="Cidade"><input class="input" bind:value={d.cidade} /></Campo>
-        <Campo rotulo="UF" erro={erro('uf')}><input class="input w-20 uppercase" maxlength="2" bind:value={d.uf} /></Campo>
-        <Campo rotulo="Observações" classe="inteiro"><textarea class="input" rows="2" bind:value={d.observacoes}></textarea></Campo>
-      </div>
+    {@const zap = linkWhatsapp(p.dados.telefone)}
+    <CabecalhoFicha caminho={caminhoDoCliente(nome)} titulo={nome}
+      situacao={p.arquivado_em ? { texto: 'arquivado', tom: 'cinza' } : { texto: [p.dados.cliente && 'cliente', p.dados.fornecedor && 'fornecedor'].filter(Boolean).join(' e '), tom: 'azul' }}
+      principal={{ rotulo: 'Novo projeto', acao: () => (novoProjeto = true), desligada: !!p.arquivado_em }}
+      acoes={[{ rotulo: p.arquivado_em ? 'Reativar o cadastro' : 'Arquivar o cadastro', perigo: !p.arquivado_em, acao: () => (p?.arquivado_em ? arquivar() : (confirmarArquivo = true)) }]}>
+      {#snippet detalhe()}
+        {#if p?.dados.documento}<span class="font-mono">{p.dados.tipo_pessoa === 'pj' ? mascaraCnpj(p.dados.documento) : p.dados.documento}</span>{/if}
+        {#if p?.dados.cidade}<span>{p.dados.cidade}{p.dados.uf ? `/${p.dados.uf}` : ''}</span>{/if}
+        {#if p?.dados.telefone}<span>{p.dados.telefone}{#if zap} · <a class="link" href={zap} target="_blank" rel="noreferrer">WhatsApp</a>{/if}</span>{/if}
+        {#if p?.dados.email}<a class="link" href={`mailto:${p.dados.email}`}>{p.dados.email}</a>{/if}
+      {/snippet}
+      {#snippet botoes()}<a class="btn" href="#/orcamentos/novo">Novo orçamento</a>{/snippet}
+    </CabecalhoFicha>
 
-      <div class="flex items-center border-t border-borda px-4 pt-3">
-        <span class="text-[12px] font-medium tracking-wide text-texto-3 uppercase">Contatos</span>
-        <button type="button" class="btn btn-sm ml-auto" onclick={novoContato}>+ Contato</button>
-      </div>
-      <div class="space-y-2 p-4">
-        {#if !d.contatos.length}<p class="text-[12px] text-texto-3">Nenhum contato. Quem recebe as propostas e acompanha as visitas?</p>{/if}
-        {#each d.contatos as c, i (i)}
-          <div class="grid items-center gap-2 sm:grid-cols-[1.2fr_1fr_1fr_1.3fr_auto_auto]">
-            <input class="input" placeholder="Nome" bind:value={c.nome} aria-label="Nome do contato" />
-            <input class="input" placeholder="Cargo" bind:value={c.cargo} aria-label="Cargo" />
-            <input class="input" placeholder="Telefone" value={c.telefone ?? ''} oninput={(e) => (c.telefone = mascaraTelefone(e.currentTarget.value) || null)} aria-label="Telefone do contato" />
-            <input class="input" placeholder="E-mail" bind:value={c.email} aria-label="E-mail do contato" />
-            <label class="flex items-center gap-1 text-[12px] text-texto-2" title="Contato principal"><input type="radio" name="principal" checked={c.principal} onchange={() => principal(c)} /> principal</label>
-            <button type="button" class="btn btn-fantasma btn-sm" title="Tirar da lista" onclick={() => d?.contatos.splice(i, 1)}>×</button>
-          </div>
-        {/each}
-        {#if form.erro === 'contatos'}<p class="text-[12px] text-perigo">Confira os contatos.</p>{/if}
-      </div>
+    <div class="mb-4 grid gap-3 sm:grid-cols-3" data-numeros>
+      <Kpi rotulo="Projetos abertos" valor={String(abertos.length)} detalhe={`${projetos.length} no total`} onclick={() => (aba = 'projetos')} />
+      {#if vencido !== null}
+        <Kpi rotulo="Vencido a receber" valor={moeda(vencido)} tom={Number(vencido) > 0 ? 'alerta' : 'normal'} detalhe="no Financeiro" onclick={() => ir('/financeiro')} />
+      {:else}
+        <Kpi rotulo="Contratos ativos" valor={String(ativos.length)} detalhe={`${orcamentos.length} orçamento(s)`} onclick={() => (aba = 'vender')} />
+      {/if}
+      <Kpi rotulo="Documentos que vencem" valor={String(docsAtencao.length)} tom={docsAtencao.length ? 'alerta' : 'normal'} detalhe={`${documentos.length} documento(s)`} onclick={() => (aba = 'documentos')} />
+    </div>
 
-      <div class="flex items-center gap-2 border-t border-borda p-3">
-        {#if p}<button type="button" class="btn btn-fantasma" onclick={() => (p?.arquivado_em ? arquivar() : (confirmarArquivo = true))}>{p.arquivado_em ? 'Reativar' : 'Arquivar'}</button>{/if}
-        <button class="btn btn-primario ml-auto" disabled={form.salvando}>{form.salvando ? 'Salvando…' : 'Salvar'}</button>
-      </div>
-    </form>
-    <!-- os documentos dele: ART, laudos, projetos, o assinado (GED, 1.1) -->
-    <!-- cliente → projeto (1.2): os projetos dele -->
-    {#if p}<div class="mt-4"><ProjetosDoCliente cliente={p.id} /></div>{/if}
-    {#if p}<div class="mt-4"><DocumentosDe alvo="parceiro" id={p.id} nome={p.dados.nome} /></div>{/if}
+    <Abas {abas} bind:atual={aba} />
+    <div class="mt-4">
+      {#if aba === 'resumo'}
+        <div class="grid gap-4 lg:grid-cols-[1fr_320px]">
+          <div class="space-y-4">
+            <ProjetosDoCliente cliente={p.id} />
+            <ListasDoCliente {orcamentos} {contratos} ordens={[]} so="abertos" />
+          </div>
+          <div class="space-y-4">
+            <section class="card">
+              <div class="card-titulo">Precisa de você <span class="font-normal text-texto-3">{pendencias.length}</span></div>
+              {#each pendencias as x (x.h)}
+                <a class="flex items-center gap-2 px-4 py-2 text-[13px] hover:bg-superficie-2" href={x.h}><span class="min-w-0 flex-1 truncate">{x.t}</span><span class="text-acento">{x.a}</span></a>
+              {:else}
+                <p class="px-4 py-3 text-[12px] text-texto-3">Nada pendente com este cliente.</p>
+              {/each}
+            </section>
+            <Historico entidade="parceiro" id={p.id} {versao} />
+          </div>
+        </div>
+      {:else if aba === 'projetos'}
+        <ProjetosDoCliente cliente={p.id} />
+      {:else if aba === 'vender'}
+        <ListasDoCliente {orcamentos} {contratos} ordens={[]} />
+      {:else if aba === 'os'}
+        <ListasDoCliente orcamentos={[]} contratos={[]} {ordens} />
+      {:else if aba === 'documentos'}
+        <DocumentosDe alvo="parceiro" id={p.id} nome={p.dados.nome} />
+      {:else if aba === 'contatos'}
+        <section class="card">
+          <div class="card-titulo">Contatos <button class="btn btn-sm ml-auto font-normal" onclick={() => (aba = 'dados')}>Editar</button></div>
+          {#each p.dados.contatos as c (c.id)}
+            {@const z = linkWhatsapp(c.telefone)}
+            <div class="flex flex-wrap items-center gap-x-3 px-4 py-2 text-[13px]">
+              <span class="font-medium">{c.nome}</span>{#if c.principal}<span class="text-[11px] text-texto-3">principal</span>{/if}
+              {#if c.cargo}<span class="text-texto-2">{c.cargo}</span>{/if}
+              {#if c.telefone}<span>{c.telefone}{#if z} · <a class="link" href={z} target="_blank" rel="noreferrer">WhatsApp</a>{/if}</span>{/if}
+              {#if c.email}<a class="link" href={`mailto:${c.email}`}>{c.email}</a>{/if}
+            </div>
+          {:else}
+            <p class="px-4 py-3 text-[12px] text-texto-3">Nenhum contato. Quem recebe as propostas e acompanha as visitas?</p>
+          {/each}
+        </section>
+      {:else}
+        <DadosCliente {id} inicial={p} onsalvo={(n) => { p = n; versao += 1; }} />
+      {/if}
+    </div>
   {/if}
 </div>
+
+{#if p}<NovoProjeto bind:aberto={novoProjeto} cliente={p.id} />{/if}
 <Confirmar bind:aberto={confirmarArquivo} titulo="Arquivar o cadastro?" texto="Ele sai das listas, mas nada é apagado: dá para ver em “Ver arquivados” e reativar quando quiser." rotulo="Arquivar" onconfirmar={arquivar} />

@@ -42,6 +42,24 @@ impl Sequencias {
 pub struct Auditoria;
 
 impl Auditoria {
+    /// As últimas `limite` linhas de uma coisa (a mais nova primeiro): quando, a ação e a origem.
+    pub async fn ultimas(
+        db: &Db,
+        entidade: &str,
+        entidade_id: i64,
+        limite: i64,
+    ) -> Resultado<Vec<(chrono::NaiveDateTime, String, Option<String>)>> {
+        Ok(sqlx::query_as(
+            "SELECT criado_em, acao, origem FROM auditoria WHERE entidade = $1 AND entidade_id = $2 \
+             ORDER BY id DESC LIMIT $3",
+        )
+        .bind(entidade)
+        .bind(entidade_id)
+        .bind(limite)
+        .fetch_all(db)
+        .await?)
+    }
+
     /// Grava a linha de auditoria (valores antes e depois em JSON, e quem gravou).
     pub async fn inserir(
         tx: &mut Tx<'_>,

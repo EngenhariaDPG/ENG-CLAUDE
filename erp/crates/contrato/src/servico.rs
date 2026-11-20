@@ -81,6 +81,8 @@ pub struct ResumoContrato {
     pub status: StatusContrato,
     /// Cliente.
     pub parceiro_nome: String,
+    /// Id do cliente (a ficha do cliente filtra por ele, F3-R04).
+    pub parceiro_id: i64,
     /// Hoje.
     pub inicio: NaiveDate,
     /// Fim.
@@ -142,6 +144,7 @@ pub async fn listar(
             tipo: d.tipo,
             status,
             parceiro_nome: c.parceiro_nome.clone(),
+            parceiro_id: d.parceiro_id,
             inicio: d.inicio.unwrap_or(hoje),
             fim: d.fim,
             valor: valor_de_lista(&d),

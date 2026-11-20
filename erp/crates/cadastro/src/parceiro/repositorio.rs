@@ -127,6 +127,25 @@ impl Parceiros {
         l.parceiro(contatos)
     }
 
+    /// Os cadastros ativos com o mesmo documento ou o mesmo nome (normalizado, contra o nome e o nome
+    /// fantasia), até 5: (id, nome, documento, cidade). Para o aviso de cliente repetido (F3-R05).
+    pub async fn parecidos(
+        db: &Db,
+        nome: &str,
+        documento: &str,
+    ) -> Resultado<Vec<(i64, String, Option<String>, Option<String>)>> {
+        Ok(sqlx::query_as(
+            "SELECT id, coalesce(nome_fantasia, nome), documento, cidade FROM parceiro \
+              WHERE arquivado_em IS NULL AND ( ($2 <> '' AND documento = $2) \
+                 OR ($1 <> '' AND (eng_norm(nome) = eng_norm($1) OR eng_norm(coalesce(nome_fantasia, '')) = eng_norm($1))) ) \
+              ORDER BY id LIMIT 5",
+        )
+        .bind(nome.trim())
+        .bind(documento)
+        .fetch_all(db)
+        .await?)
+    }
+
     /// O cadastro ativo com este documento (para não cadastrar o mesmo CNPJ duas vezes).
     pub async fn por_documento(db: &Db, documento: &str) -> Resultado<Option<(i64, String)>> {
         Ok(sqlx::query_as(

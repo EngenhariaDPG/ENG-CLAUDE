@@ -68,6 +68,8 @@ pub struct ResumoOs {
     pub status: StatusOs,
     /// Cliente.
     pub parceiro_nome: String,
+    /// Id do cliente (a ficha do cliente filtra por ele, F3-R04).
+    pub parceiro_id: i64,
     /// Contrato.
     pub contrato_codigo: Option<String>,
     /// Quando.
@@ -117,6 +119,7 @@ pub async fn listar(db: &Db, f: &Filtro<'_>) -> Resultado<Vec<ResumoOs>> {
             atrasada: atrasada(status, d.data_prevista, hoje),
             status,
             parceiro_nome: o.parceiro_nome.clone(),
+            parceiro_id: d.parceiro_id,
             contrato_codigo: o.contrato_codigo.clone(),
             data_prevista: d.data_prevista,
             hora_prevista: d.hora_prevista,
