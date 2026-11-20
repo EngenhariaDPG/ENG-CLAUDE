@@ -1,6 +1,7 @@
 # Fase 4 — Eng CRM 2.43: acabamento das telas do CRM
 
-**Situação da fase:** a fazer
+**Situação da fase:** em andamento
+**Início:** 0eb48c3
 **Versões:** Eng CRM 2.43.0
 
 **Objetivo:** o CRM usa a tela Hoje e o molde de ficha da fase 3. O CRM e o ERP ficam iguais de usar.
