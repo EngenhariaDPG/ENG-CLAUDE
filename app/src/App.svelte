@@ -14,6 +14,9 @@
   import Abertura from './lib/ui/Abertura.svelte';
   import Prumo from './lib/prumo/Prumo.svelte';
   import BotaoPrumo from './lib/prumo/BotaoPrumo.svelte';
+  import Sininho from './lib/ui/Sininho.svelte';
+  import { carregarHojeCrm, pendenciasCrm } from './modulos/painel/hoje';
+  import { caminhoInicialCrm } from './modulos/painel/inicio';
   import Setup from './modulos/sistema/telas/Setup.svelte';
 
   let status = $state<StatusSistema | null>(null);
@@ -43,6 +46,8 @@
     const pedida = window.__ENG_ROTA__;
     if (pedida) ir(pedida);
     else if (rota.caminho === '/' && prog.inicio !== '/') ir(prog.inicio);
+    // a tela inicial escolhida (Configurações → Tela inicial, 2.43): só ao abrir na raiz do CRM completo
+    else if (rota.caminho === '/' && caminhoInicialCrm() !== '/') ir(caminhoInicialCrm());
     if (!noDesktop) return;
     // o Eng foi aberto de novo com uma tela pedida (`--rota`): a janela aberta vai para ela
     let parar: (() => void) | undefined;
@@ -143,6 +148,8 @@
       <!-- 2.42: o Prumo fica sempre na barra (antes flutuava no canto só no painel) e a engrenagem
            abre as Configurações, que saíram do menu (ADR 0049) -->
       <BotaoPrumo />
+      <!-- 2.43 (F4-R03): o sininho com o que precisa de você, o mesmo do ERP -->
+      {#if pertence(prog, '/')}<Sininho carregar={async () => pendenciasCrm(await carregarHojeCrm())} />{/if}
       <a href="#/config" class="btn btn-fantasma btn-sm {secao === '/config' ? 'text-acento' : ''}" aria-label="Configurações" title="Configurações">
         <Icone nome="config" tamanho={14} />
       </a>

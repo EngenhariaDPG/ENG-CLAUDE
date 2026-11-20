@@ -1,11 +1,14 @@
 <script lang="ts">
+  // O funil de vendas: uma coluna por estágio, arrastar o cartão muda o estágio. Desde a 2.43 (F4-R07,
+  // docs/acabamento/fase-4.md) as colunas dividem a largura da tela (cabem em 1366 px, com as áreas
+  // Ganha e Perdida à vista) e cada cartão mostra o próximo passo e a data dele.
   import GanharOportunidade from '../GanharOportunidade.svelte';
   import { onMount } from 'svelte';
   import { chamar, executar, tratarErro } from '$lib/api';
   import { aoNovo } from '$lib/atalhos';
   import { ir, rota } from '$lib/rota.svelte';
   import type { ColunaFunil, Estagio, MotivoPerda, Oportunidade } from '$lib/tipos';
-  import { diasAte, ESTAGIOS, moeda, moedaCurta, relativo, rotulo, MOTIVOS_PERDA } from '$lib/formato';
+  import { data, diasAte, ESTAGIOS, moeda, moedaCurta, relativo, rotulo, MOTIVOS_PERDA } from '$lib/formato';
   import FormOportunidade from '../FormOportunidade.svelte';
   import FormPerda from '../FormPerda.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
@@ -73,10 +76,11 @@
   {#if !colunas}
     <Carregando />
   {:else}
-    <div class="flex min-h-0 flex-1 gap-3 overflow-x-auto pb-2">
+    <!-- as colunas dividem a largura (flex-1, sem largura fixa); as áreas de soltar têm largura fixa e curta -->
+    <div class="flex min-h-0 flex-1 gap-2 pb-2" data-funil>
       {#each visiveis as c (c.estagio)}
         <section role="list"
-          class="flex w-72 shrink-0 flex-col rounded-[4px] border bg-superficie-2 transition-colors {sobre === c.estagio ? 'border-acento bg-acento-suave' : 'border-borda'}"
+          class="flex min-w-0 flex-1 basis-0 flex-col rounded-[4px] border bg-superficie-2 transition-colors {sobre === c.estagio ? 'border-acento bg-acento-suave' : 'border-borda'}"
           ondragover={(e) => { e.preventDefault(); sobre = c.estagio; }}
           ondragleave={() => { if (sobre === c.estagio) sobre = null; }}
           ondrop={(e) => { e.preventDefault(); soltar(c.estagio); }}>
@@ -101,14 +105,17 @@
                     <span class="font-semibold tabular-nums">{moeda(o.valor_estimado)}</span>
                     {#if o.estagio === 'perdida'}
                       <span class="text-perigo">{rotulo(MOTIVOS_PERDA, o.motivo_perda)}</span>
-                    {:else if o.estagio !== 'ganha'}
-                      {#if d === null}
-                        <span class="text-perigo" title="Sem próxima atividade">sem follow-up</span>
-                      {:else}
-                        <span class={d < 0 ? 'text-perigo' : d === 0 ? 'text-alerta' : 'text-texto-3'}>{relativo(o.proxima_atividade_em)}</span>
-                      {/if}
+                    {:else if o.estagio !== 'ganha' && d !== null}
+                      <span class={d < 0 ? 'text-perigo' : d === 0 ? 'text-alerta' : 'text-texto-3'}>{relativo(o.proxima_atividade_em)}</span>
                     {/if}
                   </div>
+                  <!-- o próximo passo (a atividade aberta mais próxima) e a data dele -->
+                  {#if o.estagio !== 'ganha' && o.estagio !== 'perdida'}
+                    <div class="mt-1 truncate text-[11px] {d === null ? 'text-perigo' : 'text-texto-2'}" data-proximo-passo
+                      title={o.proximo_passo ?? ''}>
+                      {d === null ? 'Sem próximo passo' : `Próximo: ${o.proximo_passo ?? 'contato'} · ${data(o.proxima_atividade_em)}`}
+                    </div>
+                  {/if}
                 </button>
               </div>
             {:else}
@@ -118,11 +125,11 @@
         </section>
       {/each}
       {#if !mostrarFechadas}
-        <section role="list" class="flex w-28 shrink-0 flex-col items-center justify-center rounded-[4px] border border-dashed text-center text-[12px] transition-colors {sobre === 'ganha' ? 'border-ok bg-ok-suave text-ok' : 'border-ok/50 text-ok'}"
+        <section role="list" data-soltar="ganha" class="flex w-24 shrink-0 flex-col items-center justify-center rounded-[4px] border border-dashed text-center text-[12px] transition-colors {sobre === 'ganha' ? 'border-ok bg-ok-suave text-ok' : 'border-ok/50 text-ok'}"
           ondragover={(e) => { e.preventDefault(); sobre = 'ganha'; }} ondragleave={() => (sobre = null)} ondrop={(e) => { e.preventDefault(); soltar('ganha'); }}>
           Solte aqui:<br /><b>Ganha</b>
         </section>
-        <section role="list" class="flex w-28 shrink-0 flex-col items-center justify-center rounded-[4px] border border-dashed text-center text-[12px] transition-colors {sobre === 'perdida' ? 'border-perigo bg-perigo-suave text-perigo' : 'border-perigo/50 text-perigo'}"
+        <section role="list" data-soltar="perdida" class="flex w-24 shrink-0 flex-col items-center justify-center rounded-[4px] border border-dashed text-center text-[12px] transition-colors {sobre === 'perdida' ? 'border-perigo bg-perigo-suave text-perigo' : 'border-perigo/50 text-perigo'}"
           ondragover={(e) => { e.preventDefault(); sobre = 'perdida'; }} ondragleave={() => (sobre = null)} ondrop={(e) => { e.preventDefault(); soltar('perdida'); }}>
           Solte aqui:<br /><b>Perdida</b>
         </section>

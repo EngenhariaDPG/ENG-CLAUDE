@@ -3,7 +3,7 @@
   // pós-venda. Ações em lote para a seleção ou para todos da aba.
   import { onMount } from 'svelte';
   import { chamar, copiar, executar, tratarErro } from '$lib/api';
-  import { ir } from '$lib/rota.svelte';
+  import { ir, rota } from '$lib/rota.svelte';
   import { toast } from '$lib/toast.svelte';
   import { ESTAGIOS, data, hojeISO, inteiro, moeda, relativo, rotulo } from '$lib/formato';
   import type { FiltroCarteira, ItemCarteira, OfertaRelacionada, PainelCarteira, ResultadoCarteira, SituacaoItem } from '$lib/tipos';
@@ -30,7 +30,8 @@
 
   let painel = $state<PainelCarteira | null>(null);
   let itens = $state<ItemCarteira[] | null>(null);
-  let visao = $state('');
+  // `?visao=vencidos` vem do Hoje e do sininho (2.43, F4-R01): a carteira já abre na aba
+  let visao = $state(rota.consulta.get('visao') ?? '');
   let texto = $state('');
   let sel = $state<number[]>([]);
   let timer: ReturnType<typeof setTimeout> | undefined;

@@ -103,7 +103,9 @@ impl Repositorio for Oportunidades {
     const SELECT: &'static str = "SELECT o.id, o.codigo, o.empresa_id, COALESCE(e.nome_fantasia, e.razao_social) AS empresa_nome, \
         o.servico_id, s.nome AS servico_nome, o.titulo, o.origem_comercial, o.origem_detalhe, o.campanha_id, o.hipotese_id, o.parceiro_id, \
         pa.nome AS parceiro_nome, o.valor_estimado, o.estagio, o.probabilidade, o.motivo_perda, \
-        o.proxima_atividade_em, o.fechada_em, o.criado_em \
+        o.proxima_atividade_em, o.fechada_em, o.criado_em, \
+        (SELECT a.descricao FROM atividade a WHERE a.oportunidade_id=o.id AND NOT a.concluida AND a.arquivado_em IS NULL \
+         ORDER BY a.data LIMIT 1) AS proximo_passo \
         FROM oportunidade o JOIN empresa e ON e.id=o.empresa_id LEFT JOIN servico_catalogo s ON s.id=o.servico_id \
         LEFT JOIN parceiro pa ON pa.id=o.parceiro_id";
 }

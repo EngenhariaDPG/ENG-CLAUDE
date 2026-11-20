@@ -1,10 +1,14 @@
 <script lang="ts">
-  // O sininho da barra do topo (ERP 1.4, ADR 0049): quantas coisas precisam de você agora (as mesmas
-  // da tela Hoje) e as primeiras numa lista; "Ver tudo" abre o Hoje. Vale em qualquer tela — e é o
-  // que garante que nada se perde quando a tela inicial escolhida não é o Hoje. Confere a cada 5 min.
+  // O sininho da barra do topo (ERP 1.4; nos dois programas desde a 2.43, F4-R03): quantas coisas
+  // precisam de você agora (as mesmas da tela Hoje) e as primeiras numa lista; "Ver tudo" abre o Hoje.
+  // Vale em qualquer tela — e é o que garante que nada se perde quando a tela inicial escolhida não é
+  // o Hoje. Confere a cada 5 min. Cada programa passa a função que junta as pendências dele
+  // (`erp/hoje.ts`, `modulos/painel/hoje.ts`).
   import { onMount } from 'svelte';
-  import { carregarHoje, pendencias, type Pendencia } from '../hoje';
+  import { COR_GRAVIDADE as COR, type Pendencia } from '../pendencias';
   import Icone from './Icone.svelte';
+
+  let { carregar, hoje = '#/' }: { carregar: () => Promise<Pendencia[]>; hoje?: string } = $props();
 
   let lista = $state<Pendencia[]>([]);
   let aberto = $state(false);
@@ -14,7 +18,7 @@
 
   async function conferir() {
     try {
-      lista = pendencias(await carregarHoje());
+      lista = await carregar();
     } catch {
       /* sem banco por um instante: tenta na próxima */
     }
@@ -27,7 +31,6 @@
   function fora(e: MouseEvent) {
     if (aberto && raiz && !raiz.contains(e.target as Node)) aberto = false;
   }
-  const COR = { perigo: 'bg-perigo', alerta: 'bg-alerta', normal: 'bg-texto-3' } as const;
 </script>
 
 <svelte:window onmousedown={fora} onkeydown={(e) => { if (e.key === 'Escape') aberto = false; }} />
@@ -58,7 +61,7 @@
           <p class="px-3 py-5 text-center text-[13px] text-texto-3">Nada pendente.</p>
         {/each}
       </div>
-      <a class="block border-t border-borda px-3 py-2 text-center text-[12px] text-acento hover:bg-superficie-2" href="#/" onclick={() => (aberto = false)}>Ver tudo no Hoje</a>
+      <a class="block border-t border-borda px-3 py-2 text-center text-[12px] text-acento hover:bg-superficie-2" href={hoje} onclick={() => (aberto = false)}>Ver tudo no Hoje</a>
     </div>
   {/if}
 </div>

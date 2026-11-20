@@ -8,6 +8,7 @@
   import { rota } from '$lib/rota.svelte';
   import type { StatusSistema } from '$lib/tipos';
   import ConfigIa from '../ConfigIa.svelte';
+  import ConfigInicio from '../ConfigInicio.svelte';
   import QuadroLigado from '../QuadroLigado.svelte';
   import ConfigIntegracao from '../ConfigIntegracao.svelte';
   import ConfigEscritorio from '../ConfigEscritorio.svelte';
@@ -68,6 +69,7 @@
     {
       titulo: 'Sistema',
       itens: [
+        { id: 'inicio', rotulo: 'Tela inicial' },
         { id: 'ligado', rotulo: 'O que está ligado' },
         { id: 'sistema', rotulo: 'Sistema, backup e atualização' },
         { id: 'banco', rotulo: 'Banco de dados' },
@@ -124,6 +126,7 @@
         {:else if atual === 'receita'}<ConfigReceita />
         {:else if atual === 'bases'}<ConfigBasesPublicas />
         {:else if atual === 'treino'}<ConfigTreino />
+        {:else if atual === 'inicio'}<ConfigInicio />
         {:else if atual === 'ia'}<ConfigIa />
         {:else if atual === 'integracao'}<ConfigIntegracao />
         {:else if atual === 'sistema'}<ConfigSistema />

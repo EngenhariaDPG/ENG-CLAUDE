@@ -13,7 +13,8 @@
   import Toasts from '$lib/ui/Toasts.svelte';
   import Paleta from '$lib/ui/Paleta.svelte';
   import AbasDaSecao from '$lib/ui/AbasDaSecao.svelte';
-  import Sininho from './ui/Sininho.svelte';
+  import Sininho from '$lib/ui/Sininho.svelte';
+  import { carregarHoje, pendencias } from './hoje';
   import { buscarNoErp } from './busca';
   import { caminhoInicial } from './recentes';
   import Icone from './ui/Icone.svelte';
@@ -157,7 +158,7 @@
         <span class="flex-1 truncate text-left">Buscar cliente, projeto, OS…</span>
         <span class="kbd">Ctrl K</span>
       </button>
-      <Sininho />
+      <Sininho carregar={async () => pendencias(await carregarHoje())} />
       <BotaoPrumo programa={PRUMO.programa} />
       <a href="#/ajuda" class="btn btn-fantasma btn-sm" aria-label="Ajuda (F1)" title="Ajuda (F1)"><Icone nome="ajuda" tamanho={14} /></a>
       <a href="#/config" class="btn btn-fantasma btn-sm {secao === '/config' ? 'text-acento' : ''}" aria-label="Configurações" title="Configurações">

@@ -273,6 +273,11 @@ pub struct Oportunidade {
     pub motivo_perda: Option<String>,
     /// Data da próxima atividade combinada.
     pub proxima_atividade_em: Option<NaiveDate>,
+    /// O próximo passo: a descrição da atividade aberta mais próxima (2.43, F4-R07: vai no cartão do
+    /// funil). Só leitura; vazio quando não há atividade aberta ou quando a consulta não traz a coluna.
+    #[sqlx(default)]
+    #[serde(default)]
+    pub proximo_passo: Option<String>,
     /// Quando foi ganha ou perdida.
     pub fechada_em: Option<NaiveDateTime>,
     /// Quando foi criado.

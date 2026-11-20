@@ -6625,6 +6625,11 @@ motivo_perda: string | null,
  */
 proxima_atividade_em: string | null, 
 /**
+ * O próximo passo: a descrição da atividade aberta mais próxima (2.43, F4-R07: vai no cartão do
+ * funil). Só leitura; vazio quando não há atividade aberta ou quando a consulta não traz a coluna.
+ */
+proximo_passo: string | null, 
+/**
  * Quando foi ganha ou perdida.
  */
 fechada_em: string | null, 

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { chamar, tratarErro } from '$lib/api';
-  import { ir } from '$lib/rota.svelte';
+  import { ir, rota } from '$lib/rota.svelte';
   import type { Proposta, StatusProposta } from '$lib/tipos';
   import { data, moeda, rotulo, STATUS_PROPOSTA, tom } from '$lib/formato';
   import Badge from '$lib/ui/Badge.svelte';
@@ -9,7 +9,8 @@
   import Vazio from '$lib/ui/Vazio.svelte';
 
   let lista = $state<Proposta[] | null>(null);
-  let status = $state<StatusProposta | ''>('');
+  // `?status=enviada` vem dos números e do Hoje (2.43, F4-R08): a lista já abre filtrada
+  let status = $state<StatusProposta | ''>((rota.consulta.get('status') as StatusProposta | null) ?? '');
   let texto = $state('');
   let timer: ReturnType<typeof setTimeout> | undefined;
 

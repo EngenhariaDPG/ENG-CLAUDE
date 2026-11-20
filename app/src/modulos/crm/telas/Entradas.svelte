@@ -24,7 +24,8 @@
 
   let painel = $state<PainelEntradas | null>(null);
   let lista = $state<Entrada[] | null>(null);
-  let situacao = $state<SituacaoEntrada | ''>('');
+  // `?situacao=nova` vem do Hoje e do sininho (2.43, F4-R01): a lista já abre filtrada
+  let situacao = $state<SituacaoEntrada | ''>((rota.consulta.get('situacao') as SituacaoEntrada | null) ?? '');
   let canal = $state<CanalEntrada | ''>('');
   let texto = $state('');
   let dias = $state(90);

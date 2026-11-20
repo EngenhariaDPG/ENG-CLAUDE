@@ -7,24 +7,10 @@ import { chamar } from './api';
 import { chamarCru } from '$lib/canal';
 import { data as dataBr, moeda } from '$lib/formato';
 import type { Painel, PainelDocumentos, PainelOs, PainelProjetos } from './gerado/api';
+import { ordenar, plural, type Pendencia } from '$lib/pendencias';
 
-/** Quão urgente: `perigo` (passou do prazo), `alerta` (vence logo), `normal` (para saber). */
-export type Gravidade = 'perigo' | 'alerta' | 'normal';
-
-/** Uma linha do "Precisa de você". */
-export interface Pendencia {
-  /** Chave única (para a lista). */
-  chave: string;
-  gravidade: Gravidade;
-  /** O que é (curto, começa pelo assunto). */
-  titulo: string;
-  /** De quem / detalhe. */
-  detalhe: string;
-  /** Rótulo do botão. */
-  acao: string;
-  /** A tela que resolve. */
-  caminho: string;
-}
+// o formato da pendência e a ordem são comuns aos dois programas (2.43)
+export type { Gravidade, Pendencia } from '$lib/pendencias';
 
 /** O resumo do Financeiro (complemento) que interessa aqui. */
 interface FinPainel {
@@ -67,8 +53,6 @@ export async function carregarHoje(): Promise<DadosHoje> {
   return { contratos, os, documentos, projetos, doCrm: crm.conexao.ligada ? crm.pendentes : null, financeiro };
 }
 
-const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
-
 /** As pendências na ordem: passou do prazo, vence logo, para saber. */
 export function pendencias(d: DadosHoje): Pendencia[] {
   const l: Pendencia[] = [];
@@ -100,6 +84,5 @@ export function pendencias(d: DadosHoje): Pendencia[] {
   if (d.os.hoje) add({ chave: 'os-hoje', gravidade: 'normal', titulo: `${plural(d.os.hoje, 'OS para hoje', 'OS para hoje')}`, detalhe: `${d.os.proximos_7} nos próximos 7 dias`, acao: 'Agenda', caminho: '/os' });
   if (d.contratos.a_renovar || d.contratos.a_reajustar) add({ chave: 'contratos', gravidade: 'alerta', titulo: [d.contratos.a_renovar ? plural(d.contratos.a_renovar, 'contrato a renovar', 'contratos a renovar') : '', d.contratos.a_reajustar ? plural(d.contratos.a_reajustar, 'reajuste', 'reajustes') : ''].filter(Boolean).join(' · '), detalhe: 'avisos dos contratos ativos', acao: 'Ver', caminho: '/contratos' });
   if (d.os.a_faturar) add({ chave: 'faturar', gravidade: 'normal', titulo: `${plural(d.os.a_faturar, 'OS concluída', 'OS concluídas')} a faturar: ${moeda(d.os.a_faturar_valor)}`, detalhe: 'fora de contrato', acao: 'Ver', caminho: '/os' });
-  const ordem: Record<Gravidade, number> = { perigo: 0, alerta: 1, normal: 2 };
-  return l.sort((a, b) => ordem[a.gravidade] - ordem[b.gravidade]);
+  return ordenar(l);
 }
