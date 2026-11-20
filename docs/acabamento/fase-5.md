@@ -1,6 +1,7 @@
 # Fase 5 — Eng ERP 1.6 e Eng CRM 2.44: um dono para cada coisa
 
-**Situação da fase:** a fazer
+**Situação da fase:** em andamento
+**Início:** 6de9644
 **Versões:** Eng ERP 1.6.0 e Eng CRM 2.44.0
 
 **Objetivo:** com os dois programas instalados, cada informação é editada num lugar só. O outro programa mostra a
