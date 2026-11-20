@@ -53,7 +53,7 @@
           <section class="card p-4 {s.arquivado_em ? 'opacity-60' : ''}">
             <div class="flex items-start gap-2">
               <h2 class="text-[15px] font-semibold">{s.nome}</h2>
-              {#if s.origem === 'ia'}<Badge texto="IA" tom="roxo" />{/if}
+              {#if s.origem === 'ia'}<Badge texto="IA" tom="cinza" />{/if}
               {#if s.arquivado_em}<Badge texto="arquivado" />{/if}
               <span class="ml-auto text-[11px] text-texto-3">{s.em_uso ? `em ${s.em_uso} campanha(s)/segmento(s)` : 'sem uso'}</span>
             </div>

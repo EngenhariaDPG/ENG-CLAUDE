@@ -312,9 +312,11 @@ export function rotulo(mapa: Record<string, string>, chave: string | null | unde
   return mapa[chave] ?? chave;
 }
 
-export type Tom = 'cinza' | 'azul' | 'verde' | 'amarelo' | 'vermelho' | 'roxo';
+// a cor de situação é uma das cinco de `situacao.ts` (fase 6, F6-R01)
+export type Tom = import('./situacao').Cor;
 
-const TONS: Record<string, Tom> = {
+/** A cor de cada situação do CRM (exportada para o teste das cinco cores). */
+export const TONS: Record<string, Tom> = {
   prospeccao: 'cinza',
   qualificacao: 'azul',
   visita_tecnica: 'azul',
@@ -328,7 +330,7 @@ const TONS: Record<string, Tom> = {
   abandonar: 'vermelho',
   pendente: 'azul',
   fila: 'azul',
-  enviado: 'verde',
+  enviado: 'azul',
   erro: 'vermelho',
   confirmado: 'verde',
   ignorado: 'cinza',
@@ -338,7 +340,7 @@ const TONS: Record<string, Tom> = {
   sair: 'vermelho',
   auto_resposta: 'cinza',
   descartada: 'cinza',
-  proposta: 'roxo',
+  proposta: 'azul',
   negociacao: 'amarelo',
   ganha: 'verde',
   perdida: 'vermelho',
@@ -350,7 +352,7 @@ const TONS: Record<string, Tom> = {
   substituida: 'cinza',
   planejado: 'cinza',
   em_execucao: 'azul',
-  concluido: 'roxo',
+  concluido: 'verde',
   faturado: 'verde',
   cancelado: 'cinza',
   aberta: 'cinza',
@@ -364,16 +366,16 @@ const TONS: Record<string, Tom> = {
   novo: 'cinza',
   pesquisando: 'azul',
   pesquisado: 'amarelo',
-  mensagens: 'roxo',
+  mensagens: 'azul',
   aprovado: 'azul',
   contatado: 'amarelo',
   convertido: 'verde',
   descartado: 'cinza',
-  ativa: 'verde',
+  ativa: 'azul',
   pausada: 'amarelo',
-  ativo: 'verde',
+  ativo: 'azul',
   suspenso: 'amarelo',
-  encerrado: 'cinza',
+  encerrado: 'verde',
   feita: 'verde',
   dispensada: 'cinza',
 };

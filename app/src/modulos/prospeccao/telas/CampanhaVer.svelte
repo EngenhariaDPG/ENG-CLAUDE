@@ -237,7 +237,7 @@
         { rotulo: 'Arquivar a campanha', perigo: true, acao: () => (arquivar = true) },
       ]}>
       {#snippet detalhe()}
-        {#if cc.piloto}<Badge texto="piloto" tom="roxo" />{/if}
+        {#if cc.piloto}<Badge texto="piloto" tom="cinza" />{/if}
         {#if cc.hipotese_codigo}<a class="link" href="#/vendas/hipoteses/{cc.hipotese_id}">{cc.hipotese_codigo}</a>{/if}
         <span>criada em {data(cc.criado_em)}</span>
       {/snippet}

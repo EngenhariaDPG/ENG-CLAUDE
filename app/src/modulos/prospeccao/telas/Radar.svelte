@@ -96,7 +96,7 @@
             <ul class="divide-y divide-borda">
               {#each cfg.fontes as f (f.id)}
                 <li class="flex items-center gap-3 px-4 py-2">
-                  <Badge texto={f.tipo === 'rss' ? 'RSS' : 'Busca'} tom={f.tipo === 'rss' ? 'roxo' : 'azul'} />
+                  <Badge texto={f.tipo === 'rss' ? 'RSS' : 'Busca'} tom={f.tipo === 'rss' ? 'cinza' : 'azul'} />
                   <div class="min-w-0 flex-1"><div class="text-[13px] font-medium">{f.nome}</div><div class="truncate text-[11px] text-texto-3">{f.endereco}</div></div>
                   <button class="btn btn-sm" onclick={() => arquivarFonte(f.id)}>Arquivar</button>
                 </li>

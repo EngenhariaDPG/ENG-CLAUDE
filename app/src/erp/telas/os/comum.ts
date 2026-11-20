@@ -6,8 +6,8 @@ import type { Tom } from '$lib/formato';
 
 /** Rótulo e cor de cada status. */
 export const STATUS: Record<StatusOs, [string, Tom]> = {
-  aberta: ['aberta', 'azul'],
-  em_execucao: ['em execução', 'roxo'],
+  aberta: ['aberta', 'cinza'],
+  em_execucao: ['em execução', 'azul'],
   concluida: ['concluída', 'verde'],
   cancelada: ['cancelada', 'cinza'],
 };

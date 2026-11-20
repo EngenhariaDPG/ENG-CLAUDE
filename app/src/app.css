@@ -21,8 +21,6 @@
   --alerta-suave: #f7ebd2;
   --perigo: #b42318;
   --perigo-suave: #fbe6e3;
-  --roxo: #5b47c4;
-  --roxo-suave: #ebe7fb;
   --barra: #e3e6e0;
   --sombra: none;
   color-scheme: light;
@@ -47,8 +45,6 @@
   --alerta-suave: #45331a;
   --perigo: #f2857e;
   --perigo-suave: #4a2323;
-  --roxo: #b1a4f2;
-  --roxo-suave: #2d2650;
   --barra: #16191d;
   --sombra: none;
   color-scheme: dark;
@@ -72,8 +68,6 @@
   --color-alerta-suave: var(--alerta-suave);
   --color-perigo: var(--perigo);
   --color-perigo-suave: var(--perigo-suave);
-  --color-roxo: var(--roxo);
-  --color-roxo-suave: var(--roxo-suave);
   --color-barra: var(--barra);
   --font-sans: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', Consolas, ui-monospace, monospace;

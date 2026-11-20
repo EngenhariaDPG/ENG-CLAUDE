@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { COR_MAPA } from '$lib/situacao';
   // O mapa dos clientes do Eng CRM (2.41, ADR 0048): a tela comum do mapa (`$lib/ui/MapaTela`) com
   // os filtros do CRM — só os clientes ou todas as empresas e, pedido do Denys, a opção de mostrar
   // também os contatos de uma campanha (em laranja), para ver a prospecção perto dos clientes.
@@ -10,7 +11,8 @@
   let campanha = $state<number | null>(null);
   let campanhas = $state<{ id: number; nome: string }[]>([]);
   let tela = $state<ReturnType<typeof MapaTela> | null>(null);
-  const cores = { cliente: '#4f6df5', empresa: '#64748b', campanha: '#ea580c' };
+  // grupos com as cinco cores de situação (fase 6, F6-R01): cliente é venda feita, campanha é em andamento
+  const cores = { cliente: COR_MAPA.verde, empresa: COR_MAPA.cinza, campanha: COR_MAPA.azul };
   const legenda = { cliente: 'Clientes', empresa: 'Outras empresas', campanha: 'Contatos da campanha' };
 
   onMount(async () => {

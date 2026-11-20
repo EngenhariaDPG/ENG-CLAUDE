@@ -336,7 +336,7 @@
           <tbody>
             {#each mercado as h (h.id)}
               <tr class="clicavel" onclick={() => ir(`/vendas/hipoteses/${h.id}`)}>
-                <td><div class="font-medium">{h.nome}{#if h.origem === 'ia'} <Badge texto="IA" tom="roxo" />{/if}</div><div class="text-[11px] text-texto-3">{h.codigo} · {h.servico_nome} · {h.segmento_nome}{h.pilotos_ativos ? ` · ${h.pilotos_ativos} piloto(s)` : ''}</div></td>
+                <td><div class="font-medium">{h.nome}{#if h.origem === 'ia'} <Badge texto="IA" tom="cinza" />{/if}</div><div class="text-[11px] text-texto-3">{h.codigo} · {h.servico_nome} · {h.segmento_nome}{h.pilotos_ativos ? ` · ${h.pilotos_ativos} piloto(s)` : ''}</div></td>
                 <td><Badge texto={rotulo(SITUACOES_HIPOTESE, h.situacao)} tom={tom(h.situacao)} /></td>
                 <td class="num">{h.calculo.tamanho === null ? 'medir' : inteiro(h.calculo.tamanho)}</td>
                 <td class="num">{h.calculo.forca_max || '—'}</td>
@@ -363,7 +363,7 @@
             {#each motivos as m (m.id)}
               <tr class="clicavel" onclick={() => { motivoEditando = m; formMotivo = true; }}>
                 <td class="num font-semibold">{m.forca}</td>
-                <td>{m.descricao} {#if m.origem === 'sistema'}<Badge texto="base inicial" />{:else if m.origem === 'ia'}<Badge texto="sugerido pela IA" tom="roxo" />{/if}</td>
+                <td>{m.descricao} {#if m.origem === 'sistema'}<Badge texto="base inicial" />{:else if m.origem === 'ia'}<Badge texto="sugerido pela IA" tom="cinza" />{/if}</td>
                 <td class="text-[12px]">{TIPOS_MOTIVO[m.tipo]}</td>
                 <td class="text-[12px] text-texto-2">{m.referencia ?? '—'}</td>
                 <td class="num">{m.servicos.length}</td>

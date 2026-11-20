@@ -10,7 +10,7 @@ export const STATUS: Record<StatusProjeto, [string, Tom]> = {
   em_andamento: ['em andamento', 'azul'],
   pausado: ['pausado', 'amarelo'],
   concluido: ['concluído', 'verde'],
-  cancelado: ['cancelado', 'vermelho'],
+  cancelado: ['cancelado', 'cinza'],
 };
 
 /** O botão de ir para cada situação. */

@@ -75,7 +75,7 @@
                   <div class="font-medium">{#if s.codigo}<span class="mr-1.5 font-mono text-[12px] text-texto-3">{s.codigo}</span>{/if}{s.nome}</div>
                   <div class="mt-0.5 flex gap-1">
                     {#if s.recorrente}<Badge texto="recorrente" tom="azul" />{/if}
-                    {#if s.exige_art}<Badge texto="ART" tom="roxo" />{/if}
+                    {#if s.exige_art}<Badge texto="ART" tom="cinza" />{/if}
                     {#if s.avisos}<Badge texto={s.avisos === 1 ? '1 aviso' : `${s.avisos} avisos`} tom="amarelo" />{/if}
                   </div>
                 </td>

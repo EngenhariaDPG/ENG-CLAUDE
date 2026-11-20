@@ -7,7 +7,7 @@ import type { Titulo } from './gerado/api';
 /** Rótulo e cor de cada status do título. */
 export const STATUS: Record<string, [string, Tom]> = {
   aberto: ['aberto', 'azul'],
-  parcial: ['parcial', 'roxo'],
+  parcial: ['parcial', 'amarelo'],
   pago: ['pago', 'verde'],
   cancelado: ['cancelado', 'cinza'],
 };

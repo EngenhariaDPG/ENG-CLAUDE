@@ -50,7 +50,7 @@
   <div class="card-titulo flex flex-wrap items-center gap-2">
     <Icone nome="raiox" tamanho={15} /> Raio-X do cliente
     {#if raio}
-      <Badge texto={raio.origem === 'ia' ? 'com IA' : 'dados e regras'} tom={raio.origem === 'ia' ? 'roxo' : 'cinza'} />
+      <Badge texto={raio.origem === 'ia' ? 'com IA' : 'dados e regras'} tom={raio.origem === 'ia' ? 'azul' : 'cinza'} />
       <span class="font-normal text-texto-3">{dataHora(raio.gerado_em)}</span>
     {/if}
     <span class="ml-auto flex gap-1.5">

@@ -81,7 +81,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="titulo-pagina">{h.nome}</h1>
           <Badge texto={rotulo(SITUACOES_HIPOTESE, h.situacao)} tom={tom(h.situacao)} />
-          {#if h.origem === 'ia'}<Badge texto="sugerida pela IA" tom="roxo" />{/if}
+          {#if h.origem === 'ia'}<Badge texto="sugerida pela IA" tom="cinza" />{/if}
         </div>
         <p class="sub">{h.codigo} · {h.servico_nome} · segmento {h.segmento_nome} · criada em {data(h.criado_em)}</p>
       </div>

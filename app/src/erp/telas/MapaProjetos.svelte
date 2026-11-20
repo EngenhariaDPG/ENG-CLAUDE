@@ -4,10 +4,12 @@
   // clientes). Mostra os abertos ou, marcando, também os concluídos e cancelados.
   import { chamar } from '../api';
   import MapaTela from '$lib/ui/MapaTela.svelte';
+  import { COR_MAPA } from '$lib/situacao';
 
   let todos = $state(false);
   let tela = $state<ReturnType<typeof MapaTela> | null>(null);
-  const cores = { planejado: '#64748b', em_andamento: '#4f6df5', pausado: '#d97706', concluido: '#16a34a', cancelado: '#9ca3af' };
+  // as cores de situação dos dois programas (fase 6, F6-R01): as mesmas das etiquetas
+  const cores = { planejado: COR_MAPA.cinza, em_andamento: COR_MAPA.azul, pausado: COR_MAPA.amarelo, concluido: COR_MAPA.verde, cancelado: COR_MAPA.cinza };
   const legenda = { planejado: 'Planejados', em_andamento: 'Em andamento', pausado: 'Pausados', concluido: 'Concluídos', cancelado: 'Cancelados' };
 </script>
 

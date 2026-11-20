@@ -7,9 +7,9 @@ import type { Tom } from '$lib/formato';
 /** Rótulo e cor de cada status. */
 export const STATUS: Record<StatusContrato, [string, Tom]> = {
   rascunho: ['rascunho', 'cinza'],
-  ativo: ['ativo', 'verde'],
-  encerrado: ['encerrado', 'azul'],
-  cancelado: ['cancelado', 'vermelho'],
+  ativo: ['ativo', 'azul'],
+  encerrado: ['encerrado', 'verde'],
+  cancelado: ['cancelado', 'cinza'],
 };
 
 /** Avulso ou recorrente, como a tela fala. */

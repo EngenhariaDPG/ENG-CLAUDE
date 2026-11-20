@@ -79,7 +79,7 @@
   {:else}
     <p class="mb-3 text-[12px] text-texto-2">
       {tarefa?.titulo}
-      {#if r.origem === 'ia'}<span class="ml-1 rounded-full bg-roxo-suave px-1.5 text-roxo">reescrita pela IA — revise</span>{/if}
+      {#if r.origem === 'ia'}<span class="ml-1 rounded-full bg-acento-suave px-1.5 text-acento">reescrita pela IA — revise</span>{/if}
     </p>
     <div class="space-y-2">
       {#if r.para_email || emailPronto}

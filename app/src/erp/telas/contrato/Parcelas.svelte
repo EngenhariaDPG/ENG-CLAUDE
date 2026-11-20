@@ -41,7 +41,7 @@
           <td>
             {#if previa}<Badge texto="vai gerar" tom="cinza" />
             {:else if 'id' in p && recebidas[p.id] === 'pago'}<Badge texto="recebida" tom="verde" />
-            {:else if 'id' in p && recebidas[p.id] === 'parcial'}<Badge texto="recebida em parte" tom="roxo" />
+            {:else if 'id' in p && recebidas[p.id] === 'parcial'}<Badge texto="recebida em parte" tom="cinza" />
             {:else if s === 'cancelada'}<Badge texto="cancelada" tom="cinza" />
             {:else if vencida}<Badge texto="a cobrar" tom="amarelo" />
             {:else}<Badge texto="prevista" tom="azul" />{/if}

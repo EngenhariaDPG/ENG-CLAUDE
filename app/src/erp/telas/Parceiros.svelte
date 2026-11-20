@@ -80,7 +80,7 @@
                 <td class="font-mono text-[12px] whitespace-nowrap">{documento(p)}</td>
                 <td class="whitespace-nowrap">
                   {#if p.cliente}<Badge texto="cliente" tom="azul" />{/if}
-                  {#if p.fornecedor}<Badge texto="fornecedor" tom="roxo" />{/if}
+                  {#if p.fornecedor}<Badge texto="fornecedor" tom="cinza" />{/if}
                 </td>
                 <td class="text-[12px]">
                   {p.contato_principal ?? ''}

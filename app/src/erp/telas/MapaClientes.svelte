@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { COR_MAPA } from '$lib/situacao';
   // O mapa dos clientes e fornecedores do Eng ERP (1.3, ADR 0048): a tela comum do mapa
   // (`$lib/ui/MapaTela`) com o filtro de quem aparece.
   import { chamar } from '../api';
@@ -6,7 +7,8 @@
 
   let papel = $state<'cliente' | 'fornecedor' | ''>('cliente');
   let tela = $state<ReturnType<typeof MapaTela> | null>(null);
-  const cores = { cliente: '#4f6df5', fornecedor: '#d97706' };
+  // grupos, não situações: azul e cinza das cinco cores (fase 6, F6-R01)
+  const cores = { cliente: COR_MAPA.azul, fornecedor: COR_MAPA.cinza };
   const legenda = { cliente: 'Clientes', fornecedor: 'Fornecedores' };
 </script>
 

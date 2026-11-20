@@ -30,7 +30,7 @@
   </div>
   <div class="min-w-0 flex-1">
     <div class="mb-0.5 flex flex-wrap items-center gap-1.5">
-      <Badge texto={s.origem === 'noticia' ? 'Notícia' : 'Dados do Eng'} tom={s.origem === 'noticia' ? 'azul' : 'roxo'} />
+      <Badge texto={s.origem === 'noticia' ? 'Notícia' : 'Dados do Eng'} tom={s.origem === 'noticia' ? 'azul' : 'cinza'} />
       {#if s.feita_por === 'ia'}<Badge texto="IA" tom="amarelo" />{/if}
     </div>
     <div class="text-[13px] font-medium">{s.titulo}</div>
