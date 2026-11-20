@@ -46,6 +46,18 @@ pub struct Servico {
     pub motivos: Vec<i64>,
     /// Temas do Raio-X que o serviço atende (códigos de [`super::temas::TEMAS`]; ADR 0026).
     pub temas: Vec<String>,
+    /// Id no Eng ERP: o serviço é a cópia do catálogo do ERP (2.44, F5-R02) e só se lê aqui.
+    #[sqlx(default)]
+    #[serde(default)]
+    pub id_erp: Option<i64>,
+    /// Código no Eng ERP (o que as obrigações guardam, F5-R03).
+    #[sqlx(default)]
+    #[serde(default)]
+    pub codigo_erp: Option<String>,
+    /// O serviço do ERP que ficou no lugar deste (juntado na conferência, F5-R01).
+    #[sqlx(default)]
+    #[serde(default)]
+    pub substituido_por: Option<i64>,
 }
 
 /// Pacote pronto (básico/completo…): escopo, prazo e preço fechados.

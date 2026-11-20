@@ -32,6 +32,10 @@ pub struct Exigencia {
     pub norma: Option<String>,
     /// Arquivada em (nada é apagado).
     pub arquivado_em: Option<chrono::NaiveDateTime>,
+    /// O serviço do catálogo do Eng ERP que atende, pelo código lá (2.44, F5-R03). Vazio: vale o
+    /// tema, como antes (e sempre, sem o ERP).
+    #[sqlx(default)]
+    pub servico_codigo_erp: Option<String>,
 }
 
 /// Os dados de uma regra para gravar.
@@ -47,6 +51,10 @@ pub struct DadosExigencia {
     /// Norma ou lei.
     #[ts(optional = nullable)]
     pub norma: Option<String>,
+    /// O serviço do Eng ERP que atende, pelo código lá (2.44, F5-R03).
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub servico_codigo_erp: Option<String>,
 }
 
 /// Uma regra que casou com um CNAE da empresa.
@@ -89,6 +97,12 @@ pub fn conferir(d: &DadosExigencia) -> Resultado<DadosExigencia> {
             .map(str::trim)
             .filter(|n| !n.is_empty())
             .map(|n| n.chars().take(80).collect()),
+        servico_codigo_erp: d
+            .servico_codigo_erp
+            .as_deref()
+            .map(str::trim)
+            .filter(|c| !c.is_empty())
+            .map(|c| c.chars().take(30).collect()),
     })
 }
 
@@ -173,6 +187,7 @@ mod testes {
             exigencia: "x".into(),
             norma: None,
             arquivado_em: None,
+            servico_codigo_erp: None,
         }
     }
 
@@ -219,10 +234,13 @@ mod testes {
             tema: "climatizacao".into(),
             exigencia: "  Responsável   técnico  do PMOC ".into(),
             norma: Some(" ".into()),
+            servico_codigo_erp: Some(" SRV-001 ".into()),
         };
         let c = conferir(&d).unwrap();
         assert_eq!(c.cnae_prefixo, "4322302");
         assert_eq!(c.exigencia, "Responsável técnico do PMOC");
+        // o código do serviço do ERP sem espaços (F5-R03)
+        assert_eq!(c.servico_codigo_erp.as_deref(), Some("SRV-001"));
         assert_eq!(c.norma, None);
         assert!(conferir(&DadosExigencia {
             cnae_prefixo: "4".into(),

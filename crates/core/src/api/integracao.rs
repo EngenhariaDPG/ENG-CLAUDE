@@ -175,6 +175,22 @@ impl App {
         integ::legado(&self.db().await?).await
     }
 
+    /// `PUT /integracao/v2/catalogo` (2.44, F5-R02): o catálogo inteiro do ERP.
+    pub async fn integracao_v2_catalogo(
+        &self,
+        c: eng_protocolo::integracao_v2::CatalogoV2,
+    ) -> Resultado<eng_protocolo::integracao_v2::RecebidoV2> {
+        eng_crm::catalogo::erp::receber(&self.db().await?, c).await
+    }
+
+    /// `PUT /integracao/v2/contratos` (2.44, F5-R05): os contratos ativos do ERP.
+    pub async fn integracao_v2_contratos(
+        &self,
+        c: eng_protocolo::integracao_v2::ContratosV2,
+    ) -> Resultado<eng_protocolo::integracao_v2::RecebidoV2> {
+        integ::v2::receber_contratos(&self.db().await?, c).await
+    }
+
     /// `POST /integracao/v1/avisos`.
     pub async fn integracao_receber(
         &self,

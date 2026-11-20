@@ -74,7 +74,10 @@ impl<C: Contexto> Comando<C> for ServicoSalvar {
     const NOME: &'static str = "servico_salvar";
     type Saida = crate::catalogo::Servico;
     async fn executar(self, app: &C) -> Resultado<Self::Saida> {
-        crate::catalogo::salvar(&app.db().await?, self.id, self.dados).await
+        let db = app.db().await?;
+        // com o Eng ERP dono do catálogo, a edição é lá (2.44, F5-R02)
+        crate::catalogo::erp::conferir_edicao(&db, app.config().await.integracao.ativo).await?;
+        crate::catalogo::salvar(&db, self.id, self.dados).await
     }
 }
 
@@ -89,7 +92,9 @@ impl<C: Contexto> Comando<C> for ServicoArquivar {
     const NOME: &'static str = "servico_arquivar";
     type Saida = ();
     async fn executar(self, app: &C) -> Resultado<Self::Saida> {
-        crate::catalogo::arquivar(&app.db().await?, self.id).await
+        let db = app.db().await?;
+        crate::catalogo::erp::conferir_edicao(&db, app.config().await.integracao.ativo).await?;
+        crate::catalogo::arquivar(&db, self.id).await
     }
 }
 

@@ -61,6 +61,7 @@ pub fn registro() -> &'static Registro<App> {
         r.modulo::<eng_crm::comandos::entrada::ComandosEntrada>();
         r.modulo::<eng_crm::comandos::qualificacao::ComandosQualificacao>();
         r.modulo::<eng_crm::comandos::parceiro::ComandosParceiro>();
+        r.modulo::<eng_crm::comandos::erp::ComandosErp>();
         r.modulo::<eng_prospeccao::comandos::editais::ComandosEditais>();
         r.modulo::<eng_crm::comandos::propostas::Propostas>();
         r.modulo::<eng_crm::comandos::vendas::Vendas>();

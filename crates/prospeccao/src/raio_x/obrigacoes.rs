@@ -120,6 +120,7 @@ mod testes {
                 exigencia: "Posto de combustível: prontuário da instalação".into(),
                 norma: Some("NR-20".into()),
                 arquivado_em: None,
+                servico_codigo_erp: None,
             },
             Exigencia {
                 id: 2,
@@ -128,6 +129,7 @@ mod testes {
                 exigencia: "Clientes precisam de PMOC".into(),
                 norma: None,
                 arquivado_em: None,
+                servico_codigo_erp: None,
             },
         ];
         let nomes = HashMap::from([(

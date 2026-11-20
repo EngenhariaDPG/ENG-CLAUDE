@@ -3012,8 +3012,8 @@ async fn tabelas_na_area_do_dono() {
     );
     assert_eq!(
         linhas.len(),
-        98,
-        "97 tabelas do Eng (2.41: + crm.local_endereco) + _sqlx_migrations"
+        99,
+        "98 tabelas do Eng (2.41: + crm.local_endereco; 2.44: + crm.contrato_erp) + _sqlx_migrations"
     );
     b.fim().await;
 }
@@ -4001,6 +4001,7 @@ async fn tabela_de_obrigacoes_no_banco() {
             tema: "incendio".into(),
             exigencia: "Posto: AVCB e SPDA em dia".into(),
             norma: Some("AVCB, NBR 5419".into()),
+            servico_codigo_erp: None,
         },
     )
     .await
@@ -5910,4 +5911,220 @@ async fn integracao_com_o_erp_proposta_no_erp() {
     );
     let l = integ::legado(db).await.unwrap();
     assert!(l.contratos.is_empty() && l.titulos.is_empty());
+}
+
+// 2.44 (fase 5 do acabamento): o Eng ERP dono do catálogo e do preço
+mod v2 {
+    // Testes da fase 5 do acabamento no CRM (2.44, `docs/acabamento/fase-5.md`): o Eng ERP dono do
+    // catálogo e do preço. Mesmo banco temporário dos outros testes de integração (`ENG_TEST_PG`). Dados
+    // fictícios. Os testes do lado do ERP ficam em `erp/crates/nucleo/tests/fase5.rs`.
+
+    use super::{empresa, id_servico, BancoTeste};
+    use crate::crm::{self, DadosOportunidade};
+    use eng_crm::catalogo::{self as cat, erp};
+    use eng_crm::integracao::{self as integ, entrada, v2, AvisoErpV1};
+    use eng_protocolo::integracao_v1::OrigemErpV1;
+    use eng_protocolo::integracao_v2::{CatalogoV2, ContratoAtivoV2, ContratosV2, ServicoErpV2};
+    use rust_decimal_macros::dec;
+    use serde_json::json;
+
+    /// Um serviço do ERP (fictício).
+    fn servico(id_erp: i64, nome: &str, id_eng: Option<i64>) -> ServicoErpV2 {
+        ServicoErpV2 {
+            id_erp,
+            codigo: format!("SRV-{id_erp:03}"),
+            nome: nome.into(),
+            unidade: "serviço".into(),
+            preco_base: dec!(1200),
+            exige_art: true,
+            recorrente: false,
+            validade_meses: Some(12),
+            descricao: Some(format!("{nome} conforme a norma")),
+            checklist: json!(["Visita", "Relatório"]),
+            documentos: json!(["ART"]),
+            id_eng,
+        }
+    }
+
+    /// [F5-R02] O CRM guarda a cópia do catálogo do ERP; com a integração ligada, salvar aqui é recusado.
+    #[tokio::test]
+    async fn f5_r02_o_crm_recebe_o_catalogo_do_erp() {
+        let b = banco!();
+        let db = &b.db;
+        let rigging = id_servico(db, "Plano de rigging").await;
+        let c = CatalogoV2 {
+            servicos: vec![servico(10, "Plano de rigging", Some(rigging)), servico(11, "Laudo de vaso de pressão", None)],
+        };
+        let r = erp::receber(db, c.clone()).await.unwrap();
+        assert_eq!((r.recebidos, r.mudaram, r.arquivados), (2, 2, 0));
+        // o serviço do CRM de onde o do ERP veio virou a cópia (não repete); o outro é cópia nova
+        let lista = cat::listar(db, false).await.unwrap();
+        let copia = lista.iter().find(|s| s.id == rigging).unwrap();
+        assert_eq!((copia.id_erp, copia.codigo_erp.as_deref(), copia.preco_base), (Some(10), Some("SRV-010"), dec!(1200)));
+        let nova = lista.iter().find(|s| s.id_erp == Some(11)).unwrap();
+        assert_eq!(nova.checklist_padrao.0, vec!["Visita".to_string(), "Relatório".to_string()]);
+        assert!(r.ligacoes.iter().any(|l| l.id_erp == 11 && l.id_eng == nova.id), "{:?}", r.ligacoes);
+        // de novo, igual: nada muda
+        assert_eq!(erp::receber(db, c).await.unwrap().mudaram, 0);
+        // com a integração ligada, o ERP é o dono: salvar aqui é recusado
+        assert!(erp::erp_e_dono(db, true).await.unwrap());
+        assert!(erp::conferir_edicao(db, true).await.is_err());
+        // o que some do catálogo do ERP fica arquivado (nada é apagado)
+        let r = erp::receber(db, CatalogoV2 { servicos: vec![servico(10, "Plano de rigging", Some(rigging))] })
+            .await
+            .unwrap();
+        assert_eq!(r.arquivados, 1);
+        assert!(cat::buscar(db, nova.id).await.unwrap().arquivado_em.is_some());
+        // a cópia não volta para o ERP como serviço do CRM
+        let v1 = integ::Integracao::servicos(db).await.unwrap();
+        assert!(v1.iter().all(|s| s.id_eng != rigging), "a cópia não sai pelo v1");
+        b.fim().await;
+    }
+
+    /// [F5-R01] A conferência mostra os pares de mesmo nome e só junta com a confirmação.
+    #[tokio::test]
+    async fn f5_r01_conferencia_junta_os_pares_com_confirmacao() {
+        let b = banco!();
+        let db = &b.db;
+        let pmoc = id_servico(db, "PMOC").await;
+        erp::receber(db, CatalogoV2 { servicos: vec![servico(20, "PMOC", None)] }).await.unwrap();
+        let copia = cat::listar(db, false).await.unwrap().into_iter().find(|s| s.id_erp == Some(20)).unwrap();
+        // o par aparece; nada é juntado sem a confirmação
+        let c = erp::conferencia(db, true).await.unwrap();
+        assert!(c.erp_e_dono);
+        assert_eq!(c.pares.len(), 1);
+        assert_eq!((c.pares[0].crm.id, c.pares[0].erp.id), (pmoc, copia.id));
+        assert!(c.sem_par.iter().all(|s| s.id != pmoc), "o do par não fica em sem par");
+        assert!(cat::buscar(db, pmoc).await.unwrap().arquivado_em.is_none());
+        // confirmado: o do CRM fica arquivado com a ligação, e a cópia herda os temas
+        sqlx::query("UPDATE servico_catalogo SET temas=ARRAY['climatizacao'] WHERE id=$1").bind(pmoc).execute(db).await.unwrap();
+        let c = erp::juntar(db, true, pmoc, copia.id).await.unwrap();
+        assert!(c.pares.is_empty());
+        let antigo = cat::buscar(db, pmoc).await.unwrap();
+        assert_eq!((antigo.arquivado_em.is_some(), antigo.substituido_por), (true, Some(copia.id)));
+        assert!(cat::buscar(db, copia.id).await.unwrap().temas.contains(&"climatizacao".to_string()));
+        // um par que não está na conferência é recusado
+        assert!(erp::juntar(db, true, pmoc, copia.id).await.is_err());
+        b.fim().await;
+    }
+
+    /// [F5-R03] A obrigação aponta para o serviço do ERP pelo código.
+    #[tokio::test]
+    async fn f5_r03_obrigacao_aponta_para_o_servico_do_erp() {
+        let b = banco!();
+        let db = &b.db;
+        erp::receber(db, CatalogoV2 { servicos: vec![servico(30, "Inspeção de caldeira", None)] }).await.unwrap();
+        let regra = cat::exigencias::salvar(
+            db,
+            None,
+            cat::exigencias::DadosExigencia {
+                cnae_prefixo: "1052".into(),
+                tema: "vasos_pressao".into(),
+                exigencia: "Laticínio com caldeira: inspeção periódica e prontuário".into(),
+                norma: Some("NR-13".into()),
+                servico_codigo_erp: Some("SRV-030".into()),
+            },
+        )
+        .await
+        .unwrap();
+        assert_eq!(regra.servico_codigo_erp.as_deref(), Some("SRV-030"));
+        // o Raio-X vê o tema da obrigação no serviço do ERP, mesmo sem o tema marcado nele
+        let lista = erp::com_obrigacoes(db).await.unwrap();
+        let s = lista.iter().find(|s| s.codigo_erp.as_deref() == Some("SRV-030")).unwrap();
+        assert!(s.temas.contains(&"vasos_pressao".to_string()));
+        // a ligação antiga (o tema) continua valendo nos outros serviços
+        assert!(lista.iter().any(|s| s.id_erp.is_none()));
+        b.fim().await;
+    }
+
+    /// [F5-R04] A oportunidade mostra o valor e a situação do orçamento do ERP.
+    #[tokio::test]
+    async fn f5_r04_a_oportunidade_mostra_o_orcamento_do_erp() {
+        let b = banco!();
+        let db = &b.db;
+        let e = empresa(db, "Condomínio Exemplo").await;
+        let op = crm::op_criar(
+            db,
+            DadosOportunidade {
+                origem_comercial: Some(crate::crm::OrigemComercial::Indicacao),
+                empresa_id: e.id,
+                titulo: "Laudo da caldeira".into(),
+                servico_id: Some(id_servico(db, "Inspeção NR-13").await),
+                ..Default::default()
+            },
+        )
+        .await
+        .unwrap();
+        assert!(v2::orcamento(db, op.id).await.unwrap().is_none());
+        let aviso = |id: &str, status: &str, valor: &str| AvisoErpV1 {
+            id: id.into(),
+            tipo: "proposta".into(),
+            ocorrido_em: None,
+            dados: json!({ "id_erp": "7", "numero": "ORC-2026-0007", "cliente_id_eng": e.id,
+                "oportunidade_id_eng": op.id, "status": status, "valor": valor }),
+        };
+        entrada::receber(db, vec![aviso("p1", "enviada", "1800.00")]).await.unwrap();
+        entrada::receber(db, vec![aviso("p2", "aceita", "1750.00")]).await.unwrap();
+        let o = v2::orcamento(db, op.id).await.unwrap().unwrap();
+        assert_eq!((o.numero.as_str(), o.status.as_str(), o.valor), ("ORC-2026-0007", "aceita", Some(dec!(1750.00))));
+        b.fim().await;
+    }
+
+    /// [F5-R05] A carteira mostra os contratos ativos do ERP.
+    #[tokio::test]
+    async fn f5_r05_a_carteira_mostra_os_contratos_do_erp() {
+        let b = banco!();
+        let db = &b.db;
+        let e = empresa(db, "Laticínio Exemplo").await;
+        sqlx::query("UPDATE empresa SET cnpj='22333444000181' WHERE id=$1").bind(e.id).execute(db).await.unwrap();
+        let contrato = |id_erp: i64, origem: OrigemErpV1| ContratoAtivoV2 {
+            id_erp,
+            numero: format!("CT-2026-{id_erp:04}"),
+            origem,
+            descricao: Some("PMOC mensal".into()),
+            inicio: chrono::NaiveDate::from_ymd_opt(2026, 1, 1),
+            fim: chrono::NaiveDate::from_ymd_opt(2026, 12, 31),
+            valor_mensal: Some(dec!(900)),
+            valor_total: Some(dec!(10800)),
+        };
+        let pelo_cnpj = OrigemErpV1 { cliente_cnpj: Some("22.333.444/0001-81".into()), ..Default::default() };
+        let sem_cliente = OrigemErpV1 { cliente_cnpj: Some("11222333000181".into()), ..Default::default() };
+        let r = v2::receber_contratos(db, ContratosV2 { contratos: vec![contrato(1, pelo_cnpj.clone()), contrato(2, sem_cliente)] })
+            .await
+            .unwrap();
+        assert_eq!((r.recebidos, r.mudaram), (2, 2));
+        let da_empresa = v2::contratos(db, Some(e.id)).await.unwrap();
+        assert_eq!(da_empresa.len(), 1);
+        assert_eq!((da_empresa[0].numero.as_str(), da_empresa[0].valor_mensal), ("CT-2026-0001", Some(dec!(900))));
+        assert_eq!(v2::contratos(db, None).await.unwrap().len(), 2, "o sem cliente aqui entra assim mesmo");
+        // o contrato que deixa de vir (encerrado no ERP) sai da carteira, arquivado
+        let r = v2::receber_contratos(db, ContratosV2 { contratos: vec![contrato(1, pelo_cnpj)] }).await.unwrap();
+        assert_eq!((r.mudaram, r.arquivados), (0, 1));
+        assert_eq!(v2::contratos(db, None).await.unwrap().len(), 1);
+        b.fim().await;
+    }
+
+    /// [F5-R08] Com a integração desligada, o CRM continua dono do catálogo.
+    #[tokio::test]
+    async fn f5_r08_sem_o_erp_o_crm_continua_dono() {
+        let b = banco!();
+        let db = &b.db;
+        // mesmo com uma cópia guardada de antes, a integração desligada devolve o catálogo ao CRM
+        erp::receber(db, CatalogoV2 { servicos: vec![servico(40, "Laudo de ponte rolante", None)] }).await.unwrap();
+        assert!(!erp::erp_e_dono(db, false).await.unwrap());
+        assert!(erp::conferir_edicao(db, false).await.is_ok());
+        let s = cat::salvar(
+            db,
+            None,
+            cat::DadosServico { nome: "Projeto de linha de vida".into(), ..Default::default() },
+        )
+        .await
+        .unwrap();
+        assert!(s.id_erp.is_none());
+        // o serviço novo do CRM sai para o ERP pelo v1, como antes
+        assert!(integ::Integracao::servicos(db).await.unwrap().iter().any(|x| x.id_eng == s.id));
+        let c = erp::conferencia(db, false).await.unwrap();
+        assert!(!c.erp_e_dono);
+        b.fim().await;
+    }
 }

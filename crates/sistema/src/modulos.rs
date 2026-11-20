@@ -82,6 +82,8 @@ pub const MODULOS: &[Modulo] = &[
             "persona",
             "mensagem_correcao",
             "erp_aviso",
+            // 2.44 (fase 5): os contratos ativos que o Eng ERP manda
+            "contrato_erp",
             "edital",
             "servico_pacote",
             "servico_relacionado",
@@ -146,6 +148,9 @@ pub const MODULOS: &[Modulo] = &[
             "lead",
             "receita",
             "exigencia",
+            // 2.44 (fase 5): a conferência do catálogo e o que vem do Eng ERP
+            "catalogo",
+            "erp",
             "bases",
             "redes",
             "raio",

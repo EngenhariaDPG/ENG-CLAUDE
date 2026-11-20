@@ -13,6 +13,7 @@
 
 pub mod identidade;
 pub mod integracao_v1;
+pub mod integracao_v2;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;

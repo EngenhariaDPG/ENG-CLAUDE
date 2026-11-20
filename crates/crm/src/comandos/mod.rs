@@ -5,6 +5,7 @@
 
 pub mod carteira;
 pub mod entrada;
+pub mod erp;
 pub mod parceiro;
 pub mod propostas;
 pub mod qualificacao;

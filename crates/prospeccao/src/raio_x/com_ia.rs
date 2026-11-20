@@ -327,9 +327,10 @@ pub fn juntar(mut rx: RaioX, ia: Option<ParteIa>, catalogo: &[ServicoCatalogo]) 
     rx
 }
 
-/// Catálogo de serviços ativos, com os temas que cada um atende.
+/// Catálogo de serviços ativos, com os temas que cada um atende (e os das obrigações ligadas a um
+/// serviço do Eng ERP pelo código, 2.44).
 pub async fn catalogo(db: &Db) -> Resultado<Vec<ServicoCatalogo>> {
-    Ok(eng_crm::catalogo::listar(db, false)
+    Ok(eng_crm::catalogo::erp::com_obrigacoes(db)
         .await?
         .into_iter()
         .map(|s| ServicoCatalogo {

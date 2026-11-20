@@ -19,7 +19,8 @@ impl Repositorio for Servicos {
     const APELIDO: &'static str = "s";
     const SELECT: &'static str =
         "SELECT s.id, s.nome, s.unidade, s.preco_base, s.exige_art, s.recorrente, s.checklist_padrao, \
-        s.docs_obrigatorios, s.descricao_padrao, s.validade_meses, s.arquivado_em, s.temas FROM servico_catalogo s";
+        s.docs_obrigatorios, s.descricao_padrao, s.validade_meses, s.arquivado_em, s.temas, s.id_erp, s.codigo_erp, \
+        s.substituido_por FROM servico_catalogo s";
 }
 
 /// Os dados do serviço já conferidos, para gravar.
@@ -241,19 +242,20 @@ impl Repositorio for Exigencias {
     const NOME: &'static str = "Regra";
     const APELIDO: &'static str = "x";
     const SELECT: &'static str =
-        "SELECT x.id, x.cnae_prefixo, x.tema, x.exigencia, x.norma, x.arquivado_em FROM exigencia_cnae x";
+        "SELECT x.id, x.cnae_prefixo, x.tema, x.exigencia, x.norma, x.arquivado_em, x.servico_codigo_erp FROM exigencia_cnae x";
 }
 
 impl Exigencias {
     /// Grava uma regra nova (dados já conferidos); devolve o id.
     pub async fn inserir(tx: &mut Tx<'_>, d: &DadosExigencia) -> Resultado<i64> {
         Ok(sqlx::query_scalar(
-            "INSERT INTO exigencia_cnae (cnae_prefixo, tema, exigencia, norma) VALUES ($1,$2,$3,$4) RETURNING id",
+            "INSERT INTO exigencia_cnae (cnae_prefixo, tema, exigencia, norma, servico_codigo_erp) VALUES ($1,$2,$3,$4,$5) RETURNING id",
         )
         .bind(&d.cnae_prefixo)
         .bind(&d.tema)
         .bind(&d.exigencia)
         .bind(&d.norma)
+        .bind(&d.servico_codigo_erp)
         .fetch_one(&mut **tx)
         .await?)
     }
@@ -261,13 +263,14 @@ impl Exigencias {
     /// Troca os dados da regra (dados já conferidos).
     pub async fn atualizar(tx: &mut Tx<'_>, id: i64, d: &DadosExigencia) -> Resultado<()> {
         sqlx::query(
-            "UPDATE exigencia_cnae SET cnae_prefixo=$2, tema=$3, exigencia=$4, norma=$5 WHERE id=$1",
+            "UPDATE exigencia_cnae SET cnae_prefixo=$2, tema=$3, exigencia=$4, norma=$5, servico_codigo_erp=$6 WHERE id=$1",
         )
         .bind(id)
         .bind(&d.cnae_prefixo)
         .bind(&d.tema)
         .bind(&d.exigencia)
         .bind(&d.norma)
+        .bind(&d.servico_codigo_erp)
         .execute(&mut **tx)
         .await?;
         Ok(())

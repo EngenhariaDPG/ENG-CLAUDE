@@ -16,10 +16,13 @@
 //! | Comercial → ERP | este arquivo | avisos, fotos, situação |
 //! | ERP → Comercial | [`entrada`] | receber, aplicar, refazer |
 //! | repositório | [`repositorio`] | todo o SQL ([`Integracao`]) |
+//! | v2 (2.44) | [`v2`], [`v2_repositorio`] | contratos ativos e orçamento do ERP (o catálogo em `catalogo::erp`) |
 
 pub mod contrato;
 pub mod entrada;
 pub mod repositorio;
+pub mod v2_repositorio;
+pub mod v2;
 
 pub use contrato::*;
 pub use repositorio::{AvisoRecebido, Integracao};
@@ -85,6 +88,10 @@ pub async fn anotar_contato(db: &Db) -> Resultado<()> {
 pub fn tipo_do_aviso(entidade: &str, acao: &str, novo: Option<&Value>) -> Option<&'static str> {
     match entidade {
         "empresa" | "contato" => Some("cliente"),
+        // a cópia do catálogo do ERP e a junção da conferência (2.44) não voltam para o ERP
+        // (`do_erp` é a ação de `catalogo::erp::ACAO_DO_ERP`; escrita aqui para a integração não
+        // depender do catálogo)
+        "servico_catalogo" if acao == "do_erp" || acao == "juntar_ao_erp" => None,
         "servico_catalogo" => Some("servico"),
         // o botão "Orçar no ERP" (2.38) grava esta ação na auditoria
         "oportunidade" if acao == "orcar_erp" => Some("orcar"),

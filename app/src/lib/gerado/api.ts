@@ -773,6 +773,18 @@ export type CarteiraRenovar = {
  */
 filtro: FiltroCarteira, };
 
+export type CatalogoConferencia = Record<symbol, never>;
+
+export type CatalogoJuntar = { 
+/**
+ * o serviço do CRM
+ */
+crm: number, 
+/**
+ * a cópia do serviço do ERP
+ */
+erp: number, };
+
 export type Classificacao = "interessado" | "retornar" | "sem_interesse" | "sair" | "auto_resposta" | "outro";
 
 export type Cnae = { 
@@ -874,6 +886,20 @@ usuario: string,
  * nome do banco
  */
 banco: string, };
+
+export type ConferenciaCatalogo = { 
+/**
+ * O ERP é o dono do catálogo agora.
+ */
+erp_e_dono: boolean, 
+/**
+ * Os pares de mesmo nome, para confirmar um a um.
+ */
+pares: Array<ParDoCatalogo>, 
+/**
+ * Os serviços do CRM ainda sem par no ERP (continuam valendo nas oportunidades antigas).
+ */
+sem_par: Array<ServicoNaConferencia>, };
 
 export type ConfigAgenda = { 
 /**
@@ -1507,6 +1533,44 @@ email: string | null,
  */
 descartados: Array<string>, };
 
+export type ContratoDoErp = { 
+/**
+ * Id no ERP (o atalho "Abrir no Eng ERP" usa).
+ */
+id_erp: number, 
+/**
+ * Número do contrato.
+ */
+numero: string, 
+/**
+ * Empresa no CRM (vazio: o CNPJ não está cadastrado aqui).
+ */
+empresa_id: number | null, 
+/**
+ * Nome da empresa.
+ */
+empresa_nome: string | null, 
+/**
+ * O objeto do contrato.
+ */
+descricao: string | null, 
+/**
+ * Início.
+ */
+inicio: string | null, 
+/**
+ * Fim (renovação).
+ */
+fim: string | null, 
+/**
+ * Valor mensal.
+ */
+valor_mensal: string | null, 
+/**
+ * Valor total.
+ */
+valor_total: string | null, };
+
 export type Conversao = { 
 /**
  * Empresa (id).
@@ -1929,7 +1993,11 @@ exigencia: string,
 /**
  * Norma ou lei.
  */
-norma?: string | null, };
+norma?: string | null, 
+/**
+ * O serviço do Eng ERP que atende, pelo código lá (2.44, F5-R03).
+ */
+servico_codigo_erp?: string | null, };
 
 export type DadosFonte = { 
 /**
@@ -3383,6 +3451,18 @@ enviado_em: string | null,
  */
 criado_em: string, };
 
+export type ErpContratos = { 
+/**
+ * só os desta empresa
+ */
+empresa_id?: number | null, };
+
+export type ErpOrcamento = { 
+/**
+ * a oportunidade
+ */
+oportunidade_id: number, };
+
 export type Escritorio = { 
 /**
  * Razão social.
@@ -3763,7 +3843,12 @@ norma: string | null,
 /**
  * Arquivada em (nada é apagado).
  */
-arquivado_em: string | null, };
+arquivado_em: string | null, 
+/**
+ * O serviço do catálogo do Eng ERP que atende, pelo código lá (2.44, F5-R03). Vazio: vale o
+ * tema, como antes (e sempre, sem o ERP).
+ */
+servico_codigo_erp: string | null, };
 
 export type ExigenciaListar = { 
 /**
@@ -6698,6 +6783,24 @@ export type OportunidadeVer = {
  */
 id: number, };
 
+export type OrcamentoDoErp = { 
+/**
+ * Número do orçamento no ERP.
+ */
+numero: string, 
+/**
+ * enviada, aceita ou recusada.
+ */
+status: string, 
+/**
+ * Valor.
+ */
+valor: string | null, 
+/**
+ * Quando o aviso chegou.
+ */
+recebido_em: string, };
+
 export type OrigemComercial = "campanha" | "indicacao" | "parceiro" | "procura" | "cliente_antigo" | "renovacao" | "recorrente" | "licitacao" | "outro";
 
 export type Pacote = { 
@@ -6825,6 +6928,16 @@ totais: Totais,
 agenda: AgendaHoje, };
 
 export type PainelHojeConsultar = Record<symbol, never>;
+
+export type ParDoCatalogo = { 
+/**
+ * O serviço do CRM (fica arquivado ao juntar).
+ */
+crm: ServicoNaConferencia, 
+/**
+ * A cópia do serviço do ERP (fica no lugar).
+ */
+erp: ServicoNaConferencia, };
 
 export type Parceiro = { 
 /**
@@ -8962,7 +9075,19 @@ motivos: Array<number>,
 /**
  * Temas do Raio-X que o serviço atende (códigos de [`super::temas::TEMAS`]; ADR 0026).
  */
-temas: Array<string>, };
+temas: Array<string>, 
+/**
+ * Id no Eng ERP: o serviço é a cópia do catálogo do ERP (2.44, F5-R02) e só se lê aqui.
+ */
+id_erp: number | null, 
+/**
+ * Código no Eng ERP (o que as obrigações guardam, F5-R03).
+ */
+codigo_erp: string | null, 
+/**
+ * O serviço do ERP que ficou no lugar deste (juntado na conferência, F5-R01).
+ */
+substituido_por: number | null, };
 
 export type ServicoArquivar = { 
 /**
@@ -8989,6 +9114,24 @@ export type ServicoListar = {
  * `true` inclui os arquivados
  */
 incluir_arquivados?: boolean | null, };
+
+export type ServicoNaConferencia = { 
+/**
+ * Id no CRM.
+ */
+id: number, 
+/**
+ * Nome.
+ */
+nome: string, 
+/**
+ * Preço base.
+ */
+preco_base: string, 
+/**
+ * Código no ERP (só na cópia do ERP).
+ */
+codigo_erp: string | null, };
 
 export type ServicoSalvar = { 
 /**
@@ -10103,6 +10246,8 @@ export interface Comandos {
   carteira_painel: { entrada: CarteiraPainel; saida: PainelCarteira };
   carteira_reabrir: { entrada: CarteiraReabrir; saida: ItemCarteira };
   carteira_renovar: { entrada: CarteiraRenovar; saida: ResultadoCarteira };
+  catalogo_conferencia: { entrada: CatalogoConferencia; saida: ConferenciaCatalogo };
+  catalogo_juntar: { entrada: CatalogoJuntar; saida: ConferenciaCatalogo };
   cnae_buscar: { entrada: CnaeBuscar; saida: Array<Cnae> };
   cnpj_consultar: { entrada: CnpjConsultar; saida: ConsultaCnpj };
   contato_arquivar: { entrada: ContatoArquivar; saida: null };
@@ -10142,6 +10287,8 @@ export interface Comandos {
   entrada_reabrir: { entrada: EntradaReabrir; saida: Entrada };
   entrada_registrar: { entrada: EntradaRegistrar; saida: Entrada | null };
   entrada_responder: { entrada: EntradaResponder; saida: ResultadoEntradas };
+  erp_contratos: { entrada: ErpContratos; saida: Array<ContratoDoErp> };
+  erp_orcamento: { entrada: ErpOrcamento; saida: OrcamentoDoErp | null };
   escritorio_salvar: { entrada: EscritorioSalvar; saida: Escritorio };
   escritorio_ver: { entrada: EscritorioVer; saida: Escritorio };
   evidencia_adicionar: { entrada: EvidenciaAdicionar; saida: Hipotese };

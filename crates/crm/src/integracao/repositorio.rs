@@ -215,10 +215,10 @@ impl Integracao {
             .await?)
     }
 
-    /// O catálogo ativo.
+    /// O catálogo ativo do próprio CRM (a cópia do catálogo do ERP, 2.44, não volta para lá).
     pub async fn servicos(db: &Db) -> Resultado<Vec<ServicoV1>> {
         Ok(sqlx::query_as(&format!(
-            "{SELECT_SERVICO} WHERE s.arquivado_em IS NULL ORDER BY s.nome"
+            "{SELECT_SERVICO} WHERE s.arquivado_em IS NULL AND s.id_erp IS NULL ORDER BY s.nome"
         ))
         .fetch_all(db)
         .await?)

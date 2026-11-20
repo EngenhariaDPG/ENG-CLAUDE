@@ -6,11 +6,14 @@
 //! | repositório | [`repositorio`] | todo o SQL do catálogo ([`Servicos`]) |
 //! | serviço | este arquivo | salvar, listar, buscar, arquivar |
 //! | temas | [`temas`] | vocabulário de temas do Raio-X que cada serviço atende (ADR 0026) |
+//! | do ERP | [`erp`], [`erp_repositorio`] | a cópia do catálogo do Eng ERP e a conferência (2.44) |
 
+pub mod erp;
 pub mod exigencias;
 pub mod modelo;
 pub mod nr4;
 pub mod repositorio;
+pub mod erp_repositorio;
 pub mod temas;
 
 pub use modelo::{limpar_lista, DadosPacote, DadosServico, Pacote, Servico};

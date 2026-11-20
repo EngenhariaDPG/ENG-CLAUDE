@@ -6,7 +6,7 @@
 use axum::extract::{Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{get, post};
+use axum::routing::{get, post, put};
 use axum::{Json, Router};
 use eng_core::api::{App, EstadoPorta};
 use eng_core::ErroApi;
@@ -135,6 +135,41 @@ async fn legado(State(app): State<Arc<App>>, cab: HeaderMap) -> Response {
     resposta(app.integracao_legado().await)
 }
 
+/// Lê o corpo no formato da v2; fora do contrato, 400 com o motivo.
+fn corpo_v2<T: serde::de::DeserializeOwned>(v: Value) -> Result<T, Box<Response>> {
+    serde_json::from_value(v).map_err(|e| {
+        Box::new(
+            (
+                StatusCode::BAD_REQUEST,
+                Json(ErroApi::novo("parametros", format!("Fora do contrato v2: {e}"))),
+            )
+                .into_response(),
+        )
+    })
+}
+
+/// `PUT /integracao/v2/catalogo` (F5-R02).
+async fn catalogo_v2(State(app): State<Arc<App>>, cab: HeaderMap, Json(v): Json<Value>) -> Response {
+    if !autorizado(&app, &cab).await {
+        return negado();
+    }
+    match corpo_v2(v) {
+        Ok(c) => resposta(app.integracao_v2_catalogo(c).await),
+        Err(r) => *r,
+    }
+}
+
+/// `PUT /integracao/v2/contratos` (F5-R05).
+async fn contratos_v2(State(app): State<Arc<App>>, cab: HeaderMap, Json(v): Json<Value>) -> Response {
+    if !autorizado(&app, &cab).await {
+        return negado();
+    }
+    match corpo_v2(v) {
+        Ok(c) => resposta(app.integracao_v2_contratos(c).await),
+        Err(r) => *r,
+    }
+}
+
 async fn avisos(State(app): State<Arc<App>>, cab: HeaderMap, Json(v): Json<Value>) -> Response {
     if !autorizado(&app, &cab).await {
         return negado();
@@ -166,6 +201,9 @@ pub fn rotas(app: Arc<App>) -> Router {
         .route("/integracao/v1/avisos", post(avisos))
         .route("/integracao/v1/legado", get(legado))
         .route("/integracao/v1/escritorio", get(escritorio))
+        // 2.44 (fase 5): o ERP dono do catálogo e dos contratos manda a cópia para cá
+        .route("/integracao/v2/catalogo", put(catalogo_v2))
+        .route("/integracao/v2/contratos", put(contratos_v2))
         .with_state(app)
 }
 
