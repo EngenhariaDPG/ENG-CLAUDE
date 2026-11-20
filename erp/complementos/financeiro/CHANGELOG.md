@@ -1,5 +1,13 @@
 # Changelog do Eng ERP Financeiro
 
+## 1.4.0 — 2026-11-20
+
+- **Seis abas** (com o Eng ERP 1.5, ADR 0049): Resumo · A receber · A pagar · Conciliação · Cobrança · Relatórios.
+  A pagar junta Contas a pagar e Despesas fixas; Relatórios junta Impostos, DRE e Contador.
+- **Contas e plano de contas na engrenagem do ERP** (Configurações → Financeiro): são ajustes de uma vez, então saíram
+  das abas do dia a dia. O complemento recebe a página `cadastros` no `montar` e o contexto `configuracoes`.
+- Nenhuma migração; o banco do complemento não muda.
+
 ## 1.3.0 — 2026-11-16
 
 - **Projeto na conta** (com o Eng ERP 1.2): a conta a pagar ou a receber pode ser de um projeto (campo Projeto). A

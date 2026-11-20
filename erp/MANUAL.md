@@ -35,6 +35,21 @@ e três números do mês (cada um abre a lista dele). O **sininho** mostra quant
 **Tela inicial:** em Configurações → Tela inicial, escolha o que abre primeiro neste computador: Hoje, Projetos, o
 mapa dos projetos ou o último projeto aberto (se ele foi arquivado, abre a lista de projetos).
 
+## As fichas (1.5)
+
+Desde a 1.5, cada ficha (cliente, projeto, orçamento, contrato e OS) abre na situação da coisa:
+
+- **No alto, o caminho:** Clientes › cliente › projeto › item. Clique num pedaço para voltar a ele. O orçamento, o
+  contrato e a OS de um projeto mostram o cliente e o projeto no caminho.
+- **O nome, o código e a situação** (rascunho, enviado, ativo, aberta…), e a **barra de etapas** com o caminho normal
+  da coisa: a etapa de agora em destaque, as passadas com ✓. Recusado e cancelado aparecem no fim, em vermelho.
+- **Uma ação principal** (o botão azul) com o próximo passo: Enviar, Registrar a resposta, Fazer o contrato, Ativar,
+  Fazer aditivo, Iniciar, Concluir. As outras ações ficam no menu **…** (Mais ações): nova revisão, reajuste,
+  renovar, ligar ou mover para outro projeto, encerrar, cancelar, descartar.
+- **Só de leitura fora do rascunho:** o orçamento enviado, o contrato ativo e a OS concluída ou cancelada mostram os
+  campos como texto. Para mudar, use a ação certa: Nova revisão no orçamento, Fazer aditivo no contrato, Reabrir na OS.
+- **Histórico** na coluna da direita: as últimas 10 mudanças, com o dia, a hora, o que mudou e quem fez.
+
 ## Primeiros passos
 
 Enquanto falta algo do essencial, o Hoje mostra "Para começar". Comece por Configurações → Dados da empresa: razão social, CNPJ, regime tributário (Simples, presumido ou real), anexo do
@@ -48,9 +63,16 @@ Depois o catálogo de serviços e os clientes. Cada passo feito sai do "Para com
 
 ## Clientes e fornecedores
 
-Clientes (Alt+2). "Novo" abre a ficha: nome ou razão social, CNPJ ou CPF, se é cliente,
-fornecedor ou os dois, telefone, e-mail, endereço e os contatos (marque um como principal). "Buscar na Receita"
-preenche os dados públicos pelo CNPJ.
+Clientes (Alt+2). A ficha do cliente abre no **Resumo**: no alto o nome, o CNPJ, a cidade, o telefone (com o link do
+WhatsApp) e o e-mail; a ação principal "Novo projeto" e, ao lado, "Novo orçamento". Três números abrem a aba deles:
+projetos abertos, vencido a receber (com o Financeiro; sem ele, os contratos ativos) e documentos que vencem. O Resumo
+mostra os projetos, os orçamentos e contratos em aberto, o quadro "Precisa de você" e o histórico. As abas: Resumo,
+Projetos, Orçamentos e contratos, OS, Documentos, Contatos e **Dados** (o formulário).
+
+"Novo" abre o formulário: nome ou razão social, CNPJ ou CPF, se é cliente, fornecedor ou os dois, telefone, e-mail,
+endereço e os contatos (marque um como principal). "Buscar na Receita" preenche os dados públicos pelo CNPJ. Ao sair
+do campo do nome ou do CNPJ, o ERP avisa se já existe um cadastro parecido (mesmo CNPJ ou mesmo nome), com o botão
+"Abrir o que já existe". O aviso não impede salvar.
 
 Para "apagar" um cliente, use Arquivar na ficha: ele sai das listas, mas nada se perde e dá para desarquivar. CNPJ
 repetido não é aceito. A busca acha por parte do nome, do nome fantasia ou do CNPJ, com ou sem acento.
@@ -81,8 +103,8 @@ opção recomendada.
 "Enviar" gera a proposta em PDF (para imprimir ou salvar) e a mensagem para mandar por WhatsApp ou e-mail. Depois de
 enviado, o orçamento não muda: para mudar, use "Nova revisão", que cria a revisão seguinte e guarda a anterior.
 
-Quando o cliente responder, use "Aceitou" (qual opção, quem aceitou, quando e por onde) ou "Recusou" (com o motivo). O
-orçamento aceito vira contrato ("Gerar contrato") ou OS ("Gerar OS").
+Quando o cliente responder, use "Registrar a resposta": "Aceitou" (qual opção, quem aceitou, quando e por onde) ou
+"Recusou" (com o motivo). O orçamento aceito vira contrato ("Fazer o contrato") ou OS ("Gerar OS", no menu …).
 
 ## Contratos
 
@@ -90,8 +112,8 @@ Orçamentos e contratos → Contratos (Alt+5). O contrato é avulso (parcelas so
 quantos meses, dia do vencimento, início e fim). Os serviços do contrato vêm do catálogo. As parcelas previstas
 aparecem na prévia antes de ativar.
 
-O contrato nasce em rascunho. "Ativar" fixa as parcelas e, no recorrente, gera as OS do cronograma. Contrato ativo
-muda por aditivo (valor, prazo ou serviços, com o motivo). O reajuste usa o índice escolhido (IPCA, IGP-M, INCC, INPC ou nenhum) e
+O contrato nasce em rascunho e só o rascunho se edita. "Ativar" fixa as parcelas e, no recorrente, gera as OS do cronograma. Contrato ativo
+muda por aditivo ("Fazer aditivo": valor, prazo ou serviços, com o motivo); reajuste e renovação ficam no menu …. O reajuste usa o índice escolhido (IPCA, IGP-M, INCC, INPC ou nenhum) e
 o percentual do período; a renovação estende o fim. "Encerrar" ou "Cancelar" pede o motivo.
 
 O painel dos contratos avisa quais estão perto do fim (a renovar), quais fazem aniversário de reajuste, as parcelas
@@ -103,6 +125,7 @@ Ordens de serviço (Alt+6, no menu de cima). A OS vem do contrato recorrente (ge
 ou é avulsa (chamado do cliente). "Gerar as do período" cria as OS dos contratos para os próximos 30 dias; o que já
 existe não repete.
 
+A OS abre no trabalho de campo: primeiro o checklist, o que foi feito e as fotos; os dados da OS vêm embaixo.
 Na OS: data e hora previstas, responsável, o checklist do serviço, as horas de cada pessoa, os materiais, as fotos e
 as não conformidades com a recomendação. "Iniciar" marca em execução. "Concluir" pede o checklist obrigatório marcado e
 o relato do que foi feito. A OS concluída pode ser reaberta; a cancelada pede o motivo.
@@ -119,8 +142,10 @@ entrega combinada, valor previsto e o calendário do cronograma (dias úteis ou 
 
 Dentro do projeto ficam as abas:
 
-- **Resumo:** o % feito, o fim pelo cronograma e a entrega combinada, as etapas atrasadas, a diferença para a linha de
-  base, a ficha e as próximas etapas (atrasadas e as que terminam em 7 dias).
+- **Resumo** (só de leitura): o % feito, o fim pelo cronograma e a entrega combinada, as etapas atrasadas, o resultado
+  (receita, despesa e margem), as três próximas etapas, o que falta (documentos que os serviços pedem e parcelas
+  vencidas) e o histórico. Cada quadro abre a aba onde a coisa se resolve.
+- **Dados:** a ficha do projeto (título, responsável, local, datas, valor previsto, calendário) e "Gravar a ficha".
 - **Cronograma:** a tabela das etapas à esquerda e o Gantt à direita, como no MS Project. "+ Etapa" e "+ Marco" criam
   linhas (cada nova depende da de cima). ⇥ recua a etapa para dentro do grupo de cima (o grupo soma as de dentro) e ⇤
   tira. Em **Predec.** use o número da linha: **2** (começa quando a 2 termina), **2II** (começa junto com a 2), **2TT**
@@ -179,7 +204,11 @@ está a faturar: parcelas previstas dos contratos e OS concluídas com valor. Co
 dentro do ERP: contas a receber e a pagar, baixas, contas e caixa, despesas fixas, fluxo de caixa, conciliação pelo
 extrato OFX, cobrança dos atrasados, impostos do regime, DRE e o pacote do contador.
 
-Impostos e retenções ficam em tabelas com data de início (Financeiro → Impostos): quando a lei muda, cadastre a linha
+Desde o Financeiro 1.4 são seis abas: **Resumo · A receber · A pagar · Conciliação · Cobrança · Relatórios**. A pagar
+tem Contas a pagar e Despesas fixas; Relatórios tem Impostos, DRE e Contador. As **contas (banco e caixa) e o plano de
+contas** se ajustam uma vez, então moram na engrenagem: Configurações → Financeiro → Contas e plano de contas.
+
+Impostos e retenções ficam em tabelas com data de início (Financeiro → Relatórios → Impostos): quando a lei muda, cadastre a linha
 nova a partir do dia em que vale; os meses de antes continuam com a regra antiga.
 
 ## Passo a passo: do pedido ao dinheiro

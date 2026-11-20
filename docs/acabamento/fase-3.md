@@ -1,7 +1,8 @@
 # Fase 3 — ERP 1.5 e Financeiro 1.4: fichas que abrem na situação
 
-**Situação da fase:** em andamento
+**Situação da fase:** feita
 **Início:** 93c8805
+**Entrega:** 20/11/2026, com o ponta a ponta `tools/ponta_a_ponta/fase3.py`
 **Versões:** Eng ERP 1.5.0 e Eng ERP Financeiro 1.4.0
 
 **Objetivo:** cada ficha do ERP abre na situação da coisa. A ficha mostra o que falta e o próximo passo. Os campos

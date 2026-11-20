@@ -1,6 +1,21 @@
-# Onde parou (17/11/2026)
+# Onde parou (20/11/2026)
 
-## Banho de loja (ADR 0049) — em andamento, fase 1 entregue (Eng CRM 2.42)
+## Acabamento por fases (`docs/acabamento/`) — fase 3 entregue (ERP 1.5.0 + Financeiro 1.4.0)
+- Cada fase tem um arquivo `docs/acabamento/fase-N.md` com requisitos `FN-Rxx` escritos no estilo ASD-STE100 (regras e
+  glossário em `docs/acabamento/LEIA-ME.md`). `tools/rastreio.py --conferir` recusa texto fora da regra, teste que cita
+  requisito que não existe ou não foi aceito, commit da fase sem código, fase feita sem teste; `--entrega N` antes do
+  instalador. Gancho: `git config core.hooksPath scripts/hooks` (commit-msg). O CI roda o `--conferir`.
+- Fase 3 feita: peças em `$lib/ui/ficha/{CabecalhoFicha,BarraEtapas}.svelte`, `erp/etapas.ts`, `erp/ficha.ts`,
+  `erp/ui/{Historico,MoverProjeto}.svelte`, `erp/telas/cliente/`, `erp/telas/projetos/ResumoProjeto.svelte`, comandos
+  `auditoria_de` (núcleo, `comandos/historico.rs`) e `parceiro_parecidos`; Financeiro com seis abas e `montar(…,
+  'cadastros')` na engrenagem; `.so-leitura` no `app.css` para a ficha só de leitura. Ponta a ponta:
+  `tools/ponta_a_ponta/fase3.py` (rodar no ERP zerado com `so-erp.sh`; o `modais.py` usa os dados dele).
+- **Próxima: fase 4** (`docs/acabamento/fase-4.md`, ainda "a fazer"): mudar para "em andamento", commit de início, e
+  seguir só os requisitos aceitos.
+- Wine depois de reiniciar o espaço de trabalho: `mkdir -p /run/user/0 && chmod 700 /run/user/0` (sem a pasta, o Wine 9
+  cai com "free(): invalid pointer").
+
+## Banho de loja (ADR 0049) — fases 1 a 3 entregues (Eng CRM 2.42, ERP 1.4, ERP 1.5 + Financeiro 1.4)
 - O plano com o Denys é o documento "Eng — banho de loja: diagnóstico de UX e plano" (Claude Docs). Fases: CRM 2.42
   (navegação) → ERP 1.4 (menu, Hoje, tela inicial escolhível, Ctrl+K, sininho, mapa como vista) → ERP 1.5 +
   Financeiro 1.4 (fichas em leitura, caminho no topo, aviso de duplicado) → acabamento dos dois + o ERP dono do
@@ -11,8 +26,8 @@
   (`modulos/sistema/telas/Configuracoes.svelte`, `ConfigEscritorio.svelte`, `ConfigBanco.svelte`).
 - **ERP 1.4 (fase 2) feito:** menu novo, engrenagem (`erp/telas/Configuracoes.svelte`), Hoje (`erp/telas/Hoje.svelte`
   + `erp/hoje.ts`), sininho (`erp/ui/Sininho.svelte`), recentes/fixados/tela inicial (`erp/recentes.ts`), busca no
-  Ctrl K (`erp/busca.ts` + `buscador` da `Paleta`), mapa dos projetos (`projeto_mapa`). Próxima: ERP 1.5 + Financeiro
-  1.4 (fichas que abrem em leitura, caminho no topo, aviso de duplicado, Cadastros do Financeiro na engrenagem).
+  Ctrl K (`erp/busca.ts` + `buscador` da `Paleta`), mapa dos projetos (`projeto_mapa`). A 1.5 + Financeiro 1.4 (fase 3)
+  está no alto.
 - O repositório agora é `EngenhariaDPG/ENG-CLAUDE` (o `origin` antigo redireciona). Build de teste:
   `CARGO_TARGET_DIR=/home/claude/src/target CARGO_PROFILE_DEV_DEBUG=0` (sem debuginfo: o disco é curto); Windows: `CARGO_TARGET_DIR=/home/claude/src/target-windows`.
 

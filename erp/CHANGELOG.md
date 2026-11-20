@@ -1,5 +1,31 @@
 # Changelog do Eng ERP
 
+## 1.5.0 — 2026-11-20
+
+**Banho de loja, fase 3: cada ficha abre na situação da coisa** (ADR 0049, `docs/acabamento/fase-3.md`). Nenhum
+dado muda; só entram dois comandos de leitura (`auditoria_de` e `parceiro_parecidos`).
+
+- **Cabeçalho das fichas** (cliente, projeto, orçamento, contrato e OS): o caminho no alto (Clientes › cliente ›
+  projeto › item), o código, o nome e a situação; uma ação principal com o próximo passo e o menu "…" com o resto.
+  O caminho substitui a linha "Projeto: nenhum / ligar a um projeto"; "Ligar a um projeto" e "Mover para outro
+  projeto" ficam no menu.
+- **Barra de etapas** no orçamento (rascunho › enviado › aceito), no contrato (rascunho › ativo › encerrado), na OS
+  (aberta › em execução › concluída) e no projeto (planejado › em andamento › concluído). Recusado e cancelado
+  aparecem no fim, em vermelho.
+- **Fora do rascunho, só leitura:** o orçamento enviado, o contrato ativo e a OS concluída ou cancelada mostram os
+  campos como texto. A ação principal leva ao caminho certo: Enviar, Registrar a resposta (aceitou ou recusou), Fazer
+  o contrato, Ativar, Fazer aditivo, Iniciar, Concluir.
+- **Ficha do cliente com Resumo:** nome, CNPJ, cidade, telefone com o link do WhatsApp e e-mail no alto; três números
+  (projetos abertos, vencido a receber com o Financeiro, documentos que vencem); "Precisa de você"; abas Resumo,
+  Projetos, Orçamentos e contratos, OS, Documentos, Contatos e Dados (o formulário de antes).
+- **Aviso de cadastro repetido:** o cliente novo avisa quando já há um com o mesmo CNPJ ou o mesmo nome, com "Abrir o
+  que já existe". O aviso não impede salvar.
+- **Resumo do projeto só de leitura:** andamento, fim, etapas atrasadas, resultado, as três próximas etapas e o que
+  falta (documentos e parcelas vencidas). A ficha do projeto foi para a aba nova **Dados**.
+- **OS:** o checklist, o que foi feito e as fotos vêm antes dos dados da OS.
+- **Histórico** na direita das fichas: as últimas 10 mudanças, com quando, o quê e quem.
+- Com o Financeiro 1.4: **Configurações → Financeiro** com as contas e o plano de contas.
+
 ## 1.4.0 — 2026-11-18
 
 **Banho de loja, fase 2: o menu segue o trabalho e o Hoje abre no que precisa de você** (ADR 0049), pedido do Denys.

@@ -66,8 +66,18 @@ seguir o que está estabelecido na etapa". Decisão:
    teste. Roda na CI e no gancho `commit-msg`.
 3. Coisa nova entra como requisito "proposto" e só vira "aceito" com a resposta do Denys.
 
+## O que entrou no ERP 1.5 e no Financeiro 1.4 (fase 3, 20/11)
+
+1. **Ficha em leitura com um molde só:** `CabecalhoFicha` (caminho, código, nome, situação, uma ação principal e o menu
+   "…") e `BarraEtapas` em `$lib/ui/ficha/`, para os dois programas. Fora do rascunho os campos ficam desligados e com
+   jeito de texto (`fieldset:disabled` e `.so-leitura` no `app.css`); a mudança segue pelo caminho que o servidor já
+   tinha (nova revisão, aditivo, reabrir). Nenhuma regra de negócio mudou.
+2. **Dois comandos só de leitura:** `auditoria_de` (o histórico vem da auditoria que já existia; a lista de entidades
+   permitidas fica no núcleo) e `parceiro_parecidos` (mesmo documento pelos números ou mesmo nome por `eng_norm`).
+3. **O Financeiro separa o dia a dia do ajuste:** seis abas no complemento; contas e plano de contas na engrenagem do
+   ERP pela página `cadastros` do `montar` (o complemento continua dono das telas e dos dados).
+
 ## Fases seguintes
 
-ERP 1.4 (menu, Hoje, tela inicial escolhível, Ctrl+K, sininho, mapa como vista); ERP 1.5 + Financeiro 1.4 (fichas
-que abrem em leitura, caminho no topo, aviso de duplicado); os dois (moldes de lista e ficha, cores, claro e escuro,
+Feitas: ERP 1.4 (fase 2) e ERP 1.5 + Financeiro 1.4 (fase 3). A seguir, pelos arquivos de `docs/acabamento/`: os dois (moldes de lista e ficha, cores, claro e escuro,
 o ERP dono do catálogo e do preço); instaladores e assistente da primeira abertura.
