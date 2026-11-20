@@ -2,6 +2,7 @@
   // Projetos (1.2): o trabalho de cada cliente, com a situação, o % feito pelo cronograma, o fim
   // previsto e a entrega combinada. Os em andamento e com entrega mais perto ficam no alto; o
   // atrasado tem o aviso. Clicar abre o projeto com tudo dentro.
+  import { criar } from '../criar.svelte';
   import { onMount } from 'svelte';
   import { chamar, tratarErro } from '../api';
   import type { ResumoProjeto } from '../gerado/api';
@@ -11,14 +12,12 @@
   import Badge from '$lib/ui/Badge.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
   import Vazio from '$lib/ui/Vazio.svelte';
-  import NovoProjeto from '../ui/NovoProjeto.svelte';
   import { STATUS } from './projetos/comum';
 
   let lista = $state<ResumoProjeto[] | null>(null);
   let busca = $state('');
   let aba = $state('abertos');
   let arquivados = $state(false);
-  let novo = $state(false);
 
   /** Carrega todos (a busca e "ver arquivados" vão ao servidor); as abas filtram aqui, para as contagens. */
   async function carregar() {
@@ -40,13 +39,13 @@
 <MoldeLista titulo="Projetos" explicacao="O trabalho de cada cliente, com o % feito pelo cronograma e a entrega combinada. A linha abre o projeto."
   bind:busca dicaBusca="Buscar por título, código, cliente ou local" onbuscar={carregar} {abas} bind:aba>
   {#snippet filtros()}<label class="flex items-center gap-2 t-legenda text-texto-2"><input type="checkbox" bind:checked={arquivados} onchange={carregar} /> Ver arquivados</label>{/snippet}
-  {#snippet acao()}<button class="btn btn-primario" onclick={() => (novo = true)}>Novo projeto</button>{/snippet}
+  {#snippet acao()}<button class="btn btn-primario" onclick={() => criar('projeto')}>Novo projeto</button>{/snippet}
     {#if !lista}
       <Carregando />
     {:else if !vistos.length}
       <Vazio titulo={busca || aba !== 'abertos' ? 'Nada encontrado' : 'Nenhum projeto aberto'}
         texto={busca || aba !== 'abertos' ? '' : 'O projeto junta o trabalho de um cliente: o cronograma, os orçamentos, o contrato, as OS, os documentos e o financeiro.'}>
-        {#snippet acao()}{#if !busca && aba === 'abertos'}<button class="btn" onclick={() => (novo = true)}>Novo projeto</button>{/if}{/snippet}
+        {#snippet acao()}{#if !busca && aba === 'abertos'}<button class="btn" onclick={() => criar('projeto')}>Novo projeto</button>{/if}{/snippet}
       </Vazio>
     {:else}
       <div class="overflow-x-auto">
@@ -77,4 +76,3 @@
     {/if}
 </MoldeLista>
 
-<NovoProjeto bind:aberto={novo} />

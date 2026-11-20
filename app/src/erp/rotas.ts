@@ -1,6 +1,7 @@
 // As rotas e o menu do Eng ERP. Tela nova: uma linha aqui (o menu do topo, a seção acesa e as teclas
 // Alt+número saem desta tabela, como no Comercial).
 
+import CriarPelaRota from './telas/CriarPelaRota.svelte';
 import type { RotaBase } from '$lib/roteador';
 import Hoje from './telas/Hoje.svelte';
 import Configuracoes from './telas/Configuracoes.svelte';
@@ -62,27 +63,29 @@ export const ROTAS: RotaErp[] = [
     aba: { grupo: '/projetos', rotulo: 'Lista', ordem: 1 },
   },
   { padrao: '/projetos/mapa', tela: MapaProjetos, secao: 'projetos', aba: { grupo: '/projetos', rotulo: 'Mapa', ordem: 2 } },
+  { padrao: '/projetos/novo', tela: CriarPelaRota, props: () => ({ tipo: 'projeto' }) },
   { padrao: '/projetos/:id', tela: Projeto },
   {
     padrao: '/clientes', tela: Parceiros, menu: { grupo: 'clientes', rotulo: 'Clientes e fornecedores', icone: 'clientes', tecla: '2', ordem: 60 },
     aba: { grupo: '/clientes', rotulo: 'Lista', ordem: 1 },
   },
   { padrao: '/mapa', tela: MapaClientes, secao: 'clientes', aba: { grupo: '/clientes', rotulo: 'Mapa', ordem: 2 } },
-  { padrao: '/clientes/novo', tela: Parceiro },
+  // F6-R04: os endereços de criar abrem a janela curta sobre a lista (telas/CriarPelaRota.svelte)
+  { padrao: '/clientes/novo', tela: CriarPelaRota, props: () => ({ tipo: 'cliente' }) },
   // 1.6 (F5-R07): o "Abrir no Eng ERP" do Eng CRM chega pelo id de lá
   { padrao: '/clientes/do-crm/:id', tela: ClienteDoCrm, props: (p) => ({ idEng: Number(p.id) }) },
   { padrao: '/clientes/:id', tela: Parceiro },
   { padrao: '/orcamentos', tela: Orcamentos, menu: { grupo: 'vender', rotulo: 'Orçamentos', icone: 'orcamento', tecla: '4', ordem: 100 } },
-  { padrao: '/orcamentos/novo', tela: Orcamento },
-  { padrao: '/orcamentos/novo/projeto/:projeto', tela: Orcamento, props: (p) => ({ projeto: Number(p.projeto) }) },
+  { padrao: '/orcamentos/novo', tela: CriarPelaRota, props: () => ({ tipo: 'orcamento' }) },
+  { padrao: '/orcamentos/novo/projeto/:projeto', tela: CriarPelaRota, props: (p) => ({ tipo: 'orcamento', projeto: Number(p.projeto) }) },
   { padrao: '/orcamentos/:id', tela: Orcamento },
   { padrao: '/contratos', tela: Contratos, menu: { grupo: 'vender', rotulo: 'Contratos', icone: 'contrato', tecla: '5', ordem: 110 } },
-  { padrao: '/contratos/novo', tela: Contrato },
+  { padrao: '/contratos/novo', tela: CriarPelaRota, props: () => ({ tipo: 'contrato' }) },
   { padrao: '/contratos/do-orcamento/:orcamento', tela: Contrato, props: (p) => ({ orcamento: Number(p.orcamento) }) },
   { padrao: '/contratos/:id', tela: Contrato },
   { padrao: '/os', tela: OrdensServico, menu: { grupo: 'executar', rotulo: 'Ordens de serviço', icone: 'os', tecla: '6', ordem: 150 } },
-  { padrao: '/os/nova', tela: OrdemServico },
-  { padrao: '/os/nova/projeto/:projeto', tela: OrdemServico, props: (p) => ({ projeto: Number(p.projeto) }) },
+  { padrao: '/os/nova', tela: CriarPelaRota, props: () => ({ tipo: 'os' }) },
+  { padrao: '/os/nova/projeto/:projeto', tela: CriarPelaRota, props: (p) => ({ tipo: 'os', projeto: Number(p.projeto) }) },
   { padrao: '/os/do-contrato/:contrato', tela: OrdemServico, props: (p) => ({ contrato: Number(p.contrato) }) },
   { padrao: '/os/do-orcamento/:orcamento', tela: OrdemServico, props: (p) => ({ orcamento: Number(p.orcamento) }) },
   { padrao: '/os/:id', tela: OrdemServico },

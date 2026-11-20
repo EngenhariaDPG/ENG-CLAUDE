@@ -12,6 +12,7 @@
   import MenuSuperior from '$lib/ui/MenuSuperior.svelte';
   import Toasts from '$lib/ui/Toasts.svelte';
   import Paleta from '$lib/ui/Paleta.svelte';
+  import Criar from './ui/criar/Criar.svelte';
   import AbasDaSecao from '$lib/ui/AbasDaSecao.svelte';
   import Sininho from '$lib/ui/Sininho.svelte';
   import { carregarHoje, pendencias } from './hoje';
@@ -88,7 +89,7 @@
     ...[['Mapa dos clientes', '/mapa'], ['Mapa dos projetos', '/projetos/mapa'], ['Dados da empresa', '/empresa'], ['Catálogo de serviços', '/catalogo'],
       ['Custo da hora', '/custo-hora'], ['Integração com o Eng CRM', '/crm'], ['Configurações', '/config'], ['Ajuda (manual)', '/ajuda']]
       .map(([rotulo, caminho]) => ({ grupo: 'Ir para', rotulo, caminho })),
-    ...[['Novo orçamento', '/orcamentos/novo'], ['Novo contrato', '/contratos/novo'], ['Nova OS', '/os/nova'], ['Novo cliente', '/clientes/novo'], ['Novo serviço no catálogo', '/catalogo/novo']]
+    ...[['Novo orçamento', '/orcamentos/novo'], ['Novo contrato', '/contratos/novo'], ['Nova OS', '/os/nova'], ['Novo cliente', '/clientes/novo'], ['Novo projeto', '/projetos/novo'], ['Novo serviço no catálogo', '/catalogo/novo']]
       .map(([rotulo, caminho]) => ({ grupo: 'Criar', rotulo, caminho })),
   ];
   let paleta = $state(false);
@@ -200,6 +201,8 @@
 {/if}
 {#if status?.conectado && !status.iniciando}
   <Prumo {...PRUMO} />
+  <!-- F6-R04: a janela curta de criar (cliente, projeto, orçamento, contrato, OS) -->
+  <Criar />
   <Paleta bind:aberto={paleta} atalhos={atalhosDaPaleta} buscador={buscarNoErp} placeholder="Buscar cliente, projeto, orçamento, contrato, OS, documento… ou um comando" />
 {/if}
 <Toasts />

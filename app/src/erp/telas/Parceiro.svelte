@@ -4,6 +4,7 @@
   // WhatsApp) e o e-mail; três números clicáveis; as abas Resumo, Projetos, Orçamentos e contratos, OS,
   // Documentos, Contatos e Dados (o formulário de antes, em `cliente/DadosCliente.svelte`). O cadastro
   // novo (`id` vazio) abre direto no formulário, com o aviso de repetido (F3-R05).
+  import { criar } from '../criar.svelte';
   import { onMount } from 'svelte';
   import { chamar, executar, tratarErro } from '../api';
   import type { Parceiro, ResumoContrato, ResumoDocumento, ResumoOrcamento, ResumoOs, ResumoProjeto } from '../gerado/api';
@@ -17,7 +18,6 @@
   import CabecalhoFicha from '$lib/ui/ficha/CabecalhoFicha.svelte';
   import DocumentosDe from '../ui/DocumentosDe.svelte';
   import Historico from '../ui/Historico.svelte';
-  import NovoProjeto from '../ui/NovoProjeto.svelte';
   import ProjetosDoCliente from '../ui/ProjetosDoCliente.svelte';
   import DadosCliente from './cliente/DadosCliente.svelte';
   import ListasDoCliente from './cliente/ListasDoCliente.svelte';
@@ -35,7 +35,6 @@
   let vencido = $state<string | null>(null);
   let aba = $state('resumo');
   let versao = $state(0);
-  let novoProjeto = $state(false);
   let confirmarArquivo = $state(false);
 
   /** Carrega a ficha e o que é do cliente (as listas do ERP filtradas pelo id dele). */
@@ -117,7 +116,7 @@
     {@const zap = linkWhatsapp(p.dados.telefone)}
     <CabecalhoFicha caminho={caminhoDoCliente(nome)} titulo={nome}
       situacao={p.arquivado_em ? { texto: 'arquivado', tom: 'cinza' } : { texto: [p.dados.cliente && 'cliente', p.dados.fornecedor && 'fornecedor'].filter(Boolean).join(' e '), tom: 'azul' }}
-      principal={{ rotulo: 'Novo projeto', acao: () => (novoProjeto = true), desligada: !!p.arquivado_em }}
+      principal={{ rotulo: 'Novo projeto', acao: () => criar('projeto', { cliente: p!.id }), desligada: !!p.arquivado_em }}
       acoes={[
         ...(comCrm ? [{ rotulo: 'Abrir no Eng CRM', acao: abrirNoCrm }] : []),
         { rotulo: p.arquivado_em ? 'Reativar o cadastro' : 'Arquivar o cadastro', perigo: !p.arquivado_em, acao: () => (p?.arquivado_em ? arquivar() : (confirmarArquivo = true)) },
@@ -128,7 +127,7 @@
         {#if p?.dados.telefone}<span>{p.dados.telefone}{#if zap} · <a class="link" href={zap} target="_blank" rel="noreferrer">WhatsApp</a>{/if}</span>{/if}
         {#if p?.dados.email}<a class="link" href={`mailto:${p.dados.email}`}>{p.dados.email}</a>{/if}
       {/snippet}
-      {#snippet botoes()}<a class="btn" href="#/orcamentos/novo">Novo orçamento</a>{/snippet}
+      {#snippet botoes()}<button class="btn" onclick={() => p && criar('orcamento', { cliente: p.id })}>Novo orçamento</button>{/snippet}
     </CabecalhoFicha>
 
     <div class="mb-4 grid gap-3 sm:grid-cols-3" data-numeros>
@@ -191,5 +190,5 @@
   {/if}
 </div>
 
-{#if p}<NovoProjeto bind:aberto={novoProjeto} cliente={p.id} />{/if}
+
 <Confirmar bind:aberto={confirmarArquivo} titulo="Arquivar o cadastro?" texto="Ele sai das listas, mas nada é apagado: dá para ver em “Ver arquivados” e reativar quando quiser." rotulo="Arquivar" onconfirmar={arquivar} />

@@ -2,6 +2,7 @@
   // Contratos: a lista por status, com busca no código, título ou cliente, e os avisos (renovar,
   // reajuste, vigência vencida). "Novo contrato" abre um rascunho em branco; o caminho mais comum é
   // o botão "Gerar contrato" do orçamento aceito.
+  import { criar } from '../criar.svelte';
   import { onMount } from 'svelte';
   import { chamar, tratarErro } from '../api';
   import type { ResumoContrato } from '../gerado/api';
@@ -37,7 +38,7 @@
 
 <MoldeLista titulo="Contratos" explicacao="Os serviços fechados com os clientes: vigência, reajuste e as OS que cada um gera. A linha abre o contrato."
   bind:busca dicaBusca="Buscar por código, título ou cliente" onbuscar={carregar} {abas} bind:aba={status}>
-  {#snippet acao()}<a class="btn btn-primario" href="#/contratos/novo">Novo contrato</a>{/snippet}
+  {#snippet acao()}<button class="btn btn-primario" onclick={() => criar('contrato')}>Novo contrato</button>{/snippet}
   {#snippet resumo()}{#if porMes > 0}Recorrentes ativos: <b class="num">{moeda(porMes)}</b> por mês{/if}{/snippet}
     {#if !lista}
       <Carregando />

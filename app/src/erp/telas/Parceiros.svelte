@@ -1,6 +1,7 @@
 <script lang="ts">
   // Clientes e fornecedores: a lista com busca (nome, fantasia ou CNPJ/CPF), o filtro do papel e os
   // arquivados. Clicar na linha abre o cadastro; "Novo" abre um em branco (com a consulta do CNPJ).
+  import { criar } from '../criar.svelte';
   import { onMount } from 'svelte';
   import { chamar, tratarErro } from '../api';
   import type { ResumoParceiro } from '../gerado/api';
@@ -41,13 +42,13 @@
 <MoldeLista titulo="Clientes e fornecedores" explicacao="Quem compra e quem vende para a empresa, com os contatos. A linha abre o cadastro."
   bind:busca dicaBusca="Buscar por nome, fantasia ou CNPJ/CPF" onbuscar={carregar} {abas} bind:aba={papel}>
   {#snippet filtros()}<label class="flex items-center gap-2 t-legenda text-texto-2"><input type="checkbox" bind:checked={arquivados} onchange={carregar} /> Ver arquivados</label>{/snippet}
-  {#snippet acao()}<a class="btn btn-primario" href="#/clientes/novo">Novo</a>{/snippet}
+  {#snippet acao()}<button class="btn btn-primario" onclick={() => criar('cliente')}>Novo</button>{/snippet}
     {#if !lista}
       <Carregando />
     {:else if !vistos.length}
       <Vazio titulo={busca ? 'Nada encontrado' : arquivados ? 'Nenhum arquivado' : 'Nenhum cadastro ainda'}
         texto={busca || arquivados ? '' : 'Cadastre seus clientes e fornecedores. Com o CNPJ, o Eng ERP busca os dados na Receita.'}>
-        {#snippet acao()}{#if !busca && !arquivados}<a class="btn" href="#/clientes/novo">Cadastrar o primeiro</a>{/if}{/snippet}
+        {#snippet acao()}{#if !busca && !arquivados}<button class="btn" onclick={() => criar('cliente')}>Cadastrar o primeiro</button>{/if}{/snippet}
       </Vazio>
     {:else}
       <div class="overflow-x-auto">

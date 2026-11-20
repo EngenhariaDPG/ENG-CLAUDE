@@ -3,6 +3,7 @@
   // dele (o contrato do orçamento, as OS do contrato) aparece com "veio de outro". "Ligar" escolhe um
   // item do mesmo cliente que ainda não está em projeto nenhum; "Novo orçamento" e "Nova OS" já
   // nascem ligados.
+  import { criar } from '../../criar.svelte';
   import { chamar, executar, tratarErro } from '../../api';
   import type { ProjetoCompleto } from '../../gerado/api';
   import { data as dataBr } from '$lib/formato';
@@ -52,8 +53,8 @@
     Orçamentos, contratos e OS
     {#if !fechado}
       <div class="ml-auto flex gap-1.5 font-normal">
-        <button class="btn btn-sm" onclick={() => ir(`/orcamentos/novo/projeto/${projeto.resumo.id}`)}>Novo orçamento</button>
-        <button class="btn btn-sm" onclick={() => ir(`/os/nova/projeto/${projeto.resumo.id}`)}>Nova OS</button>
+        <button class="btn btn-sm" onclick={() => criar('orcamento', { projeto: projeto.resumo.id })}>Novo orçamento</button>
+        <button class="btn btn-sm" onclick={() => criar('os', { projeto: projeto.resumo.id })}>Nova OS</button>
       </div>
     {/if}
   </div>

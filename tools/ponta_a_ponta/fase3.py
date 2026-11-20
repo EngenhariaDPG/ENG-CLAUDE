@@ -121,7 +121,8 @@ def cliente(pg, ids):
     conferir('11.222.333/0001-81' in cab.inner_text() and 'Juiz de Fora' in cab.inner_text(), '[F3-R04] cabeçalho sem CNPJ ou cidade')
     conferir(cab.get_by_role('link', name='WhatsApp').get_attribute('href').startswith('https://wa.me/55'), '[F3-R04] sem link de WhatsApp')
     conferir(principal(pg) == 'Novo projeto', '[F3-R04] a ação principal não é Novo projeto')
-    conferir(cab.get_by_role('link', name='Novo orçamento').count() == 1, '[F3-R04] sem Novo orçamento ao lado')
+    # desde a fase 6 (F6-R04) "Novo orçamento" é um botão que abre a janela curta com o cliente travado
+    conferir(cab.get_by_role('button', name='Novo orçamento').count() == 1, '[F3-R04] sem Novo orçamento ao lado')
     conferir(pg.locator('[data-numeros] > *').count() == 3, '[F3-R04] não são três números')
     abas = abas_da_tela(pg)
     conferir(abas == ['Resumo', 'Projetos', 'Orçamentos e contratos', 'OS', 'Documentos', 'Contatos', 'Dados'], f'[F3-R04] abas {abas}')
@@ -136,15 +137,17 @@ def cliente(pg, ids):
 
 def repetido(pg, ids):
     """[F3-R05] o cadastro novo avisa do CNPJ repetido e não impede salvar."""
+    # desde a fase 6 (F6-R04) o cadastro novo é a janela curta; o endereço antigo ainda a abre
     pg.goto(ERP + '#/clientes/novo')
-    campo = pg.locator('div:has(> span.rotulo:text-is("CNPJ")) input.input').first
+    dlg = pg.get_by_role('dialog')
+    campo = dlg.locator('div:has(> span.rotulo:text-is("CNPJ")) input.input').first
     campo.fill(CNPJ)
     campo.blur()
-    aviso = pg.locator('[data-parecidos]')
+    aviso = dlg.locator('[data-parecidos]')
     aviso.wait_for()
     conferir('Condomínio Exemplo' in aviso.inner_text(), '[F3-R05] o aviso não mostra o cliente que já existe')
     conferir(aviso.get_by_role('link', name='Abrir o que já existe').get_attribute('href') == f'#/clientes/{ids["cliente"]}', '[F3-R05] o botão não abre o que já existe')
-    conferir(pg.get_by_role('button', name='Salvar').first.is_enabled(), '[F3-R05] o aviso impediu salvar')
+    conferir(dlg.get_by_role('button', name='Criar o cadastro').is_enabled(), '[F3-R05] o aviso impediu salvar')
     pg.screenshot(path=F + 'f3-2-repetido.png', full_page=True)
     print('aviso de repetido com o link para o que já existe')
 

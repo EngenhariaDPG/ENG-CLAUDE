@@ -2,17 +2,16 @@
   // Os projetos do cliente (1.2), na ficha dele: cliente → projeto. Cada linha abre o projeto, com o
   // cronograma, os orçamentos, contratos, OS, documentos e o financeiro dele; "Novo projeto" já vem
   // com o cliente.
+  import { criar } from '../criar.svelte';
   import { chamar, tratarErro } from '../api';
   import type { ResumoProjeto } from '../gerado/api';
   import { data as dataBr } from '$lib/formato';
   import { ir } from '$lib/rota.svelte';
   import Badge from '$lib/ui/Badge.svelte';
-  import NovoProjeto from './NovoProjeto.svelte';
   import { STATUS } from '../telas/projetos/comum';
 
   let { cliente }: { cliente: number } = $props();
   let lista = $state<ResumoProjeto[]>([]);
-  let novo = $state(false);
 
   $effect(() => {
     const c = cliente;
@@ -21,7 +20,7 @@
 </script>
 
 <section class="card">
-  <div class="card-titulo">Projetos <button class="btn btn-sm ml-auto font-normal" onclick={() => (novo = true)}>Novo projeto</button></div>
+  <div class="card-titulo">Projetos <button class="btn btn-sm ml-auto font-normal" onclick={() => criar('projeto', { cliente })}>Novo projeto</button></div>
   <table class="tabela">
     <tbody>
       {#each lista as p (p.id)}
@@ -39,4 +38,3 @@
   </table>
 </section>
 
-<NovoProjeto bind:aberto={novo} {cliente} />

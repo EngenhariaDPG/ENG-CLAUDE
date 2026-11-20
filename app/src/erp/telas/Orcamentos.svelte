@@ -1,6 +1,7 @@
 <script lang="ts">
   // Orçamentos: a lista por status (sem as revisões substituídas), com busca no código, título ou
   // cliente. "Novo orçamento" abre um rascunho em branco. No molde de lista desde a 1.7 [F6-R02].
+  import { criar } from '../criar.svelte';
   import { onMount } from 'svelte';
   import { chamar, tratarErro } from '../api';
   import type { ResumoOrcamento } from '../gerado/api';
@@ -33,14 +34,14 @@
 
 <MoldeLista titulo="Orçamentos" explicacao="As propostas de preço aos clientes, do rascunho à resposta. A linha abre o orçamento."
   bind:busca dicaBusca="Buscar por código, título ou cliente" onbuscar={carregar} {abas} bind:aba={status}>
-  {#snippet acao()}<a class="btn btn-primario" href="#/orcamentos/novo">Novo orçamento</a>{/snippet}
+  {#snippet acao()}<button class="btn btn-primario" onclick={() => criar('orcamento')}>Novo orçamento</button>{/snippet}
   {#snippet resumo()}{#if totalAberto > 0}Esperando resposta: <b class="num">{moeda(totalAberto)}</b>{/if}{/snippet}
     {#if !lista}
       <Carregando />
     {:else if !vistos.length}
       <Vazio titulo={busca || status ? 'Nada encontrado' : 'Nenhum orçamento ainda'}
         texto={busca || status ? '' : 'Monte o primeiro a partir do catálogo: o custo, os impostos e a margem saem sozinhos.'}>
-        {#snippet acao()}{#if !busca && !status}<a class="btn" href="#/orcamentos/novo">Novo orçamento</a>{/if}{/snippet}
+        {#snippet acao()}{#if !busca && !status}<button class="btn" onclick={() => criar('orcamento')}>Novo orçamento</button>{/if}{/snippet}
       </Vazio>
     {:else}
       <div class="overflow-x-auto">

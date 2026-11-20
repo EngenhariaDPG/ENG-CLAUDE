@@ -2,6 +2,7 @@
   // Ordens de serviço: a agenda das pendentes (até hoje, até 7 dias ou todas), as concluídas e as
   // canceladas, com busca. "Gerar as do período" cria agora as OS do cronograma dos contratos (o
   // programa também faz isso sozinho uma vez por dia).
+  import { criar } from '../criar.svelte';
   import { onMount } from 'svelte';
   import { chamar, executar, tratarErro } from '../api';
   import type { ResumoOs } from '../gerado/api';
@@ -48,7 +49,7 @@
 <MoldeLista titulo="Ordens de serviço" explicacao="O trabalho de campo: as visitas a fazer, as feitas e o que falta faturar. A linha abre a OS."
   bind:busca dicaBusca="Buscar por código, título ou cliente" onbuscar={carregar} {abas} bind:aba={status}>
   {#snippet outras()}<button class="btn" onclick={gerar} title="Cria as OS dos contratos recorrentes até 30 dias à frente">Gerar as do período</button>{/snippet}
-  {#snippet acao()}<a class="btn btn-primario" href="#/os/nova">Nova OS</a>{/snippet}
+  {#snippet acao()}<button class="btn btn-primario" onclick={() => criar('os')}>Nova OS</button>{/snippet}
   {#snippet resumo()}
     {#if status === 'pendentes'}
       <span class="inline-flex gap-1" role="group" aria-label="Até quando">
@@ -63,7 +64,7 @@
     {:else if !vistos.length}
       <Vazio titulo={busca || status !== 'pendentes' ? 'Nada encontrado' : 'Nada a fazer neste período'}
         texto={busca || status !== 'pendentes' ? '' : 'As OS dos contratos recorrentes aparecem sozinhas; um chamado do cliente vira uma OS nova.'}>
-        {#snippet acao()}{#if !busca && status === 'pendentes'}<a class="btn" href="#/os/nova">Nova OS</a>{/if}{/snippet}
+        {#snippet acao()}{#if !busca && status === 'pendentes'}<button class="btn" onclick={() => criar('os')}>Nova OS</button>{/if}{/snippet}
       </Vazio>
     {:else}
       <div class="overflow-x-auto">

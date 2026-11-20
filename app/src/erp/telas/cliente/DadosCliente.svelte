@@ -12,6 +12,7 @@
   import { ir } from '$lib/rota.svelte';
   import { toast } from '$lib/toast.svelte';
   import Campo from '$lib/ui/Campo.svelte';
+  import AvisoParecidos from '../../ui/criar/AvisoParecidos.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
 
   // `inicial`: o cadastro já carregado pela ficha; `onsalvo`: avisa a ficha depois de gravar
@@ -161,17 +162,7 @@
         {#if form.erro === 'contatos'}<p class="t-legenda text-perigo">Confira os contatos.</p>{/if}
       </div>
 
-      {#if parecidos.length}
-        <div class="mx-3 mt-3 rounded-[2px] border border-alerta/25 bg-alerta-suave px-3 py-2 t-legenda" data-parecidos>
-          <div class="font-medium text-alerta">Já existe um cadastro parecido. Confira antes de criar outro:</div>
-          {#each parecidos as x (x.id)}
-            <div class="mt-1 flex items-center gap-2">
-              <span>{x.nome}{x.cidade ? ` · ${x.cidade}` : ''} <span class="text-texto-3">({x.motivo === 'documento' ? 'mesmo CNPJ/CPF' : 'mesmo nome'})</span></span>
-              <a class="btn btn-sm ml-auto" href={`#/clientes/${x.id}`}>Abrir o que já existe</a>
-            </div>
-          {/each}
-        </div>
-      {/if}
+      {#if parecidos.length}<div class="mx-3 mt-3"><AvisoParecidos {parecidos} /></div>{/if}
       <div class="flex items-center gap-2 border-t border-borda p-3">
         <button class="btn btn-primario ml-auto" disabled={form.salvando}>{form.salvando ? 'Salvando…' : 'Salvar'}</button>
       </div>

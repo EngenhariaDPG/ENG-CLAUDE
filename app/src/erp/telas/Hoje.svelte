@@ -3,8 +3,8 @@
   // o mais urgente no alto, cada linha com o botão da tela que resolve —, os projetos fixados e os
   // recentes, e o mês em três números (cada um abre a lista dele). Os primeiros passos só aparecem
   // enquanto falta algo do essencial (empresa, custo da hora, catálogo, clientes).
+  import { criar } from '../criar.svelte';
   import PopupGestao from '../ui/PopupGestao.svelte';
-  import NovoProjeto from '../ui/NovoProjeto.svelte';
   import { onMount } from 'svelte';
   import { chamar, tratarErro } from '../api';
   import { carregarHoje, pendencias, type DadosHoje, type Pendencia } from '../hoje';
@@ -17,7 +17,6 @@
 
   let d = $state<DadosHoje | null>(null);
   let lista = $state<Pendencia[]>([]);
-  let novoProjeto = $state(false);
   /** O que falta do essencial: [título, o que fazer, caminho]. */
   let faltam = $state<[string, string, string][]>([]);
   const fix: ProjetoLembrado[] = fixados();
@@ -57,8 +56,8 @@
       <p class="t-legenda text-texto-3 first-letter:uppercase">{hoje}</p>
     </div>
     <div class="flex gap-2">
-      <a class="btn" href="#/orcamentos/novo">Novo orçamento</a>
-      <button class="btn btn-primario" onclick={() => (novoProjeto = true)}>Novo projeto</button>
+      <button class="btn" onclick={() => criar('orcamento')}>Novo orçamento</button>
+      <button class="btn btn-primario" onclick={() => criar('projeto')}>Novo projeto</button>
     </div>
   </div>
 
@@ -134,4 +133,3 @@
   {/if}
 </div>
 
-<NovoProjeto bind:aberto={novoProjeto} />
