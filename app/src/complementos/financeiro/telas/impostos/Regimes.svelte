@@ -57,7 +57,7 @@
     </tbody>
   </table>
 </section>
-<p class="text-[11px] text-texto-3">Serviços de engenharia costumam ser do Anexo V com o fator R (folha de 12 meses de 28 % ou mais da receita leva ao Anexo III). Marque como pró-labore e salários as categorias da folha em Cadastros → Plano de contas. Confirme o seu enquadramento com o contador.</p>
+<p class="text-[11px] text-texto-3">Serviços de engenharia costumam ser do Anexo V com o fator R (folha de 12 meses de 28 % ou mais da receita leva ao Anexo III). Marque como pró-labore e salários as categorias da folha no plano de contas (no ERP: Configurações → Financeiro). Confirme o seu enquadramento com o contador.</p>
 
 {#if editando}
   <FormModal bind:aberto={() => editando !== null, (v) => { if (!v) editando = null; }} titulo={editando.id ? 'Editar o regime' : 'Regime a partir de um mês'} {form}>

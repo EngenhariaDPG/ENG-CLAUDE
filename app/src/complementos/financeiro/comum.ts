@@ -85,3 +85,39 @@ export const RETENCOES: [string, string][] = [
   ['irrf', 'IR'],
   ['pcc', 'PIS/COFINS/CSLL'],
 ];
+
+// ---------------------------------------------------------------- as abas (Financeiro 1.4, F3-R11)
+
+/** Uma aba (o id e o rótulo). */
+export type Aba = { id: string; rotulo: string };
+
+/**
+ * As abas do Financeiro: seis (Resumo, A receber, A pagar, Conciliação, Cobrança e Relatórios). A aba
+ * Cadastros só aparece com o ERP antigo, que não tem as contas e o plano de contas nas Configurações
+ * dele (`configuracoes` vem no contexto do ERP 1.5 em diante, F3-R12).
+ */
+export function abasDoFinanceiro(configuracoes: boolean): Aba[] {
+  const l: Aba[] = [
+    { id: 'resumo', rotulo: 'Resumo' }, { id: 'receber', rotulo: 'A receber' }, { id: 'pagar', rotulo: 'A pagar' },
+    { id: 'conciliacao', rotulo: 'Conciliação' }, { id: 'cobranca', rotulo: 'Cobrança' }, { id: 'relatorios', rotulo: 'Relatórios' },
+  ];
+  return configuracoes ? l : [...l, { id: 'cadastros', rotulo: 'Cadastros' }];
+}
+
+/** As abas de dentro: A pagar (as contas e as despesas fixas), Relatórios e Cadastros. */
+export const DENTRO: Record<string, Aba[]> = {
+  pagar: [{ id: 'titulos', rotulo: 'Contas a pagar' }, { id: 'fixas', rotulo: 'Despesas fixas' }],
+  relatorios: [{ id: 'impostos', rotulo: 'Impostos' }, { id: 'dre', rotulo: 'DRE' }, { id: 'contador', rotulo: 'Contador' }],
+  cadastros: [{ id: 'contas', rotulo: 'Contas e caixa' }, { id: 'categorias', rotulo: 'Plano de contas' }],
+};
+
+/**
+ * Onde abre um nome de tela (os botões do Resumo e da Conciliação pedem `contas`, `fixas`, `dre`…):
+ * a aba e a aba de dentro; `null` quando ela mora nas Configurações do ERP (contas e plano de contas).
+ */
+export function destinoDe(nome: string, configuracoes: boolean): [string, string] | null {
+  for (const [aba, dentro] of Object.entries(DENTRO)) {
+    if (dentro.some((d) => d.id === nome)) return aba === 'cadastros' && configuracoes ? null : [aba, nome];
+  }
+  return [nome, ''];
+}

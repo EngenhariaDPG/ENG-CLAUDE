@@ -14,6 +14,11 @@ export interface ContextoFinanceiro {
   ok(mensagem: string): void;
   /** Abre uma tela do ERP (`/contratos/3`). */
   ir(caminho: string): void;
+  /**
+   * O ERP 1.5 em diante tem as contas e o plano de contas nas Configurações dele (F3-R12): sem a aba
+   * Cadastros aqui. O ERP antigo não manda isto, e a aba continua.
+   */
+  configuracoes?: boolean;
 }
 
 let atual: ContextoFinanceiro | null = null;

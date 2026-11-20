@@ -1,7 +1,7 @@
 // O que as telas do Financeiro calculam sozinhas: o saldo do título, os meses, o percentual das
 // tabelas fiscais e os links de cobrança.
 import { describe, expect, it } from 'vitest';
-import { diaUm, linkEmail, linkWhatsapp, mesPassado, percentual, saldo } from './comum';
+import { abasDoFinanceiro, DENTRO, destinoDe, diaUm, linkEmail, linkWhatsapp, mesPassado, percentual, saldo } from './comum';
 
 describe('financeiro', () => {
   it('saldo = valor − retenções − quitado, nunca negativo', () => {
@@ -21,5 +21,21 @@ describe('financeiro', () => {
   it('links de cobrança com a mensagem pronta', () => {
     expect(linkWhatsapp('Olá! R$ 1.800,00')).toBe('https://wa.me/?text=Ol%C3%A1!%20R%24%201.800%2C00');
     expect(linkEmail('Pagamento', 'a & b')).toBe('mailto:?subject=Pagamento&body=a%20%26%20b');
+  });
+});
+
+describe('as abas do Financeiro 1.4', () => {
+  it('[F3-R11] seis abas, Relatórios com impostos, DRE e contador, despesas fixas em A pagar', () => {
+    expect(abasDoFinanceiro(true).map((a) => a.rotulo)).toEqual(['Resumo', 'A receber', 'A pagar', 'Conciliação', 'Cobrança', 'Relatórios']);
+    expect(DENTRO.relatorios.map((a) => a.id)).toEqual(['impostos', 'dre', 'contador']);
+    expect(destinoDe('fixas', true)).toEqual(['pagar', 'fixas']);
+    expect(destinoDe('dre', true)).toEqual(['relatorios', 'dre']);
+    expect(destinoDe('receber', true)).toEqual(['receber', '']);
+  });
+
+  it('[F3-R12] contas e plano de contas: nas Configurações do ERP 1.5, na aba Cadastros do ERP antigo', () => {
+    expect(destinoDe('contas', true)).toBeNull();
+    expect(abasDoFinanceiro(false).map((a) => a.id)).toContain('cadastros');
+    expect(destinoDe('categorias', false)).toEqual(['cadastros', 'categorias']);
   });
 });

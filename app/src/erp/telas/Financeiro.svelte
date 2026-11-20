@@ -3,6 +3,8 @@
   // telas dele aqui dentro: o módulo vem do pacote assinado (`complemento_tela`), é carregado como
   // código e recebe o contexto do ERP (chamar os comandos, avisos, navegação). Sem o complemento (ou
   // com o pacote recusado), mostra o que está a faturar no ERP e o convite para instalar.
+  // 1.5 (F3-R12): `pagina = 'cadastros'` monta só as contas e o plano de contas, para as Configurações;
+  // o contexto avisa o complemento (`configuracoes: true`) de que elas moram lá.
   import { onDestroy, onMount } from 'svelte';
   import { chamar, executar, tratarErro } from '../api';
   import type { Origem, SituacaoComplemento } from '../gerado/api';
@@ -13,6 +15,7 @@
   import Carregando from '$lib/ui/Carregando.svelte';
   import Vazio from '$lib/ui/Vazio.svelte';
 
+  let { pagina }: { pagina?: 'cadastros' } = $props();
   let situacao = $state<SituacaoComplemento | null>(null);
   let aFaturar = $state<Origem[] | null>(null);
   let alvo = $state<HTMLDivElement | undefined>();
@@ -25,6 +28,7 @@
     tratarErro,
     ok: (m: string) => toast.ok(m),
     ir: (caminho: string) => ir(caminho),
+    configuracoes: true,
   };
 
   /** Carrega as telas do pacote e monta (o CSS entra uma vez na página). */
@@ -40,7 +44,7 @@
     try {
       const m = await import(/* @vite-ignore */ url);
       if (!alvo) return;
-      desmontar = m.montar(alvo, contexto);
+      desmontar = m.montar(alvo, contexto, pagina);
       montado = true;
     } finally {
       URL.revokeObjectURL(url);
@@ -51,9 +55,9 @@
     try {
       situacao = await chamar('complemento_status');
       if (situacao.ligado && situacao.telas) {
-        await chamar('financeiro_sincronizar').catch(() => {});
+        if (!pagina) await chamar('financeiro_sincronizar').catch(() => {});
         await montar();
-      } else {
+      } else if (!pagina) {
         aFaturar = await chamar('financeiro_a_faturar');
       }
     } catch (e) {
@@ -74,7 +78,9 @@
   <Carregando />
 {/if}
 <div bind:this={alvo}></div>
-{#if situacao && !montado && (!situacao.ligado || !situacao.telas)}
+{#if pagina && situacao && !montado && (!situacao.ligado || !situacao.telas)}
+  <p class="text-[13px] text-texto-3">O complemento Financeiro não está ligado.</p>
+{:else if situacao && !montado && (!situacao.ligado || !situacao.telas)}
   <div class="w-full space-y-3 px-6 py-5">
     <h1 class="text-lg font-semibold">Financeiro</h1>
     <section class="card p-4 text-[13px]">

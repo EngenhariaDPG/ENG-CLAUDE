@@ -16,6 +16,7 @@
   import Catalogo from './Catalogo.svelte';
   import CustosHora from './CustosHora.svelte';
   import EngCrm from './EngCrm.svelte';
+  import Financeiro from './Financeiro.svelte';
   import { escolherTelaInicial, telaInicial, TELAS_INICIAIS, type TelaInicial } from '../recentes';
 
   // `pagina` vem da rota (`/catalogo` → 'catalogo'); sem ela, vale o `?secao=` do link
@@ -23,7 +24,7 @@
 
   type Item = { id: string; rotulo: string; caminho?: string };
   /** A lista lateral, em grupos. */
-  const GRUPOS: { titulo: string; itens: Item[] }[] = [
+  const BASE: { titulo: string; itens: Item[] }[] = [
     {
       titulo: 'Empresa',
       itens: [
@@ -43,6 +44,11 @@
     },
   ];
 
+  // F3-R12: com o complemento Financeiro ligado, as contas e o plano de contas dele moram aqui
+  let comFinanceiro = $state(false);
+  const GRUPOS = $derived(
+    comFinanceiro ? [...BASE, { titulo: 'Financeiro', itens: [{ id: 'financeiro', rotulo: 'Contas e plano de contas' }] }] : BASE,
+  );
   const atual = $derived(pagina ?? rota.consulta.get('secao') ?? 'empresa');
   const hrefDe = (i: Item) => '#' + (i.caminho ?? `/config?secao=${i.id}`);
 
@@ -58,6 +64,7 @@
   let b = $state<Backups | null>(null);
   let fazendo = $state(false);
   onMount(async () => {
+    chamar('complemento_status').then((s) => (comFinanceiro = s.ligado && !!s.telas), () => {});
     try {
       b = await chamar('backup_listar');
     } catch (e) {
@@ -96,6 +103,11 @@
     {:else if atual === 'catalogo'}<Catalogo />
     {:else if atual === 'custo-hora'}<CustosHora />
     {:else if atual === 'crm'}<EngCrm />
+    {:else if atual === 'financeiro'}
+      <div class="max-w-5xl px-6 py-5">
+        <h2 class="mb-3 text-[15px] font-semibold">Financeiro: contas e plano de contas</h2>
+        <Financeiro pagina="cadastros" />
+      </div>
     {:else}
       <div class="max-w-4xl space-y-4 px-6 py-5">
         {#if atual === 'inicio'}
