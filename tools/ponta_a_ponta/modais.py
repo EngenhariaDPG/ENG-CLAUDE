@@ -2,14 +2,15 @@
 # quebrado ou rolagem de lado (a mesma checagem da revisao.py).
 import re
 from playwright.sync_api import sync_playwright
-PROBLEMAS = re.search(r'PROBLEMAS = r"""(.*?)"""', open('/tmp/claude-0/e2e9/revisao.py').read(), re.S).group(1)
+PROBLEMAS = re.search(r'PROBLEMAS = r"""(.*?)"""', open(__file__.replace('modais.py', 'revisao.py')).read(), re.S).group(1)
 ERP = 'http://127.0.0.1:8799/#'
 CASOS = [('/financeiro', [('tab', 'A pagar'), ('button', 'Nova conta a pagar')]),
          ('/orcamentos/2', [('button', 'Sugerir pelo pedido…')]),
          ('/orcamentos/2', [('button', 'Enviar')]),
-         ('/contratos/1', [('button', 'Aditivo')]),
-         ('/contratos/1', [('button', 'Reajuste')]),
-         ('/contratos/1', [('button', 'Renovar')]),
+         # 1.5 (F3-R08/R09): a ação principal no cabeçalho, o resto no menu "Mais ações"
+         ('/contratos/1', [('button', 'Fazer aditivo')]),
+         ('/contratos/1', [('button', 'Mais ações'), ('menuitem', 'Reajuste')]),
+         ('/contratos/1', [('button', 'Mais ações'), ('menuitem', 'Renovar')]),
          ('/os/1', [('button', 'Concluir')]),
          ('/os/1', [('button', 'Relatório')]),
          ('/catalogo', [('button', 'Começar de um modelo')])]

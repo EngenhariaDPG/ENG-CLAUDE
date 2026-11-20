@@ -134,8 +134,8 @@ def situacao_e_telas(pg, pid, ct):
     pg.get_by_text('Cliente sem acesso à caldeira até dia 10').wait_for()
     pg.screenshot(path=F + 'prj-5-resumo.png', full_page=True)
     pg.goto(ERP + f'#/contratos/{ct}')
-    pg.get_by_text('Projeto:').wait_for()
-    pg.locator(f'a[href="#/projetos/{pid}"]').wait_for()
+    # 1.5 (F3-R10): o projeto aparece no caminho do alto da ficha
+    pg.locator(f'nav[aria-label=Caminho] a[href="#/projetos/{pid}"]').wait_for()
     pg.goto(ERP + '#/projetos')
     pg.get_by_text('Inspeção da caldeira 2').wait_for()
     pg.screenshot(path=F + 'prj-6-lista.png')

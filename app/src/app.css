@@ -140,6 +140,18 @@ body {
   .input-erro {
     @apply border-perigo focus:border-perigo focus:ring-perigo/20;
   }
+  /* F3-R07/R08 (ADR 0049): numa ficha que abre só para ler (o grupo de campos desligado), o campo
+     perde a cara de caixa de digitar e vira texto: sem borda, sem fundo, sem a seta da lista */
+  fieldset:disabled .input {
+    @apply border-transparent bg-transparent px-0 text-texto shadow-none;
+    appearance: none;
+  }
+  fieldset:disabled textarea.input {
+    @apply min-h-0 resize-none;
+  }
+  fieldset:disabled .input::placeholder {
+    color: transparent;
+  }
   .rotulo {
     @apply mb-1 block text-xs font-medium text-texto-2;
   }

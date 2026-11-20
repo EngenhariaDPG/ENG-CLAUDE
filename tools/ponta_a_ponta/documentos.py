@@ -127,6 +127,8 @@ def tipo_escrito(pg):
 
 def lista_inicio_e_arquivar(pg, cliente, id_):
     pg.goto(ERP + f'#/clientes/{cliente}')
+    # 1.5 (F3-R04): os documentos do cliente ficam na aba Documentos da ficha
+    pg.get_by_role('tab', name='Documentos').click()
     pg.get_by_text('ART 1420 da inspeção').wait_for()
     pg.goto(ERP + '#/')
     pg.get_by_text('Certidão do CREA').wait_for()

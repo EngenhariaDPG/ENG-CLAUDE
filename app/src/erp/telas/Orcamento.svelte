@@ -1,7 +1,8 @@
 <script lang="ts">
   // Um orçamento (`id` vazio = novo): cliente, opções e itens com o preço pela margem e impostos, os
   // textos da proposta e as ações do status (enviar, aceite, recusa, revisão, descartar). Só o
-  // rascunho se edita; o resto mostra o que foi feito. A conta vem do servidor enquanto você edita
+  // rascunho se edita; o resto mostra o que foi feito (F3-R07: fora do rascunho abre só para ler, com
+  // a ação principal da situação no cabeçalho comum e o resto no menu de ações). A conta vem do servidor enquanto você edita
   // (`orcamento_calcular`); as regras ficam em `eng-erp-orcamento`.
   import { onMount, untrack } from 'svelte';
   import { chamar, executar, tratarErro } from '../api';
@@ -11,7 +12,6 @@
   import { ir } from '$lib/rota.svelte';
   import { toast } from '$lib/toast.svelte';
   import Abas from '$lib/ui/Abas.svelte';
-  import Badge from '$lib/ui/Badge.svelte';
   import Campo from '$lib/ui/Campo.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
   import Confirmar from '$lib/ui/Confirmar.svelte';
@@ -22,7 +22,13 @@
   import ResumoOpcao from './orcamento/ResumoOpcao.svelte';
   import { CANAIS, MOTIVOS, STATUS } from './orcamento/comum';
   import SugestaoTexto from '../ui/SugestaoTexto.svelte';
-  import ProjetoDe from '../ui/ProjetoDe.svelte';
+  import MoverProjeto from '../ui/MoverProjeto.svelte';
+  import Modal from '$lib/ui/Modal.svelte';
+  import CabecalhoFicha, { type AcaoFicha } from '$lib/ui/ficha/CabecalhoFicha.svelte';
+  import BarraEtapas from '$lib/ui/ficha/BarraEtapas.svelte';
+  import { barraOrcamento } from '../etapas';
+  import { caminhoDoItem, orcamentoEditavel } from '../ficha';
+  import type { ResumoProjeto } from '../gerado/api';
   import DocumentosDe from '../ui/DocumentosDe.svelte';
 
   // `projeto` (1.2): o orçamento novo nasce do projeto — o cliente vem dele e, ao salvar, fica ligado
@@ -45,7 +51,12 @@
   // a OS feita direto deste orçamento (serviço avulso, sem contrato)
   let ordem = $state<{ id: number; codigo: string } | null>(null);
 
-  const editavel = $derived(!o || o.status === 'rascunho');
+  const editavel = $derived(!o || orcamentoEditavel(o.status));
+  // o projeto do orçamento (para o caminho do alto, F3-R10) e a escolha dele pelo menu de ações
+  let projetoAtual = $state<ResumoProjeto | null>(null);
+  let moverProjeto = $state(false);
+  // "Registrar a resposta": a escolha entre aceitou e recusou
+  let escolherResposta = $state(false);
 
   onMount(async () => {
     try {
@@ -65,6 +76,7 @@
   });
   function aplicar(r: OrcamentoCompleto) {
     o = r;
+    chamar('projeto_de', { tipo: 'orcamento', id: r.id }).then((x) => (projetoAtual = x), () => {});
     if (r.status === 'aceito')
       chamar('contrato_listar', { orcamento_id: r.id })
         .then((l) => (contrato = l.find((x) => x.status !== 'cancelado') ?? null))
@@ -138,36 +150,46 @@
     d?.opcoes.splice(i, 1);
     aba = '0';
   }
+  /** A ação principal da situação (F3-R07). */
+  const principal = $derived.by((): AcaoFicha | undefined => {
+    if (!o) return { rotulo: form.salvando ? 'Salvando…' : 'Salvar', acao: () => form.enviar(), desligada: form.salvando };
+    if (o.status === 'rascunho') return { rotulo: 'Enviar', acao: enviar };
+    if (o.status === 'enviado') return { rotulo: 'Registrar a resposta', acao: () => (escolherResposta = true) };
+    if (o.status === 'aceito' && !contrato && !ordem) return { rotulo: 'Fazer o contrato', acao: () => ir(`/contratos/do-orcamento/${o!.id}`) };
+    return undefined;
+  });
+  /** O resto vai para o menu "…". */
+  const acoes = $derived.by((): AcaoFicha[] => {
+    if (!o) return [];
+    const l: AcaoFicha[] = [];
+    if (o.status === 'enviado') l.push({ rotulo: 'Mandar de novo', acao: enviar });
+    if (o.status === 'aceito' && !contrato && !ordem) l.push({ rotulo: 'Gerar OS (serviço avulso, sem contrato)', acao: () => ir(`/os/do-orcamento/${o!.id}`) });
+    if (o.status === 'enviado' || o.status === 'recusado') l.push({ rotulo: 'Nova revisão', acao: () => (confirmar = 'revisar') });
+    l.push({ rotulo: projetoAtual ? 'Mover para outro projeto' : 'Ligar a um projeto', acao: () => (moverProjeto = true) });
+    if (o.status === 'rascunho') l.push({ rotulo: 'Descartar o rascunho', perigo: true, acao: () => (confirmar = 'descartar') });
+    return l;
+  });
   const abas = $derived((d?.opcoes ?? []).map((x, i) => ({ id: String(i), rotulo: (x.nome || 'Itens') + (x.recomendada ? ' ★' : '') })));
 </script>
 
 <div class="w-full px-6 py-5">
-  <div class="mb-3"><a class="link text-[13px]" href="#/orcamentos">← Orçamentos</a></div>
   {#if !d}
     <Carregando />
   {:else}
-    <div class="mb-4 flex flex-wrap items-center gap-2">
-      <h1 class="text-lg font-semibold">{o ? `${o.codigo} · Rev.${o.revisao}` : 'Novo orçamento'}</h1>
-      {#if o}<Badge texto={STATUS[o.status][0]} tom={STATUS[o.status][1]} />{/if}
-      {#if o?.vencido}<Badge texto="vencido" tom="amarelo" />{/if}
-      <div class="ml-auto flex flex-wrap gap-2">
-        {#if o}<button class="btn" onclick={() => (verProposta = true)}>Proposta</button>{/if}
-        {#if o?.status === 'aceito' && !contrato && !ordem}
-          <a class="btn" href={`#/os/do-orcamento/${o.id}`} title="Serviço avulso, sem contrato">Gerar OS</a>
-          <a class="btn btn-ok" href={`#/contratos/do-orcamento/${o.id}`}>Gerar contrato</a>
-        {/if}
-        {#if o && (o.status === 'rascunho' || o.status === 'enviado')}
-          <button class="btn" onclick={enviar}>{o.status === 'enviado' ? 'Mandar de novo' : 'Enviar'}</button>
-          <button class="btn btn-ok" onclick={() => (resposta = 'aceite')}>Aceitou</button>
-          <button class="btn" onclick={() => (resposta = 'recusa')}>Recusou</button>
-        {/if}
-        {#if o && (o.status === 'enviado' || o.status === 'recusado')}<button class="btn" onclick={() => (confirmar = 'revisar')}>Nova revisão</button>{/if}
-        {#if o?.status === 'rascunho'}<button class="btn btn-fantasma" onclick={() => (confirmar = 'descartar')}>Descartar</button>{/if}
-        {#if editavel}<button class="btn btn-primario" disabled={form.salvando} onclick={form.enviar}>{form.salvando ? 'Salvando…' : 'Salvar'}</button>{/if}
-      </div>
-    </div>
-    <!-- o projeto dele (1.2): o link, ou ligar a um projeto do cliente -->
-    {#if o}<ProjetoDe tipo="orcamento" id={o.id} cliente={o.parceiro_nome} />{/if}
+    {@const cli = clientes.find((c) => c.id === d?.parceiro_id)}
+    <CabecalhoFicha
+      caminho={o ? caminhoDoItem({ id: d.parceiro_id, nome: o.parceiro_nome }, projetoAtual, `${o.codigo} rev. ${o.revisao}`) : [{ rotulo: 'Orçamentos', href: '#/orcamentos' }, { rotulo: 'Novo' }]}
+      codigo={o ? `${o.codigo} · Rev.${o.revisao}` : undefined}
+      titulo={o ? o.dados.titulo || 'Orçamento' : 'Novo orçamento'}
+      situacao={o ? (o.vencido && o.status === 'enviado' ? { texto: 'vencido', tom: 'amarelo' } : { texto: STATUS[o.status][0], tom: STATUS[o.status][1] }) : undefined}
+      {principal} {acoes}>
+      {#snippet detalhe()}{#if cli}<span>{cli.nome_fantasia ?? cli.nome}</span>{/if}{#if o}<span>{dataBr(o.dados.data)}</span>{/if}{/snippet}
+      {#snippet botoes()}
+        {#if o}<button class="btn" onclick={() => (verProposta = true)}>Ver a proposta</button>{/if}
+        {#if o && editavel}<button class="btn" disabled={form.salvando} onclick={form.enviar}>{form.salvando ? 'Salvando…' : 'Salvar'}</button>{/if}
+      {/snippet}
+      {#snippet abaixo()}{#if o}{@const b = barraOrcamento(o.status)}<BarraEtapas etapas={b.etapas} atual={b.atual} fora={b.fora} />{/if}{/snippet}
+    </CabecalhoFicha>
 
     {#if o?.status === 'substituido' && o.substituido_por}
       <div class="mb-3 rounded-[2px] border border-borda bg-superficie-2 px-3 py-2 text-[13px]">Há uma revisão mais nova. <a class="link" href={`#/orcamentos/${o.substituido_por}`}>Abrir</a></div>
@@ -262,6 +284,15 @@
 </div>
 
 {#if o}
+  <MoverProjeto bind:aberto={moverProjeto} tipo="orcamento" id={o.id} cliente={o.dados.parceiro_id} atual={projetoAtual} onmudou={(x) => (projetoAtual = x)} />
+  <Modal bind:aberto={escolherResposta} titulo="O que o cliente respondeu?">
+    <p class="text-[13px] text-texto-2">Registre a resposta do cliente a este orçamento.</p>
+    {#snippet rodape()}
+      <button class="btn" onclick={() => (escolherResposta = false)}>Voltar</button>
+      <button class="btn" onclick={() => { escolherResposta = false; resposta = 'recusa'; }}>Recusou</button>
+      <button class="btn btn-ok" onclick={() => { escolherResposta = false; resposta = 'aceite'; }}>Aceitou</button>
+    {/snippet}
+  </Modal>
   <Proposta bind:aberto={verProposta} id={o.id} />
   <EnvioModal bind:aberto={verEnvio} {envio} onproposta={() => (verProposta = true)} />
   <RespostaModal bind:aberto={() => resposta !== null, (v) => { if (!v) resposta = null; }} tipo={resposta ?? 'aceite'} {o} onfeito={aplicar} />

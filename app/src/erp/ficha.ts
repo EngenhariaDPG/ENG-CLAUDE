@@ -11,11 +11,11 @@ export interface Passo {
   href?: string;
 }
 
-/** O projeto de uma coisa, como as fichas recebem do servidor. */
+/** O projeto de uma coisa, como as fichas recebem do servidor (`projeto_de`). */
 export interface ProjetoDoItem {
   id: number;
   codigo: string;
-  titulo: string;
+  dados: { titulo: string };
 }
 
 /**
@@ -25,7 +25,7 @@ export interface ProjetoDoItem {
 export function caminhoDoItem(cliente: { id: number; nome: string } | null, projeto: ProjetoDoItem | null, item: string): Passo[] {
   const l: Passo[] = [{ rotulo: 'Clientes', href: '#/clientes' }];
   if (cliente) l.push({ rotulo: cliente.nome, href: `#/clientes/${cliente.id}` });
-  if (projeto) l.push({ rotulo: `${projeto.codigo} · ${projeto.titulo}`, href: `#/projetos/${projeto.id}` });
+  if (projeto) l.push({ rotulo: `${projeto.codigo} · ${projeto.dados.titulo}`, href: `#/projetos/${projeto.id}` });
   l.push({ rotulo: item });
   return l;
 }

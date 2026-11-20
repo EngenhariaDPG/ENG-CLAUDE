@@ -3,7 +3,8 @@
   // vigência, escopo, pagamento, reajuste e retenções, com a prévia das parcelas acompanhando a
   // edição (`contrato_previa`); "Ativar" grava as parcelas. Ativo: as parcelas, o histórico e as
   // mudanças (aditivo, reajuste, renovação, encerrar) e as ordens de serviço dele (o cronograma do
-  // recorrente acompanha cada mudança). As regras ficam em `eng-erp-contrato`.
+  // recorrente acompanha cada mudança). As regras ficam em `eng-erp-contrato`. F3-R08: fora do rascunho
+  // abre só para ler; a ação principal é Ativar (rascunho) ou Fazer aditivo (ativo), o resto no menu.
   import { onMount, untrack } from 'svelte';
   import { chamar, executar, tratarErro } from '../api';
   import type { Contato, ContratoCompleto, DadosContrato, NovaParcela, ResultadoContrato, ResumoOs, ResumoParceiro, TotaisContrato } from '../gerado/api';
@@ -25,7 +26,12 @@
   import SugestaoTexto from '../ui/SugestaoTexto.svelte';
   import { INDICES, MOTIVOS_FIM, STATUS, TIPOS, porPeriodo, type TipoMudanca } from './contrato/comum';
   import { STATUS as STATUS_OS } from './os/comum';
-  import ProjetoDe from '../ui/ProjetoDe.svelte';
+  import MoverProjeto from '../ui/MoverProjeto.svelte';
+  import CabecalhoFicha, { type AcaoFicha } from '$lib/ui/ficha/CabecalhoFicha.svelte';
+  import BarraEtapas from '$lib/ui/ficha/BarraEtapas.svelte';
+  import { barraContrato } from '../etapas';
+  import { caminhoDoItem, contratoEditavel } from '../ficha';
+  import type { ResumoProjeto } from '../gerado/api';
   import DocumentosDe from '../ui/DocumentosDe.svelte';
 
   let { id, orcamento }: { id?: number; orcamento?: number } = $props();
@@ -47,7 +53,33 @@
   // o que o Financeiro já recebeu de cada parcela (id → status), quando ele está ligado
   let recebidas = $state<Record<number, string>>({});
 
-  const editavel = $derived(!c || c.status === 'rascunho');
+  const editavel = $derived(!c || contratoEditavel(c.status));
+  // o projeto do contrato (o caminho do alto, F3-R10) e a escolha dele pelo menu de ações
+  let projetoAtual = $state<ResumoProjeto | null>(null);
+  let moverProjeto = $state(false);
+  /** A ação principal da situação (F3-R08). */
+  const principal = $derived.by((): AcaoFicha | undefined => {
+    if (!c) return { rotulo: form.salvando ? 'Salvando…' : 'Salvar', acao: () => form.enviar(), desligada: form.salvando };
+    if (c.status === 'rascunho') return { rotulo: 'Ativar', acao: () => (confirmar = 'ativar') };
+    if (c.status === 'ativo') return { rotulo: 'Fazer aditivo', acao: () => (mudanca = 'aditivo') };
+    return undefined;
+  });
+  /** As outras ações, no menu "…". */
+  const acoes = $derived.by((): AcaoFicha[] => {
+    if (!c) return [];
+    const l: AcaoFicha[] = [];
+    if (c.status === 'ativo') {
+      l.push({ rotulo: 'Nova OS deste contrato', acao: () => ir(`/os/do-contrato/${c!.id}`) });
+      if (c.dados.tipo === 'recorrente') {
+        l.push({ rotulo: 'Reajuste', acao: () => (mudanca = 'reajuste') });
+        l.push({ rotulo: 'Renovar', acao: () => (mudanca = 'renovacao') });
+      }
+    }
+    l.push({ rotulo: projetoAtual ? 'Mover para outro projeto' : 'Ligar a um projeto', acao: () => (moverProjeto = true) });
+    if (c.status === 'ativo') l.push({ rotulo: 'Encerrar o contrato…', perigo: true, acao: () => (encerrar = true) });
+    if (c.status === 'rascunho') l.push({ rotulo: 'Descartar o rascunho', perigo: true, acao: () => (confirmar = 'descartar') });
+    return l;
+  });
 
   onMount(async () => {
     try {
@@ -61,6 +93,7 @@
   });
   function aplicar(r: ContratoCompleto) {
     c = r;
+    chamar('projeto_de', { tipo: 'contrato', id: r.id }).then((x) => (projetoAtual = x), () => {});
     d = $state.snapshot(r.dados);
     previa = r.previa;
     totais = r.totais;
@@ -137,36 +170,27 @@
 </script>
 
 <div class="w-full px-6 py-5">
-  <div class="mb-3"><a class="link text-[13px]" href="#/contratos">← Contratos</a></div>
   {#if !d}
     <Carregando />
   {:else}
-    <div class="mb-4 flex flex-wrap items-center gap-2">
-      <h1 class="text-lg font-semibold">{c ? `${c.codigo} · ${c.dados.titulo}` : 'Novo contrato'}</h1>
-      {#if c}<Badge texto={STATUS[c.status][0]} tom={STATUS[c.status][1]} />{/if}
-      {#if c?.avisos.renovar}<Badge texto="renovar" tom="amarelo" />{/if}
-      {#if c?.avisos.reajustar}<Badge texto="reajuste" tom="amarelo" />{/if}
-      {#if c?.avisos.vencido}<Badge texto="vigência vencida" tom="vermelho" />{/if}
-      <div class="ml-auto flex flex-wrap gap-2">
+    {@const cli = clientes.find((x) => x.id === d?.parceiro_id)}
+    <CabecalhoFicha
+      caminho={c ? caminhoDoItem({ id: d.parceiro_id, nome: c.parceiro_nome }, projetoAtual, c.codigo) : [{ rotulo: 'Contratos', href: '#/contratos' }, { rotulo: 'Novo' }]}
+      codigo={c?.codigo} titulo={c ? c.dados.titulo : 'Novo contrato'}
+      situacao={c ? { texto: STATUS[c.status][0], tom: STATUS[c.status][1] } : undefined}
+      {principal} {acoes}>
+      {#snippet detalhe()}
+        {#if cli}<span>{cli.nome_fantasia ?? cli.nome}</span>{/if}
+        {#if c?.avisos.renovar}<Badge texto="renovar" tom="amarelo" />{/if}
+        {#if c?.avisos.reajustar}<Badge texto="reajuste" tom="amarelo" />{/if}
+        {#if c?.avisos.vencido}<Badge texto="vigência vencida" tom="vermelho" />{/if}
+      {/snippet}
+      {#snippet botoes()}
         {#if c}<button class="btn" onclick={() => (documento = { titulo: 'Contrato', alteracao: null })}>Documento</button>{/if}
-        {#if c?.status === 'ativo'}
-          <a class="btn" href={`#/os/do-contrato/${c.id}`}>Nova OS</a>
-          <button class="btn" onclick={() => (mudanca = 'aditivo')}>Aditivo</button>
-          {#if c.dados.tipo === 'recorrente'}
-            <button class="btn" onclick={() => (mudanca = 'reajuste')}>Reajuste</button>
-            <button class="btn" onclick={() => (mudanca = 'renovacao')}>Renovar</button>
-          {/if}
-          <button class="btn btn-fantasma" onclick={() => (encerrar = true)}>Encerrar…</button>
-        {/if}
-        {#if c?.status === 'rascunho'}
-          <button class="btn btn-fantasma" onclick={() => (confirmar = 'descartar')}>Descartar</button>
-          <button class="btn btn-ok" onclick={() => (confirmar = 'ativar')}>Ativar</button>
-        {/if}
-        {#if editavel}<button class="btn btn-primario" disabled={form.salvando} onclick={form.enviar}>{form.salvando ? 'Salvando…' : 'Salvar'}</button>{/if}
-      </div>
-    </div>
-    <!-- o projeto dele (1.2): o link, ou ligar a um projeto do cliente -->
-    {#if c}<ProjetoDe tipo="contrato" id={c.id} cliente={c.parceiro_nome} />{/if}
+        {#if c && editavel}<button class="btn" disabled={form.salvando} onclick={form.enviar}>{form.salvando ? 'Salvando…' : 'Salvar'}</button>{/if}
+      {/snippet}
+      {#snippet abaixo()}{#if c}{@const b = barraContrato(c.status)}<BarraEtapas etapas={b.etapas} atual={b.atual} fora={b.fora} />{/if}{/snippet}
+    </CabecalhoFicha>
 
     {#if d.orcamento_id}
       <div class="mb-3 text-[13px] text-texto-2">Do orçamento <a class="link" href={`#/orcamentos/${d.orcamento_id}`}>{c?.orcamento_codigo ?? 'aceito'}</a>{#if !c}: confira o pagamento e salve.{/if}</div>
@@ -309,6 +333,7 @@
     aviso="Modelo de referência: confira as cláusulas com o seu advogado antes de assinar."
     carregar={() => chamar('contrato_documento', { id: c!.id, alteracao_id: documento?.alteracao ?? null })}
   />
+  <MoverProjeto bind:aberto={moverProjeto} tipo="contrato" id={c.id} cliente={c.dados.parceiro_id} atual={projetoAtual} onmudou={(x) => (projetoAtual = x)} />
   <AlteracaoModal bind:aberto={() => mudanca !== null, (v) => { if (!v) mudanca = null; }} tipo={mudanca ?? 'aditivo'} {c} onfeito={depoisDeMudar} />
   <EncerrarModal bind:aberto={encerrar} {c} onfeito={depoisDeMudar} />
 {/if}

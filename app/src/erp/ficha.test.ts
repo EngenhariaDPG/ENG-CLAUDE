@@ -7,7 +7,7 @@ import { barraContrato, barraOrcamento, barraOs, barraProjeto } from './etapas';
 describe('fichas da fase 3', () => {
   it('[F3-R01] o caminho do alto leva ao cliente e ao projeto', () => {
     expect(caminhoDoCliente('Condomínio Exemplo')).toEqual([{ rotulo: 'Clientes', href: '#/clientes' }, { rotulo: 'Condomínio Exemplo' }]);
-    const c = caminhoDoItem({ id: 3, nome: 'Condomínio Exemplo' }, { id: 7, codigo: 'PRJ-2026-0001', titulo: 'Caldeira' }, 'ORC-2026-0004');
+    const c = caminhoDoItem({ id: 3, nome: 'Condomínio Exemplo' }, { id: 7, codigo: 'PRJ-2026-0001', dados: { titulo: 'Caldeira' } }, 'ORC-2026-0004');
     expect(c.map((p) => p.href ?? p.rotulo)).toEqual(['#/clientes', '#/clientes/3', '#/projetos/7', 'ORC-2026-0004']);
   });
 
