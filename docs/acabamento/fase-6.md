@@ -1,6 +1,7 @@
 # Fase 6 — o visual dos dois programas
 
-**Situação da fase:** a fazer
+**Situação da fase:** em andamento
+**Início:** c0f0226
 **Versões:** as versões seguintes do Eng CRM e do Eng ERP
 
 **Objetivo:** quem aprendeu uma tela sabe usar todas. Regras escritas uma vez e conferidas por uma ferramenta.
