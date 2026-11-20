@@ -26,6 +26,8 @@ impl<C: Contexto> Modulo<C> for ModuloIntegracao {
         r.registrar::<IntegracaoCriarOrcamento>(n);
         r.registrar::<IntegracaoDescartar>(n);
         r.registrar::<IntegracaoReenviar>(n);
+        r.registrar::<IntegracaoClienteDoCrm>(n);
+        r.registrar::<IntegracaoAbrirNoCrm>(n);
     }
 }
 
@@ -122,5 +124,44 @@ impl<C: Contexto> Comando<C> for IntegracaoReenviar {
     type Saida = TelaIntegracao;
     async fn executar(self, app: &C) -> Resultado<Self::Saida> {
         servico::reenviar(&app.db().await?, &self.id).await
+    }
+}
+
+/// O parceiro daqui ligado ao cliente `id_eng` do Eng CRM (1.6, F5-R07: o "Abrir no Eng ERP" de lá
+/// chega por `/clientes/do-crm/:id`). Vazio: o cliente ainda não veio para cá.
+#[derive(Debug, Deserialize, TS)]
+pub struct IntegracaoClienteDoCrm {
+    /// O id do cliente no Eng CRM.
+    pub id_eng: i64,
+}
+
+impl<C: Contexto> Comando<C> for IntegracaoClienteDoCrm {
+    const NOME: &'static str = "integracao_cliente_do_crm";
+    type Saida = Option<i64>;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        crate::repositorio::Integracao::vinculo(&app.db().await?, "cliente", self.id_eng).await
+    }
+}
+
+/// Abre a ficha do mesmo cliente no Eng CRM (1.6, F5-R07). Recusa quando o cliente não veio de lá
+/// ou quando o Eng CRM não está instalado neste computador.
+#[derive(Debug, Deserialize, TS)]
+pub struct IntegracaoAbrirNoCrm {
+    /// O parceiro (cliente) daqui.
+    pub parceiro_id: i64,
+}
+
+impl<C: Contexto> Comando<C> for IntegracaoAbrirNoCrm {
+    const NOME: &'static str = "integracao_abrir_no_crm";
+    type Saida = ();
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        let db = app.db().await?;
+        let Some(id) = crate::repositorio::Integracao::vinculo_erp(&db, "cliente", self.parceiro_id).await? else {
+            return Err(eng_plataforma::erro::Erro::Regra(
+                "Este cliente não veio do Eng CRM (não há a ficha dele lá)".into(),
+            ));
+        };
+        eng_protocolo::abrir_o_outro(&format!("/empresas/{id}"))
+            .map_err(|e| eng_plataforma::erro::Erro::Regra(e.mensagem))
     }
 }

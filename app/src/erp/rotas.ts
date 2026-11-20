@@ -5,6 +5,7 @@ import type { RotaBase } from '$lib/roteador';
 import Hoje from './telas/Hoje.svelte';
 import Configuracoes from './telas/Configuracoes.svelte';
 import Parceiros from './telas/Parceiros.svelte';
+import ClienteDoCrm from './telas/cliente/ClienteDoCrm.svelte';
 import Parceiro from './telas/Parceiro.svelte';
 import Servico from './telas/Servico.svelte';
 import Orcamentos from './telas/Orcamentos.svelte';
@@ -68,6 +69,8 @@ export const ROTAS: RotaErp[] = [
   },
   { padrao: '/mapa', tela: MapaClientes, secao: 'clientes', aba: { grupo: '/clientes', rotulo: 'Mapa', ordem: 2 } },
   { padrao: '/clientes/novo', tela: Parceiro },
+  // 1.6 (F5-R07): o "Abrir no Eng ERP" do Eng CRM chega pelo id de lá
+  { padrao: '/clientes/do-crm/:id', tela: ClienteDoCrm, props: (p) => ({ idEng: Number(p.id) }) },
   { padrao: '/clientes/:id', tela: Parceiro },
   { padrao: '/orcamentos', tela: Orcamentos, menu: { grupo: 'vender', rotulo: 'Orçamentos', icone: 'orcamento', tecla: '4', ordem: 100 } },
   { padrao: '/orcamentos/novo', tela: Orcamento },

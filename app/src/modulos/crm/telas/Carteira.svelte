@@ -1,6 +1,7 @@
 <script lang="ts">
   // Carteira (ADR 0030): o que cada cliente comprou, quando foi entregue, quando vence e o
   // pós-venda. Ações em lote para a seleção ou para todos da aba.
+  import ContratosDoErp from '../ContratosDoErp.svelte';
   import { onMount } from 'svelte';
   import { chamar, copiar, executar, tratarErro } from '$lib/api';
   import { ir, rota } from '$lib/rota.svelte';
@@ -184,6 +185,9 @@
       </div>
     {/if}
   </div>
+
+  <!-- 2.44 (F5-R05): os contratos ativos do Eng ERP, só para ler (some sem o ERP) -->
+  <ContratosDoErp />
 
   {#if painel && painel.resumo.avaliacoes}
     {@const r = painel.resumo}

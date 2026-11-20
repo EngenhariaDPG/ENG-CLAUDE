@@ -1,5 +1,12 @@
 <script lang="ts">
+  // O catálogo de serviços do CRM. Desde a 2.44 (F5-R01 e F5-R02, docs/acabamento/fase-5.md), com o
+  // Eng ERP ligado e o catálogo dele já recebido, o ERP é o dono: aqui só se lê (sem "Novo serviço" e
+  // sem editar), com "Editar no Eng ERP" e a conferência que junta os serviços de mesmo nome. Com a
+  // integração desligada, tudo como antes (F5-R08).
   import { onMount } from 'svelte';
+  import type { ConferenciaCatalogo } from '$lib/gerado/api';
+  import ConferenciaCatalogoTela from '../ConferenciaCatalogo.svelte';
+  import { abrirNoErp } from '../erp';
   import { chamar, executar, tratarErro } from '$lib/api';
   import { aoNovo } from '$lib/atalhos';
   import { rota } from '$lib/rota.svelte';
@@ -23,9 +30,15 @@
   let d = $state({ nome: '', unidade: 'serviço', preco_base: null as string | null, exige_art: false, recorrente: false, checklist: '', docs: '', descricao_padrao: '',
     validade_meses: '' as string | number, pacotes: [] as PacoteEd[], relacionados: [] as number[], motivos: [] as number[], temas: [] as string[] });
 
+  let conf = $state<ConferenciaCatalogo | null>(null);
+  /** O ERP é o dono do catálogo (só leitura aqui). */
+  const doErp = $derived(conf?.erp_e_dono ?? false);
+  /** Com o ERP dono, a lista mostra os serviços dele (a cópia); sem ele, os do CRM. */
+  const visiveis = $derived((lista ?? []).filter((s) => (doErp ? s.id_erp != null : true)));
+
   async function carregar() {
     try {
-      lista = await chamar('servico_listar');
+      [lista, conf] = await Promise.all([chamar('servico_listar'), chamar('catalogo_conferencia', {})]);
     } catch (e) {
       tratarErro(e);
     }
@@ -37,6 +50,7 @@
   $effect(() => aoNovo(() => abrir(null)));
 
   function abrir(s: Servico | null) {
+    if (doErp) return; // o ERP é o dono: editar é lá
     sel = s;
     chamar('motivo_listar').then((m) => (motivos = m)).catch(() => {});
     chamar('raio_x_temas').then((t) => (temas = t)).catch(() => {});
@@ -78,17 +92,29 @@
 
 <div class="w-full px-6 py-5">
   <div class="mb-4 flex items-center justify-between">
-    <div><h1 class="titulo-pagina">Catálogo de serviços</h1><p class="sub">Preço base, pacotes e a descrição que vai para a proposta. O que cada atividade obriga a ter fica na <a class="link" href="#/config/obrigacoes">tabela de obrigações</a>.</p></div>
-    <button class="btn btn-primario" onclick={() => abrir(null)}>Novo serviço</button>
+    <div>
+      <h1 class="titulo-pagina">Catálogo de serviços</h1>
+      {#if doErp}
+        <p class="sub" data-so-leitura>O catálogo e o preço vêm do Eng ERP: aqui é só para ler. Para mudar um serviço, edite no Eng ERP; a mudança chega na próxima conversa.</p>
+      {:else}
+        <p class="sub">Preço base, pacotes e a descrição que vai para a proposta. O que cada atividade obriga a ter fica na <a class="link" href="#/config/obrigacoes">tabela de obrigações</a>.</p>
+      {/if}
+    </div>
+    {#if doErp}
+      <button class="btn btn-primario" onclick={() => abrirNoErp('/catalogo')}>Editar no Eng ERP</button>
+    {:else}
+      <button class="btn btn-primario" onclick={() => abrir(null)}>Novo serviço</button>
+    {/if}
   </div>
+  {#if doErp && conf}<ConferenciaCatalogoTela bind:conf={conf} />{/if}
   {#if !lista}
     <Carregando />
   {:else}
     <div class="grid gap-3 md:grid-cols-2">
-      {#each lista as s (s.id)}
-        <button class="card p-4 text-left hover:border-acento/40" onclick={() => abrir(s)}>
+      {#each visiveis as s (s.id)}
+        <button class="card p-4 text-left {doErp ? 'cursor-default' : 'hover:border-acento/40'}" onclick={() => abrir(s)} data-servico>
           <div class="flex items-start justify-between gap-2">
-            <div class="text-[14px] font-semibold">{s.nome}</div>
+            <div class="text-[14px] font-semibold">{#if s.codigo_erp}<span class="mr-1 font-mono text-[11px] font-normal text-texto-3">{s.codigo_erp}</span>{/if}{s.nome}</div>
             <div class="text-right text-[13px] tabular-nums">{Number(s.preco_base) > 0 ? moeda(s.preco_base) : 'sob orçamento'}<div class="text-[11px] text-texto-3">por {s.unidade}</div></div>
           </div>
           <div class="mt-1.5 flex gap-1.5">

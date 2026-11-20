@@ -225,6 +225,45 @@ pub fn abrir_programa(id: &str, rota: Option<&str>) -> Result<(), ErroApi> {
         .map_err(|e| ErroApi::novo("arquivo", format!("Não consegui abrir o {}: {e}", p.nome)))
 }
 
+/// O outro programa da suíte (CRM 2.44 / ERP 1.6, fase 5, F5-R07): a pasta de instalação e o exe.
+/// O Eng CRM fica em `Programs\Eng\Eng.exe` e o Eng ERP em `Programs\Eng ERP\EngERP.exe`, pastas
+/// irmãs. `ENG_PASTA_OUTRO` muda a pasta para testes.
+pub fn caminho_do_outro() -> (PathBuf, &'static str) {
+    let (pasta, nome_exe, nome) = if identidade::atual().id == "erp" {
+        (identidade::COMERCIAL.pasta_dados, "Eng", "Eng CRM")
+    } else {
+        (identidade::ERP.pasta_dados, "EngERP", "Eng ERP")
+    };
+    let base = match std::env::var_os("ENG_PASTA_OUTRO") {
+        Some(p) => PathBuf::from(p),
+        None => pasta_programa()
+            .parent()
+            .map(|p| p.join(pasta))
+            .unwrap_or_default(),
+    };
+    (base.join(exe(nome_exe)), nome)
+}
+
+/// Abre o outro programa da suíte na `rota` (a ficha do mesmo cliente, F5-R07). Se ele já está
+/// aberto, o pedido vai para a janela aberta (a instância única leva a rota).
+pub fn abrir_o_outro(rota: &str) -> Result<(), ErroApi> {
+    let (caminho, nome) = caminho_do_outro();
+    if !caminho.is_file() {
+        return Err(ErroApi::novo(
+            "nao_encontrado",
+            format!("O {nome} não está instalado neste computador."),
+        ));
+    }
+    let mut c = std::process::Command::new(&caminho);
+    if let Some(p) = caminho.parent() {
+        c.current_dir(p);
+    }
+    c.arg(format!("--rota={rota}"));
+    c.spawn()
+        .map(|_| ())
+        .map_err(|e| ErroApi::novo("arquivo", format!("Não consegui abrir o {nome}: {e}")))
+}
+
 /// Rota pedida na linha de comando (`--rota=/empresas/12`).
 pub fn rota_dos_argumentos<I: IntoIterator<Item = S>, S: AsRef<str>>(args: I) -> Option<String> {
     args.into_iter()

@@ -73,6 +73,13 @@
   }
   onMount(carregar);
 
+  // 1.6 (F5-R07): com o Eng CRM ligado, o menu "…" leva à ficha do mesmo cliente lá
+  let comCrm = $state(false);
+  onMount(() => {
+    chamar('integracao_ver').then((t) => (comCrm = t.conexao.ligada), () => {});
+  });
+  const abrirNoCrm = () => p && executar('integracao_abrir_no_crm', { parceiro_id: p.id }, 'Abrindo o Eng CRM');
+
   const abertos = $derived(projetos.filter((x) => ['planejado', 'em_andamento', 'pausado'].includes(x.status)));
   const docsAtencao = $derived(documentos.filter((d) => d.situacao === 'vencendo' || d.situacao === 'vencido'));
   const ativos = $derived(contratos.filter((c) => c.status === 'ativo'));
@@ -111,7 +118,10 @@
     <CabecalhoFicha caminho={caminhoDoCliente(nome)} titulo={nome}
       situacao={p.arquivado_em ? { texto: 'arquivado', tom: 'cinza' } : { texto: [p.dados.cliente && 'cliente', p.dados.fornecedor && 'fornecedor'].filter(Boolean).join(' e '), tom: 'azul' }}
       principal={{ rotulo: 'Novo projeto', acao: () => (novoProjeto = true), desligada: !!p.arquivado_em }}
-      acoes={[{ rotulo: p.arquivado_em ? 'Reativar o cadastro' : 'Arquivar o cadastro', perigo: !p.arquivado_em, acao: () => (p?.arquivado_em ? arquivar() : (confirmarArquivo = true)) }]}>
+      acoes={[
+        ...(comCrm ? [{ rotulo: 'Abrir no Eng CRM', acao: abrirNoCrm }] : []),
+        { rotulo: p.arquivado_em ? 'Reativar o cadastro' : 'Arquivar o cadastro', perigo: !p.arquivado_em, acao: () => (p?.arquivado_em ? arquivar() : (confirmarArquivo = true)) },
+      ]}>
       {#snippet detalhe()}
         {#if p?.dados.documento}<span class="font-mono">{p.dados.tipo_pessoa === 'pj' ? mascaraCnpj(p.dados.documento) : p.dados.documento}</span>{/if}
         {#if p?.dados.cidade}<span>{p.dados.cidade}{p.dados.uf ? `/${p.dados.uf}` : ''}</span>{/if}

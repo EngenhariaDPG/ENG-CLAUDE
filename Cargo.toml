@@ -33,7 +33,7 @@ members = [
 ]
 
 [workspace.package]
-version = "2.43.0"
+version = "2.44.0"
 edition = "2021"
 license = "Proprietary"
 authors = ["Eng. Denys Pinto Gonçalves"]

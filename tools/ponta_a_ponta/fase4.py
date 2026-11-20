@@ -152,7 +152,9 @@ def oportunidade(pg, ids):
     caminho = cab.locator('nav[aria-label=Caminho]')
     conferir(caminho.locator('a[href="#/empresas"]').count() == 1 and caminho.locator(f'a[href="#/empresas/{ids["empresa"]}"]').count() == 1, '[F4-R04] caminho sem Empresas › empresa')
     conferir(etapa_atual(pg) == 'Prospecção', f'[F4-R04] etapa atual: {etapa_atual(pg)}')
-    conferir(principal(pg) == 'Nova proposta', f'[F4-R04] principal: {principal(pg)}')
+    # com o Eng ERP ligado (o `zerar.sh` liga a integração), o preço é de lá (2.44, F5-R04)
+    esperada = 'Orçar no Eng ERP' if api(pg, 'integracao_ver', {})['config']['ativo'] else 'Nova proposta'
+    conferir(principal(pg) == esperada, f'[F4-R04] principal: {principal(pg)}')
     conferir('Marcar como perdida' in menu(pg), '[F4-R04] o menu não tem Marcar como perdida')
     conferir(abas(pg) == ['Resumo', 'Qualificação e visita', 'Propostas', 'Atividades'], f'[F4-R04] abas {abas(pg)}')
     conferir('Ligar para o síndico' in pg.locator('[data-resumo]').inner_text(), '[F4-R04] o Resumo não mostra o próximo passo')

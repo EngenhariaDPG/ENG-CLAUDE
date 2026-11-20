@@ -16,7 +16,10 @@
   let filtro = $state('');
   let aberto = $state(false);
   let sel = $state<ExigenciaCnae | null>(null);
-  let d = $state({ cnae_prefixo: '', tema: '', exigencia: '', norma: '' });
+  // 2.44 (F5-R03): a obrigação pode apontar para um serviço do catálogo do Eng ERP pelo código lá
+  let d = $state({ cnae_prefixo: '', tema: '', exigencia: '', norma: '', servico_codigo_erp: '' });
+  /** Os serviços do Eng ERP (a cópia no CRM, com o código de lá). */
+  const doErp = $derived((servicos ?? []).filter((s) => s.codigo_erp && !s.arquivado_em));
 
   async function carregar() {
     try {
@@ -33,11 +36,13 @@
 
   function abrir(x: ExigenciaCnae | null) {
     sel = x;
-    d = x ? { cnae_prefixo: x.cnae_prefixo, tema: x.tema, exigencia: x.exigencia, norma: x.norma ?? '' } : { cnae_prefixo: '', tema: '', exigencia: '', norma: '' };
+    d = x
+      ? { cnae_prefixo: x.cnae_prefixo, tema: x.tema, exigencia: x.exigencia, norma: x.norma ?? '', servico_codigo_erp: x.servico_codigo_erp ?? '' }
+      : { cnae_prefixo: '', tema: '', exigencia: '', norma: '', servico_codigo_erp: '' };
     aberto = true;
   }
   const form = new Formulario(async () => {
-    await chamar('exigencia_salvar', { id: sel?.id ?? null, dados: { ...d, norma: d.norma || null } });
+    await chamar('exigencia_salvar', { id: sel?.id ?? null, dados: { ...d, norma: d.norma || null, servico_codigo_erp: d.servico_codigo_erp || null } });
     toast.ok('Regra salva');
     aberto = false;
     carregar();
@@ -101,7 +106,8 @@
               <td class="text-texto-2">{x.exigencia}</td>
               <td class="whitespace-nowrap">{x.norma ?? ''}</td>
               <td>
-                {#if servicosDo(x.tema).length}{servicosDo(x.tema).map((s) => s.nome).join(', ')}{:else}<span class="text-alerta">nenhum</span>{/if}
+                {#if x.servico_codigo_erp}<span class="font-mono text-[11px] text-texto-3">{x.servico_codigo_erp}</span> {doErp.find((s) => s.codigo_erp === x.servico_codigo_erp)?.nome ?? ''}
+                {:else if servicosDo(x.tema).length}{servicosDo(x.tema).map((s) => s.nome).join(', ')}{:else}<span class="text-alerta">nenhum</span>{/if}
               </td>
             </tr>
           {/each}
@@ -127,6 +133,14 @@
       <textarea class="input" rows="3" bind:value={d.exigencia} placeholder="ex.: Posto de combustível: prontuário da instalação e análise de riscos"></textarea>
     </Campo>
     <Campo rotulo="Norma ou lei"><input class="input" bind:value={d.norma} placeholder="ex.: NR-20" /></Campo>
+    {#if doErp.length}
+      <Campo rotulo="Serviço do Eng ERP que atende" dica="o Raio-X indica este serviço quando a obrigação aparece">
+        <select class="input" bind:value={d.servico_codigo_erp} data-servico-erp>
+          <option value="">— pela necessidade (como antes) —</option>
+          {#each doErp as s (s.id)}<option value={s.codigo_erp}>{s.codigo_erp} · {s.nome}</option>{/each}
+        </select>
+      </Campo>
+    {/if}
   </div>
   {#snippet acoes()}
     {#if sel}<button class="btn btn-perigo mr-auto" onclick={arquivar}>Arquivar</button>{/if}

@@ -323,8 +323,8 @@ mod testes {
         }
         assert_eq!(
             vistas.len(),
-            97,
-            "o esquema tem 97 tabelas (2.41: + local_endereco)"
+            98,
+            "o esquema tem 98 tabelas (2.41: + local_endereco; 2.44: + contrato_erp)"
         );
     }
 

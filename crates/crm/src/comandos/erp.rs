@@ -23,6 +23,7 @@ impl<C: Contexto> Modulo<C> for ComandosErp {
         r.registrar::<CatalogoJuntar>(nome);
         r.registrar::<ErpContratos>(nome);
         r.registrar::<ErpOrcamento>(nome);
+        r.registrar::<ErpAbrir>(nome);
     }
 }
 
@@ -88,5 +89,49 @@ impl<C: Contexto> Comando<C> for ErpOrcamento {
     type Saida = Option<OrcamentoDoErp>;
     async fn executar(self, app: &C) -> Resultado<Self::Saida> {
         v2::orcamento(&app.db().await?, self.oportunidade_id).await
+    }
+}
+
+/// Abre o Eng ERP numa tela (F5-R07): a ficha do cliente (`/clientes/do-crm/:id`, pelo id daqui), um
+/// contrato (`/contratos/:id`, pelo id de lá) ou o catálogo (`/catalogo`). Recusa outros caminhos e
+/// quando o Eng ERP não está instalado neste computador.
+#[derive(Debug, Deserialize, TS)]
+pub struct ErpAbrir {
+    /// a tela do Eng ERP
+    pub rota: String,
+}
+
+/// As telas do Eng ERP que o CRM pode abrir.
+fn rota_permitida(r: &str) -> bool {
+    let numero = |resto: &str| !resto.is_empty() && resto.chars().all(|c| c.is_ascii_digit());
+    r == "/catalogo"
+        || r.strip_prefix("/clientes/do-crm/").is_some_and(numero)
+        || r.strip_prefix("/contratos/").is_some_and(numero)
+}
+
+impl<C: Contexto> Comando<C> for ErpAbrir {
+    const NOME: &'static str = "erp_abrir";
+    type Saida = ();
+    async fn executar(self, _app: &C) -> Resultado<Self::Saida> {
+        if !rota_permitida(&self.rota) {
+            return Err(eng_plataforma::Erro::Regra(format!("Tela do Eng ERP desconhecida: {}", self.rota)));
+        }
+        eng_protocolo::abrir_o_outro(&self.rota).map_err(|e| eng_plataforma::Erro::Regra(e.mensagem))
+    }
+}
+
+#[cfg(test)]
+mod testes {
+    use super::rota_permitida;
+
+    /// [F5-R07] O CRM só abre a ficha do cliente, um contrato ou o catálogo do Eng ERP.
+    #[test]
+    fn f5_r07_rotas_que_o_crm_abre_no_erp() {
+        assert!(rota_permitida("/clientes/do-crm/12"));
+        assert!(rota_permitida("/contratos/3"));
+        assert!(rota_permitida("/catalogo"));
+        assert!(!rota_permitida("/clientes/do-crm/"));
+        assert!(!rota_permitida("/clientes/do-crm/12;rm"));
+        assert!(!rota_permitida("/config"));
     }
 }

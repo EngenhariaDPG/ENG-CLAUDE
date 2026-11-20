@@ -4,7 +4,7 @@
   // ERP. 1.4 (ADR 0049): à direita da barra, a busca (Ctrl+K), o sininho, o Prumo, a ajuda e a
   // engrenagem; abas no alto das telas irmãs (Lista · Mapa); a tela inicial escolhida.
   import { onMount } from 'svelte';
-  import { chamar } from './api';
+  import { chamar, noDesktop } from './api';
   import type { StatusErp } from './gerado/api';
   import { rota, ir } from '$lib/rota.svelte';
   import { abasDoConjunto, casar } from '$lib/roteador';
@@ -58,12 +58,22 @@
   }
   onMount(carregarStatus);
 
-  // a tela inicial escolhida (Configurações → Tela inicial): só ao abrir o programa na raiz
+  // a tela pedida na linha de comando (1.6, F5-R07: o "Abrir no Eng ERP" do Eng CRM) vale mais
+  // que a tela inicial escolhida (Configurações → Tela inicial), que só vale ao abrir na raiz
   onMount(() => {
-    if (rota.caminho === '/') {
+    const pedida = window.__ENG_ROTA__;
+    if (pedida) ir(pedida);
+    else if (rota.caminho === '/') {
       const c = caminhoInicial();
       if (c !== '/') ir(c);
     }
+    if (!noDesktop) return;
+    // o Eng ERP foi aberto de novo com uma tela pedida: a janela aberta vai para ela
+    let parar: (() => void) | undefined;
+    import('@tauri-apps/api/event').then(({ listen }) =>
+      listen<string>('eng:rota', (e) => ir(e.payload)).then((f) => (parar = f)),
+    );
+    return () => parar?.();
   });
 
   const grupos = menuPorGrupo();

@@ -1419,7 +1419,7 @@ checksum = "66b7e2430c6dff6a955451e2cfc438f09cea1965a9d6f87f7e3b90decc014099"
 
 [[package]]
 name = "eng-assistente"
-version = "2.43.0"
+version = "2.44.0"
 dependencies = [
  "eng-plataforma",
  "eng-sistema",
@@ -1430,7 +1430,7 @@ dependencies = [
 
 [[package]]
 name = "eng-base"
-version = "2.43.0"
+version = "2.44.0"
 dependencies = [
  "chrono",
  "csv",
@@ -1448,7 +1448,7 @@ dependencies = [
 
 [[package]]
 name = "eng-cli"
-version = "2.43.0"
+version = "2.44.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -1469,7 +1469,7 @@ dependencies = [
 
 [[package]]
 name = "eng-comercial"
-version = "2.43.0"
+version = "2.44.0"
 dependencies = [
  "eng-shell",
  "tauri",
@@ -1478,7 +1478,7 @@ dependencies = [
 
 [[package]]
 name = "eng-core"
-version = "2.43.0"
+version = "2.44.0"
 dependencies = [
  "chrono",
  "csv",
@@ -1504,7 +1504,7 @@ dependencies = [
 
 [[package]]
 name = "eng-crm"
-version = "2.43.0"
+version = "2.44.0"
 dependencies = [
  "chrono",
  "eng-base",
@@ -1522,7 +1522,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-cadastro"
-version = "1.5.0"
+version = "1.6.0"
 dependencies = [
  "chrono",
  "eng-geo",
@@ -1539,7 +1539,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-catalogo"
-version = "1.5.0"
+version = "1.6.0"
 dependencies = [
  "chrono",
  "eng-erp-cadastro",
@@ -1555,7 +1555,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-complemento"
-version = "1.5.0"
+version = "1.6.0"
 dependencies = [
  "chrono",
  "ed25519-dalek",
@@ -1571,7 +1571,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-contrato"
-version = "1.5.0"
+version = "1.6.0"
 dependencies = [
  "chrono",
  "eng-erp-cadastro",
@@ -1589,7 +1589,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-desktop"
-version = "1.5.0"
+version = "1.6.0"
 dependencies = [
  "chrono",
  "eng-erp-nucleo",
@@ -1608,7 +1608,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-documentos"
-version = "1.5.0"
+version = "1.6.0"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -1651,7 +1651,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-integracao"
-version = "1.5.0"
+version = "1.6.0"
 dependencies = [
  "chrono",
  "eng-erp-cadastro",
@@ -1676,7 +1676,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-nucleo"
-version = "1.5.0"
+version = "1.6.0"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -1710,7 +1710,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-orcamento"
-version = "1.5.0"
+version = "1.6.0"
 dependencies = [
  "chrono",
  "eng-erp-cadastro",
@@ -1727,7 +1727,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-os"
-version = "1.5.0"
+version = "1.6.0"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -1748,7 +1748,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-projetos"
-version = "1.5.0"
+version = "1.6.0"
 dependencies = [
  "chrono",
  "eng-erp-cadastro",
@@ -1766,7 +1766,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-servidor"
-version = "1.5.0"
+version = "1.6.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -1783,7 +1783,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-sugestoes"
-version = "1.5.0"
+version = "1.6.0"
 dependencies = [
  "chrono",
  "eng-erp-catalogo",
@@ -1816,7 +1816,7 @@ dependencies = [
 
 [[package]]
 name = "eng-plataforma"
-version = "2.43.0"
+version = "2.44.0"
 dependencies = [
  "chrono",
  "eng-protocolo",
@@ -1832,7 +1832,7 @@ dependencies = [
 
 [[package]]
 name = "eng-prospeccao"
-version = "2.43.0"
+version = "2.44.0"
 dependencies = [
  "async-imap",
  "chrono",
@@ -1863,7 +1863,7 @@ dependencies = [
 
 [[package]]
 name = "eng-protocolo"
-version = "2.43.0"
+version = "2.44.0"
 dependencies = [
  "chrono",
  "dirs 5.0.1",
@@ -1880,7 +1880,7 @@ dependencies = [
 
 [[package]]
 name = "eng-servidor"
-version = "2.43.0"
+version = "2.44.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -1895,7 +1895,7 @@ dependencies = [
 
 [[package]]
 name = "eng-servidor-app"
-version = "2.43.0"
+version = "2.44.0"
 dependencies = [
  "anyhow",
  "chrono",
@@ -1909,7 +1909,7 @@ dependencies = [
 
 [[package]]
 name = "eng-shell"
-version = "2.43.0"
+version = "2.44.0"
 dependencies = [
  "eng-protocolo",
  "serde",
@@ -1922,7 +1922,7 @@ dependencies = [
 
 [[package]]
 name = "eng-sistema"
-version = "2.43.0"
+version = "2.44.0"
 dependencies = [
  "chrono",
  "csv",

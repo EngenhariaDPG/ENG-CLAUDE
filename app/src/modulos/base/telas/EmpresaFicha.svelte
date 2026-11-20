@@ -11,6 +11,7 @@
   import Abas from '$lib/ui/Abas.svelte';
   import Badge from '$lib/ui/Badge.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
+  import { abrirNoErp, erpLigado, fichaNoErp } from '../../crm/erp';
   import CabecalhoFicha from '$lib/ui/ficha/CabecalhoFicha.svelte';
   import Icone from '$lib/ui/Icone.svelte';
   import FormEmpresa from '../FormEmpresa.svelte';
@@ -22,6 +23,7 @@
   import FormTarefa from '../FormTarefa.svelte';
   import RaioX from '../../prospeccao/RaioX.svelte';
   import CarteiraDaEmpresa from '../../crm/CarteiraDaEmpresa.svelte';
+  import ContratosDoErp from '../../crm/ContratosDoErp.svelte';
   import type { Progresso, RaioXGravado } from '$lib/tipos';
   import { onDestroy } from 'svelte';
 
@@ -37,6 +39,9 @@
   let confirmarArquivo = $state(false);
   let tarefas = $state<Tarefa[]>([]);
   let novaTarefa = $state(false);
+  // 2.44: com o Eng ERP ligado, o menu "…" leva à ficha do cliente lá e a carteira mostra os contratos de lá
+  let comErp = $state(false);
+  onMount(async () => (comErp = await erpLigado()));
 
   // ---- Raio-X (pesquisa na internet + regras + IA, em segundo plano)
   let raio = $state<RaioXGravado | null>(null);
@@ -105,7 +110,11 @@
     <CabecalhoFicha caminho={[{ rotulo: 'Empresas', href: '#/empresas' }, { rotulo: nomeEmpresa(e) }]}
       codigo={e.codigo} titulo={nomeEmpresa(e)} situacao={e.arquivado_em ? { texto: 'Arquivada', tom: 'cinza' } : undefined}
       principal={{ rotulo: 'Nova oportunidade', acao: () => (novaOp = true) }}
-      acoes={[e.arquivado_em ? { rotulo: 'Reativar a empresa', acao: () => arquivar(false) } : { rotulo: 'Arquivar a empresa', perigo: true, acao: () => (confirmarArquivo = true) }]}>
+      acoes={[
+        // 2.44 (F5-R07): com o Eng ERP ligado, a ficha do mesmo cliente lá
+        ...(comErp ? [{ rotulo: 'Abrir no Eng ERP', acao: () => abrirNoErp(fichaNoErp(e.id)) }] : []),
+        e.arquivado_em ? { rotulo: 'Reativar a empresa', acao: () => arquivar(false) } : { rotulo: 'Arquivar a empresa', perigo: true, acao: () => (confirmarArquivo = true) },
+      ]}>
       {#snippet detalhe()}
         {#if e.nome_fantasia}<span>{e.razao_social}</span>{/if}
         {#if e.cnpj}<span class="font-mono">CNPJ {cnpj(e.cnpj)}</span>{/if}
@@ -215,6 +224,7 @@
             </tbody>
           </table>
         {:else if aba === 'carteira'}
+          <ContratosDoErp empresaId={f.empresa.id} />
           <CarteiraDaEmpresa empresaId={f.empresa.id} />
         {:else if aba === 'raiox'}
           <div class="p-3">

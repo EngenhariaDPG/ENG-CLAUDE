@@ -11,7 +11,7 @@ use eng_erp_nucleo::App;
 use eng_protocolo::ErroApi;
 use serde_json::Value;
 use std::sync::Arc;
-use tauri::{Manager, RunEvent, State, WebviewUrl, WebviewWindowBuilder};
+use tauri::{Emitter, Manager, RunEvent, State, WebviewUrl, WebviewWindowBuilder};
 
 /// A porta única das telas para o núcleo: `invoke('chamar', { cmd, args })`.
 #[tauri::command]
@@ -94,7 +94,12 @@ fn main() {
     let nucleo = Arc::new(App::new());
     let partida = nucleo.clone();
     let tauri_app = tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        // um só aberto: abrir de novo traz o que já está aberto, com a rota pedida (1.6, F5-R07:
+        // o "Abrir no Eng ERP" do Eng CRM manda `--rota=/clientes/do-crm/12`)
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+            if let Some(r) = eng_protocolo::rota_dos_argumentos(&args) {
+                let _ = app.emit_to("main", "eng:rota", r);
+            }
             trazer_para_frente(app)
         }))
         .plugin(tauri_plugin_opener::init())
@@ -103,7 +108,14 @@ fn main() {
         .manage(nucleo.clone())
         .invoke_handler(tauri::generate_handler![chamar, escolher_arquivos])
         .setup(move |app| {
+            // a rota pedida na linha de comando abre direto (o atalho do Eng CRM)
+            let rota = eng_protocolo::rota_dos_argumentos(std::env::args());
+            let script = format!(
+                "window.__ENG_ROTA__ = {};",
+                rota.as_deref().map(Value::from).unwrap_or(Value::Null)
+            );
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("erp.html".into()))
+                .initialization_script(&script)
                 .title("Eng ERP")
                 .inner_size(1366.0, 860.0)
                 .min_inner_size(1024.0, 640.0)

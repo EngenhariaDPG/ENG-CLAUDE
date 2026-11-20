@@ -43,6 +43,17 @@ async fn do_erp_para_o_crm(db: &Db, tipo: &str) -> Resultado<HashMap<i64, i64>> 
         .collect())
 }
 
+/// A unidade como o CRM mostra ("por serviço", "por mês"…).
+fn unidade(u: &str) -> &str {
+    match u {
+        "servico" => "serviço",
+        "mes" => "mês",
+        "metro" => "m",
+        "metro_quadrado" => "m²",
+        outro => outro,
+    }
+}
+
 /// O catálogo ativo do ERP no formato da v2.
 pub async fn catalogo(db: &Db) -> Resultado<CatalogoV2> {
     let ligados = do_erp_para_o_crm(db, "servico").await?;
@@ -54,7 +65,7 @@ pub async fn catalogo(db: &Db) -> Resultado<CatalogoV2> {
             id_erp: s.id,
             codigo: d.codigo.clone().unwrap_or_else(|| format!("SRV-{:04}", s.id)),
             nome: d.nome.clone(),
-            unidade: d.unidade.as_str().replace('_', " "),
+            unidade: unidade(d.unidade.as_str()).into(),
             preco_base: d.preco_base.unwrap_or(Decimal::ZERO),
             exige_art: d.exige_art,
             recorrente: d.recorrente,

@@ -3451,6 +3451,12 @@ enviado_em: string | null,
  */
 criado_em: string, };
 
+export type ErpAbrir = { 
+/**
+ * a tela do Eng ERP
+ */
+rota: string, };
+
 export type ErpContratos = { 
 /**
  * só os desta empresa
@@ -10287,6 +10293,7 @@ export interface Comandos {
   entrada_reabrir: { entrada: EntradaReabrir; saida: Entrada };
   entrada_registrar: { entrada: EntradaRegistrar; saida: Entrada | null };
   entrada_responder: { entrada: EntradaResponder; saida: ResultadoEntradas };
+  erp_abrir: { entrada: ErpAbrir; saida: null };
   erp_contratos: { entrada: ErpContratos; saida: Array<ContratoDoErp> };
   erp_orcamento: { entrada: ErpOrcamento; saida: OrcamentoDoErp | null };
   escritorio_salvar: { entrada: EscritorioSalvar; saida: Escritorio };

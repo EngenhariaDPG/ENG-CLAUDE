@@ -1981,6 +1981,18 @@ executavel: string | null,
  */
 problema: string | null, };
 
+export type IntegracaoAbrirNoCrm = { 
+/**
+ * O parceiro (cliente) daqui.
+ */
+parceiro_id: number, };
+
+export type IntegracaoClienteDoCrm = { 
+/**
+ * O id do cliente no Eng CRM.
+ */
+id_eng: number, };
+
 export type IntegracaoCriarContrato = { 
 /**
  * O pedido.
@@ -4478,6 +4490,8 @@ export interface Comandos {
   ia_instalar: { entrada: IaInstalar; saida: StatusIa };
   ia_status: { entrada: IaStatus; saida: StatusIa };
   ia_usar_de_outro: { entrada: IaUsarDeOutro; saida: StatusIa };
+  integracao_abrir_no_crm: { entrada: IntegracaoAbrirNoCrm; saida: null };
+  integracao_cliente_do_crm: { entrada: IntegracaoClienteDoCrm; saida: number | null };
   integracao_criar_contrato: { entrada: IntegracaoCriarContrato; saida: number };
   integracao_criar_orcamento: { entrada: IntegracaoCriarOrcamento; saida: number };
   integracao_criar_os: { entrada: IntegracaoCriarOs; saida: number };

@@ -16,6 +16,8 @@
   import BarraEtapas from '$lib/ui/ficha/BarraEtapas.svelte';
   import CabecalhoFicha from '$lib/ui/ficha/CabecalhoFicha.svelte';
   import { lembrarOportunidade } from '../../painel/inicio';
+  import type { OrcamentoDoErp } from '$lib/gerado/api';
+  import { erpLigado } from '../erp';
   import FormOportunidade from '../FormOportunidade.svelte';
   import FormAtividade from '../FormAtividade.svelte';
   import FormPerda from '../FormPerda.svelte';
@@ -47,14 +49,14 @@
     }
   }
   onMount(carregar);
-  // "Orçar no ERP" (2.38): só aparece com a integração com o Eng ERP ligada
+  // "Orçar no ERP" (2.38): só aparece com a integração com o Eng ERP ligada. Desde a 2.44 (F5-R04,
+  // docs/acabamento/fase-5.md) o ERP é o dono do preço: com ele ligado, "Orçar no Eng ERP" é a ação
+  // principal (a proposta com preço daqui sai de cena) e o Resumo mostra o último orçamento de lá.
   let comErp = $state(false);
+  let orcErp = $state<OrcamentoDoErp | null>(null);
   onMount(async () => {
-    try {
-      comErp = (await chamar('integracao_ver', {})).config.ativo;
-    } catch {
-      comErp = false;
-    }
+    comErp = await erpLigado();
+    if (comErp) orcErp = await chamar('erp_orcamento', { oportunidade_id: id }).catch(() => null);
   });
   async function orcarNoErp() {
     await executar('integracao_orcar', { oportunidade_id: id }, 'Pedido enviado: o Eng ERP abre o orçamento na próxima conversa');
@@ -102,10 +104,9 @@
     <CabecalhoFicha
       caminho={[{ rotulo: 'Empresas', href: '#/empresas' }, { rotulo: o.empresa_nome ?? 'Empresa', href: `#/empresas/${o.empresa_id}` }, { rotulo: o.codigo }]}
       codigo={o.codigo} titulo={o.titulo} situacao={{ texto: rotulo(ESTAGIOS, o.estagio), tom: tom(o.estagio) }}
-      principal={aberta ? { rotulo: 'Nova proposta', acao: novaProposta } : { rotulo: 'Reabrir', acao: reabrir }}
+      principal={!aberta ? { rotulo: 'Reabrir', acao: reabrir } : comErp ? { rotulo: 'Orçar no Eng ERP', acao: orcarNoErp } : { rotulo: 'Nova proposta', acao: novaProposta }}
       acoes={[
         { rotulo: 'Editar a oportunidade', acao: () => (editar = true) },
-        ...(aberta && comErp ? [{ rotulo: 'Orçar no ERP', acao: orcarNoErp }] : []),
         ...(aberta ? [{ rotulo: 'Marcar como ganha', acao: () => (ganhar = id) }, { rotulo: 'Marcar como perdida', perigo: true, acao: () => (perda = true) }] : []),
       ]}>
       {#snippet detalhe()}
@@ -155,6 +156,13 @@
               {#if o.campanha_id}<div><a class="link text-[12px]" href="#/campanhas/{o.campanha_id}">ver campanha</a></div>{/if}
               {#if o.hipotese_id}<div><a class="link text-[12px]" href="#/vendas/hipoteses/{o.hipotese_id}">ver hipótese</a></div>{/if}
             </div>
+            {#if comErp}
+              <div class="mb-3" data-orcamento-erp>
+                <span class="rotulo">Orçamento no Eng ERP</span>
+                {#if orcErp}{orcErp.numero} · {orcErp.status} · <span class="tabular-nums">{orcErp.valor ? moeda(orcErp.valor) : '—'}</span>
+                {:else}<span class="text-texto-3">ainda não orçado</span>{/if}
+              </div>
+            {/if}
             <div class="mb-3">
               <span class="rotulo">Próximo passo</span>
               {#if o.proxima_atividade_em}{o.proximo_passo ?? 'contato'} · {data(o.proxima_atividade_em)} <span class="text-texto-3">({relativo(o.proxima_atividade_em)})</span>
@@ -166,7 +174,10 @@
         <QualificacaoOportunidade oportunidadeId={id} onmudou={carregar} fechada={!aberta} />
       {:else if aba === 'propostas'}
         <section class="card">
-          <div class="card-titulo">Propostas <button class="btn btn-sm" disabled={!aberta} onclick={novaProposta}>Nova proposta</button></div>
+          <div class="card-titulo">Propostas
+            {#if comErp}<span class="font-normal text-texto-3">o preço sai do Eng ERP: use "Orçar no Eng ERP"</span>
+            {:else}<button class="btn btn-sm" disabled={!aberta} onclick={novaProposta}>Nova proposta</button>{/if}
+          </div>
           <table class="tabela">
             <tbody>
               {#each propostas as p (p.id)}

@@ -25,6 +25,7 @@
   import CampoValor from '$lib/ui/CampoValor.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
   import Icone from '$lib/ui/Icone.svelte';
+  import { erpLigado } from '../erp';
   import BarraEtapas from '$lib/ui/ficha/BarraEtapas.svelte';
   import CabecalhoFicha, { type AcaoFicha } from '$lib/ui/ficha/CabecalhoFicha.svelte';
   import Modal from '$lib/ui/Modal.svelte';
@@ -96,6 +97,9 @@
     desconto = Number(p.desconto) > 0 ? p.desconto : null;
     geralSujo = false;
   }
+  // 2.44 (F5-R04): o Eng ERP ligado é o dono do preço
+  let comErp = $state(false);
+  onMount(async () => (comErp = await erpLigado()));
   onMount(() => {
     carregar();
     chamar('servico_listar').then((s) => (servicos = s)).catch(() => {});
@@ -253,9 +257,10 @@
     <div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" class:so-leitura={!pc.editavel}>
       <div class="flex min-w-0 flex-col gap-4">
         {#if p.status === 'aceita' && pc.inicio}<InicioProposta {pc} onsalvo={aplicar} />{/if}
+        <!-- 2.44 (F5-R04): com o Eng ERP ligado, o preço é de lá: a composição sai -->
         <Abas bind:atual={aba} abas={[
           { id: 'documento', rotulo: 'Documento' },
-          { id: 'preco', rotulo: 'Composição do preço' },
+          ...(comErp ? [] : [{ id: 'preco', rotulo: 'Composição do preço' }]),
           { id: 'negociacao', rotulo: 'Negociação', contagem: pc.revisoes.length },
         ]} />
         {#if aba === 'documento'}
