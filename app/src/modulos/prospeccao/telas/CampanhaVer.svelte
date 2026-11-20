@@ -10,6 +10,7 @@
   import Badge from '$lib/ui/Badge.svelte';
   import Campo from '$lib/ui/Campo.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
+  import CabecalhoFicha from '$lib/ui/ficha/CabecalhoFicha.svelte';
   import Icone from '$lib/ui/Icone.svelte';
   import Vazio from '$lib/ui/Vazio.svelte';
   import Confirmar from '$lib/ui/Confirmar.svelte';
@@ -222,35 +223,41 @@
   {#if !c}
     <Carregando />
   {:else}
-    <div class="mb-4">
-      <a class="link text-[12px]" href="#/campanhas">← Campanhas</a>
-      <div class="flex flex-wrap items-center gap-3">
-        <h1 class="titulo-pagina">{c.nome}</h1>
-        <Badge texto={rotulo(STATUS_CAMPANHA, c.status)} tom={tom(c.status)} />
-        {#if c.piloto}<Badge texto="piloto" tom="roxo" />{/if}
-        {#if c.hipotese_codigo}<a class="link text-[12px]" href="#/vendas/hipoteses/{c.hipotese_id}">{c.hipotese_codigo}</a>{/if}
-        <span class="text-[12px] text-texto-3">{c.codigo} · criada em {data(c.criado_em)}</span>
-        <div class="ml-auto flex flex-wrap gap-2">
-          {#if c.status === 'ativa'}
-            <button class="btn" onclick={() => status('pausada')}><Icone nome="pausa" tamanho={13} />Pausar</button>
-          {:else}
-            <button class="btn btn-primario" onclick={() => status('ativa')}><Icone nome="play" tamanho={13} />Retomar</button>
-          {/if}
-          {#if !c.piloto}<button class="btn" onclick={novosLeads} title="Procura de novo na base da Receita (depois de atualizar os dados)"><Icone nome="recarregar" tamanho={13} />Buscar novas empresas</button>{/if}
-          {#if c.canais.includes('email') && c.numeros.aprovado > 0}
-            <button class="btn btn-primario" onclick={enviarEmails} title="Põe na fila do Gmail os aprovados com e-mail"><Icone nome="email" tamanho={13} />Enviar e-mails dos aprovados ({c.numeros.aprovado})</button>
-          {/if}
-          <button class="btn" onclick={abrirEdicao}><Icone nome="editar" tamanho={13} />Editar</button>
-          <button class="btn btn-fantasma" onclick={() => (arquivar = true)}>Arquivar</button>
-        </div>
-      </div>
-      <p class="sub">
-        {c.filtros.ufs.join(', ')}{c.filtros.municipios.length ? ` · ${c.filtros.municipios.length} cidade(s)` : ''}
-        · {c.servico_nome ?? ''}{c.servico_nome && c.oferta ? ' — ' : ''}{c.oferta ?? ''}
-        · {c.canais.map((k) => CANAIS[k]).join(', ')} · tom {TONS_CAMPANHA[c.tom]?.toLowerCase()} · mensagens a partir da nota {c.nota_minima_efetiva}
-        · {c.usar_ia_pesquisa || c.usar_ia_mensagens ? 'com IA' : 'sem IA'}{c.modelos && Object.keys(c.modelos).length ? ` · modelos: ${Object.keys(c.modelos).map((k) => CANAIS[k as Canal]).join(', ')}` : ''}
-      </p>
-    </div>
+    <!-- 2.43 (F4-R06): o cabeçalho comum das fichas. As ações continuam as mesmas: a principal é
+         enviar os e-mails dos aprovados (quando há) ou retomar a campanha pausada; Pausar e Editar ficam
+         à vista; buscar novas empresas e arquivar vão para o menu "…" -->
+    {@const cc = c}
+    {@const enviarPrincipal = c.canais.includes('email') && c.numeros.aprovado > 0}
+    <CabecalhoFicha caminho={[{ rotulo: 'Campanhas', href: '#/campanhas' }, { rotulo: c.nome }]}
+      codigo={c.codigo} titulo={c.nome} situacao={{ texto: rotulo(STATUS_CAMPANHA, c.status), tom: tom(c.status) }}
+      principal={enviarPrincipal ? { rotulo: `Enviar e-mails dos aprovados (${c.numeros.aprovado})`, acao: enviarEmails }
+        : c.status !== 'ativa' ? { rotulo: 'Retomar', acao: () => status('ativa') } : undefined}
+      acoes={[
+        ...(c.piloto ? [] : [{ rotulo: 'Buscar novas empresas', acao: novosLeads }]),
+        { rotulo: 'Arquivar a campanha', perigo: true, acao: () => (arquivar = true) },
+      ]}>
+      {#snippet detalhe()}
+        {#if cc.piloto}<Badge texto="piloto" tom="roxo" />{/if}
+        {#if cc.hipotese_codigo}<a class="link" href="#/vendas/hipoteses/{cc.hipotese_id}">{cc.hipotese_codigo}</a>{/if}
+        <span>criada em {data(cc.criado_em)}</span>
+      {/snippet}
+      {#snippet botoes()}
+        {#if cc.status === 'ativa'}
+          <button class="btn" onclick={() => status('pausada')}><Icone nome="pausa" tamanho={13} />Pausar</button>
+        {:else if enviarPrincipal}
+          <button class="btn" onclick={() => status('ativa')}><Icone nome="play" tamanho={13} />Retomar</button>
+        {/if}
+        <button class="btn" onclick={abrirEdicao}><Icone nome="editar" tamanho={13} />Editar</button>
+      {/snippet}
+      {#snippet abaixo()}
+        <p class="sub">
+          {cc.filtros.ufs.join(', ')}{cc.filtros.municipios.length ? ` · ${cc.filtros.municipios.length} cidade(s)` : ''}
+          · {cc.servico_nome ?? ''}{cc.servico_nome && cc.oferta ? ' — ' : ''}{cc.oferta ?? ''}
+          · {cc.canais.map((k) => CANAIS[k]).join(', ')} · tom {TONS_CAMPANHA[cc.tom]?.toLowerCase()} · mensagens a partir da nota {cc.nota_minima_efetiva}
+          · {cc.usar_ia_pesquisa || cc.usar_ia_mensagens ? 'com IA' : 'sem IA'}{cc.modelos && Object.keys(cc.modelos).length ? ` · modelos: ${Object.keys(cc.modelos).map((k) => CANAIS[k as Canal]).join(', ')}` : ''}
+        </p>
+      {/snippet}
+    </CabecalhoFicha>
 
     {#if pil}
       {@const p = pil.placar}

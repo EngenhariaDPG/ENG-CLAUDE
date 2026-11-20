@@ -1,4 +1,8 @@
 <script lang="ts">
+  // A ficha da proposta. Desde a 2.43 (F4-R05, docs/acabamento/fase-4.md): o cabeçalho e a barra de
+  // etapas da fase 3, e fora do rascunho tudo abre só para ler (os campos ficam com jeito de texto,
+  // `.so-leitura`). A ação principal muda com a situação: Enviar (rascunho), Registrar o aceite
+  // (enviada, com "Registrar a recusa" ao lado), Gerar revisão (recusada ou expirada).
   import FormModal from '$lib/kit/FormModal.svelte';
   import { Formulario } from '$lib/kit/formulario.svelte';
   import AceiteProposta from '../AceiteProposta.svelte';
@@ -21,6 +25,8 @@
   import CampoValor from '$lib/ui/CampoValor.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
   import Icone from '$lib/ui/Icone.svelte';
+  import BarraEtapas from '$lib/ui/ficha/BarraEtapas.svelte';
+  import CabecalhoFicha, { type AcaoFicha } from '$lib/ui/ficha/CabecalhoFicha.svelte';
   import Modal from '$lib/ui/Modal.svelte';
   import FormPerda from '../FormPerda.svelte';
   import Confirmar from '$lib/ui/Confirmar.svelte';
@@ -191,6 +197,21 @@
     aplicar(await executar('proposta_recusar', { id }, 'Proposta recusada; oportunidade segue aberta'));
   }
 
+  /** O caminho normal da proposta; recusada e expirada ficam fora em vermelho, substituída em cinza. */
+  const ETAPAS = [{ id: 'rascunho', rotulo: 'Rascunho' }, { id: 'enviada', rotulo: 'Enviada' }, { id: 'aceita', rotulo: 'Aceita' }];
+  function foraDe(s: string): { rotulo: string; tom: 'vermelho' | 'cinza' } | undefined {
+    if (s === 'recusada' || s === 'expirada') return { rotulo: rotulo(STATUS_PROPOSTA, s), tom: 'vermelho' };
+    if (s === 'substituida') return { rotulo: rotulo(STATUS_PROPOSTA, s), tom: 'cinza' };
+    return undefined;
+  }
+  /** A ação principal pela situação (F4-R05). */
+  function principalDe(s: string): AcaoFicha | undefined {
+    if (s === 'rascunho') return { rotulo: 'Enviar', acao: () => (confirmarEnvio = true) };
+    if (s === 'enviada') return { rotulo: 'Registrar o aceite', acao: () => (aceiteAberto = true) };
+    if (s === 'recusada' || s === 'expirada') return { rotulo: 'Gerar revisão', acao: () => (revisaoAberta = true) };
+    return undefined;
+  }
+
   function imprimir() {
     const w = quadro?.contentWindow;
     if (!w) return;
@@ -204,28 +225,23 @@
     <Carregando />
   {:else}
     {@const p = pc.proposta}
-    <a href="#/oportunidades/{p.oportunidade_id}" class="mb-2 inline-flex items-center gap-1 text-xs text-texto-2 hover:text-texto"><Icone nome="seta" tamanho={12} />{p.oportunidade_codigo}</a>
-    <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <div class="flex items-center gap-2">
-          <h1 class="titulo-pagina">{p.codigo} · Rev.{p.revisao}</h1>
-          <Badge texto={rotulo(STATUS_PROPOSTA, p.status)} tom={tom(p.status)} />
-        </div>
-        <p class="sub">{p.titulo} · <a class="link" href="#/empresas/{p.empresa_id}">{p.empresa_nome}</a>{p.enviada_em ? ' · enviada em ' + data(p.enviada_em) : ''}</p>
-      </div>
-      <div class="flex flex-wrap gap-2">
+    <CabecalhoFicha
+      caminho={[{ rotulo: 'Empresas', href: '#/empresas' }, { rotulo: p.empresa_nome ?? 'Empresa', href: `#/empresas/${p.empresa_id}` },
+        { rotulo: p.oportunidade_codigo, href: `#/oportunidades/${p.oportunidade_id}` }, { rotulo: `${p.codigo} Rev.${p.revisao}` }]}
+      codigo={`${p.codigo} · Rev.${p.revisao}`} titulo={p.titulo} situacao={{ texto: rotulo(STATUS_PROPOSTA, p.status), tom: tom(p.status) }}
+      principal={principalDe(p.status)}
+      acoes={p.status === 'enviada' ? [{ rotulo: 'Gerar revisão', acao: () => (revisaoAberta = true) }] : []}>
+      {#snippet detalhe()}
+        <span class="font-medium tabular-nums">{moeda(p.total)}</span>
+        {#if p.validade}<span>validade {data(p.validade)}</span>{/if}
+        {#if p.enviada_em}<span>enviada em {data(p.enviada_em)}</span>{/if}
+      {/snippet}
+      {#snippet botoes()}
         <button class="btn" onclick={imprimir}><Icone nome="imprimir" tamanho={14} />Imprimir / PDF</button>
-        {#if p.status === 'rascunho'}
-          <button class="btn btn-primario" onclick={() => (confirmarEnvio = true)}>Marcar como enviada</button>
-        {:else if p.status === 'enviada'}
-          <button class="btn" onclick={() => (revisaoAberta = true)}>Gerar revisão</button>
-          <button class="btn btn-perigo" onclick={() => (recusaAberta = true)}>Recusada</button>
-          <button class="btn btn-ok" onclick={() => (aceiteAberto = true)}>Ganha ✓</button>
-        {:else if p.status === 'recusada' || p.status === 'expirada'}
-          <button class="btn btn-primario" onclick={() => (revisaoAberta = true)}>Gerar revisão</button>
-        {/if}
-      </div>
-    </div>
+        {#if p.status === 'enviada'}<button class="btn btn-perigo" onclick={() => (recusaAberta = true)}>Registrar a recusa</button>{/if}
+      {/snippet}
+      {#snippet abaixo()}<BarraEtapas etapas={ETAPAS} atual={p.status} fora={foraDe(p.status)} />{/snippet}
+    </CabecalhoFicha>
 
     {#if !pc.editavel && p.status !== 'aceita'}
       <div class="mb-4 rounded-[2px] border border-borda bg-superficie-2 px-3 py-2 text-[13px] text-texto-2">
@@ -233,7 +249,8 @@
       </div>
     {/if}
 
-    <div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <!-- fora do rascunho, os campos desligados ficam com jeito de texto (app.css, .so-leitura) -->
+    <div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" class:so-leitura={!pc.editavel}>
       <div class="flex min-w-0 flex-col gap-4">
         {#if p.status === 'aceita' && pc.inicio}<InicioProposta {pc} onsalvo={aplicar} />{/if}
         <Abas bind:atual={aba} abas={[
@@ -290,7 +307,7 @@
             <div class="flex flex-wrap items-end gap-4 border-t border-borda p-3">
               {#if pc.editavel}<button class="btn btn-sm" onclick={() => abrirItem(null)}><Icone nome="mais" tamanho={13} />Adicionar item <span class="kbd">N</span></button>{/if}
               <label class="flex items-center gap-2 text-[13px]"><input type="checkbox" class="accent-[var(--acento)]" disabled={!pc.editavel} bind:checked={mostrarItens} onchange={() => (geralSujo = true)} />Mostrar os itens com preço no documento</label>
-              <label class="ml-auto flex items-center gap-2 text-[13px]">Desconto <span class="w-36"><CampoValor bind:valor={desconto} /></span></label>
+              <label class="ml-auto flex items-center gap-2 text-[13px]">Desconto <span class="w-36"><CampoValor bind:valor={desconto} desligado={!pc.editavel} /></span></label>
             </div>
             {#if Number(p.desconto) > 0}<p class="px-3 pb-3 text-right text-[12px] text-texto-3">Soma dos itens{p.opcoes.length ? ' (recomendada)' : ''} {moeda(pc.soma_itens)} − desconto {moeda(p.desconto)}</p>{/if}
             <OpcoesProposta bind:opcoes totais={pc.opcoes} editavel={pc.editavel} servicosComPacotes={comPacotes} onmudou={() => (geralSujo = true)} onpacotes={(s) => { pacotesDe = s; confirmarPacotes = true; }} />

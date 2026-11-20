@@ -11,6 +11,7 @@
   import Abas from '$lib/ui/Abas.svelte';
   import Badge from '$lib/ui/Badge.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
+  import CabecalhoFicha from '$lib/ui/ficha/CabecalhoFicha.svelte';
   import Icone from '$lib/ui/Icone.svelte';
   import FormEmpresa from '../FormEmpresa.svelte';
   import FormContato from '../FormContato.svelte';
@@ -99,28 +100,22 @@
     <Carregando />
   {:else}
     {@const e = f.empresa}
-    <a href="#/empresas" class="mb-2 inline-flex items-center gap-1 text-xs text-texto-2 hover:text-texto"><Icone nome="seta" tamanho={12} />Empresas</a>
-    <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <div class="flex items-center gap-2">
-          <h1 class="titulo-pagina">{nomeEmpresa(e)}</h1>
-          {#if e.arquivado_em}<Badge texto="Arquivada" />{/if}
-        </div>
-        <p class="sub">
-          {e.codigo}{e.nome_fantasia ? ' · ' + e.razao_social : ''}{e.cnpj ? ' · CNPJ ' + cnpj(e.cnpj) : ''}{e.cidade ? ' · ' + e.cidade + (e.uf ? '/' + e.uf : '') : ''}
-        </p>
-      </div>
-      <div class="flex flex-wrap gap-2">
+    <!-- 2.43 (F4-R06): o cabeçalho comum das fichas; as ações de antes continuam (Arquivar e Reativar
+         foram para o menu "…", Editar e Registrar atividade ficam à vista) -->
+    <CabecalhoFicha caminho={[{ rotulo: 'Empresas', href: '#/empresas' }, { rotulo: nomeEmpresa(e) }]}
+      codigo={e.codigo} titulo={nomeEmpresa(e)} situacao={e.arquivado_em ? { texto: 'Arquivada', tom: 'cinza' } : undefined}
+      principal={{ rotulo: 'Nova oportunidade', acao: () => (novaOp = true) }}
+      acoes={[e.arquivado_em ? { rotulo: 'Reativar a empresa', acao: () => arquivar(false) } : { rotulo: 'Arquivar a empresa', perigo: true, acao: () => (confirmarArquivo = true) }]}>
+      {#snippet detalhe()}
+        {#if e.nome_fantasia}<span>{e.razao_social}</span>{/if}
+        {#if e.cnpj}<span class="font-mono">CNPJ {cnpj(e.cnpj)}</span>{/if}
+        {#if e.cidade}<span>{e.cidade}{e.uf ? '/' + e.uf : ''}</span>{/if}
+      {/snippet}
+      {#snippet botoes()}
         <button class="btn" onclick={() => (editar = true)}><Icone nome="editar" tamanho={14} />Editar</button>
-        {#if e.arquivado_em}
-          <button class="btn" onclick={() => arquivar(false)}>Reativar</button>
-        {:else}
-          <button class="btn btn-perigo" onclick={() => (confirmarArquivo = true)}>Arquivar</button>
-        {/if}
         <button class="btn" onclick={() => (novaAtividade = true)}>Registrar atividade</button>
-        <button class="btn btn-primario" onclick={() => (novaOp = true)}>Nova oportunidade</button>
-      </div>
-    </div>
+      {/snippet}
+    </CabecalhoFicha>
 
     <div class="grid gap-4 lg:grid-cols-[1fr_340px]">
       <div class="card min-w-0">

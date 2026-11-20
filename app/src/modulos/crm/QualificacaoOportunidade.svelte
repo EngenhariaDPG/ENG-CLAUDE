@@ -1,6 +1,8 @@
 <script lang="ts">
   // Qualificação da oportunidade (ADR 0032): por que compra agora, até quando, quem decide, verba;
   // o roteiro da visita técnica (o checklist do serviço) e as objeções com a resposta sugerida.
+  // Desde a 2.43 (F4-R04) mora na aba "Qualificação e visita" da oportunidade; com a oportunidade
+  // ganha ou perdida (`fechada`), o "Falta saber" e as objeções saem: não há mais o que perguntar.
   import { onMount } from 'svelte';
   import { chamar, executar, tratarErro } from '$lib/api';
   import { data, dataHora } from '$lib/formato';
@@ -8,7 +10,7 @@
   import Badge from '$lib/ui/Badge.svelte';
   import Campo from '$lib/ui/Campo.svelte';
 
-  let { oportunidadeId, onmudou }: { oportunidadeId: number; onmudou?: () => void } = $props();
+  let { oportunidadeId, onmudou, fechada = false }: { oportunidadeId: number; onmudou?: () => void; fechada?: boolean } = $props();
 
   const MOTIVOS: Record<MotivoCompra, string> = {
     obrigacao_legal: 'Obrigação legal (NR, lei)', fiscalizacao: 'Fiscalização ou notificação', acidente: 'Acidente ou quase acidente',
@@ -74,7 +76,7 @@
       <span>Qualificação <Badge texto={`${f.nota}/100`} tom={f.nota >= 75 ? 'verde' : f.nota >= 50 ? 'amarelo' : 'vermelho'} /></span>
       <button class="btn btn-sm" onclick={() => (aberto = !aberto)}>{aberto ? 'Fechar' : f.ficha.atualizado_em ? 'Editar' : 'Preencher'}</button>
     </div>
-    {#if f.falta.length}
+    {#if f.falta.length && !fechada}
       <p class="px-4 pt-2 text-[12px] text-texto-2">Falta saber: {f.falta.join('; ')}.</p>
     {/if}
     {#if !aberto}
@@ -117,7 +119,8 @@
       </div>
     {/if}
 
-    <div class="border-t border-borda px-4 py-3">
+    {#if !fechada}
+    <div class="border-t border-borda px-4 py-3" data-objecoes>
       <div class="rotulo">Objeções</div>
       {#each f.ficha.objecoes as o, i (i)}
         <div class="text-[12px]"><b>{rotuloObj(o.tipo)}</b>{o.texto ? ` — ${o.texto}` : ''} <span class="text-texto-3">{dataHora(o.em)}</span></div>
@@ -129,5 +132,6 @@
       </div>
       {#if resposta}<p class="mt-2 rounded-[2px] bg-superficie-2 px-3 py-2 text-[12px] text-texto-2"><b>Como responder:</b> {resposta.resposta}</p>{/if}
     </div>
+    {/if}
   </section>
 {/if}

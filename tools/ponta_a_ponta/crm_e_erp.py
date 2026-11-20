@@ -45,7 +45,9 @@ def preparar_crm(pg):
 
 def orcar_na_tela(pg, op):
     pg.goto(CRM + f'#/oportunidades/{op}')
-    pg.get_by_role('button', name='Orçar no ERP').click()
+    # 2.43: "Orçar no ERP" mora no menu "…" da ficha da oportunidade
+    pg.get_by_role('button', name='Mais ações').click()
+    pg.get_by_role('menuitem', name='Orçar no ERP').click()
     pg.wait_for_timeout(1500)
     pg.screenshot(path=F + '1-crm-orcar.png')
     print('CRM: Orçar no ERP clicado')

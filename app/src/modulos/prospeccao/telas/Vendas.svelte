@@ -184,7 +184,7 @@
           <div class="p-4 text-[13px]">
             {#if r.meta.meta}
               <div class="flex items-baseline justify-between">
-                <span class="text-2xl font-semibold tabular-nums">{moeda(r.meta.vendido)}</span>
+                <a class="text-2xl font-semibold tabular-nums hover:text-acento" href="#/propostas?status=aceita" title="As propostas aceitas">{moeda(r.meta.vendido)}</a>
                 <span class="text-texto-2">de {moeda(r.meta.meta)} · {pct(r.meta.pct)}</span>
               </div>
               <div class="my-2 h-2 overflow-hidden rounded-full bg-superficie-2"><div class="h-2 rounded-full bg-acento" style="width: {Math.min(100, r.meta.pct)}%"></div></div>
@@ -210,16 +210,17 @@
         <section class="card">
           <div class="card-titulo">Ritmo desta semana <span class="font-normal text-texto-3">desde {data(r.ritmo.semana_inicio)}</span></div>
           <div class="space-y-3 p-4 text-[13px]">
-            {#each [['Abordagens', r.ritmo.abordagens, r.ritmo.abordagens_meta], ['Propostas enviadas', r.ritmo.propostas, r.ritmo.propostas_meta]] as [rot, v, m] (rot)}
+            <!-- 2.43 (F4-R08): cada número abre a lista dele -->
+            {#each [['Abordagens', r.ritmo.abordagens, r.ritmo.abordagens_meta, '#/campanhas'], ['Propostas enviadas', r.ritmo.propostas, r.ritmo.propostas_meta, '#/propostas?status=enviada']] as [rot, v, m, href] (rot)}
               <div>
-                <div class="flex justify-between"><span>{rot}</span><span class="tabular-nums">{v}{Number(m) > 0 ? ` / ${m}` : ''}</span></div>
+                <div class="flex justify-between"><a class="link" href={String(href)}>{rot}</a><span class="tabular-nums">{v}{Number(m) > 0 ? ` / ${m}` : ''}</span></div>
                 <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-superficie-2"><div class="h-1.5 rounded-full {Number(v) >= Number(m) ? 'bg-ok' : 'bg-alerta'}" style="width: {Number(m) > 0 ? barra(Number(v), Number(m)) : 0}%"></div></div>
               </div>
             {/each}
             <div class="grid grid-cols-3 gap-2 text-center text-[12px]">
-              <div class="rounded-[2px] bg-superficie-2 py-2"><b class="block text-base">{r.ritmo.conversas}</b>visitas/reuniões</div>
-              <div class="rounded-[2px] bg-superficie-2 py-2"><b class="block text-base">{r.ritmo.vendas}</b>vendas</div>
-              <div class="rounded-[2px] bg-superficie-2 py-2"><b class="block text-base {r.ritmo.tarefas_atrasadas ? 'text-perigo' : ''}">{r.ritmo.tarefas_atrasadas}</b>tarefas atrasadas</div>
+              <a class="rounded-[2px] bg-superficie-2 py-2 hover:bg-acento-suave" href="#/agenda"><b class="block text-base">{r.ritmo.conversas}</b>visitas/reuniões</a>
+              <a class="rounded-[2px] bg-superficie-2 py-2 hover:bg-acento-suave" href="#/propostas?status=aceita"><b class="block text-base">{r.ritmo.vendas}</b>vendas</a>
+              <a class="rounded-[2px] bg-superficie-2 py-2 hover:bg-acento-suave" href="#/agenda"><b class="block text-base {r.ritmo.tarefas_atrasadas ? 'text-perigo' : ''}">{r.ritmo.tarefas_atrasadas}</b>tarefas atrasadas</a>
             </div>
           </div>
         </section>

@@ -99,13 +99,13 @@
   </div>
 
   {#if painel}
-    {@const tot = painel.canais.reduce((a, c) => ({ e: a.e + c.entradas, r: a.r + c.rapidas, o: a.o + c.oportunidades, g: a.g + c.ganhas, v: a.v + Number(c.valor_ganho), c: a.c + Number(c.custo) }), { e: 0, r: 0, o: 0, g: 0, v: 0, c: 0 })}
-    <div class="mb-4 grid grid-cols-2 gap-3 md:grid-cols-5">
+    {@const tot = painel.canais.reduce((a, c) => ({ e: a.e + c.entradas, r: a.r + c.rapidas, o: a.o + c.oportunidades }), { e: 0, r: 0, o: 0 })}
+    <!-- 2.43 (F4-R08): cada número abre a lista dele (o filtro da tabela abaixo). "Vendas" e "Custo
+         por venda" saíram daqui: não têm lista nesta tela; os números por canal ficam na tabela de canais -->
+    <div class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3" data-numeros>
       <Kpi rotulo="Sem resposta" valor={inteiro(painel.sem_resposta)} detalhe={painel.atrasados ? `${inteiro(painel.atrasados)} há mais de 2 horas` : 'nenhum atrasado'} tom={painel.atrasados ? 'perigo' : painel.sem_resposta ? 'alerta' : 'ok'} onclick={() => { situacao = 'nova'; refiltrar(); }} />
-      <Kpi rotulo={`Chegaram (${dias} dias)`} valor={inteiro(tot.e)} detalhe={tot.e ? `${Math.round((100 * tot.r) / tot.e)}% respondidos em até 2 h` : ''} />
-      <Kpi rotulo="Viraram oportunidade" valor={inteiro(tot.o)} detalhe={tot.e ? `${Math.round((100 * tot.o) / tot.e)}% dos contatos` : ''} />
-      <Kpi rotulo="Vendas" valor={inteiro(tot.g)} detalhe={moeda(tot.v)} tom={tot.g ? 'ok' : 'normal'} />
-      <Kpi rotulo="Custo por venda" valor={tot.g && tot.c ? moeda(tot.c / tot.g) : '—'} detalhe={tot.c ? `anúncios: ${moeda(tot.c)}` : 'sem custo lançado'} />
+      <Kpi rotulo={`Chegaram (${dias} dias)`} valor={inteiro(tot.e)} detalhe={tot.e ? `${Math.round((100 * tot.r) / tot.e)}% respondidos em até 2 h` : ''} onclick={() => { situacao = ''; refiltrar(); }} />
+      <Kpi rotulo="Viraram oportunidade" valor={inteiro(tot.o)} detalhe={tot.e ? `${Math.round((100 * tot.o) / tot.e)}% dos contatos` : ''} onclick={() => { situacao = 'oportunidade'; refiltrar(); }} />
     </div>
   {/if}
 

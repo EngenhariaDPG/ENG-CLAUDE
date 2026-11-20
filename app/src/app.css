@@ -150,7 +150,9 @@ body {
   }
   fieldset:disabled textarea.input,
   .so-leitura textarea.input:disabled {
-    @apply min-h-0 resize-none;
+    @apply min-h-0;
+    /* !important: a classe utilitária `resize-y` do campo vem numa camada que ganha desta */
+    resize: none !important;
   }
   fieldset:disabled .input::placeholder,
   .so-leitura .input:disabled::placeholder {
