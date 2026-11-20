@@ -278,7 +278,7 @@
           {#if c.status === 'ativa'}
             <span class="ml-auto flex gap-2">
               {#each [['escalar', 'Escalar'], ['ajustar', 'Ajustar'], ['abandonar', 'Abandonar']] as [k, r] (k)}
-                <button class="btn btn-sm {pil.sugestao === k ? 'btn-primario' : ''}" onclick={() => { decisao = k as DecisaoPiloto; notasDecisao = ''; decidir = true; }}>{r}</button>
+                <button class="btn btn-sm {pil.sugestao === k ? 'btn-escolhido' : ''}" onclick={() => { decisao = k as DecisaoPiloto; notasDecisao = ''; decidir = true; }}>{r}</button>
               {/each}
             </span>
           {/if}
@@ -361,7 +361,7 @@
           <option value="nome">Nome</option>
           <option value="cidade">Cidade</option>
         </select>
-        <button class="btn btn-sm {nFiltros ? 'btn-primario' : ''}" onclick={() => (mostrarFiltros = !mostrarFiltros)}>
+        <button class="btn btn-sm {nFiltros ? 'btn-escolhido' : ''}" onclick={() => (mostrarFiltros = !mostrarFiltros)}>
           <Icone nome="funil" tamanho={13} />Filtros{nFiltros ? ` (${nFiltros})` : ''}
         </button>
         {#if nFiltros || erroTipo}<button class="link t-legenda" onclick={limparFiltros}>Limpar filtros</button>{/if}

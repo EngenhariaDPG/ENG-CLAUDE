@@ -144,7 +144,7 @@
         <div class="flex flex-wrap gap-1">
           {#each UFS as uf (uf)}
             <button type="button" disabled={s.tarefa.ativo}
-              class="w-10 rounded border py-1 t-legenda font-medium transition-colors {escolhidas.includes(uf) ? 'border-acento bg-acento text-white' : importadas.has(uf) ? 'border-ok/30 bg-ok-suave text-ok' : 'border-borda hover:border-acento/40'}"
+              class="w-10 rounded border py-1 t-legenda font-medium transition-colors {escolhidas.includes(uf) ? 'border-acento bg-acento text-sobre-cor' : importadas.has(uf) ? 'border-ok/30 bg-ok-suave text-ok' : 'border-borda hover:border-acento/40'}"
               title={importadas.has(uf) ? 'Já importado (escolha para atualizar)' : ''}
               onclick={() => alternar(uf)}>{uf}</button>
           {/each}

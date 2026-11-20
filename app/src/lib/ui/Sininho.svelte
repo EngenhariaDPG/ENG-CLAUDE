@@ -42,7 +42,7 @@
     onclick={() => { aberto = !aberto; if (aberto) conferir(); }}>
     <Icone nome="sino" tamanho={15} />
     {#if urgentes.length}
-      <span class="absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-perigo px-1 text-center t-legenda leading-4 font-semibold text-white">{urgentes.length}</span>
+      <span class="absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-perigo px-1 text-center t-legenda leading-4 font-semibold text-sobre-cor">{urgentes.length}</span>
     {/if}
   </button>
   {#if aberto}

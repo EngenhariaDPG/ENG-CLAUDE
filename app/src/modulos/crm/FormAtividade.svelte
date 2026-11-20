@@ -47,8 +47,8 @@
 
 <FormModal bind:aberto titulo="Registrar atividade" {form} classe="">
   <div class="mb-3 inline-flex rounded-[2px] border border-borda-forte p-0.5 t-texto">
-    <button type="button" class="rounded px-3 py-1 {modo === 'registro' ? 'bg-acento text-white dark:text-[#0f141b]' : ''}" onclick={() => (modo = 'registro')}>Aconteceu</button>
-    <button type="button" class="rounded px-3 py-1 {modo === 'agendar' ? 'bg-acento text-white dark:text-[#0f141b]' : ''}" onclick={() => { modo = 'agendar'; quando = somarDias(hojeISO(), 1) + 'T09:00'; }}>Agendar follow-up</button>
+    <button type="button" class="rounded px-3 py-1 {modo === 'registro' ? 'bg-acento text-sobre-cor' : ''}" onclick={() => (modo = 'registro')}>Aconteceu</button>
+    <button type="button" class="rounded px-3 py-1 {modo === 'agendar' ? 'bg-acento text-sobre-cor' : ''}" onclick={() => { modo = 'agendar'; quando = somarDias(hojeISO(), 1) + 'T09:00'; }}>Agendar follow-up</button>
   </div>
   <form class="grade-form" onsubmit={(e) => { e.preventDefault(); form.enviar(); }}>
     <Campo rotulo="Tipo">

@@ -37,7 +37,7 @@
       <div class="flex gap-1" role="group" aria-label={`Situação de ${it.texto}`}>
         {#each SITUACOES as [s, curto, longo] (s)}
           <button type="button" title={longo} disabled={!editavel}
-            class="btn btn-sm {it.situacao === s ? (s === 'ok' ? 'btn-ok' : s === 'nao_ok' ? 'btn-perigo' : 'btn-primario') : ''}"
+            class="btn btn-sm {it.situacao === s ? (s === 'ok' ? 'btn-ok' : s === 'nao_ok' ? 'btn-perigo' : 'btn-escolhido') : ''}"
             onclick={() => (it.situacao = it.situacao === s ? 'pendente' : s)}>{curto}</button>
         {/each}
       </div>

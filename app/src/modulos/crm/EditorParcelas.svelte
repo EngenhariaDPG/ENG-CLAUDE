@@ -39,7 +39,7 @@
         <td><input class="input h-7" disabled={!editavel} bind:value={p.descricao} oninput={onmudou} placeholder="Ex.: Entrada" /></td>
         <td>
           <div class="flex gap-1">
-            <select class="input h-7 w-14 px-1" disabled={!editavel} value={tipo(p)} onchange={(e) => trocar(p, (e.target as HTMLSelectElement).value as 'pct' | 'valor')}><option value="pct">%</option><option value="valor">R$</option></select>
+            <select class="input h-7 w-16 px-1" disabled={!editavel} value={tipo(p)} onchange={(e) => trocar(p, (e.target as HTMLSelectElement).value as 'pct' | 'valor')}><option value="pct">%</option><option value="valor">R$</option></select>
             {#if tipo(p) === 'pct'}
               <input class="input h-7 w-16 text-right font-mono" inputmode="decimal" disabled={!editavel} value={p.percentual ?? ''} oninput={(e) => { p.percentual = (e.target as HTMLInputElement).value.replace(',', '.'); onmudou(); }} />
             {:else}

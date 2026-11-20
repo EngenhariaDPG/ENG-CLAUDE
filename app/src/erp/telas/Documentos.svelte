@@ -66,7 +66,7 @@
     {:else if !lista.length}
       <Vazio titulo={busca || tipo || situacao ? 'Nada encontrado' : 'Nenhum documento ainda'}
         texto={busca || tipo || situacao ? '' : 'Guarde aqui as ART, os laudos, os projetos, os contratos assinados e as certidões, com a validade e as revisões. Também dá para anexar pelo cliente, pelo contrato e pela OS.'}>
-        {#snippet acao()}{#if !busca && !tipo && !situacao}<button class="btn btn-primario" onclick={() => (novo = true)}>Novo documento</button>{/if}{/snippet}
+        {#snippet acao()}{#if !busca && !tipo && !situacao}<button class="btn" onclick={() => (novo = true)}>Novo documento</button>{/if}{/snippet}
       </Vazio>
     {:else}
       <div class="overflow-x-auto">

@@ -112,7 +112,7 @@
   <div class="card mb-4">
     <div class="flex flex-wrap items-center gap-2 border-b border-borda px-3 py-2">
       <input class="input max-w-xs" placeholder="Nome, telefone, e-mail, mensagem…" bind:value={texto} oninput={buscar} />
-      <select class="input w-52" bind:value={situacao} onchange={refiltrar}>
+      <select class="input w-60" bind:value={situacao} onchange={refiltrar}>
         <option value="">Todas (sem descartadas)</option>
         {#each Object.entries(SITUACOES) as [k, v] (k)}<option value={k}>{v}</option>{/each}
       </select>
@@ -160,7 +160,7 @@
                 </td>
                 <td class="num t-legenda {e.minutos_resposta !== null && e.minutos_resposta > 120 ? 'text-alerta' : ''}">{tempo(e.minutos_resposta)}</td>
                 <td><div class="flex flex-col items-end gap-1">
-                  {#if e.situacao === 'nova' && e.tarefa_id}<button class="btn btn-sm btn-primario" onclick={() => abrirResposta(e)}>Responder</button>{/if}
+                  {#if e.situacao === 'nova' && e.tarefa_id}<button class="btn btn-sm" onclick={() => abrirResposta(e)}>Responder</button>{/if}
                   {#if e.situacao === 'nova' || e.situacao === 'respondida'}<button class="btn btn-sm" onclick={() => (converter = e)}>Virar oportunidade</button>{/if}
                   {#if e.situacao === 'descartada'}<button class="btn btn-sm" onclick={() => executar('entrada_reabrir', { id: e.id }, 'Contato reaberto').then(carregar)}>Reabrir</button>{/if}
                   {#if e.oportunidade_id}<button class="btn btn-sm btn-fantasma" onclick={() => ir(`/oportunidades/${e.oportunidade_id}`)}>Abrir</button>{/if}

@@ -53,7 +53,7 @@
     {:else if !lista.length}
       <Vazio titulo={busca || status ? 'Nada encontrado' : 'Nenhum orçamento ainda'}
         texto={busca || status ? '' : 'Monte o primeiro a partir do catálogo: o custo, os impostos e a margem saem sozinhos.'}>
-        {#snippet acao()}{#if !busca && !status}<a class="btn btn-primario" href="#/orcamentos/novo">Novo orçamento</a>{/if}{/snippet}
+        {#snippet acao()}{#if !busca && !status}<a class="btn" href="#/orcamentos/novo">Novo orçamento</a>{/if}{/snippet}
       </Vazio>
     {:else}
       <div class="overflow-x-auto">

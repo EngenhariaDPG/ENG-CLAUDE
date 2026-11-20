@@ -59,7 +59,7 @@
     {#if status === 'pendentes'}
       <div class="ml-auto flex gap-1 pb-1 t-legenda" role="group" aria-label="Até quando">
         {#each [['hoje', 'Até hoje'], ['semana', 'Próximos 7 dias'], ['todas', 'Todas']] as [v, r] (v)}
-          <button class="btn btn-sm {prazo === v ? 'btn-primario' : ''}" onclick={() => (prazo = v as typeof prazo)}>{r}</button>
+          <button class="btn btn-sm {prazo === v ? 'btn-escolhido' : ''}" aria-pressed={prazo === v} onclick={() => (prazo = v as typeof prazo)}>{r}</button>
         {/each}
       </div>
     {/if}
@@ -70,7 +70,7 @@
     {:else if !lista.length}
       <Vazio titulo={busca || status !== 'pendentes' ? 'Nada encontrado' : 'Nada a fazer neste período'}
         texto={busca || status !== 'pendentes' ? '' : 'As OS dos contratos recorrentes aparecem sozinhas; um chamado do cliente vira uma OS nova.'}>
-        {#snippet acao()}{#if !busca && status === 'pendentes'}<a class="btn btn-primario" href="#/os/nova">Nova OS</a>{/if}{/snippet}
+        {#snippet acao()}{#if !busca && status === 'pendentes'}<a class="btn" href="#/os/nova">Nova OS</a>{/if}{/snippet}
       </Vazio>
     {:else}
       <div class="overflow-x-auto">

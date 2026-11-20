@@ -120,7 +120,7 @@
   <div class="card">
     <div class="flex flex-wrap items-center gap-2 border-b border-borda px-3 py-2">
       <input class="input max-w-xs" placeholder="Objeto, órgão ou cidade…" bind:value={texto} oninput={filtrar} />
-      <select class="input w-48" bind:value={situacao} onchange={carregar}>
+      <select class="input w-56" bind:value={situacao} onchange={carregar}>
         <option value="">Novos e com interesse</option><option value="novo">Novos</option><option value="interesse">Com interesse</option><option value="descartado">Descartados</option>
       </select>
       <span class="ml-auto t-legenda text-texto-3">{inteiro(p?.editais.length ?? 0)} edital(is)</span>

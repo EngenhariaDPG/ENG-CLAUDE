@@ -28,10 +28,11 @@ export const SENTIDO: Record<Cor, string> = {
   verde: 'concluído',
 };
 
-/** As classes da etiqueta (Badge) de cada cor. */
+/** As classes da etiqueta (Badge) de cada cor. O azul usa o token `azul`, não o acento: o acento do
+ * ERP é índigo, e a situação tem de ter a mesma cor nos dois programas. */
 export const CLASSE_ETIQUETA: Record<Cor, string> = {
   cinza: 'bg-superficie-2 text-texto-2 border-borda',
-  azul: 'bg-acento-suave text-acento border-acento/20',
+  azul: 'bg-azul-suave text-azul border-azul/20',
   amarelo: 'bg-alerta-suave text-alerta border-alerta/25',
   vermelho: 'bg-perigo-suave text-perigo border-perigo/20',
   verde: 'bg-ok-suave text-ok border-ok/20',
@@ -40,7 +41,7 @@ export const CLASSE_ETIQUETA: Record<Cor, string> = {
 /** As classes do ponto (lista, sininho) de cada cor. */
 export const CLASSE_PONTO: Record<Cor, string> = {
   cinza: 'bg-texto-3',
-  azul: 'bg-acento',
+  azul: 'bg-azul',
   amarelo: 'bg-alerta',
   vermelho: 'bg-perigo',
   verde: 'bg-ok',
@@ -49,7 +50,7 @@ export const CLASSE_PONTO: Record<Cor, string> = {
 /** A cor de cada uma no mapa (o Leaflet pede o código da cor, não a classe). */
 export const COR_MAPA: Record<Cor, string> = {
   cinza: '#64748b',
-  azul: '#4f6df5',
+  azul: '#1f8ac0',
   amarelo: '#d97706',
   vermelho: '#dc2626',
   verde: '#16a34a',

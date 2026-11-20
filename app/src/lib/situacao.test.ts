@@ -63,3 +63,12 @@ describe('cores de situação [F6-R01]', () => {
     expect(Object.values(COR_GRAVIDADE).every((c) => Object.values(CLASSE_PONTO).includes(c))).toBe(true);
   });
 });
+
+describe('[F6-R01] as cores de situação não dependem do programa', () => {
+  it('nenhuma usa o acento (no ERP ele é índigo; a situação tem a mesma cor nos dois)', () => {
+    for (const c of CORES) {
+      expect(CLASSE_ETIQUETA[c]).not.toContain('acento');
+      expect(CLASSE_PONTO[c]).not.toContain('acento');
+    }
+  });
+});

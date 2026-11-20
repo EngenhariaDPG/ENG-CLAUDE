@@ -363,7 +363,7 @@
           <div class="flex flex-wrap gap-1">
             {#each UFS as uf (uf)}
               <button type="button" onclick={() => alternarUf(uf)} title={importadas.includes(uf) ? 'Na base local' : 'Ainda não importado'}
-                class="w-10 rounded border py-1 t-legenda font-medium transition-colors {ufs.includes(uf) ? 'border-acento bg-acento text-white' : importadas.includes(uf) ? 'border-ok/40 text-ok hover:border-acento/40' : 'border-borda text-texto-3 hover:border-acento/40'}">{uf}</button>
+                class="w-10 rounded border py-1 t-legenda font-medium transition-colors {ufs.includes(uf) ? 'border-acento bg-acento text-sobre-cor' : importadas.includes(uf) ? 'border-ok/40 text-ok hover:border-acento/40' : 'border-borda text-texto-3 hover:border-acento/40'}">{uf}</button>
             {/each}
           </div>
           <p class="mt-1 t-legenda text-texto-3">Em verde, os estados que já estão na base local.</p>

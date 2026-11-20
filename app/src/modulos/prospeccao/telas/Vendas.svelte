@@ -327,7 +327,7 @@
       <Carregando />
     {:else if !mercado.length}
       <div class="card"><Vazio titulo="Nenhuma hipótese ainda" texto="Hipótese = um serviço seu para um segmento de empresas, por um motivo de compra. Ex.: projeto de forno para padarias de BH (exigência do alvará).">
-        {#snippet acao()}<button class="btn btn-primario" onclick={() => (novaHipotese = true)}>Nova hipótese</button>{/snippet}
+        {#snippet acao()}<button class="btn" onclick={() => (novaHipotese = true)}>Nova hipótese</button>{/snippet}
       </Vazio></div>
     {:else}
       <div class="card overflow-x-auto">
@@ -382,7 +382,7 @@
       <Carregando />
     {:else if !segmentos.length}
       <div class="card"><Vazio titulo="Nenhum segmento" texto="Ex.: padarias de BH, construtoras médias de MG, indústrias de alimentos com caldeira.">
-        {#snippet acao()}<button class="btn btn-primario" onclick={() => ir('/campanhas/nova?modo=segmento')}>Novo segmento</button>{/snippet}
+        {#snippet acao()}<button class="btn" onclick={() => ir('/campanhas/nova?modo=segmento')}>Novo segmento</button>{/snippet}
       </Vazio></div>
     {:else}
       <div class="card">

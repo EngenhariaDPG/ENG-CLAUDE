@@ -62,7 +62,7 @@
     {:else if !lista.length}
       <Vazio titulo={busca ? 'Nada encontrado' : 'O catálogo está vazio'}
         texto={busca ? '' : 'Cadastre os serviços que você vende sempre, com o checklist e o custo. Comece de um modelo pronto e ajuste.'}>
-        {#snippet acao()}{#if !busca}<button class="btn btn-primario" onclick={abrirModelos}>Ver os modelos prontos</button>{/if}{/snippet}
+        {#snippet acao()}{#if !busca}<button class="btn" onclick={abrirModelos}>Ver os modelos prontos</button>{/if}{/snippet}
       </Vazio>
     {:else}
       <div class="overflow-x-auto">

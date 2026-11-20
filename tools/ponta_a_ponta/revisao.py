@@ -42,7 +42,8 @@ PROBLEMAS = r"""() => {
       if (e.scrollWidth > e.clientWidth + 2 && cs.overflow !== 'visible' && cs.textOverflow !== 'ellipsis')
         achados.push(['cortado', e.tagName, nome(e)]);
     }
-    if (['BUTTON', 'TH'].includes(e.tagName) || e.classList.contains('btn') || e.getAttribute('role') === 'menuitem') {
+    // (um botão em forma de cartão, como os números do mês e os serviços do catálogo, tem várias linhas de propósito)
+    if ((['BUTTON', 'TH'].includes(e.tagName) || e.classList.contains('btn') || e.getAttribute('role') === 'menuitem') && !e.classList.contains('card')) {
       const h = e.getBoundingClientRect().height;
       const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
       if (h - pad > lh * 1.7) achados.push(['quebrou', e.tagName, nome(e)]);

@@ -71,7 +71,7 @@
       <Carregando />
     {:else if !lista.length}
       <Vazio titulo="Nenhum custo da hora" texto="Comece pelo seu: quanto o mês custa e quantas horas você vende.">
-        {#snippet acao()}<button class="btn btn-primario" onclick={() => abrir()}>Calcular o meu</button>{/snippet}
+        {#snippet acao()}<button class="btn" onclick={() => abrir()}>Calcular o meu</button>{/snippet}
       </Vazio>
     {:else}
       <table class="tabela">

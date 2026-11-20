@@ -95,7 +95,7 @@
       <button class="btn" disabled={importando} onclick={() => arquivoInput?.click()} title="Colunas: razao_social; cnpj; cidade; uf; telefone; email…">
         {importando ? 'Importando…' : 'Importar CSV'}
       </button>
-      <button class="btn btn-primario" onclick={() => (novo = true)}>Nova empresa <span class="kbd ml-1 border-white/30 bg-white/10 text-white">N</span></button>
+      <button class="btn btn-primario" onclick={() => (novo = true)}>Nova empresa <span class="kbd ml-1 border-sobre-cor/30 bg-sobre-cor/10 text-sobre-cor">N</span></button>
     </div>
   </div>
 
@@ -112,7 +112,7 @@
         <Vazio titulo="Nenhuma empresa encontrada" texto="Tente outro termo ou limpe o filtro." />
       {:else}
         <Vazio titulo="Nenhuma empresa ainda" texto="Cadastre seu primeiro cliente ou importe uma planilha CSV.">
-          {#snippet acao()}<button class="btn btn-primario" onclick={() => (novo = true)}>Cadastrar primeira empresa</button>{/snippet}
+          {#snippet acao()}<button class="btn" onclick={() => (novo = true)}>Cadastrar primeira empresa</button>{/snippet}
         </Vazio>
       {/if}
     {:else}

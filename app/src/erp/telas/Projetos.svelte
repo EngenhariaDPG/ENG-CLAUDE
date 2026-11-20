@@ -57,7 +57,7 @@
     {:else if !lista.length}
       <Vazio titulo={busca || aba !== 'abertos' ? 'Nada encontrado' : 'Nenhum projeto aberto'}
         texto={busca || aba !== 'abertos' ? '' : 'O projeto junta o trabalho de um cliente: o cronograma, os orçamentos, o contrato, as OS, os documentos e o financeiro.'}>
-        {#snippet acao()}{#if !busca && aba === 'abertos'}<button class="btn btn-primario" onclick={() => (novo = true)}>Novo projeto</button>{/if}{/snippet}
+        {#snippet acao()}{#if !busca && aba === 'abertos'}<button class="btn" onclick={() => (novo = true)}>Novo projeto</button>{/if}{/snippet}
       </Vazio>
     {:else}
       <div class="overflow-x-auto">

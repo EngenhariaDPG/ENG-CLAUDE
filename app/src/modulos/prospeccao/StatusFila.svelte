@@ -39,7 +39,7 @@
   }
 
   const cor: Record<string, string> = {
-    trabalhando: 'bg-acento animate-pulse',
+    trabalhando: 'bg-azul animate-pulse',
     aguardando: 'bg-ok',
     pausada: 'bg-alerta',
     sem_ia: 'bg-perigo',

@@ -34,7 +34,7 @@
   <div class="card">
     <div class="flex items-center gap-3 border-b border-borda px-3 py-2">
       <input class="input max-w-sm" placeholder="Código, cliente ou título…" bind:value={texto} oninput={filtrar} />
-      <select class="input w-44" bind:value={status} onchange={carregar}>
+      <select class="input w-64 shrink-0" bind:value={status} onchange={carregar}>
         <option value="">Todas (exceto substituídas)</option>
         {#each Object.entries(STATUS_PROPOSTA) as [k, v] (k)}<option value={k}>{v}</option>{/each}
       </select>

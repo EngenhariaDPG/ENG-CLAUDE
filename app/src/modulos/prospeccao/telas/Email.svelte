@@ -64,7 +64,8 @@
     </div>
     <div class="flex gap-2">
       <button class="btn" onclick={() => ir('/config?secao=email')}>Configurar</button>
-      <button class="btn btn-primario" disabled={lendo || !s?.config.ativo} onclick={lerAgora}>{lendo ? 'Lendo…' : 'Ler respostas agora'}</button>
+      <!-- [F6-R06] sem o Gmail configurado, a ação principal é a do aviso abaixo ("Configurar o Gmail") -->
+      <button class="btn {s?.config.ativo ? 'btn-primario' : ''}" disabled={lendo || !s?.config.ativo} onclick={lerAgora}>{lendo ? 'Lendo…' : 'Ler respostas agora'}</button>
     </div>
   </div>
 
@@ -124,7 +125,7 @@
                 <div class="mt-2 flex flex-wrap gap-1.5">
                   <span class="self-center t-legenda text-texto-3">É isso mesmo?</span>
                   {#each entradas(CLASSES_RESPOSTA) as [k, v] (k)}
-                    <button class="btn btn-sm {k === r.classificacao ? 'btn-primario' : ''}" onclick={() => confirmar(r, k)}>{v}</button>
+                    <button class="btn btn-sm {k === r.classificacao ? 'btn-escolhido' : ''}" onclick={() => confirmar(r, k)}>{v}</button>
                   {/each}
                   {#if r.tarefa_id}<a class="btn btn-sm btn-fantasma" href="#/agenda">Responder (agenda)</a>{/if}
                 </div>

@@ -64,7 +64,7 @@
     {:else if !lista.length}
       <Vazio titulo={busca ? 'Nada encontrado' : arquivados ? 'Nenhum arquivado' : 'Nenhum cadastro ainda'}
         texto={busca || arquivados ? '' : 'Cadastre seus clientes e fornecedores. Com o CNPJ, o Eng ERP busca os dados na Receita.'}>
-        {#snippet acao()}{#if !busca && !arquivados}<a class="btn btn-primario" href="#/clientes/novo">Cadastrar o primeiro</a>{/if}{/snippet}
+        {#snippet acao()}{#if !busca && !arquivados}<a class="btn" href="#/clientes/novo">Cadastrar o primeiro</a>{/if}{/snippet}
       </Vazio>
     {:else}
       <div class="overflow-x-auto">
