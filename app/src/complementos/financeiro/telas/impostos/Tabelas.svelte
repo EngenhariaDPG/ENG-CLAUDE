@@ -52,13 +52,13 @@
     <tbody>
       {#each tabelas.tributos as t (t.id)}
         <tr>
-          <td class="text-[12px] whitespace-nowrap">{dataBr(t.vigente_desde)}</td>
-          <td><div class="font-medium">{t.nome}</div><div class="text-[11px] text-texto-3">{t.codigo}{Number(t.base_isenta) ? ` · não paga até ${moeda(t.base_isenta)}` : ''}{Number(t.receita_acima) ? ` · receita acima de ${moeda(t.receita_acima)}` : ''}{t.observacoes ? ` · ${t.observacoes}` : ''}</div></td>
-          <td class="text-[12px]">{REGIMES[t.regime] ?? t.regime}</td>
-          <td class="text-[12px]">{t.periodo}</td>
+          <td class="t-legenda whitespace-nowrap">{dataBr(t.vigente_desde)}</td>
+          <td><div class="font-medium">{t.nome}</div><div class="t-legenda text-texto-3">{t.codigo}{Number(t.base_isenta) ? ` · não paga até ${moeda(t.base_isenta)}` : ''}{Number(t.receita_acima) ? ` · receita acima de ${moeda(t.receita_acima)}` : ''}{t.observacoes ? ` · ${t.observacoes}` : ''}</div></td>
+          <td class="t-legenda">{REGIMES[t.regime] ?? t.regime}</td>
+          <td class="t-legenda">{t.periodo}</td>
           <td class="num text-right">{percentual(t.aliquota)}</td>
           <td class="num text-right">{percentual(t.presuncao)}</td>
-          <td class="text-[12px]">dia {t.vence_dia}</td>
+          <td class="t-legenda">dia {t.vence_dia}</td>
           <td class="text-right whitespace-nowrap">
             <button class="btn btn-sm" title="A mesma regra com outra alíquota a partir de uma data" onclick={() => (trib = { id: null, d: novaDe(dadosTributo(t)) })}>Nova linha</button>
             <button class="btn btn-sm" onclick={() => (trib = { id: t.id, d: dadosTributo(t) })}>Editar</button>
@@ -77,11 +77,11 @@
     <tbody>
       {#each tabelas.retencoes as r (r.id)}
         <tr>
-          <td class="text-[12px] whitespace-nowrap">{dataBr(r.vigente_desde)}</td>
-          <td><div class="font-medium">{r.nome}</div>{#if r.observacoes}<div class="text-[11px] text-texto-3">{r.observacoes}</div>{/if}</td>
+          <td class="t-legenda whitespace-nowrap">{dataBr(r.vigente_desde)}</td>
+          <td><div class="font-medium">{r.nome}</div>{#if r.observacoes}<div class="t-legenda text-texto-3">{r.observacoes}</div>{/if}</td>
           <td class="num text-right">{percentual(r.aliquota)}</td>
           <td class="num text-right">{Number(r.minimo) ? moeda(r.minimo) : '—'}</td>
-          <td class="text-[12px]">{r.no_simples ? 'vale' : 'não se aplica'}</td>
+          <td class="t-legenda">{r.no_simples ? 'vale' : 'não se aplica'}</td>
           <td class="text-right whitespace-nowrap">
             <button class="btn btn-sm" onclick={() => (ret = { id: null, d: novaDe(dadosRetencao(r)) })}>Nova linha</button>
             <button class="btn btn-sm" onclick={() => (ret = { id: r.id, d: dadosRetencao(r) })}>Editar</button>
@@ -92,7 +92,7 @@
     </tbody>
   </table>
 </section>
-<p class="text-[11px] text-texto-3">As tabelas vêm com as regras de partida; confira com o contador (o ISS, principalmente, muda de município para município).</p>
+<p class="t-legenda text-texto-3">As tabelas vêm com as regras de partida; confira com o contador (o ISS, principalmente, muda de município para município).</p>
 
 {#if trib}
   <FormModal bind:aberto={() => trib !== null, (v) => { if (!v) trib = null; }} titulo={trib.id ? 'Editar o tributo' : 'Tributo a partir de uma data'} form={formTrib}>
@@ -116,7 +116,7 @@
     <Campo rotulo="Nome" obrigatorio classe="inteiro" erro={formRet.de('nome', 'Dê um nome')}><input class="input" bind:value={ret.d.nome} /></Campo>
     <Campo rotulo="Alíquota (%)" erro={formRet.de('aliquota', '0 a 99,99')}><input class="input num" inputmode="decimal" bind:value={ret.d.aliquota} /></Campo>
     <Campo rotulo="Dispensada até (R$)"><input class="input num" inputmode="decimal" bind:value={ret.d.minimo} /></Campo>
-    <label class="inteiro flex items-center gap-2 text-[13px]"><input type="checkbox" bind:checked={ret.d.no_simples} /> Vale também quando a empresa está no Simples</label>
+    <label class="inteiro flex items-center gap-2 t-texto"><input type="checkbox" bind:checked={ret.d.no_simples} /> Vale também quando a empresa está no Simples</label>
     <Campo rotulo="Observações" classe="inteiro"><input class="input" value={ret.d.observacoes ?? ''} oninput={(e) => ret && (ret.d.observacoes = e.currentTarget.value || null)} /></Campo>
   </FormModal>
 {/if}

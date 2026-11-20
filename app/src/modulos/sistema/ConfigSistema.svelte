@@ -98,13 +98,13 @@
 </script>
 
 <section class="card mb-4" id="sistema">
-  <div class="card-titulo">Sistema <button class="link text-xs font-normal" onclick={carregar}>atualizar</button></div>
+  <div class="card-titulo">Sistema <button class="link t-legenda font-normal" onclick={carregar}>atualizar</button></div>
   {#if !itens}
     <Carregando />
   {:else}
     <ul class="divide-y divide-borda">
       {#each itens as i (i.id)}
-        <li class="flex items-center gap-3 px-4 py-2 text-[13px]">
+        <li class="flex items-center gap-3 px-4 py-2 t-texto">
           <span class="h-2 w-2 shrink-0 rounded-full {i.ok ? 'bg-ok' : 'bg-perigo'}"></span>
           <span class="w-44 shrink-0 font-medium">{i.nome}</span>
           <span class="min-w-0 flex-1 truncate text-texto-2" title={i.texto}>{i.texto}</span>
@@ -112,7 +112,7 @@
       {/each}
     </ul>
     <div class="flex flex-wrap items-center justify-between gap-3 border-t border-borda px-4 py-3">
-      <p class="text-[12px] text-texto-2">Deu problema? Gere o pacote de diagnóstico: versão, configuração sem senhas e os logs. Nada de dados de clientes.</p>
+      <p class="t-legenda text-texto-2">Deu problema? Gere o pacote de diagnóstico: versão, configuração sem senhas e os logs. Nada de dados de clientes.</p>
       <button class="btn" disabled={gerandoDiag} onclick={diagnostico}>{gerandoDiag ? 'Gerando…' : 'Gerar diagnóstico'}</button>
     </div>
   {/if}
@@ -121,7 +121,7 @@
 <section class="card mb-4" id="backup">
   <div class="card-titulo">Backup</div>
   {#if cfgBackup && backups}
-    <div class="space-y-3 p-4 text-[13px]">
+    <div class="space-y-3 p-4 t-texto">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <p class="text-texto-2">Arquivo .sql em <b class="text-texto">{backups.pasta}</b> (sem a base da Receita e as bases públicas, que podem ser baixadas de novo). Copie para um disco externo ou pasta sincronizada.</p>
         <span class="flex gap-2">
@@ -136,12 +136,12 @@
         <button class="btn" onclick={salvar}>Salvar</button>
       </div>
       {#if backups.arquivos.length}
-        <div class="max-h-40 overflow-y-auto rounded-[2px] border border-borda text-[12px]">
+        <div class="max-h-40 overflow-y-auto rounded-[2px] border border-borda t-legenda">
           {#each backups.arquivos.slice(0, 20) as b (b.nome)}
             <div class="flex justify-between border-b border-borda px-3 py-1 last:border-b-0"><span>{b.nome}{b.automatico ? '' : ' · manual'}</span><span class="text-texto-3">{tamanho(b.bytes)}</span></div>
           {/each}
         </div>
-      {:else}<p class="text-[12px] text-alerta">Nenhum backup ainda.</p>{/if}
+      {:else}<p class="t-legenda text-alerta">Nenhum backup ainda.</p>{/if}
     </div>
   {:else}<Carregando />{/if}
 </section>
@@ -149,20 +149,20 @@
 <section class="card mb-4" id="atualizacao">
   <div class="card-titulo">Atualização</div>
   {#if atu && cfgAtu}
-    <div class="space-y-3 p-4 text-[13px]">
+    <div class="space-y-3 p-4 t-texto">
       <div class="flex flex-wrap items-center gap-3">
         <span>Versão instalada: <b>{atu.versao_atual}</b></span>
-        {#if atu.disponivel}<span class="rounded-full bg-ok-suave px-2 py-0.5 text-[12px] text-ok">Versão {atu.disponivel.versao} disponível</span>{/if}
-        {#if atu.verificada_em}<span class="text-[11px] text-texto-3">verificado em {dataHora(atu.verificada_em)}</span>{/if}
+        {#if atu.disponivel}<span class="rounded-full bg-ok-suave px-2 py-0.5 t-legenda text-ok">Versão {atu.disponivel.versao} disponível</span>{/if}
+        {#if atu.verificada_em}<span class="t-legenda text-texto-3">verificado em {dataHora(atu.verificada_em)}</span>{/if}
         <span class="ml-auto flex gap-2">
           <button class="btn" disabled={verificando || !cfgAtu.url} onclick={verificar}>{verificando ? 'Procurando…' : 'Procurar agora'}</button>
           {#if atu.disponivel && !atu.pronta}<button class="btn btn-primario" disabled={atu.tarefa.ativo} onclick={baixar}>Baixar</button>{/if}
           {#if atu.pronta}<button class="btn btn-primario" onclick={instalar}>Instalar e reiniciar</button>{/if}
         </span>
       </div>
-      {#if atu.disponivel?.notas}<p class="whitespace-pre-line rounded-[2px] bg-superficie-2 px-3 py-2 text-[12px]">{atu.disponivel.notas}</p>{/if}
-      {#if atu.tarefa.ativo}<BarraProgresso p={atu.tarefa} />{:else if atu.tarefa.erro}<p class="text-[12px] text-perigo">{atu.tarefa.erro}</p>{/if}
-      {#if atu.erro}<p class="text-[12px] text-alerta">{atu.erro}</p>{/if}
+      {#if atu.disponivel?.notas}<p class="whitespace-pre-line rounded-[2px] bg-superficie-2 px-3 py-2 t-legenda">{atu.disponivel.notas}</p>{/if}
+      {#if atu.tarefa.ativo}<BarraProgresso p={atu.tarefa} />{:else if atu.tarefa.erro}<p class="t-legenda text-perigo">{atu.tarefa.erro}</p>{/if}
+      {#if atu.erro}<p class="t-legenda text-alerta">{atu.erro}</p>{/if}
       <div class="flex flex-wrap items-end gap-3">
         <Campo rotulo="Endereço do manifesto de versões" dica="versao.json com versão, url e sha256 do instalador. O arquivo baixado é conferido antes de instalar; antes de trocar de versão o Eng faz um backup." classe="min-w-80 flex-1">
           <input class="input" bind:value={cfgAtu.url} placeholder="https://…/versao.json" />

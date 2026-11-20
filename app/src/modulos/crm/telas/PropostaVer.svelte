@@ -248,7 +248,7 @@
     </CabecalhoFicha>
 
     {#if !pc.editavel && p.status !== 'aceita'}
-      <div class="mb-4 rounded-[2px] border border-borda bg-superficie-2 px-3 py-2 text-[13px] text-texto-2">
+      <div class="mb-4 rounded-[2px] border border-borda bg-superficie-2 px-3 py-2 t-texto text-texto-2">
         Esta revisão está congelada ({rotulo(STATUS_PROPOSTA, p.status).toLowerCase()}). Para mudar valores ou escopo, gere uma nova revisão.
       </div>
     {/if}
@@ -265,7 +265,7 @@
         ]} />
         {#if aba === 'documento'}
           {#if pc.editavel && geralSujo}
-            <div class="sticky top-0 z-10 flex items-center justify-between rounded-[2px] border border-acento/40 bg-superficie px-3 py-2 text-[13px]">
+            <div class="sticky top-0 z-10 flex items-center justify-between rounded-[2px] border border-acento/40 bg-superficie px-3 py-2 t-texto">
               Alterações não salvas no documento <button class="btn btn-primario btn-sm" onclick={salvarGeral}>Salvar</button>
             </div>
           {/if}
@@ -286,14 +286,14 @@
           </section>
 
           <section class="card">
-            <div class="card-titulo">Itens e valor <span class="font-normal">{p.opcoes.length ? 'Total da recomendada' : 'Total'} <b class="ml-1 text-[15px] tabular-nums">{moeda(p.total)}</b></span></div>
+            <div class="card-titulo">Itens e valor <span class="font-normal">{p.opcoes.length ? 'Total da recomendada' : 'Total'} <b class="ml-1 t-cartao tabular-nums">{moeda(p.total)}</b></span></div>
             <table class="tabela">
               <thead><tr><th>Descrição</th>{#if p.opcoes.length}<th>Opção</th>{/if}<th class="num">Qtd</th><th class="num">Unitário</th><th class="num">Subtotal</th>{#if pc.editavel}<th></th>{/if}</tr></thead>
               <tbody>
                 {#each pc.itens as it (it.id)}
                   <tr>
-                    <td><div class="whitespace-pre-line">{it.descricao}</div>{#if it.servico_nome}<div class="text-[11px] text-texto-3">{it.servico_nome}</div>{/if}</td>
-                    {#if p.opcoes.length}<td class="whitespace-nowrap text-[12px] {it.opcao ? '' : 'text-texto-3'}">{nomeOpcao(it.opcao)}</td>{/if}
+                    <td><div class="whitespace-pre-line">{it.descricao}</div>{#if it.servico_nome}<div class="t-legenda text-texto-3">{it.servico_nome}</div>{/if}</td>
+                    {#if p.opcoes.length}<td class="whitespace-nowrap t-legenda {it.opcao ? '' : 'text-texto-3'}">{nomeOpcao(it.opcao)}</td>{/if}
                     <td class="num">{numero(it.qtd)}</td>
                     <td class="num">{moeda(it.valor_unitario)}</td>
                     <td class="num font-medium">{moeda(it.subtotal)}</td>
@@ -311,10 +311,10 @@
             </table>
             <div class="flex flex-wrap items-end gap-4 border-t border-borda p-3">
               {#if pc.editavel}<button class="btn btn-sm" onclick={() => abrirItem(null)}><Icone nome="mais" tamanho={13} />Adicionar item <span class="kbd">N</span></button>{/if}
-              <label class="flex items-center gap-2 text-[13px]"><input type="checkbox" class="accent-[var(--acento)]" disabled={!pc.editavel} bind:checked={mostrarItens} onchange={() => (geralSujo = true)} />Mostrar os itens com preço no documento</label>
-              <label class="ml-auto flex items-center gap-2 text-[13px]">Desconto <span class="w-36"><CampoValor bind:valor={desconto} desligado={!pc.editavel} /></span></label>
+              <label class="flex items-center gap-2 t-texto"><input type="checkbox" class="accent-[var(--acento)]" disabled={!pc.editavel} bind:checked={mostrarItens} onchange={() => (geralSujo = true)} />Mostrar os itens com preço no documento</label>
+              <label class="ml-auto flex items-center gap-2 t-texto">Desconto <span class="w-36"><CampoValor bind:valor={desconto} desligado={!pc.editavel} /></span></label>
             </div>
-            {#if Number(p.desconto) > 0}<p class="px-3 pb-3 text-right text-[12px] text-texto-3">Soma dos itens{p.opcoes.length ? ' (recomendada)' : ''} {moeda(pc.soma_itens)} − desconto {moeda(p.desconto)}</p>{/if}
+            {#if Number(p.desconto) > 0}<p class="px-3 pb-3 text-right t-legenda text-texto-3">Soma dos itens{p.opcoes.length ? ' (recomendada)' : ''} {moeda(pc.soma_itens)} − desconto {moeda(p.desconto)}</p>{/if}
             <OpcoesProposta bind:opcoes totais={pc.opcoes} editavel={pc.editavel} servicosComPacotes={comPacotes} onmudou={() => (geralSujo = true)} onpacotes={(s) => { pacotesDe = s; confirmarPacotes = true; }} />
           </section>
 
@@ -359,7 +359,7 @@
                   <tr class="{r.id === id ? 'bg-acento-suave' : ''}">
                     <td><a class="link font-mono" href="#/propostas/{r.id}">R{String(r.revisao).padStart(2, '0')}</a></td>
                     <td><Badge texto={rotulo(STATUS_PROPOSTA, r.status)} tom={tom(r.status)} /></td>
-                    <td class="text-[12px]">{r.motivo_revisao ? MOTIVOS_REVISAO[r.motivo_revisao] : r.revisao === 0 ? 'Proposta inicial' : '—'}{#if r.nota_revisao}<div class="text-texto-3">{r.nota_revisao}</div>{/if}</td>
+                    <td class="t-legenda">{r.motivo_revisao ? MOTIVOS_REVISAO[r.motivo_revisao] : r.revisao === 0 ? 'Proposta inicial' : '—'}{#if r.nota_revisao}<div class="text-texto-3">{r.nota_revisao}</div>{/if}</td>
                     <td class="num font-mono">{moeda(r.total)}</td>
                     <td class="num font-mono {dif < 0 ? 'text-alerta' : dif > 0 ? 'text-ok' : 'text-texto-3'}">{ant ? `${dif > 0 ? '+' : ''}${moeda(dif)} (${((dif / Number(ant.total || 1)) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%)` : '—'}</td>
                   </tr>
@@ -368,7 +368,7 @@
             </table>
           </section>
           {#if p.status === 'aceita'}
-            <section class="card p-4 text-[13px]">
+            <section class="card p-4 t-texto">
               <div class="rotulo">Aceite</div>
               Aceita {p.aceite_em ? 'em ' + data(p.aceite_em) : ''} — {p.aceite_canal ? CANAIS_ACEITE[p.aceite_canal] : 'canal não informado'}{p.aceite_por ? ', por ' + p.aceite_por : ''}{p.aceite_referencia ? ' · ref. ' + p.aceite_referencia : ''}.
               {#if p.aceite_valor}<div>Valor fechado: <b>{moeda(p.aceite_valor)}</b>{Number(p.aceite_valor) !== Number(p.total) ? ` (proposta: ${moeda(p.total)})` : ''}</div>{/if}
@@ -417,14 +417,14 @@
         {/if}
         <Campo rotulo="Quantidade"><input class="input num" inputmode="decimal" bind:value={item.qtd} /></Campo>
         <Campo rotulo="Valor unitário"><CampoValor bind:valor={item.valor_unitario} /></Campo>
-        <p class="inteiro text-right text-[13px] text-texto-2">Subtotal: <b class="text-texto">{moeda(Number(paraDecimal(item.qtd) ?? 0) * Number(item.valor_unitario ?? 0))}</b></p>
+        <p class="inteiro text-right t-texto text-texto-2">Subtotal: <b class="text-texto">{moeda(Number(paraDecimal(item.qtd) ?? 0) * Number(item.valor_unitario ?? 0))}</b></p>
       </div>
         </FormModal>
 
     <AceiteProposta bind:aberto={aceiteAberto} propostaId={id} onfeito={() => carregar()} />
 
     <FormModal bind:aberto={revisaoAberta} titulo="Nova revisão" largura="max-w-md" form={formRevisar} rotulo="Gerar revisão" classe="">
-      <p class="mb-3 text-[13px] text-texto-2">A revisão atual fica congelada e a nova nasce como rascunho, com o mesmo documento.</p>
+      <p class="mb-3 t-texto text-texto-2">A revisão atual fica congelada e a nova nasce como rascunho, com o mesmo documento.</p>
       <Campo rotulo="Por quê">
         <select class="input" bind:value={revisao.motivo}>{#each Object.entries(MOTIVOS_REVISAO) as [k, v] (k)}<option value={k}>{v}</option>{/each}</select>
       </Campo>
@@ -433,11 +433,11 @@
 
     <FormModal bind:aberto={salvarModeloAberto} titulo="Salvar como modelo" largura="max-w-sm" form={formSalvarComoModelo} classe="" podeSalvar={!(!nomeModelo.trim())}>
       <Campo rotulo="Nome do modelo"><input class="input" bind:value={nomeModelo} placeholder="Ex.: Rigging industrial" /></Campo>
-      <p class="mt-2 text-[12px] text-texto-3">Guarda as seções, as parcelas e as condições. Propostas novas do mesmo serviço já nascem com ele.</p>
+      <p class="mt-2 t-legenda text-texto-3">Guarda as seções, as parcelas e as condições. Propostas novas do mesmo serviço já nascem com ele.</p>
         </FormModal>
 
     <Modal bind:aberto={recusaAberta} titulo="Proposta recusada" largura="max-w-sm">
-      <p class="text-[13px] text-texto-2">O cliente recusou de vez, ou ainda dá para negociar uma nova revisão?</p>
+      <p class="t-texto text-texto-2">O cliente recusou de vez, ou ainda dá para negociar uma nova revisão?</p>
       {#snippet rodape()}
         <button class="btn" onclick={() => { recusaAberta = false; recusarSemPerder(); }}>Ainda negociando</button>
         <button class="btn btn-perigo" onclick={() => { recusaAberta = false; perdaMotivo = true; }}>Perdemos</button>

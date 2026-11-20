@@ -65,9 +65,9 @@
 
 <Modal bind:aberto={escolha} titulo="Oportunidade ganha" largura="max-w-md">
   {#if rascunho}
-    <p class="text-[13px] text-texto-2">A proposta {rascunho.codigo} Rev.{rascunho.revisao} ({moeda(rascunho.total)}) ainda está em rascunho. O que formaliza a contratação é a proposta: marque como enviada e registre o aceite.</p>
+    <p class="t-texto text-texto-2">A proposta {rascunho.codigo} Rev.{rascunho.revisao} ({moeda(rascunho.total)}) ainda está em rascunho. O que formaliza a contratação é a proposta: marque como enviada e registre o aceite.</p>
   {:else}
-    <p class="text-[13px] text-texto-2">Esta oportunidade ainda não tem proposta. A venda se fecha pela proposta aceita: crie a proposta (pode ser rápida, com o valor combinado) e depois registre o aceite.</p>
+    <p class="t-texto text-texto-2">Esta oportunidade ainda não tem proposta. A venda se fecha pela proposta aceita: crie a proposta (pode ser rápida, com o valor combinado) e depois registre o aceite.</p>
   {/if}
   {#snippet rodape()}
     <button class="btn" onclick={soGanha} title="Só muda o estágio no funil">Só marcar ganha</button>

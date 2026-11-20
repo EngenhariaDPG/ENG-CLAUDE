@@ -48,12 +48,12 @@
     <Campo rotulo="Força (1–5)" dica="Pode diminuir para a sua região; não passa da força do tipo">
       <input class="input w-24" type="number" min="1" max={maxima} bind:value={d.forca} />
     </Campo>
-    <div class="self-end pb-2 text-[13px]">Força que vale: <b>{efetiva}</b></div>
+    <div class="self-end pb-2 t-texto">Força que vale: <b>{efetiva}</b></div>
     <div class="inteiro">
       <span class="rotulo">Serviços que atendem este motivo</span>
       <div class="flex flex-wrap gap-x-4 gap-y-1">
         {#each servicos as s (s.id)}
-          <label class="flex items-center gap-1.5 text-[12px]"><input type="checkbox" checked={d.servicos.includes(s.id)}
+          <label class="flex items-center gap-1.5 t-legenda"><input type="checkbox" checked={d.servicos.includes(s.id)}
             onchange={() => (d.servicos = d.servicos.includes(s.id) ? d.servicos.filter((x) => x !== s.id) : [...d.servicos, s.id])} />{s.nome}</label>
         {/each}
       </div>

@@ -23,7 +23,7 @@
 <section class="card mb-4" id="banco">
   <div class="card-titulo">Banco de dados <span class="font-normal text-ok">● conectado{status.embutido ? ' · PostgreSQL do Eng (porta ' + status.conexao?.porta + ')' : ''}</span></div>
   {#if status.embutido}
-    <p class="px-4 pt-3 text-[13px] text-texto-2">O Eng está usando o PostgreSQL que veio com ele: liga e desliga junto com o programa, com senha gerada automaticamente. Só altere abaixo se quiser trocar para outro PostgreSQL.</p>
+    <p class="px-4 pt-3 t-texto text-texto-2">O Eng está usando o PostgreSQL que veio com ele: liga e desliga junto com o programa, com senha gerada automaticamente. Só altere abaixo se quiser trocar para outro PostgreSQL.</p>
   {/if}
   <form class="grade-form p-4" onsubmit={(e) => { e.preventDefault(); salvar(); }}>
     <Campo rotulo="Servidor"><input class="input" bind:value={con.host} /></Campo>
@@ -33,7 +33,7 @@
     <Campo rotulo="Banco"><input class="input" bind:value={con.banco} /></Campo>
     <Campo rotulo="Pasta de arquivos"><input class="input" bind:value={pasta} /></Campo>
     <div class="inteiro flex items-center justify-between">
-      <span class="text-[11px] text-texto-3">Arquivo de configuração: {status.arquivo_config}</span>
+      <span class="t-legenda text-texto-3">Arquivo de configuração: {status.arquivo_config}</span>
       <button class="btn">Testar e salvar conexão</button>
     </div>
   </form>

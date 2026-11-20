@@ -64,17 +64,17 @@
   </div>
 
   {#if gerando}
-    <div class="flex items-center gap-2 px-4 py-3 text-[13px] text-texto-2"><span class="inline-block h-3 w-3 animate-spin rounded-full border-2 border-borda-forte border-t-acento"></span>{etapa || 'Montando o Raio-X…'}</div>
+    <div class="flex items-center gap-2 px-4 py-3 t-texto text-texto-2"><span class="inline-block h-3 w-3 animate-spin rounded-full border-2 border-borda-forte border-t-acento"></span>{etapa || 'Montando o Raio-X…'}</div>
   {/if}
 
   {#if !r}
-    {#if !gerando}<p class="px-4 py-3 text-[13px] text-texto-3">Ainda sem Raio-X. Ele junta a Receita, o site, a busca, o Google Maps, o CNES (saúde) e o que se pesquisa sobre a empresa em evidências numeradas, e mostra do que ela precisa e quais serviços seus atendem.</p>{/if}
+    {#if !gerando}<p class="px-4 py-3 t-texto text-texto-3">Ainda sem Raio-X. Ele junta a Receita, o site, a busca, o Google Maps, o CNES (saúde) e o que se pesquisa sobre a empresa em evidências numeradas, e mostra do que ela precisa e quais serviços seus atendem.</p>{/if}
   {:else}
-    <div class="space-y-4 p-4 text-[13px]">
+    <div class="space-y-4 p-4 t-texto">
       <div>
         <p class="leading-relaxed">{r.resumo}</p>
         {#if r.aderencia !== null}
-          <p class="mt-1.5 text-[12px] text-texto-2"><b class="text-texto">Aderência {r.aderencia}/100</b>{r.justificativa ? ` — ${r.justificativa}` : ''}</p>
+          <p class="mt-1.5 t-legenda text-texto-2"><b class="text-texto">Aderência {r.aderencia}/100</b>{r.justificativa ? ` — ${r.justificativa}` : ''}</p>
         {/if}
       </div>
 
@@ -83,9 +83,9 @@
           <div class="rotulo">Do que a empresa precisa <span class="font-normal text-texto-3">(cada necessidade com as evidências)</span></div>
           <ul class="space-y-1">
             {#each r.necessidades as n (n.tema)}
-              <li class="text-[12px]">
+              <li class="t-legenda">
                 <b>{n.rotulo}</b>{#if n.norma}<span class="text-texto-3"> · {n.norma}</span>{/if}
-                {#each n.evidencias as e (e)}<button class="ml-1 rounded-[2px] bg-superficie-2 px-1 font-mono text-[11px] hover:bg-acento-suave" onclick={() => (evidenciaAberta = e)} title="Ver a evidência">E{e}</button>{/each}
+                {#each n.evidencias as e (e)}<button class="ml-1 rounded-[2px] bg-superficie-2 px-1 font-mono t-legenda hover:bg-acento-suave" onclick={() => (evidenciaAberta = e)} title="Ver a evidência">E{e}</button>{/each}
                 {#if n.motivo}<span class="text-texto-2"> — {n.motivo}</span>{/if}
               </li>
             {/each}
@@ -100,7 +100,7 @@
             {#each r.servicos as s (s.servico_id)}
               <div class="rounded-[2px] border border-acento/25 bg-acento-suave px-3 py-2">
                 <div class="font-medium text-acento">{s.nome}</div>
-                <ul class="mt-0.5 text-[11px] text-texto-2">{#each s.motivos as m, i (i)}<li>• {m}</li>{/each}</ul>
+                <ul class="mt-0.5 t-legenda text-texto-2">{#each s.motivos as m, i (i)}<li>• {m}</li>{/each}</ul>
               </div>
             {/each}
           </div>
@@ -112,11 +112,11 @@
           <div class="rotulo">Evidências <span class="font-normal text-texto-3">({r.evidencias.length})</span></div>
           <ul class="space-y-1">
             {#each r.evidencias as e (e.numero)}
-              <li class="text-[12px] {evidenciaAberta === e.numero ? 'rounded-[2px] bg-acento-suave px-1' : ''} {e.risco ? 'text-perigo' : ''}">
-                <span class="font-mono text-[11px] text-texto-3">E{e.numero}</span>
+              <li class="t-legenda {evidenciaAberta === e.numero ? 'rounded-[2px] bg-acento-suave px-1' : ''} {e.risco ? 'text-perigo' : ''}">
+                <span class="font-mono t-legenda text-texto-3">E{e.numero}</span>
                 <span class="text-texto-3">{NOME_FONTE[e.fonte] ?? e.fonte}{e.risco ? ' · risco' : e.tema ? ' · ' + rotuloTema(e.tema) : ''}:</span> {e.fato}
                 {#if e.data}<span class="text-texto-3"> ({e.data.split('-').reverse().join('/')})</span>{/if}
-                {#if e.url}<button class="link ml-1 text-[11px]" onclick={() => e.url && abrirLink(e.url)}>abrir</button>{/if}
+                {#if e.url}<button class="link ml-1 t-legenda" onclick={() => e.url && abrirLink(e.url)}>abrir</button>{/if}
               </li>
             {/each}
           </ul>
@@ -127,9 +127,9 @@
           <div class="mb-1.5 flex flex-wrap gap-1">{#each r.temas as [c, rot] (c)}<Badge texto={rot} tom="azul" />{/each}</div>
           <ul class="space-y-1">
             {#each r.sinais as s, i (i)}
-              <li class="text-[12px]">
+              <li class="t-legenda">
                 <span class="text-texto-3">{rotuloTema(s.tema)}:</span> {s.texto}
-                {#if s.fonte && s.fonte.startsWith('http')}<button class="link ml-1 text-[11px]" onclick={() => s.fonte && abrirLink(s.fonte)}>{fonteCurta(s.fonte)}</button>{:else if s.fonte}<span class="ml-1 text-[11px] text-texto-3">({s.fonte})</span>{/if}
+                {#if s.fonte && s.fonte.startsWith('http')}<button class="link ml-1 t-legenda" onclick={() => s.fonte && abrirLink(s.fonte)}>{fonteCurta(s.fonte)}</button>{:else if s.fonte}<span class="ml-1 t-legenda text-texto-3">({s.fonte})</span>{/if}
               </li>
             {/each}
           </ul>
@@ -145,7 +145,7 @@
 
       {#if r.atencao.length}
         <div class="rounded-[2px] border border-alerta/30 bg-alerta-suave px-3 py-2 text-alerta">
-          <div class="mb-0.5 text-[11px] font-semibold tracking-wide uppercase">Atenção</div>
+          <div class="mb-0.5 t-legenda font-semibold tracking-wide uppercase">Atenção</div>
           <ul class="space-y-0.5">{#each r.atencao as a, i (i)}<li>• {a}</li>{/each}</ul>
         </div>
       {/if}
@@ -153,7 +153,7 @@
       <div class="grid gap-4 md:grid-cols-2">
         <div>
           <div class="rotulo">Quem é</div>
-          <dl class="grid grid-cols-[110px_1fr] gap-x-2 gap-y-1 text-[12px]">
+          <dl class="grid grid-cols-[110px_1fr] gap-x-2 gap-y-1 t-legenda">
             <dt class="text-texto-2">Razão social</dt><dd>{r.perfil.razao_social}</dd>
             {#if r.perfil.cnpj}<dt class="text-texto-2">CNPJ</dt><dd>{cnpj(r.perfil.cnpj)}</dd>{/if}
             {#if r.perfil.porte}<dt class="text-texto-2">Porte</dt><dd>{r.perfil.porte}</dd>{/if}
@@ -169,7 +169,7 @@
         </div>
         <div>
           <div class="rotulo">Presença e contatos</div>
-          <dl class="grid grid-cols-[110px_1fr] gap-x-2 gap-y-1 text-[12px]">
+          <dl class="grid grid-cols-[110px_1fr] gap-x-2 gap-y-1 t-legenda">
             <dt class="text-texto-2">Site</dt><dd>{#if r.presenca.site}<button class="link" onclick={() => r?.presenca.site && abrirLink(r.presenca.site)}>{r.presenca.site.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</button> <span class="text-texto-3">({r.presenca.paginas_lidas} pág.)</span>{:else}<span class="text-texto-3">não encontrado</span>{/if}</dd>
             {#if r.presenca.redes.length}<dt class="text-texto-2">Redes</dt><dd>{#each r.presenca.redes as rd (rd)}<button class="link mr-2" onclick={() => abrirLink(rd)}>{rd.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]}</button>{/each}</dd>{/if}
             {#if r.presenca.maps}<dt class="text-texto-2">Google Maps</dt><dd>{#if r.presenca.maps.startsWith('http')}<button class="link" onclick={() => r?.presenca.maps && abrirLink(r.presenca.maps)}>abrir no Maps</button>{:else}{r.presenca.maps}{/if}</dd>{/if}
@@ -186,7 +186,7 @@
           <div class="rotulo">Consultas para você abrir <span class="font-normal text-texto-3">(pedem captcha ou login)</span></div>
           <ul class="space-y-1">
             {#each r.links as k (k.url)}
-              <li class="text-[12px]"><button class="link" onclick={() => abrirLink(k.url)}>{k.rotulo}</button> <span class="text-texto-3">— {k.motivo}</span></li>
+              <li class="t-legenda"><button class="link" onclick={() => abrirLink(k.url)}>{k.rotulo}</button> <span class="text-texto-3">— {k.motivo}</span></li>
             {/each}
           </ul>
           {#if r.perfil.cnpj}<button class="btn btn-sm btn-fantasma mt-1" onclick={() => r?.perfil.cnpj && copiar(r.perfil.cnpj)}><Icone nome="copiar" tamanho={12} />Copiar o CNPJ</button>{/if}
@@ -194,7 +194,7 @@
       {/if}
 
       {#if r.consultas.length}
-        <div class="flex flex-wrap gap-1.5 text-[11px]">
+        <div class="flex flex-wrap gap-1.5 t-legenda">
           {#each r.consultas as c, i (i)}
             <span title={c.detalhe}><Badge texto={`${NOME_FONTE[c.fonte] ?? c.fonte}: ${c.situacao}`} tom={TOM_SITUACAO[c.situacao] ?? 'cinza'} /></span>
           {/each}

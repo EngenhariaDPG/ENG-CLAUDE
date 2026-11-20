@@ -156,7 +156,7 @@
     <Carregando />
   {:else}
     <div class="space-y-4 p-4">
-      <div class="grid gap-3 text-[13px] sm:grid-cols-2">
+      <div class="grid gap-3 t-texto sm:grid-cols-2">
         <div>
           <div class="rotulo">Este computador</div>
           <div>{s.hardware.ram_gb} GB de RAM · {s.hardware.nucleos} núcleos{s.hardware.avx2 ? '' : ' · sem AVX2'}</div>
@@ -166,27 +166,27 @@
         <div>
           <div class="rotulo">Recomendação</div>
           <div>{s.modelos.find((m) => m.id === s?.recomendacao.modelo)?.nome} · {s.recomendacao.backend === 'cpu' ? 'processador' : s.recomendacao.backend.toUpperCase()}</div>
-          <div class="text-[12px] text-texto-2">{s.recomendacao.motivo}</div>
+          <div class="t-legenda text-texto-2">{s.recomendacao.motivo}</div>
         </div>
       </div>
 
       {#if s.instalacao.instalado}
-        <div class="rounded-[2px] border border-ok/25 bg-ok-suave px-3 py-2 text-[13px]">
+        <div class="rounded-[2px] border border-ok/25 bg-ok-suave px-3 py-2 t-texto">
           Instalado: {#if s.instalacao.externo}<b>servidor externo</b> ({s.config.url_externa}).{:else}<b>{s.instalacao.modelo?.nome}</b> ({s.instalacao.backend === 'cpu' ? 'processador' : s.instalacao.backend?.toUpperCase()}).{/if}{#if s.instalacao.modelo_de} O arquivo é o do {s.instalacao.modelo_de} (sem cópia).{/if} A IA liga sozinha quando a fila de campanhas precisa e desliga após alguns minutos parada.
         </div>
       {:else if !s.tarefa.ativo}
-        <div class="rounded-[2px] border border-alerta/25 bg-alerta-suave px-3 py-2 text-[13px] text-alerta">
+        <div class="rounded-[2px] border border-alerta/25 bg-alerta-suave px-3 py-2 t-texto text-alerta">
           {s.instalacao.problema}. Sem a IA, as campanhas ficam paradas na fila.
         </div>
       {/if}
       {#if s.aviso}
-        <div class="rounded-[2px] border border-alerta/25 bg-alerta-suave px-3 py-2 text-[13px] text-alerta">{s.aviso}.</div>
+        <div class="rounded-[2px] border border-alerta/25 bg-alerta-suave px-3 py-2 t-texto text-alerta">{s.aviso}.</div>
       {/if}
 
       {#if s.tarefa.ativo}
         <BarraProgresso p={s.tarefa} oncancelar={cancelar} />
       {:else if s.tarefa.erro}
-        <div class="rounded-[2px] border border-perigo/25 bg-perigo-suave px-3 py-2 text-[12px] text-perigo">Última tentativa: {s.tarefa.erro}</div>
+        <div class="rounded-[2px] border border-perigo/25 bg-perigo-suave px-3 py-2 t-legenda text-perigo">Última tentativa: {s.tarefa.erro}</div>
       {/if}
 
       <ModelosDeOutros lista={s.de_outros} atual={s.instalacao.modelo?.id ?? null} ocupado={s.tarefa.ativo} onusar={usarDeOutro} />
@@ -196,13 +196,13 @@
         <div class="space-y-3">
           {#each familias as [familia, lista] (familia)}
             <div>
-              <div class="mb-1 text-[11px] uppercase tracking-wide text-texto-3">{familia}</div>
+              <div class="mb-1 t-legenda uppercase tracking-wide text-texto-3">{familia}</div>
               <div class="grid gap-2 sm:grid-cols-3">
                 {#each lista as m (m.id)}
                   {@const c = cabe(m.memoria_gb)}
-                  <button type="button" class="rounded-[2px] border px-3 py-2 text-left text-[12px] transition-colors {modelo === m.id ? 'border-acento bg-acento-suave' : 'border-borda hover:border-acento/40'}"
+                  <button type="button" class="rounded-[2px] border px-3 py-2 text-left t-legenda transition-colors {modelo === m.id ? 'border-acento bg-acento-suave' : 'border-borda hover:border-acento/40'}"
                     onclick={() => (modelo = m.id)} disabled={s.tarefa.ativo}>
-                    <div class="flex items-center justify-between gap-2 text-[13px] font-medium"><span class="truncate" title={m.nome}>{m.nome}</span>{#if m.id === recomendado}<Badge texto="recomendado" tom="azul" />{:else if m.id === s.instalacao.modelo?.id}<Badge texto="instalado" tom="verde" />{/if}</div>
+                    <div class="flex items-center justify-between gap-2 t-texto font-medium"><span class="truncate" title={m.nome}>{m.nome}</span>{#if m.id === recomendado}<Badge texto="recomendado" tom="azul" />{:else if m.id === s.instalacao.modelo?.id}<Badge texto="instalado" tom="verde" />{/if}</div>
                     <div class="text-texto-3">{tamanho(m.tamanho_bytes)} · {m.memoria_gb} GB de memória · <span class={c.tom === 'vermelho' ? 'text-perigo' : c.tom === 'amarelo' ? 'text-alerta' : 'text-ok'}>{c.texto}</span></div>
                     <div class="mt-1 text-texto-2">{m.descricao}</div>
                   </button>
@@ -214,11 +214,11 @@
       </div>
 
       <div class="rounded-[2px] border border-borda">
-        <button type="button" class="flex w-full items-center justify-between px-3 py-2 text-left text-[13px] font-medium" onclick={() => (hfAberto = !hfAberto)}>
+        <button type="button" class="flex w-full items-center justify-between px-3 py-2 text-left t-texto font-medium" onclick={() => (hfAberto = !hfAberto)}>
           Procurar outro modelo no Hugging Face <span class="text-texto-3">{hfAberto ? '▴' : '▾'}</span>
         </button>
         {#if hfAberto}
-          <div class="space-y-3 border-t border-borda p-3 text-[12px]">
+          <div class="space-y-3 border-t border-borda p-3 t-legenda">
             <p class="text-texto-2">Qualquer modelo de instrução em formato GGUF serve (Qwen, Gemma, Phi, Mistral, DeepSeek, Llama…). Digite o nome (ex.: <i>qwen3 8b</i>) ou o repositório (ex.: <i>bartowski/Qwen2.5-7B-Instruct-GGUF</i>). Prefira os arquivos Q4_K_M: bom equilíbrio entre tamanho e qualidade.</p>
             <form class="flex gap-2" onsubmit={(e) => { e.preventDefault(); hfBuscar(); }}>
               <input class="input flex-1" bind:value={hfTexto} placeholder="nome do modelo ou dono/repositório" />
@@ -280,14 +280,14 @@
         {#if s.ligado}<button class="btn btn-fantasma" onclick={async () => { await executar('ia_desligar', {}); carregar(); }}>Desligar agora</button>{/if}
       </div>
       {#if teste}
-        <div class="rounded-[2px] border border-borda bg-superficie-2 px-3 py-2 text-[13px]">
+        <div class="rounded-[2px] border border-borda bg-superficie-2 px-3 py-2 t-texto">
           <div class="text-texto-2">“{teste.exemplo}”</div>
-          <div class="mt-1 text-[12px]"><b>{teste.tokens_por_segundo}</b> tokens/s · {teste.segundos} s
+          <div class="mt-1 t-legenda"><b>{teste.tokens_por_segundo}</b> tokens/s · {teste.segundos} s
             {#if teste.tokens_por_segundo < 4}<span class="text-alerta"> — lento; considere um modelo menor.</span>{/if}</div>
         </div>
       {/if}
 
-      <button type="button" class="link text-[12px]" onclick={() => (avancado = !avancado)}>{avancado ? 'Esconder' : 'Mostrar'} opções avançadas</button>
+      <button type="button" class="link t-legenda" onclick={() => (avancado = !avancado)}>{avancado ? 'Esconder' : 'Mostrar'} opções avançadas</button>
       {#if avancado && cfg}
         <form class="grade-form" onsubmit={(e) => { e.preventDefault(); salvar(); }}>
           <Campo rotulo="Núcleos usados" dica="0 = automático"><input class="input" type="number" min="0" bind:value={cfg.threads} /></Campo>

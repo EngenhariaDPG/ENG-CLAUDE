@@ -25,7 +25,7 @@
 
 <div class="flex gap-3 px-4 py-3">
   <div class="flex w-12 shrink-0 flex-col items-center gap-1 pt-0.5">
-    <span class="font-mono text-[15px] font-semibold tabular-nums {s.aderencia >= 75 ? 'text-ok' : s.aderencia >= 55 ? 'text-acento' : 'text-texto-2'}">{s.aderencia}</span>
+    <span class="font-mono t-cartao font-semibold tabular-nums {s.aderencia >= 75 ? 'text-ok' : s.aderencia >= 55 ? 'text-acento' : 'text-texto-2'}">{s.aderencia}</span>
     <div class="h-1 w-10 rounded-full bg-superficie-2"><div class="h-1 rounded-full {s.aderencia >= 75 ? 'bg-ok' : 'bg-acento'}" style="width: {s.aderencia}%"></div></div>
   </div>
   <div class="min-w-0 flex-1">
@@ -33,19 +33,19 @@
       <Badge texto={s.origem === 'noticia' ? 'Notícia' : 'Dados do Eng'} tom={s.origem === 'noticia' ? 'azul' : 'cinza'} />
       {#if s.feita_por === 'ia'}<Badge texto="IA" tom="amarelo" />{/if}
     </div>
-    <div class="text-[13px] font-medium">{s.titulo}</div>
+    <div class="t-texto font-medium">{s.titulo}</div>
     {#if quem}
-      <div class="text-[12px]">{#if link}<a class="link" href={link}>{quem}</a>{:else}{quem}{/if}{s.lead_id && !s.empresa_id ? ' (lead)' : ''}</div>
+      <div class="t-legenda">{#if link}<a class="link" href={link}>{quem}</a>{:else}{quem}{/if}{s.lead_id && !s.empresa_id ? ' (lead)' : ''}</div>
     {/if}
-    <p class="mt-0.5 text-[12px] leading-snug text-texto-2 {compacto ? 'line-clamp-2' : ''}">{s.motivo}</p>
-    {#if s.primeiro_passo && !compacto}<p class="mt-0.5 text-[12px] text-texto-3">Primeiro passo: {s.primeiro_passo}</p>{/if}
+    <p class="mt-0.5 t-legenda leading-snug text-texto-2 {compacto ? 'line-clamp-2' : ''}">{s.motivo}</p>
+    {#if s.primeiro_passo && !compacto}<p class="mt-0.5 t-legenda text-texto-3">Primeiro passo: {s.primeiro_passo}</p>{/if}
     {#if s.noticia_url}
-      <button class="mt-1 inline-flex max-w-full items-center gap-1 text-left text-[11px] text-texto-3 hover:text-texto" onclick={() => abrirLink(s.noticia_url!)}>
+      <button class="mt-1 inline-flex max-w-full items-center gap-1 text-left t-legenda text-texto-3 hover:text-texto" onclick={() => abrirLink(s.noticia_url!)}>
         <Icone nome="externo" tamanho={11} /><span class="truncate">{s.noticia_veiculo ? `${s.noticia_veiculo}: ` : ''}{s.noticia_titulo}</span>{#if s.noticia_data}<span class="shrink-0"> · {data(s.noticia_data.slice(0, 10))}</span>{/if}
       </button>
     {/if}
     {#if s.situacao !== 'nova'}
-      <div class="mt-1 text-[11px] text-texto-3">
+      <div class="mt-1 t-legenda text-texto-3">
         {s.situacao === 'aceita' ? (s.oportunidade_id ? 'Virou oportunidade' : 'Virou tarefa') : `Descartada${s.motivo_descarte ? `: ${s.motivo_descarte}` : ''}`} · {dataHora(s.criado_em)}
         {#if s.oportunidade_id} · <a class="link" href="#/oportunidades/{s.oportunidade_id}">abrir</a>{/if}
       </div>
@@ -60,7 +60,7 @@
       </div>
       {#if descartando}
         <div class="flex flex-col items-end gap-0.5 rounded-[2px] border border-borda bg-superficie p-1">
-          {#each MOTIVOS as m (m)}<button class="rounded-[2px] px-2 py-0.5 text-[11px] text-texto-2 hover:bg-superficie-2 hover:text-texto" onclick={() => descartar(m)}>{m}</button>{/each}
+          {#each MOTIVOS as m (m)}<button class="rounded-[2px] px-2 py-0.5 t-legenda text-texto-2 hover:bg-superficie-2 hover:text-texto" onclick={() => descartar(m)}>{m}</button>{/each}
         </div>
       {/if}
     </div>

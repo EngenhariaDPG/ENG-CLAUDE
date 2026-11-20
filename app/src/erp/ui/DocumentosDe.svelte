@@ -51,7 +51,7 @@
     <button class="btn btn-sm ml-auto" onclick={() => (novo = { tipo: 'outro', titulo: '' })}>Anexar documento</button>
   </div>
   {#if pedidos.length}
-    <div class="flex flex-wrap gap-2 border-b border-borda px-4 py-2.5 text-[12px]">
+    <div class="flex flex-wrap gap-2 border-b border-borda px-4 py-2.5 t-legenda">
       <span class="text-texto-3">Os serviços pedem:</span>
       {#each pedidos as p (p.nome)}
         {#if p.documento_id}
@@ -69,15 +69,15 @@
     <tbody>
       {#each lista as d (d.id)}
         <tr class="clicavel" onclick={() => ir(`/documentos/${d.id}`)}>
-          <td class="w-20 text-[12px]">{tipoCurto(d.dados.tipo)}</td>
-          <td><span class="font-medium">{d.dados.titulo}</span>{#if d.dados.numero}<span class="ml-1 text-[11px] text-texto-3">nº {d.dados.numero}</span>{/if}
-            {#if (alvo === 'parceiro' || alvo === 'projeto') && d.dados.alvo !== alvo}<div class="text-[11px] text-texto-3">{deQuem(d)}</div>{/if}</td>
-          <td class="whitespace-nowrap text-[12px]">{d.dados.validade ? `até ${dataBr(d.dados.validade)}` : ''}
+          <td class="w-20 t-legenda">{tipoCurto(d.dados.tipo)}</td>
+          <td><span class="font-medium">{d.dados.titulo}</span>{#if d.dados.numero}<span class="ml-1 t-legenda text-texto-3">nº {d.dados.numero}</span>{/if}
+            {#if (alvo === 'parceiro' || alvo === 'projeto') && d.dados.alvo !== alvo}<div class="t-legenda text-texto-3">{deQuem(d)}</div>{/if}</td>
+          <td class="whitespace-nowrap t-legenda">{d.dados.validade ? `até ${dataBr(d.dados.validade)}` : ''}
             {#if d.situacao === 'vencido' || d.situacao === 'vencendo'}<Badge texto={SITUACAO[d.situacao][0]} tom={SITUACAO[d.situacao][1]} />{/if}</td>
-          <td class="text-[12px] text-texto-2">{d.arquivo ?? 'sem arquivo'}</td>
+          <td class="t-legenda text-texto-2">{d.arquivo ?? 'sem arquivo'}</td>
         </tr>
       {:else}
-        <tr><td class="py-3 text-center text-[12px] text-texto-3">Nenhum documento. ART, laudos, projetos e o contrato assinado ficam aqui.</td></tr>
+        <tr><td class="py-3 text-center t-legenda text-texto-3">Nenhum documento. ART, laudos, projetos e o contrato assinado ficam aqui.</td></tr>
       {/each}
     </tbody>
   </table>

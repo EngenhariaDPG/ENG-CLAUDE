@@ -73,10 +73,10 @@
   {:else}
     {@const r = d.resumo}
     <div class="flex flex-wrap items-center gap-2">
-      <a class="text-[12px] text-texto-3 hover:underline" href="#/documentos">Documentos</a>
+      <a class="t-legenda text-texto-3 hover:underline" href="#/documentos">Documentos</a>
       <span class="text-texto-3">/</span>
-      <h1 class="text-lg font-semibold">{r.dados.titulo}</h1>
-      <span class="font-mono text-[12px] text-texto-3">{r.codigo}</span>
+      <h1 class="t-pagina font-semibold">{r.dados.titulo}</h1>
+      <span class="font-mono t-legenda text-texto-3">{r.codigo}</span>
       <Badge texto={SITUACAO[r.situacao][0]} tom={SITUACAO[r.situacao][1]} />
       {#if r.arquivado}<Badge texto="arquivado" tom="cinza" />{/if}
       <div class="ml-auto flex gap-2">
@@ -92,7 +92,7 @@
       <section class="card">
         <div class="card-titulo">Ficha</div>
         <div class="p-4">
-          <p class="mb-3 text-[13px]">
+          <p class="mb-3 t-texto">
             De quem: {#if r.dados.alvo === 'empresa'}{ALVOS.empresa}{:else}<a class="text-acento hover:underline" href="#{ROTA_ALVO[r.dados.alvo]}/{r.dados.alvo_id}">{r.alvo_nome ?? ALVOS[r.dados.alvo]}</a>{/if}
             {#if r.dados.validade}· vale até {dataBr(r.dados.validade)}{/if}
           </p>
@@ -106,7 +106,7 @@
       <section class="card">
         <div class="card-titulo">Arquivo e revisões</div>
         {#if !r.arquivado}
-          <div class="flex flex-wrap items-center gap-2 border-b border-borda px-4 py-3 text-[13px]">
+          <div class="flex flex-wrap items-center gap-2 border-b border-borda px-4 py-3 t-texto">
             <input class="input w-64" placeholder="O que mudou (opcional)" bind:value={observacao} />
             {#if noDesktop}
               <button class="btn btn-primario" disabled={ocupado} onclick={novaRevisao}>{d.revisoes.length ? 'Nova revisão…' : 'Anexar o arquivo…'}</button>
@@ -120,9 +120,9 @@
           <tbody>
             {#each d.revisoes as v, i (v.id)}
               <tr>
-                <td class="w-16 whitespace-nowrap text-[12px]">rev. {v.revisao}{#if i === 0}<div><Badge texto="vale" tom="verde" /></div>{/if}</td>
+                <td class="w-16 whitespace-nowrap t-legenda">rev. {v.revisao}{#if i === 0}<div><Badge texto="vale" tom="verde" /></div>{/if}</td>
                 <td><div class="font-medium {i ? 'text-texto-2' : ''}">{v.nome_arquivo}</div>
-                  <div class="text-[11px] text-texto-3">{tamanho(v.tamanho)} · {dataHora(v.criado_em)}{v.observacao ? ` · ${v.observacao}` : ''}</div></td>
+                  <div class="t-legenda text-texto-3">{tamanho(v.tamanho)} · {dataHora(v.criado_em)}{v.observacao ? ` · ${v.observacao}` : ''}</div></td>
                 <td class="text-right whitespace-nowrap">
                   {#if daParaVer(v.extensao)}<button class="btn btn-sm" onclick={() => (vendo = v)}>Ver</button>{/if}
                   {#if noDesktop}
@@ -134,11 +134,11 @@
                 </td>
               </tr>
             {:else}
-              <tr><td class="py-4 text-center text-[13px] text-alerta">Ainda sem arquivo: anexe o PDF, o DWG ou a foto.</td></tr>
+              <tr><td class="py-4 text-center t-texto text-alerta">Ainda sem arquivo: anexe o PDF, o DWG ou a foto.</td></tr>
             {/each}
           </tbody>
         </table>
-        <p class="px-4 py-2 text-[11px] text-texto-3">Os arquivos ficam guardados no computador (fora do banco) e entram no backup. A revisão nova não apaga a antiga.</p>
+        <p class="px-4 py-2 t-legenda text-texto-3">Os arquivos ficam guardados no computador (fora do banco) e entram no backup. A revisão nova não apaga a antiga.</p>
       </section>
     </div>
   {/if}

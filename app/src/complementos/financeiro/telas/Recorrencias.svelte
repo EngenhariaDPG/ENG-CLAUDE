@@ -50,15 +50,15 @@
       <tbody>
         {#each lista as r (r.id)}
           <tr>
-            <td class="font-medium">{r.descricao}{#if r.pessoa}<span class="ml-1 text-[11px] text-texto-3">{r.pessoa}</span>{/if}</td>
-            <td class="text-[12px]">{nome(r.categoria_id)}</td>
+            <td class="font-medium">{r.descricao}{#if r.pessoa}<span class="ml-1 t-legenda text-texto-3">{r.pessoa}</span>{/if}</td>
+            <td class="t-legenda">{nome(r.categoria_id)}</td>
             <td class="num text-right">{moeda(r.valor)}</td>
-            <td class="text-[12px]">todo dia {r.dia_vencimento}</td>
-            <td class="text-[12px]">{dataBr(r.inicio)}{r.fim ? ` a ${dataBr(r.fim)}` : ''}</td>
+            <td class="t-legenda">todo dia {r.dia_vencimento}</td>
+            <td class="t-legenda">{dataBr(r.inicio)}{r.fim ? ` a ${dataBr(r.fim)}` : ''}</td>
             <td class="text-right whitespace-nowrap"><button class="btn btn-sm" onclick={() => editar(r)}>Editar</button> <button class="btn btn-fantasma btn-sm" onclick={() => arquivar(r)}>Arquivar</button></td>
           </tr>
         {:else}
-          <tr><td colspan="6" class="py-4 text-center text-[13px] text-texto-3">Nenhuma despesa fixa.</td></tr>
+          <tr><td colspan="6" class="py-4 text-center t-texto text-texto-3">Nenhuma despesa fixa.</td></tr>
         {/each}
       </tbody>
     </table>

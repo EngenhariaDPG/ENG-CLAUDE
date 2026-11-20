@@ -65,14 +65,14 @@
     {#if g.itens.length === 1}
       {@const i = g.itens[0]}
       <a href={'#' + i.caminho} title={i.tecla ? `${i.rotulo} (Alt+${i.tecla})` : i.rotulo}
-        class="flex h-7 items-center rounded-[2px] px-2.5 text-[13px] whitespace-nowrap transition-colors
+        class="flex h-7 items-center rounded-[2px] px-2.5 t-texto whitespace-nowrap transition-colors
           {ativo(i.caminho) ? 'bg-acento-suave text-acento' : 'text-texto-2 hover:bg-superficie-2 hover:text-texto'}">
         {g.rotulo}
       </a>
     {:else}
       <div class="relative">
         <button type="button" data-grupo={g.id} aria-haspopup="menu" aria-expanded={aberto === g.id}
-          class="flex h-7 items-center gap-1 rounded-[2px] px-2.5 text-[13px] whitespace-nowrap transition-colors
+          class="flex h-7 items-center gap-1 rounded-[2px] px-2.5 t-texto whitespace-nowrap transition-colors
             {aberto === g.id ? 'bg-superficie-2 text-texto' : grupoAtivo(g) ? 'bg-acento-suave text-acento' : 'text-texto-2 hover:bg-superficie-2 hover:text-texto'}"
           onclick={() => alternar(g.id)}
           onmouseenter={() => { if (aberto && aberto !== g.id) aberto = g.id; }}>
@@ -83,7 +83,7 @@
             class="absolute top-full left-0 z-40 mt-1 w-max min-w-56 rounded-[3px] border border-borda bg-superficie p-1 shadow-lg">
             {#each g.itens as i (i.caminho)}
               <a role="menuitem" href={'#' + i.caminho} onclick={fechar}
-                class="flex h-8 items-center gap-2.5 rounded-[2px] px-2.5 text-[13px] outline-none
+                class="flex h-8 items-center gap-2.5 rounded-[2px] px-2.5 t-texto outline-none
                   {ativo(i.caminho) ? 'bg-acento-suave text-texto' : 'text-texto-2 hover:bg-superficie-2 hover:text-texto focus:bg-superficie-2 focus:text-texto'}">
                 <Icone nome={i.icone} tamanho={15} />
                 <span class="flex-1 whitespace-nowrap">{i.rotulo}</span>

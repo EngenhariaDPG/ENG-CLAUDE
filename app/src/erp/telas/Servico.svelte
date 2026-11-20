@@ -87,10 +87,10 @@
 
 <div class="w-full px-6 py-5">
   <div class="mb-3 flex items-center gap-3">
-    <a class="link text-[13px]" href="#/catalogo">← Catálogo de serviços</a>
-    {#if s?.arquivado_em}<span class="text-[12px] text-alerta">arquivado</span>{/if}
+    <a class="link t-texto" href="#/catalogo">← Catálogo de serviços</a>
+    {#if s?.arquivado_em}<span class="t-legenda text-alerta">arquivado</span>{/if}
   </div>
-  <h1 class="mb-4 text-lg font-semibold">{id ? (s?.dados.nome ?? 'Serviço') : 'Novo serviço'}</h1>
+  <h1 class="mb-4 t-pagina font-semibold">{id ? (s?.dados.nome ?? 'Serviço') : 'Novo serviço'}</h1>
   {#if !d}
     <Carregando />
   {:else}
@@ -109,7 +109,7 @@
             <Campo rotulo="Validade do documento (meses)" erro={erro('validade_meses')} dica="Vazio = não vence">
               <input class="input w-28" type="number" min="1" max="120" value={d.validade_meses ?? ''} oninput={(e) => d && (d.validade_meses = e.currentTarget.value ? Number(e.currentTarget.value) : null)} />
             </Campo>
-            <div class="flex flex-wrap items-center gap-4 pt-5 text-[13px]">
+            <div class="flex flex-wrap items-center gap-4 pt-5 t-texto">
               <label class="flex items-center gap-2"><input type="checkbox" bind:checked={d.exige_art} /> Exige ART</label>
               <label class="flex items-center gap-2"><input type="checkbox" bind:checked={d.recorrente} /> Recorrente</label>
               {#if d.recorrente}
@@ -124,12 +124,12 @@
         <section class="card">
           <div class="card-titulo">Checklist da execução <button type="button" class="btn btn-sm ml-auto" onclick={() => d?.checklist.push({ texto: '', obrigatorio: true })}>+ Item</button></div>
           <div class="space-y-1.5 p-4">
-            {#if !d.checklist.length}<p class="text-[12px] text-texto-3">O que conferir ou fazer em toda execução. Vai para a ordem de serviço (0.5).</p>{/if}
+            {#if !d.checklist.length}<p class="t-legenda text-texto-3">O que conferir ou fazer em toda execução. Vai para a ordem de serviço (0.5).</p>{/if}
             {#each d.checklist as item, i (i)}
               <div class="flex items-center gap-2">
-                <span class="w-5 text-right font-mono text-[11px] text-texto-3">{i + 1}</span>
+                <span class="w-5 text-right font-mono t-legenda text-texto-3">{i + 1}</span>
                 <input class="input flex-1" bind:value={item.texto} aria-label="Item do checklist" />
-                <label class="flex items-center gap-1 text-[12px] text-texto-2" title="Não dá para concluir a OS sem marcar"><input type="checkbox" bind:checked={item.obrigatorio} /> obrigatório</label>
+                <label class="flex items-center gap-1 t-legenda text-texto-2" title="Não dá para concluir a OS sem marcar"><input type="checkbox" bind:checked={item.obrigatorio} /> obrigatório</label>
                 <button type="button" class="btn btn-fantasma btn-sm" title="Subir" onclick={() => d && mover(d.checklist, i, -1)}>↑</button>
                 <button type="button" class="btn btn-fantasma btn-sm" title="Descer" onclick={() => d && mover(d.checklist, i, 1)}>↓</button>
                 <button type="button" class="btn btn-fantasma btn-sm" title="Tirar" onclick={() => d?.checklist.splice(i, 1)}>×</button>
@@ -141,7 +141,7 @@
         <section class="card">
           <div class="card-titulo">Documentos <button type="button" class="btn btn-sm ml-auto" onclick={() => d?.documentos.push({ nome: '', tipo: 'gera' })}>+ Documento</button></div>
           <div class="space-y-1.5 p-4">
-            {#if !d.documentos.length}<p class="text-[12px] text-texto-3">O que o serviço gera (laudo, relatório, ART) e o que ele exige do cliente (prontuário, planta).</p>{/if}
+            {#if !d.documentos.length}<p class="t-legenda text-texto-3">O que o serviço gera (laudo, relatório, ART) e o que ele exige do cliente (prontuário, planta).</p>{/if}
             {#each d.documentos as doc, i (i)}
               <div class="flex items-center gap-2">
                 <select class="input w-32" bind:value={doc.tipo} aria-label="Gera ou exige"><option value="gera">Gera</option><option value="exige">Exige</option></select>
@@ -155,7 +155,7 @@
         <section class="card">
           <div class="card-titulo">Composição padrão de custo <button type="button" class="btn btn-sm ml-auto" onclick={novaLinha}>+ Linha</button></div>
           <div class="space-y-1.5 overflow-x-auto p-4">
-            {#if !d.composicao.length}<p class="text-[12px] text-texto-3">Horas, deslocamento, material, terceiros e a taxa da ART: é o ponto de partida do orçamento.</p>{/if}
+            {#if !d.composicao.length}<p class="t-legenda text-texto-3">Horas, deslocamento, material, terceiros e a taxa da ART: é o ponto de partida do orçamento.</p>{/if}
             {#each d.composicao as l, i (i)}
               <div class="grid min-w-[820px] grid-cols-[125px_minmax(180px,1fr)_70px_55px_180px_105px_auto] items-center gap-2">
                 <select class="input" bind:value={l.tipo} aria-label="Tipo" onchange={() => { if (l.tipo === 'hora' && !l.custo_hora_id) { l.custo_hora_id = padrao; l.unidade = 'h'; } }}>
@@ -170,41 +170,41 @@
                     {#each horas as h (h.id)}<option value={h.id}>{h.dados.nome} ({moeda(h.valor_hora)}){h.arquivado_em ? ' — arquivado' : ''}</option>{/each}
                   </select>
                 {:else}
-                  <span class="text-right text-[12px] text-texto-3">custo unitário</span>
+                  <span class="text-right t-legenda text-texto-3">custo unitário</span>
                 {/if}
                 {#if l.tipo !== 'hora' || !l.custo_hora_id}
                   <CampoValor bind:valor={l.custo_unitario} />
                 {:else}
-                  <span class="num text-right text-[12px] text-texto-2">{moeda(custo?.linhas[i]?.custo_unitario)}</span>
+                  <span class="num text-right t-legenda text-texto-2">{moeda(custo?.linhas[i]?.custo_unitario)}</span>
                 {/if}
                 <div class="flex items-center gap-1">
-                  <span class="num w-24 text-right text-[12px]">{moeda(custo?.linhas[i]?.total)}</span>
+                  <span class="num w-24 text-right t-legenda">{moeda(custo?.linhas[i]?.total)}</span>
                   <button type="button" class="btn btn-fantasma btn-sm" title="Tirar" onclick={() => d?.composicao.splice(i, 1)}>×</button>
                 </div>
               </div>
             {/each}
-            {#if form.erro === 'composicao'}<p class="text-[12px] text-perigo">Confira a composição.</p>{/if}
+            {#if form.erro === 'composicao'}<p class="t-legenda text-perigo">Confira a composição.</p>{/if}
           </div>
         </section>
       </div>
 
       <aside class="space-y-3 lg:sticky lg:top-4 lg:self-start">
-        <section class="card p-4 text-[13px]">
+        <section class="card p-4 t-texto">
           <div class="rotulo">Custo pela composição</div>
-          <div class="num text-xl font-semibold">{moeda(custo?.total ?? '0')}</div>
-          <div class="mt-1 text-[12px] text-texto-2">{custo ? `${Number(custo.horas).toLocaleString('pt-BR')} h de trabalho` : ''}</div>
+          <div class="num t-pagina font-semibold">{moeda(custo?.total ?? '0')}</div>
+          <div class="mt-1 t-legenda text-texto-2">{custo ? `${Number(custo.horas).toLocaleString('pt-BR')} h de trabalho` : ''}</div>
           <div class="mt-3 rotulo">Margem sobre o preço base</div>
-          <div class="num text-lg font-medium {custo?.margem_percentual && Number(custo.margem_percentual) < 0 ? 'text-perigo' : ''}">{custo?.margem_percentual ? pct(custo.margem_percentual) : '—'}</div>
-          <div class="text-[11px] text-texto-3">Antes dos impostos: eles entram no orçamento (0.3).</div>
+          <div class="num t-pagina font-medium {custo?.margem_percentual && Number(custo.margem_percentual) < 0 ? 'text-perigo' : ''}">{custo?.margem_percentual ? pct(custo.margem_percentual) : '—'}</div>
+          <div class="t-legenda text-texto-3">Antes dos impostos: eles entram no orçamento (0.3).</div>
           {#if custo?.avisos.length}
-            <ul class="mt-3 space-y-1 text-[12px] text-alerta">{#each custo.avisos as a (a)}<li>• {a}</li>{/each}</ul>
+            <ul class="mt-3 space-y-1 t-legenda text-alerta">{#each custo.avisos as a (a)}<li>• {a}</li>{/each}</ul>
           {/if}
         </section>
         <div class="flex gap-2">
           {#if s}<button type="button" class="btn btn-fantasma" onclick={() => (s?.arquivado_em ? arquivar() : (confirmarArquivo = true))}>{s.arquivado_em ? 'Reativar' : 'Arquivar'}</button>{/if}
           <button class="btn btn-primario ml-auto" disabled={form.salvando}>{form.salvando ? 'Salvando…' : 'Salvar'}</button>
         </div>
-        {#if !horas.length}<p class="text-[12px] text-texto-2">Dica: cadastre o seu <a class="link" href="#/custo-hora">custo da hora</a> para as horas entrarem com o valor certo.</p>{/if}
+        {#if !horas.length}<p class="t-legenda text-texto-2">Dica: cadastre o seu <a class="link" href="#/custo-hora">custo da hora</a> para as horas entrarem com o valor certo.</p>{/if}
       </aside>
     </form>
   {/if}

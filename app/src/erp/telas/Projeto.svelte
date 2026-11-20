@@ -122,7 +122,7 @@
       {#snippet abaixo()}{@const b = barraProjeto(r.status)}<BarraEtapas etapas={b.etapas} atual={b.atual} fora={b.fora} />{/snippet}
     </CabecalhoFicha>
     {#if p.motivo && (r.status === 'pausado' || r.status === 'cancelado')}
-      <p class="rounded-[2px] border border-alerta/30 bg-alerta-suave px-3 py-2 text-[12px] text-alerta">{STATUS[r.status][0]} em {dataBr(String(p.motivo.em ?? ''))}: {p.motivo.motivo}</p>
+      <p class="rounded-[2px] border border-alerta/30 bg-alerta-suave px-3 py-2 t-legenda text-alerta">{STATUS[r.status][0]} em {dataBr(String(p.motivo.em ?? ''))}: {p.motivo.motivo}</p>
     {/if}
 
     <Abas abas={abas} bind:atual={aba} />
@@ -156,7 +156,7 @@
   {:else if mudar === 'pausado' || mudar === 'cancelado'}
     <Campo rotulo="Motivo" obrigatorio><textarea class="input" rows="3" bind:value={motivo} placeholder={mudar === 'pausado' ? 'Ex.: cliente sem acesso à caldeira até dia 10' : ''}></textarea></Campo>
   {:else}
-    <p class="text-[13px]">O projeto fica {mudar ? STATUS[mudar][0] : ''}.</p>
+    <p class="t-texto">O projeto fica {mudar ? STATUS[mudar][0] : ''}.</p>
   {/if}
   {#snippet rodape()}
     <button class="btn" onclick={() => (mudar = null)}>Voltar</button>

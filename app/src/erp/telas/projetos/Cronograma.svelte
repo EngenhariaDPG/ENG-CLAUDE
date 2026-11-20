@@ -107,17 +107,17 @@
   <div class="card-titulo flex-wrap">
     <span>Cronograma</span>
     {#if calc && etapas.length}
-      <span class="text-[12px] font-normal text-texto-2">
+      <span class="t-legenda font-normal text-texto-2">
         {calc.inicio ? dataBr(calc.inicio) : ''} a {calc.fim ? dataBr(calc.fim) : ''} · {calc.percentual}% feito
         {#if calc.atrasadas} · <span class="text-perigo">{calc.atrasadas} atrasada(s)</span>{/if}
         {#if calc.desvio} · <span class={calc.desvio > 0 ? 'text-perigo' : 'text-ok'}>{calc.desvio > 0 ? `${calc.desvio} dia(s) além da linha de base` : `${-calc.desvio} dia(s) adiantado`}</span>{/if}
       </span>
     {/if}
     <div class="ml-auto flex flex-wrap items-center gap-1.5 font-normal">
-      <select class="input h-7 w-28 text-[12px]" bind:value={zoom} aria-label="Escala">
+      <select class="input h-7 w-28 t-legenda" bind:value={zoom} aria-label="Escala">
         <option value="dia">Dias</option><option value="semana">Semanas</option><option value="mes">Meses</option>
       </select>
-      <label class="flex items-center gap-1 text-[12px]"><input type="checkbox" bind:checked={base} /> Linha de base</label>
+      <label class="flex items-center gap-1 t-legenda"><input type="checkbox" bind:checked={base} /> Linha de base</label>
       <button class="btn btn-sm" onclick={() => window.print()}>Imprimir</button>
     </div>
   </div>
@@ -133,7 +133,7 @@
       <button class="btn btn-sm btn-fantasma" disabled={sel < 0} onclick={() => { etapas = tirar(etapas, sel); sel = Math.min(sel, etapas.length - 1); }}>Tirar</button>
       <div class="ml-auto flex items-center gap-1.5">
         {#if sujo}
-          <span class="text-[12px] text-alerta">não salvo</span>
+          <span class="t-legenda text-alerta">não salvo</span>
           <button class="btn btn-sm btn-fantasma" onclick={() => { etapas = structuredClone($state.snapshot(projeto.cronograma)); calc = projeto.calculo; erro = ''; }}>Desfazer</button>
         {/if}
         <button class="btn btn-sm btn-primario" disabled={!sujo || ocupado || !!erro} onclick={salvar}>Salvar o cronograma</button>
@@ -141,14 +141,14 @@
       </div>
     </div>
   {/if}
-  {#if erro}<p class="border-b border-borda bg-perigo-suave px-4 py-2 text-[12px] text-perigo">{erro}</p>{/if}
+  {#if erro}<p class="border-b border-borda bg-perigo-suave px-4 py-2 t-legenda text-perigo">{erro}</p>{/if}
 
   {#if !etapas.length}
-    <p class="px-4 py-6 text-center text-[13px] text-texto-3">Sem etapas ainda. "+ Etapa" cria a primeira; cada nova depende da de cima (mude em Predecessoras). Recue (⇥) para montar grupos, como "Campo" e "Escritório".</p>
+    <p class="px-4 py-6 text-center t-texto text-texto-3">Sem etapas ainda. "+ Etapa" cria a primeira; cada nova depende da de cima (mude em Predecessoras). Recue (⇥) para montar grupos, como "Campo" e "Escritório".</p>
   {:else}
     <div class="flex max-h-[70vh] overflow-auto">
       <!-- a tabela (fica parada quando o Gantt rola para o lado) -->
-      <table class="sticky left-0 z-10 shrink-0 border-r border-borda bg-superficie text-[12px]" style="border-collapse: collapse">
+      <table class="sticky left-0 z-10 shrink-0 border-r border-borda bg-superficie t-legenda" style="border-collapse: collapse">
         <thead>
           <tr style="height: {CABECALHO}px" class="text-left text-texto-2">
             <th class="w-8 px-1 text-center">#</th><th class="w-64 px-1">Etapa</th><th class="w-14 px-1">Dias</th>
@@ -194,7 +194,7 @@
         onchange={(ev) => { e.concluida_em = ev.currentTarget.value || null; if (e.concluida_em) e.percentual = 100; }} /></Campo>
       <Campo rotulo="Responsável"><input class="input" disabled={fechado} bind:value={e.responsavel} /></Campo>
       <Campo rotulo="Observação" classe="lg:col-span-2"><input class="input" disabled={fechado} bind:value={e.observacao} /></Campo>
-      <div class="flex flex-wrap items-center gap-2 text-[12px] text-texto-2 sm:col-span-3 lg:col-span-6">
+      <div class="flex flex-wrap items-center gap-2 t-legenda text-texto-2 sm:col-span-3 lg:col-span-6">
         {#if calc?.etapas[sel]}
           {@const c = calc.etapas[sel]}
           <span>Folga: {c.folga} dia(s){c.critica ? ' · no caminho crítico' : ''}</span>
@@ -204,7 +204,7 @@
       </div>
     </div>
   {/if}
-  <p class="border-t border-borda px-4 py-2 text-[11px] text-texto-3">
+  <p class="border-t border-borda px-4 py-2 t-legenda text-texto-3">
     Predecessoras pelo número da linha: <b>2</b> (começa quando a 2 termina), <b>2II</b> (começa junto com a 2), <b>2TT</b> (termina junto),
     <b>2+3</b> (3 dias depois). {projeto.resumo.dados.calendario === 'uteis' ? 'Durações em dias úteis (segunda a sexta).' : 'Durações em dias corridos.'}
     Vermelho: caminho crítico (atrasar atrasa o projeto). Losango: marco.

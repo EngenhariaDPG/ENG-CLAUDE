@@ -97,9 +97,9 @@
   {:else}
     <div class="space-y-4 p-4">
       {#if !compacto}
-        <p class="text-[13px] text-texto-2">O Eng baixa os dados abertos do CNPJ da Receita Federal e guarda neste computador só os estabelecimentos <b>ativos</b> dos estados escolhidos. Os arquivos baixados são apagados ao final.</p>
+        <p class="t-texto text-texto-2">O Eng baixa os dados abertos do CNPJ da Receita Federal e guarda neste computador só os estabelecimentos <b>ativos</b> dos estados escolhidos. Os arquivos baixados são apagados ao final.</p>
         <div>
-          <div class="mb-1 flex justify-between text-[12px]">
+          <div class="mb-1 flex justify-between t-legenda">
             <span>Espaço usado: <b>{tamanho(s.tamanho_banco_bytes)}</b> de {s.limite_bytes ? tamanho(s.limite_bytes) : 'sem limite'}</span>
             {#if s.disco_livre_bytes !== null}<span class="text-texto-3">{tamanho(s.disco_livre_bytes)} livres no disco</span>{/if}
           </div>
@@ -136,7 +136,7 @@
           </tbody>
         </table>
       {:else if !s.tarefa.ativo}
-        <p class="text-[13px] text-texto-2">Nenhum estado importado ainda.</p>
+        <p class="t-texto text-texto-2">Nenhum estado importado ainda.</p>
       {/if}
 
       <div>
@@ -144,19 +144,19 @@
         <div class="flex flex-wrap gap-1">
           {#each UFS as uf (uf)}
             <button type="button" disabled={s.tarefa.ativo}
-              class="w-10 rounded border py-1 text-[12px] font-medium transition-colors {escolhidas.includes(uf) ? 'border-acento bg-acento text-white' : importadas.has(uf) ? 'border-ok/30 bg-ok-suave text-ok' : 'border-borda hover:border-acento/40'}"
+              class="w-10 rounded border py-1 t-legenda font-medium transition-colors {escolhidas.includes(uf) ? 'border-acento bg-acento text-white' : importadas.has(uf) ? 'border-ok/30 bg-ok-suave text-ok' : 'border-borda hover:border-acento/40'}"
               title={importadas.has(uf) ? 'Já importado (escolha para atualizar)' : ''}
               onclick={() => alternar(uf)}>{uf}</button>
           {/each}
         </div>
         <div class="mt-2 flex items-center gap-2">
           <button class="btn" disabled={!escolhidas.length || calculando || s.tarefa.ativo} onclick={calcular}>{calculando ? 'Consultando a Receita…' : 'Ver quanto vai ocupar'}</button>
-          {#if escolhidas.length}<span class="text-[12px] text-texto-3">{escolhidas.join(', ')}</span>{/if}
+          {#if escolhidas.length}<span class="t-legenda text-texto-3">{escolhidas.join(', ')}</span>{/if}
         </div>
       </div>
 
       {#if previa}
-        <div class="rounded-[2px] border px-3 py-2.5 text-[13px] {previa.cabe ? 'border-borda bg-superficie-2' : 'border-perigo/30 bg-perigo-suave'}">
+        <div class="rounded-[2px] border px-3 py-2.5 t-texto {previa.cabe ? 'border-borda bg-superficie-2' : 'border-perigo/30 bg-perigo-suave'}">
           <div class="grid gap-1 sm:grid-cols-3">
             <div><div class="rotulo">Download</div><b>{previa.mes ? tamanho(previa.download_bytes) : '—'}</b> <span class="text-texto-3">temporário{previa.mes ? ` · dados de ${previa.mes}` : ''}</span></div>
             <div><div class="rotulo">Espaço na base</div><b>+{tamanho(previa.banco_estimado_bytes)}</b> <span class="text-texto-3">estimado</span></div>
@@ -169,20 +169,20 @@
           <div class="mt-2 flex justify-end gap-2">
             <button class="btn btn-primario" disabled={!previa.cabe || s.tarefa.ativo} onclick={() => importar()}>Baixar e importar {escolhidas.join(', ')}</button>
           </div>
-          <p class="mt-1 text-right text-[11px] text-texto-3">Leva de alguns minutos a mais de uma hora, conforme a internet. Pode continuar usando o Eng.</p>
+          <p class="mt-1 text-right t-legenda text-texto-3">Leva de alguns minutos a mais de uma hora, conforme a internet. Pode continuar usando o Eng.</p>
         </div>
       {/if}
 
       {#if !compacto}
-        <button type="button" class="link text-[12px]" onclick={() => (avancado = !avancado)}>{avancado ? 'Esconder' : 'Mostrar'} opções avançadas</button>
+        <button type="button" class="link t-legenda" onclick={() => (avancado = !avancado)}>{avancado ? 'Esconder' : 'Mostrar'} opções avançadas</button>
         {#if avancado}
           <form class="grade-form" onsubmit={(e) => { e.preventDefault(); salvar(); }}>
-            <Campo rotulo="Endereço dos dados abertos (WebDAV)" classe="inteiro"><input class="input font-mono text-[12px]" bind:value={cfg.url} /></Campo>
-            <Campo rotulo="Endereço de download" classe="inteiro"><input class="input font-mono text-[12px]" bind:value={cfg.url_download} /></Campo>
+            <Campo rotulo="Endereço dos dados abertos (WebDAV)" classe="inteiro"><input class="input font-mono t-legenda" bind:value={cfg.url} /></Campo>
+            <Campo rotulo="Endereço de download" classe="inteiro"><input class="input font-mono t-legenda" bind:value={cfg.url_download} /></Campo>
             <Campo rotulo="Código de compartilhamento" dica="Muda quando a Receita troca a pasta pública"><input class="input font-mono" bind:value={cfg.token} /></Campo>
             <Campo rotulo="Mês fixo" dica="Vazio = o mais recente"><input class="input" bind:value={cfg.mes} placeholder="AAAA-MM" /></Campo>
-            <label class="flex items-center gap-2 text-[13px]">Baixar <input class="input w-16" type="number" min="1" max="6" bind:value={cfg.downloads_simultaneos} /> arquivos ao mesmo tempo</label>
-            <label class="inteiro flex items-center gap-2 text-[13px]"><input type="checkbox" bind:checked={cfg.manter_arquivos} /> Manter os arquivos baixados (acelera importar outro estado no mesmo mês, ocupa ~6 GB)</label>
+            <label class="flex items-center gap-2 t-texto">Baixar <input class="input w-16" type="number" min="1" max="6" bind:value={cfg.downloads_simultaneos} /> arquivos ao mesmo tempo</label>
+            <label class="inteiro flex items-center gap-2 t-texto"><input type="checkbox" bind:checked={cfg.manter_arquivos} /> Manter os arquivos baixados (acelera importar outro estado no mesmo mês, ocupa ~6 GB)</label>
             <div class="inteiro flex justify-end"><button class="btn">Salvar</button></div>
           </form>
         {/if}

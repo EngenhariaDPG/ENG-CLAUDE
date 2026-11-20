@@ -132,20 +132,20 @@
   </Campo>
 
   {#if consultando}
-    <div class="inteiro flex items-center gap-2 rounded-[2px] border border-borda bg-superficie-2 px-3 py-2 text-[13px] text-texto-2">
+    <div class="inteiro flex items-center gap-2 rounded-[2px] border border-borda bg-superficie-2 px-3 py-2 t-texto text-texto-2">
       <span class="inline-block h-3 w-3 animate-spin rounded-full border-2 border-borda-forte border-t-acento"></span>
       Consultando a base da Receita Federal…
     </div>
   {:else if erroConsulta}
-    <div class="inteiro rounded-[2px] border border-alerta/30 bg-alerta-suave px-3 py-2 text-[13px] text-alerta">{erroConsulta}</div>
+    <div class="inteiro rounded-[2px] border border-alerta/30 bg-alerta-suave px-3 py-2 t-texto text-alerta">{erroConsulta}</div>
   {:else if consulta}
     {#if consulta.empresa_existente && consulta.empresa_existente.id !== empresa?.id}
-      <div class="inteiro rounded-[2px] border border-perigo/30 bg-perigo-suave px-3 py-2 text-[13px] text-perigo">
+      <div class="inteiro rounded-[2px] border border-perigo/30 bg-perigo-suave px-3 py-2 t-texto text-perigo">
         Este CNPJ já está cadastrado como <b>{consulta.empresa_existente.nome}</b>.
         <button type="button" class="link ml-1" onclick={() => { aberto = false; ir(`/empresas/${consulta?.empresa_existente?.id}`); }}>Abrir a ficha</button>
       </div>
     {/if}
-    <div class="inteiro rounded-[2px] border px-3 py-2.5 text-[12px] leading-relaxed {situacaoOk ? 'border-ok/30 bg-ok-suave' : 'border-perigo/30 bg-perigo-suave'}">
+    <div class="inteiro rounded-[2px] border px-3 py-2.5 t-legenda leading-relaxed {situacaoOk ? 'border-ok/30 bg-ok-suave' : 'border-perigo/30 bg-perigo-suave'}">
       <div class="mb-1 flex items-center gap-2">
         <Badge texto={consulta.dados.situacao ?? 'Situação não informada'} tom={situacaoOk ? 'verde' : 'vermelho'} />
         <span class="text-texto-2">dados da Receita via {consulta.dados.fonte}</span>
@@ -202,7 +202,7 @@
       {#each Object.entries(ORIGENS) as [k, v] (k)}<option value={k}>{v}</option>{/each}
     </select>
   </Campo>
-  <div class="flex items-center gap-4 self-end pb-1 text-[13px]">
+  <div class="flex items-center gap-4 self-end pb-1 t-texto">
     <label class="flex items-center gap-1.5"><input type="checkbox" bind:checked={d.cliente} /> Cliente</label>
     <label class="flex items-center gap-1.5"><input type="checkbox" bind:checked={d.fornecedor} /> Fornecedor (contas a pagar)</label>
   </div>

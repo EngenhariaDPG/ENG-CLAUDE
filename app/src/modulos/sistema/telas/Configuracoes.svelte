@@ -97,17 +97,17 @@
     <nav class="flex flex-col gap-3" aria-label="Configurações">
       {#each GRUPOS as g (g.titulo)}
         <div>
-          <div class="px-2 pb-1 text-[11px] font-semibold tracking-wider text-texto-3 uppercase">{g.titulo}</div>
+          <div class="px-2 pb-1 t-legenda font-semibold tracking-wider text-texto-3 uppercase">{g.titulo}</div>
           {#each g.itens as i (i.id)}
             <a href={hrefDe(i)} aria-current={atual === i.id ? 'page' : undefined}
-              class="block rounded-[2px] px-2 py-1.5 text-[13px] {atual === i.id ? 'bg-acento-suave text-acento' : 'text-texto-2 hover:bg-superficie-2 hover:text-texto'}">
+              class="block rounded-[2px] px-2 py-1.5 t-texto {atual === i.id ? 'bg-acento-suave text-acento' : 'text-texto-2 hover:bg-superficie-2 hover:text-texto'}">
               {i.rotulo}
             </a>
           {/each}
         </div>
       {/each}
     </nav>
-    <p class="mt-6 px-2 text-[11px] text-texto-3">Eng CRM {status.versao} · tudo roda neste computador, sem nuvem.</p>
+    <p class="mt-6 px-2 t-legenda text-texto-3">Eng CRM {status.versao} · tudo roda neste computador, sem nuvem.</p>
   </aside>
 
   <div class="min-w-0 flex-1">

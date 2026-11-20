@@ -76,7 +76,7 @@
 
 <div class="w-full space-y-4 px-6 py-5">
   <div class="flex items-center gap-2">
-    <h1 class="text-lg font-semibold">Eng CRM</h1>
+    <h1 class="t-pagina font-semibold">Eng CRM</h1>
     {#if t?.conexao.ligada}<Badge texto="ligado" tom="verde" />{:else if t}<Badge texto="desligado" tom="cinza" />{/if}
     {#if t?.conexao.ligada}<button class="btn ml-auto" disabled={ocupado} onclick={conversar}>{ocupado ? 'Conversando…' : 'Conversar agora'}</button>{/if}
   </div>
@@ -85,10 +85,10 @@
   {:else}
     <section class="card">
       <div class="card-titulo">Conexão</div>
-      <div class="grid gap-3 p-4 text-[13px] sm:grid-cols-[1fr_1fr_auto]">
-        <label class="flex flex-col gap-1 text-[12px] text-texto-2">Endereço (o que a tela de integração do Eng CRM mostra)
+      <div class="grid gap-3 p-4 t-texto sm:grid-cols-[1fr_1fr_auto]">
+        <label class="flex flex-col gap-1 t-legenda text-texto-2">Endereço (o que a tela de integração do Eng CRM mostra)
           <input class="input" bind:value={endereco} placeholder="http://127.0.0.1:8794" /></label>
-        <label class="flex flex-col gap-1 text-[12px] text-texto-2">Chave {t.tem_chave ? '(já gravada; preencha só para trocar)' : ''}
+        <label class="flex flex-col gap-1 t-legenda text-texto-2">Chave {t.tem_chave ? '(já gravada; preencha só para trocar)' : ''}
           <input class="input font-mono" type="password" bind:value={chave} autocomplete="off" /></label>
         <div class="flex items-end gap-2">
           {#if t.conexao.ligada}
@@ -98,11 +98,11 @@
             <button class="btn btn-primario" disabled={ocupado} onclick={() => salvar(true)}>Ligar</button>
           {/if}
         </div>
-        <p class="text-[12px] text-texto-3 sm:col-span-3">
+        <p class="t-legenda text-texto-3 sm:col-span-3">
           {#if t.conexao.ultima_conversa_em}Última conversa {dataHora(t.conexao.ultima_conversa_em)} com {t.conexao.escritorio || 'o Eng CRM'} (versão {t.conexao.versao_crm ?? '—'}).{:else}No Eng CRM: Configurações → Integração com o Eng ERP → abrir a porta; copie o endereço e a chave para cá.{/if}
           Com a integração ligada, o ERP conversa a cada minuto: traz clientes e serviços, recebe as vendas e os pedidos de orçamento e avisa o que acontece aqui.
         </p>
-        {#if t.conexao.ultimo_erro}<p class="rounded-[2px] border border-alerta/30 bg-alerta-suave px-3 py-2 text-[12px] text-alerta sm:col-span-3">{t.conexao.ultimo_erro}</p>{/if}
+        {#if t.conexao.ultimo_erro}<p class="rounded-[2px] border border-alerta/30 bg-alerta-suave px-3 py-2 t-legenda text-alerta sm:col-span-3">{t.conexao.ultimo_erro}</p>{/if}
       </div>
     </section>
 
@@ -113,10 +113,10 @@
         <tbody>
           {#each pendentes as e (e.id)}
             <tr>
-              <td class="text-[12px] whitespace-nowrap">{dataHora(e.recebido_em)}</td>
+              <td class="t-legenda whitespace-nowrap">{dataHora(e.recebido_em)}</td>
               <td><Badge texto={TIPO[e.tipo]?.[0] ?? e.tipo} tom={TIPO[e.tipo]?.[1] ?? 'cinza'} /></td>
               <td>{e.cliente}</td>
-              <td><div>{e.titulo}</div><div class="text-[11px] text-texto-3">{e.oportunidade_codigo}</div></td>
+              <td><div>{e.titulo}</div><div class="t-legenda text-texto-3">{e.oportunidade_codigo}</div></td>
               <td class="num text-right">{e.valor ? moeda(e.valor) : '—'}</td>
               <td class="text-right whitespace-nowrap">
                 {#if e.tipo === 'venda'}
@@ -129,12 +129,12 @@
               </td>
             </tr>
           {:else}
-            <tr><td colspan="6" class="py-4 text-center text-[13px] text-texto-3">Nada esperando. As vendas fechadas e os pedidos "Orçar no ERP" do Eng CRM aparecem aqui.</td></tr>
+            <tr><td colspan="6" class="py-4 text-center t-texto text-texto-3">Nada esperando. As vendas fechadas e os pedidos "Orçar no ERP" do Eng CRM aparecem aqui.</td></tr>
           {/each}
         </tbody>
       </table>
       {#if resolvidos.length}
-        <details class="px-4 py-2 text-[12px] text-texto-2"><summary class="cursor-pointer">Resolvidos ({resolvidos.length})</summary>
+        <details class="px-4 py-2 t-legenda text-texto-2"><summary class="cursor-pointer">Resolvidos ({resolvidos.length})</summary>
           <ul class="mt-1 space-y-0.5">{#each resolvidos as e (e.id)}<li>{dataHora(e.resolvido_em ?? '')} · {e.oportunidade_codigo} {e.titulo} → {e.resolucao_texto ?? e.resolucao}</li>{/each}</ul>
         </details>
       {/if}
@@ -146,14 +146,14 @@
         <tbody>
           {#each t.saidas.slice(0, 30) as s (s.id)}
             <tr>
-              <td class="text-[12px] whitespace-nowrap">{dataHora(s.criado_em)}</td>
-              <td class="text-[12px]">{s.tipo} {s.referencia}</td>
-              <td class="text-[12px]">{s.id.split('-').slice(-1)[0]}</td>
-              <td class="text-[12px] {s.situacao === 'erro' ? 'text-perigo' : 'text-texto-3'}">{s.enviado_em ? `${s.situacao}${s.texto ? `: ${s.texto}` : ''}` : 'na fila'}</td>
+              <td class="t-legenda whitespace-nowrap">{dataHora(s.criado_em)}</td>
+              <td class="t-legenda">{s.tipo} {s.referencia}</td>
+              <td class="t-legenda">{s.id.split('-').slice(-1)[0]}</td>
+              <td class="t-legenda {s.situacao === 'erro' ? 'text-perigo' : 'text-texto-3'}">{s.enviado_em ? `${s.situacao}${s.texto ? `: ${s.texto}` : ''}` : 'na fila'}</td>
               <td class="text-right">{#if s.situacao === 'erro'}<button class="btn btn-sm" onclick={() => reenviar(s.id)}>Mandar de novo</button>{/if}</td>
             </tr>
           {:else}
-            <tr><td class="py-4 text-center text-[13px] text-texto-3">Nenhum aviso ainda. Proposta enviada, contrato ativo, OS concluída e fatura atrasada dos clientes do Eng CRM viram avisos.</td></tr>
+            <tr><td class="py-4 text-center t-texto text-texto-3">Nenhum aviso ainda. Proposta enviada, contrato ativo, OS concluída e fatura atrasada dos clientes do Eng CRM viram avisos.</td></tr>
           {/each}
         </tbody>
       </table>

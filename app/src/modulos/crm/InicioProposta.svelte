@@ -35,13 +35,13 @@
     {#if sujo}<button class="btn btn-primario btn-sm" onclick={salvar}>Salvar</button>{/if}
   </div>
   {#if !pc.proposta.inicio}
-    <p class="px-4 pt-2 text-[12px] text-texto-3">Proposta aceita antes da 2.31: estes são os passos padrão. Salve para a agenda acompanhar.</p>
+    <p class="px-4 pt-2 t-legenda text-texto-3">Proposta aceita antes da 2.31: estes são os passos padrão. Salve para a agenda acompanhar.</p>
   {/if}
   <ul class="flex flex-col gap-1 px-4 py-3">
     {#each passos as p, i (i)}
-      <li class="flex items-center gap-2 text-[13px]">
+      <li class="flex items-center gap-2 t-texto">
         <input type="checkbox" class="accent-[var(--acento)]" bind:checked={p.feito} onchange={() => (sujo = true)} aria-label={p.item} />
-        <span class="w-80 shrink-0 {p.feito ? 'text-texto-3 line-through' : ''}">{p.item}{#if p.para_cliente}<span class="ml-1 text-[11px] text-texto-3" title="Entra na mensagem ao cliente">· cliente</span>{/if}</span>
+        <span class="w-80 shrink-0 {p.feito ? 'text-texto-3 line-through' : ''}">{p.item}{#if p.para_cliente}<span class="ml-1 t-legenda text-texto-3" title="Entra na mensagem ao cliente">· cliente</span>{/if}</span>
         <input class="input h-7" value={p.obs ?? ''} oninput={(e) => { p.obs = e.currentTarget.value || null; sujo = true; }} placeholder="nº da ART, data combinada, observação" />
       </li>
     {/each}

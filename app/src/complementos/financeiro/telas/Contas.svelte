@@ -47,14 +47,14 @@
       <tbody>
         {#each lista as c (c.id)}
           <tr>
-            <td class="font-medium">{c.nome}{#if c.padrao}<span class="ml-1 text-[11px] text-texto-3">padrão</span>{/if}</td>
-            <td class="text-[12px]">{c.tipo === 'caixa' ? 'Caixa' : [c.banco, c.agencia, c.numero].filter(Boolean).join(' · ')}</td>
-            <td class="num text-right text-[12px]">{moeda(c.saldo_inicial)} em {dataBr(c.saldo_em)}</td>
+            <td class="font-medium">{c.nome}{#if c.padrao}<span class="ml-1 t-legenda text-texto-3">padrão</span>{/if}</td>
+            <td class="t-legenda">{c.tipo === 'caixa' ? 'Caixa' : [c.banco, c.agencia, c.numero].filter(Boolean).join(' · ')}</td>
+            <td class="num text-right t-legenda">{moeda(c.saldo_inicial)} em {dataBr(c.saldo_em)}</td>
             <td class="num text-right font-medium {Number(c.saldo) < 0 ? 'text-perigo' : ''}">{moeda(c.saldo)}</td>
             <td class="text-right whitespace-nowrap"><button class="btn btn-sm" onclick={() => editar(c)}>Editar</button> <button class="btn btn-fantasma btn-sm" onclick={() => arquivar(c)}>Arquivar</button></td>
           </tr>
         {:else}
-          <tr><td colspan="5" class="py-4 text-center text-[13px] text-texto-3">Nenhuma conta. Cadastre o banco e o caixa com o saldo de hoje.</td></tr>
+          <tr><td colspan="5" class="py-4 text-center t-texto text-texto-3">Nenhuma conta. Cadastre o banco e o caixa com o saldo de hoje.</td></tr>
         {/each}
       </tbody>
     </table>
@@ -71,6 +71,6 @@
     {/if}
     <Campo rotulo="Saldo de partida"><input class="input num" inputmode="decimal" bind:value={editando.d.saldo_inicial} /></Campo>
     <Campo rotulo="No dia"><input class="input" type="date" value={editando.d.saldo_em ?? ''} onchange={(e) => editando && (editando.d.saldo_em = e.currentTarget.value || null)} /></Campo>
-    <label class="inteiro flex items-center gap-2 text-[13px]"><input type="checkbox" bind:checked={editando.d.padrao} /> Conta padrão (vem escolhida na baixa)</label>
+    <label class="inteiro flex items-center gap-2 t-texto"><input type="checkbox" bind:checked={editando.d.padrao} /> Conta padrão (vem escolhida na baixa)</label>
   </FormModal>
 {/if}

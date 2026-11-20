@@ -75,7 +75,7 @@
     <Carregando />
   {:else}
     {@const c = h.calculo}
-    <a class="link text-[12px]" href="#/vendas?aba=mercado">← Mercado</a>
+    <a class="link t-legenda" href="#/vendas?aba=mercado">← Mercado</a>
     <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
       <div>
         <div class="flex flex-wrap items-center gap-2">
@@ -106,25 +106,25 @@
         ['Potencial', moeda(c.potencial)],
         ['Confiança', `${c.confianca}/100`],
       ] as [r, v] (r)}
-        <div class="bg-superficie px-3 py-2"><div class="text-[11px] text-texto-3">{r}</div><div class="text-[15px] font-semibold tabular-nums">{v}</div></div>
+        <div class="bg-superficie px-3 py-2"><div class="t-legenda text-texto-3">{r}</div><div class="t-cartao font-semibold tabular-nums">{v}</div></div>
       {/each}
     </div>
-    <div class="mb-4 flex flex-wrap items-center gap-3 rounded-[2px] border border-borda bg-superficie px-4 py-3 text-[13px]">
-      <span>Prioridade <b class="text-lg tabular-nums">{moeda(c.prioridade)}</b></span>
+    <div class="mb-4 flex flex-wrap items-center gap-3 rounded-[2px] border border-borda bg-superficie px-4 py-3 t-texto">
+      <span>Prioridade <b class="t-pagina tabular-nums">{moeda(c.prioridade)}</b></span>
       <span class="text-texto-2">= potencial × confiança</span>
       <button class="btn btn-sm ml-auto" disabled={medindo} onclick={medir}>{medindo ? 'Medindo…' : h.tamanho_em ? 'Medir de novo' : 'Medir o segmento'}</button>
-      {#if h.tamanho_em}<span class="text-[11px] text-texto-3">medido {relativo(h.tamanho_em)}</span>{/if}
+      {#if h.tamanho_em}<span class="t-legenda text-texto-3">medido {relativo(h.tamanho_em)}</span>{/if}
     </div>
-    <ul class="mb-4 list-disc space-y-0.5 pl-5 text-[12px] text-texto-2">{#each c.explicacao as e, i (i)}<li>{e}</li>{/each}</ul>
+    <ul class="mb-4 list-disc space-y-0.5 pl-5 t-legenda text-texto-2">{#each c.explicacao as e, i (i)}<li>{e}</li>{/each}</ul>
 
     <div class="grid gap-4 lg:grid-cols-2">
       <section class="card">
-        <div class="card-titulo">Motivos de compra <button class="link text-xs font-normal" onclick={() => (editar = true)}>alterar</button></div>
+        <div class="card-titulo">Motivos de compra <button class="link t-legenda font-normal" onclick={() => (editar = true)}>alterar</button></div>
         <ul class="divide-y divide-borda">
           {#each h.motivos as m (m.id)}
-            <li class="flex gap-3 px-4 py-2 text-[13px]"><b class="w-4 tabular-nums">{m.forca}</b><div><div>{m.descricao}</div><div class="text-[11px] text-texto-3">{TIPOS_MOTIVO[m.tipo]}{m.referencia ? ' · ' + m.referencia : ''}</div></div></li>
+            <li class="flex gap-3 px-4 py-2 t-texto"><b class="w-4 tabular-nums">{m.forca}</b><div><div>{m.descricao}</div><div class="t-legenda text-texto-3">{TIPOS_MOTIVO[m.tipo]}{m.referencia ? ' · ' + m.referencia : ''}</div></div></li>
           {:else}
-            <li class="px-4 py-6 text-center text-[13px] text-texto-3">Sem motivo: a taxa esperada fica zero. Ligue ao menos um.</li>
+            <li class="px-4 py-6 text-center t-texto text-texto-3">Sem motivo: a taxa esperada fica zero. Ligue ao menos um.</li>
           {/each}
         </ul>
       </section>
@@ -133,17 +133,17 @@
         <div class="card-titulo">Evidências <button class="btn btn-sm" onclick={() => { ev = { tipo: 'conversa_dor', descricao: '', link: '', pontos: 15 }; evid = true; }}>Adicionar</button></div>
         <ul class="divide-y divide-borda">
           {#each h.evidencias as e (e.id)}
-            <li class="group flex items-start gap-3 px-4 py-2 text-[13px]">
+            <li class="group flex items-start gap-3 px-4 py-2 t-texto">
               <b class="w-8 shrink-0 tabular-nums {e.pontos < 0 ? 'text-perigo' : 'text-ok'}">{e.pontos > 0 ? '+' : ''}{e.pontos}</b>
               <div class="min-w-0 flex-1">
                 <div>{e.descricao}</div>
-                <div class="text-[11px] text-texto-3">{TIPOS_EVIDENCIA[e.tipo]?.replace(/ \(.*\)$/, '')} · {dataHora(e.criado_em)}{e.origem !== 'engenheiro' ? ` · ${e.origem}` : ''}
+                <div class="t-legenda text-texto-3">{TIPOS_EVIDENCIA[e.tipo]?.replace(/ \(.*\)$/, '')} · {dataHora(e.criado_em)}{e.origem !== 'engenheiro' ? ` · ${e.origem}` : ''}
                   {#if e.link} · <a class="link" href={e.link} target="_blank" rel="noopener">link</a>{/if}</div>
               </div>
               <button class="btn btn-fantasma btn-sm opacity-0 group-hover:opacity-100" aria-label="Remover" onclick={() => removerEvidencia(e.id)}>✕</button>
             </li>
           {:else}
-            <li class="px-4 py-6 text-center text-[13px] text-texto-3">Sem evidências: confiança começa em 20. Já vendeu isso? Recebeu pedido? Viu fiscalização? Registre.</li>
+            <li class="px-4 py-6 text-center t-texto text-texto-3">Sem evidências: confiança começa em 20. Já vendeu isso? Recebeu pedido? Viu fiscalização? Registre.</li>
           {/each}
         </ul>
       </section>
@@ -152,14 +152,14 @@
     <section class="card mt-4">
       <div class="card-titulo">Pilotos</div>
       {#if !h.pilotos.length}
-        <p class="px-4 py-6 text-center text-[13px] text-texto-3">Nenhum piloto ainda. Um piloto sorteia ~25 empresas do segmento, você aborda em 3 semanas e decide com números.</p>
+        <p class="px-4 py-6 text-center t-texto text-texto-3">Nenhum piloto ainda. Um piloto sorteia ~25 empresas do segmento, você aborda em 3 semanas e decide com números.</p>
       {:else}
         <table class="tabela">
           <thead><tr><th>Piloto</th><th class="num">Abordadas</th><th class="num">Resposta</th><th class="num">Propostas</th><th class="num">Fechadas</th><th>Prazo</th><th>Situação</th></tr></thead>
           <tbody>
             {#each h.pilotos as p (p.campanha_id)}
               <tr class="clicavel" onclick={() => ir(`/campanhas/${p.campanha_id}`)}>
-                <td><div class="font-medium">{p.codigo}</div><div class="text-[11px] text-texto-3">{p.nome}</div></td>
+                <td><div class="font-medium">{p.codigo}</div><div class="t-legenda text-texto-3">{p.nome}</div></td>
                 <td class="num">{p.placar.abordadas}/{Math.min(p.amostra, p.placar.leads)}</td>
                 <td class="num">{pct(p.placar.taxa_resposta_pct)}</td>
                 <td class="num">{p.placar.propostas}</td>
@@ -174,7 +174,7 @@
     </section>
 
     {#if h.notas || h.decisao}
-      <section class="card mt-4 p-4 text-[13px]">
+      <section class="card mt-4 p-4 t-texto">
         {#if h.notas}<div class="mb-2"><span class="rotulo">Notas</span><p class="whitespace-pre-line">{h.notas}</p></div>{/if}
         {#if h.decisao}<div><span class="rotulo">Última decisão</span><p class="whitespace-pre-line">{h.decisao}</p></div>{/if}
       </section>

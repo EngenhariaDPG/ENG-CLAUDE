@@ -115,13 +115,13 @@
 
 <FormModal bind:aberto titulo={titulo ? `Editar ${titulo.codigo}` : tipo === 'receber' ? 'Nova conta a receber' : 'Nova conta a pagar'} {form}>
   {#if livre && !titulo}
-    <div class="inteiro flex flex-wrap items-center gap-2 text-[12px]">
+    <div class="inteiro flex flex-wrap items-center gap-2 t-legenda">
       <label class="btn btn-sm cursor-pointer">{lendo ? 'Lendo…' : 'Ler a nota (XML ou PDF)'}
         <input type="file" class="hidden" accept=".xml,.pdf,application/pdf,text/xml" disabled={lendo} onchange={(e) => lerNota(e.currentTarget.files?.[0])} /></label>
       {#if leitura}<span class="text-texto-2">{leitura}</span>{/if}
     </div>
   {/if}
-  {#if !livre}<p class="inteiro text-[12px] text-texto-2">{titulo?.origem ? 'Veio do ERP: valor, vencimento e cliente mudam por lá.' : 'Já tem baixa: só a categoria, a nota e as observações mudam.'}</p>{/if}
+  {#if !livre}<p class="inteiro t-legenda text-texto-2">{titulo?.origem ? 'Veio do ERP: valor, vencimento e cliente mudam por lá.' : 'Já tem baixa: só a categoria, a nota e as observações mudam.'}</p>{/if}
   <Campo rotulo={tipo === 'receber' ? 'Cliente' : 'Fornecedor'} obrigatorio erro={form.de('pessoa', 'Informe quem')}><input class="input" disabled={!livre} bind:value={d.pessoa} /></Campo>
   <Campo rotulo="CNPJ ou CPF"><input class="input" disabled={!livre} value={d.pessoa_documento ?? ''} oninput={(e) => (d.pessoa_documento = e.currentTarget.value || null)} /></Campo>
   <Campo rotulo="Descrição" obrigatorio classe="inteiro" erro={form.de('descricao', 'Diga o que é')}><input class="input" disabled={!livre} bind:value={d.descricao} /></Campo>
@@ -138,13 +138,13 @@
       <input class="input num" inputmode="decimal" disabled={!livre} value={d.retencoes} oninput={(e) => { d.retencoes = e.currentTarget.value; d.retencoes_detalhe = null; calculo = null; }} />
     </Campo>
     {#if livre}
-      <div class="inteiro flex flex-wrap items-center gap-3 text-[12px]">
+      <div class="inteiro flex flex-wrap items-center gap-3 t-legenda">
         <span class="text-texto-2">Calcular o que o cliente retém:</span>
         {#each RETENCOES as [c, r] (c)}<label class="flex items-center gap-1"><input type="checkbox" checked={quais.includes(c)} onchange={(e) => marcar(c, e.currentTarget.checked)} /> {r}</label>{/each}
         <button type="button" class="btn btn-sm" onclick={calcularRetencoes}>Calcular</button>
       </div>
       {#if calculo}
-        <p class="inteiro text-[12px] text-texto-2">{calculo.map((i) => `${i.nome}: ${i.nota ?? `R$ ${Number(i.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`}`).join(' · ')}</p>
+        <p class="inteiro t-legenda text-texto-2">{calculo.map((i) => `${i.nome}: ${i.nota ?? `R$ ${Number(i.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`}`).join(' · ')}</p>
       {/if}
     {/if}
   {/if}

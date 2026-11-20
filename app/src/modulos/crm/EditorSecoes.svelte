@@ -30,7 +30,7 @@
   {#each secoes as s, i (i)}
     <div class="rounded-[2px] border border-borda bg-superficie-2/40">
       <div class="flex items-center gap-1 border-b border-borda px-2 py-1">
-        <span class="w-5 text-center font-mono text-[11px] text-texto-3">{i + 1}</span>
+        <span class="w-5 text-center font-mono t-legenda text-texto-3">{i + 1}</span>
         <input class="input h-7 flex-1 border-transparent bg-transparent font-semibold" disabled={!editavel} bind:value={s.titulo} oninput={onmudou} placeholder="Título da seção" />
         {#if editavel}
           <button class="btn btn-fantasma btn-sm" title="Subir" disabled={i === 0} onclick={() => mover(i, -1)}>↑</button>
@@ -38,11 +38,11 @@
           <button class="btn btn-fantasma btn-sm text-perigo" title="Tirar a seção" onclick={() => remover(i)}><Icone nome="lixo" tamanho={13} /></button>
         {/if}
       </div>
-      <textarea class="input min-h-[5rem] w-full resize-y rounded-none border-0 bg-transparent text-[13px]" rows={Math.min(14, Math.max(3, s.texto.split('\n').length + 1))}
+      <textarea class="input min-h-[5rem] w-full resize-y rounded-none border-0 bg-transparent t-texto" rows={Math.min(14, Math.max(3, s.texto.split('\n').length + 1))}
         disabled={!editavel} bind:value={s.texto} oninput={onmudou} placeholder="Texto da seção (cada linha vira uma linha no documento)"></textarea>
     </div>
   {:else}
-    <p class="py-4 text-center text-[13px] text-texto-3">Sem seções. Use um modelo ou crie as suas.</p>
+    <p class="py-4 text-center t-texto text-texto-3">Sem seções. Use um modelo ou crie as suas.</p>
   {/each}
   {#if editavel}
     <div class="flex flex-wrap items-center gap-1.5">

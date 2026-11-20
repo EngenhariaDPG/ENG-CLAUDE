@@ -93,22 +93,22 @@
       <textarea class="input" rows="2" bind:value={descricao} placeholder="Inclusão de dois aparelhos no PMOC a pedido do cliente"></textarea>
     </Campo>
     {#if recorrente}
-      <label class="inteiro flex items-center gap-2 text-[13px]"><input type="checkbox" bind:checked={mudaValor} /> Muda o valor {porPeriodo(c.dados.periodicidade_meses)} (hoje {moeda(c.dados.valor_periodo)})</label>
+      <label class="inteiro flex items-center gap-2 t-texto"><input type="checkbox" bind:checked={mudaValor} /> Muda o valor {porPeriodo(c.dados.periodicidade_meses)} (hoje {moeda(c.dados.valor_periodo)})</label>
       {#if mudaValor}
         <Campo rotulo="Valor novo" erro={form.de('novo_valor_periodo', 'Valor inválido')}><input class="input num" inputmode="decimal" bind:value={novoValor} /></Campo>
         <Campo rotulo="A partir de" dica="As parcelas desse mês em diante mudam"><input class="input" type="date" bind:value={aPartir} /></Campo>
       {/if}
     {/if}
-    <label class="inteiro flex items-center gap-2 text-[13px]"><input type="checkbox" bind:checked={mudaExtra} /> Cobra um valor a mais (serviço extra), numa parcela própria</label>
+    <label class="inteiro flex items-center gap-2 t-texto"><input type="checkbox" bind:checked={mudaExtra} /> Cobra um valor a mais (serviço extra), numa parcela própria</label>
     {#if mudaExtra}
       <Campo rotulo="Valor a mais" erro={form.de('valor_adicional', 'Maior que zero')}><input class="input num" inputmode="decimal" bind:value={extra} /></Campo>
       <Campo rotulo="Vencimento" dica="Vazio = sem data ainda"><input class="input" type="date" bind:value={vencExtra} /></Campo>
     {/if}
-    <label class="inteiro flex items-center gap-2 text-[13px]"><input type="checkbox" bind:checked={mudaFim} /> Muda o fim da vigência (hoje {c.dados.fim ? dataBr(c.dados.fim) : 'sem fim'})</label>
+    <label class="inteiro flex items-center gap-2 t-texto"><input type="checkbox" bind:checked={mudaFim} /> Muda o fim da vigência (hoje {c.dados.fim ? dataBr(c.dados.fim) : 'sem fim'})</label>
     {#if mudaFim}
       <Campo rotulo="Fim novo" erro={form.de('novo_fim', 'Entre o início e dez anos depois')} dica={recorrente ? 'Mais tarde gera as parcelas que faltam; mais cedo cancela as que sobram' : ''}><input class="input" type="date" bind:value={novoFim} /></Campo>
     {/if}
-    <label class="inteiro flex items-center gap-2 text-[13px]"><input type="checkbox" bind:checked={mudaEscopo} /> Muda o escopo (os serviços)</label>
+    <label class="inteiro flex items-center gap-2 t-texto"><input type="checkbox" bind:checked={mudaEscopo} /> Muda o escopo (os serviços)</label>
     {#if mudaEscopo}<div class="inteiro card"><Escopo bind:itens editavel /></div>{/if}
   {:else if tipo === 'reajuste'}
     <Campo rotulo="Índice"><select class="input" bind:value={indice}>{#each Object.entries(INDICES).filter(([k]) => k !== 'nenhum') as [k, r] (k)}<option value={k}>{r}</option>{/each}</select></Campo>
@@ -116,10 +116,10 @@
       <input class="input num" inputmode="decimal" bind:value={percentual} placeholder="4,68" />
     </Campo>
     <Campo rotulo="A partir de" dica="A data-base do contrato"><input class="input" type="date" bind:value={aPartir} /></Campo>
-    <div class="text-[13px]">
+    <div class="t-texto">
       {#if reajustado !== null}<span class="text-texto-2">{moeda(c.dados.valor_periodo)} → <b>{moeda(reajustado)}</b> {porPeriodo(c.dados.periodicidade_meses)}</span>{/if}
     </div>
-    <p class="inteiro text-[12px] text-texto-2">
+    <p class="inteiro t-legenda text-texto-2">
       Consulte o índice acumulado dos 12 meses antes da data-base na
       <button type="button" class="link" onclick={() => abrirLink(CALCULADORA_BC)}>Calculadora do Cidadão (Banco Central)</button>.
     </p>
@@ -127,12 +127,12 @@
   {:else}
     <Campo rotulo="Novo fim" erro={form.de('novo_fim', 'Depois do fim atual (até cinco anos)')} dica={`Hoje termina em ${c.dados.fim ? dataBr(c.dados.fim) : '—'}`}><input class="input" type="date" bind:value={novoFim} /></Campo>
     <div></div>
-    <label class="inteiro flex items-center gap-2 text-[13px]"><input type="checkbox" bind:checked={comReajuste} /> Reajustar o valor no período novo</label>
+    <label class="inteiro flex items-center gap-2 t-texto"><input type="checkbox" bind:checked={comReajuste} /> Reajustar o valor no período novo</label>
     {#if comReajuste}
       <Campo rotulo="Reajuste (%)" erro={form.de('reajuste', 'Entre -50% e 50%')}><input class="input num" inputmode="decimal" bind:value={percentual} placeholder="4,68" /></Campo>
-      <div class="self-end pb-2 text-[13px] text-texto-2">{#if reajustado !== null}{moeda(c.dados.valor_periodo)} → <b>{moeda(reajustado)}</b>{/if}</div>
+      <div class="self-end pb-2 t-texto text-texto-2">{#if reajustado !== null}{moeda(c.dados.valor_periodo)} → <b>{moeda(reajustado)}</b>{/if}</div>
     {/if}
-    <p class="inteiro text-[12px] text-texto-2">As parcelas do período novo são geradas agora, pelo valor {comReajuste ? 'reajustado' : 'de hoje'}.</p>
+    <p class="inteiro t-legenda text-texto-2">As parcelas do período novo são geradas agora, pelo valor {comReajuste ? 'reajustado' : 'de hoje'}.</p>
     <Campo rotulo="Observação" classe="inteiro"><input class="input" bind:value={obs} /></Campo>
   {/if}
 </FormModal>

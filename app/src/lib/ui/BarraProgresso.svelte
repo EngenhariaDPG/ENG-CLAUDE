@@ -6,7 +6,7 @@
 </script>
 
 <div class="rounded-[2px] border border-acento/25 bg-acento-suave/50 px-3 py-2.5">
-  <div class="mb-1.5 flex items-center justify-between gap-3 text-[12px]">
+  <div class="mb-1.5 flex items-center justify-between gap-3 t-legenda">
     <span class="font-medium text-texto">{p.titulo}</span>
     {#if oncancelar}<button class="btn btn-fantasma btn-sm" onclick={oncancelar}>Cancelar</button>{/if}
   </div>
@@ -17,7 +17,7 @@
       <div class="h-1.5 rounded-full bg-acento transition-all" style="width: {pct}%"></div>
     {/if}
   </div>
-  <div class="mt-1 flex justify-between gap-3 text-[11px] text-texto-2">
+  <div class="mt-1 flex justify-between gap-3 t-legenda text-texto-2">
     <span class="truncate">{p.etapa || 'Preparando…'}</span>
     {#if pct !== null}
       <span class="shrink-0 tabular-nums">{pct}%{#if p.unidade === 'bytes'} · {tamanho(p.feito)} de {tamanho(p.total)}{/if}</span>

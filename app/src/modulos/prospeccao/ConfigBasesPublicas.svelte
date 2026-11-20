@@ -57,8 +57,8 @@
   {#if !s}
     <Carregando />
   {:else}
-    <div class="space-y-3 p-4 text-[13px]">
-      <p class="text-[12px] text-texto-2">
+    <div class="space-y-3 p-4 t-texto">
+      <p class="t-legenda text-texto-2">
         Dados abertos do governo baixados para o seu banco, como a base da Receita. Depois de importadas, o Raio-X de cada empresa consulta estas bases na hora, sem internet.
         Licitações (PNCP), BNDES, Diário de Justiça e CNES são consultados direto na internet a cada Raio-X e não precisam de importação.
       </p>
@@ -71,8 +71,8 @@
                 {b.nome}
                 {#if b.importado_em}<Badge texto={`${inteiro(b.registros)} registros`} tom="verde" />{:else}<Badge texto="não importada" tom="cinza" />{/if}
               </div>
-              <div class="text-[12px] text-texto-2">{b.descricao}</div>
-              <div class="text-[11px] text-texto-3">
+              <div class="t-legenda text-texto-2">{b.descricao}</div>
+              <div class="t-legenda text-texto-3">
                 Download de cerca de {tamanho(b.download_bytes)}{#if b.importado_em} · importada em {dataHora(b.importado_em)}{b.referencia ? ` (${b.referencia})` : ''}{/if}
               </div>
             </div>
@@ -80,7 +80,7 @@
         {/each}
       </div>
       {#if escolhidas.includes('pgfn')}
-        <div class="space-y-1 text-[12px]">
+        <div class="space-y-1 t-legenda">
           <label class="flex items-center gap-2"><input type="checkbox" bind:checked={naoPrev} disabled={s.tarefa.ativo} /> Incluir a dívida não previdenciária (mais 1,4 GB de download)</label>
           <div class="text-texto-3">
             {s.ufs.length ? `Só as empresas de ${s.ufs.join(', ')} (as UFs da sua base da Receita).` : 'Sem base da Receita importada: entram as empresas do país todo.'} Pessoa física fica de fora.
@@ -90,10 +90,10 @@
       {#if s.tarefa.ativo}
         <BarraProgresso p={s.tarefa} oncancelar={cancelar} />
       {:else if s.tarefa.erro}
-        <div class="rounded-[2px] border border-perigo/25 bg-perigo-suave px-3 py-2 text-[12px] text-perigo">Última importação: {s.tarefa.erro}</div>
+        <div class="rounded-[2px] border border-perigo/25 bg-perigo-suave px-3 py-2 t-legenda text-perigo">Última importação: {s.tarefa.erro}</div>
       {/if}
       <div class="flex items-center justify-end gap-3">
-        {#if escolhidas.length}<span class="text-[12px] text-texto-3">Download de cerca de {tamanho(download)}</span>{/if}
+        {#if escolhidas.length}<span class="t-legenda text-texto-3">Download de cerca de {tamanho(download)}</span>{/if}
         <button class="btn btn-primario" disabled={!escolhidas.length || s.tarefa.ativo} onclick={importar}>Importar ou atualizar</button>
       </div>
     </div>

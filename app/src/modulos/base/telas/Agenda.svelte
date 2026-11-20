@@ -76,7 +76,7 @@
   {#if !a}
     <Carregando />
   {:else}
-    <div class="mb-4 rounded-[2px] border border-borda bg-superficie px-4 py-3 text-[13px]">
+    <div class="mb-4 rounded-[2px] border border-borda bg-superficie px-4 py-3 t-texto">
       {#each a.resumo as r, i (i)}<p class={i === 0 ? 'font-medium' : 'text-texto-2'}>{r}</p>{/each}
       {#if a.concluidas_hoje > 0}<p class="text-ok">{a.concluidas_hoje} concluída(s) hoje.</p>{/if}
     </div>
@@ -122,14 +122,14 @@
 <FormTarefa bind:aberto={nova} onsalvo={carregar} />
 
 <Modal bind:aberto={feriadosAberto} titulo="Feriados" largura="max-w-lg">
-  <p class="mb-3 text-[12px] text-texto-2">Tarefas automáticas nunca caem em fim de semana ou feriado. Os nacionais o Eng já sabe; cadastre os da sua cidade.</p>
+  <p class="mb-3 t-legenda text-texto-2">Tarefas automáticas nunca caem em fim de semana ou feriado. Os nacionais o Eng já sabe; cadastre os da sua cidade.</p>
   {#if feriados}
     <div class="mb-3 flex items-end gap-2">
       <Campo rotulo="Data"><input class="input" type="date" bind:value={fData} /></Campo>
       <Campo rotulo="Nome" classe="flex-1"><input class="input" bind:value={fNome} placeholder="Aniversário da cidade" /></Campo>
       <button class="btn btn-primario" disabled={!fData || !fNome} onclick={salvarFeriado}>Adicionar</button>
     </div>
-    <div class="grid gap-4 sm:grid-cols-2 text-[12px]">
+    <div class="grid gap-4 sm:grid-cols-2 t-legenda">
       <div>
         <div class="rotulo">Locais</div>
         {#each feriados.locais as f (f.data)}

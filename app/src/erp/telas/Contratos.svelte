@@ -41,7 +41,7 @@
 
 <div class="w-full space-y-3 px-6 py-5">
   <div class="flex flex-wrap items-center gap-3">
-    <h1 class="text-lg font-semibold">Contratos</h1>
+    <h1 class="t-pagina font-semibold">Contratos</h1>
     <div class="ml-auto flex items-center gap-2">
       <input class="input w-72" placeholder="Buscar por código, título ou cliente" bind:value={busca} oninput={() => { clearTimeout(espera); espera = setTimeout(carregar, 300); }} />
       <a class="btn btn-primario" href="#/contratos/novo">Novo contrato</a>
@@ -49,7 +49,7 @@
   </div>
   <div class="flex items-end gap-3">
     <Abas {abas} bind:atual={status} />
-    {#if porMes > 0}<span class="ml-auto pb-2 text-[12px] text-texto-2">Recorrentes ativos: <b class="num">{moeda(porMes)}</b> por mês</span>{/if}
+    {#if porMes > 0}<span class="ml-auto pb-2 t-legenda text-texto-2">Recorrentes ativos: <b class="num">{moeda(porMes)}</b> por mês</span>{/if}
   </div>
   <section class="card">
     {#if !lista}
@@ -66,11 +66,11 @@
           <tbody>
             {#each lista as c (c.id)}
               <tr class="clicavel" onclick={() => ir(`/contratos/${c.id}`)}>
-                <td class="font-mono text-[12px] whitespace-nowrap">{c.codigo}</td>
-                <td class="font-medium">{c.titulo}<span class="ml-1 text-[12px] font-normal text-texto-3">{c.tipo}</span></td>
-                <td class="text-[12px]">{c.parceiro_nome}</td>
-                <td class="text-[12px] whitespace-nowrap {c.avisos.vencido ? 'text-perigo' : c.avisos.renovar ? 'text-alerta' : ''}">{dataBr(c.inicio)}{c.fim ? ` a ${dataBr(c.fim)}` : ''}</td>
-                <td class="num text-right whitespace-nowrap">{moeda(c.valor)}{#if c.tipo === 'recorrente'}<span class="text-[11px] text-texto-3"> {porPeriodo(c.periodicidade_meses)}</span>{/if}</td>
+                <td class="font-mono t-legenda whitespace-nowrap">{c.codigo}</td>
+                <td class="font-medium">{c.titulo}<span class="ml-1 t-legenda font-normal text-texto-3">{c.tipo}</span></td>
+                <td class="t-legenda">{c.parceiro_nome}</td>
+                <td class="t-legenda whitespace-nowrap {c.avisos.vencido ? 'text-perigo' : c.avisos.renovar ? 'text-alerta' : ''}">{dataBr(c.inicio)}{c.fim ? ` a ${dataBr(c.fim)}` : ''}</td>
+                <td class="num text-right whitespace-nowrap">{moeda(c.valor)}{#if c.tipo === 'recorrente'}<span class="t-legenda text-texto-3"> {porPeriodo(c.periodicidade_meses)}</span>{/if}</td>
                 <td class="whitespace-nowrap">
                   <Badge texto={STATUS[c.status][0]} tom={STATUS[c.status][1]} />
                   {#if c.avisos.renovar}<Badge texto="renovar" tom="amarelo" />{/if}

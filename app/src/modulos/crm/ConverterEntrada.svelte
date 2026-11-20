@@ -41,5 +41,5 @@
     <SeletorEmpresa bind:empresaId={d.empresa_id} />
   </Campo>
   <Campo rotulo="Título" classe="inteiro" dica="Vazio: serviço — quem"><input class="input" bind:value={d.titulo} /></Campo>
-  <p class="inteiro text-[11px] text-texto-3">A origem fica "cliente procurou" com o canal{e.anuncio ? ` e o anúncio (${e.anuncio})` : ''}; a pessoa vira o contato principal da empresa.</p>
+  <p class="inteiro t-legenda text-texto-3">A origem fica "cliente procurou" com o canal{e.anuncio ? ` e o anúncio (${e.anuncio})` : ''}; a pessoa vira o contato principal da empresa.</p>
 </FormModal>

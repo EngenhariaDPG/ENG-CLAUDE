@@ -45,7 +45,7 @@
 <div class="flex flex-wrap items-end gap-3">
   <Abas {abas} bind:atual={status} />
   <div class="ml-auto flex items-center gap-2 pb-1">
-    {#if total > 0}<span class="text-[12px] text-texto-2">Saldo: <b class="num">{moeda(total)}</b></span>{/if}
+    {#if total > 0}<span class="t-legenda text-texto-2">Saldo: <b class="num">{moeda(total)}</b></span>{/if}
     <input class="input w-80" placeholder="Buscar pessoa, descrição ou código" bind:value={busca} oninput={() => { clearTimeout(espera); espera = setTimeout(carregar, 300); }} />
     <button class="btn btn-primario" onclick={() => (novo = true)}>{tipo === 'receber' ? 'Nova conta a receber' : 'Nova conta a pagar'}</button>
   </div>
@@ -63,10 +63,10 @@
           {#each lista as t (t.id)}
             {@const vencido = (t.status === 'aberto' || t.status === 'parcial') && t.vencimento < hoje}
             <tr class="clicavel" onclick={() => (aberto = t.id)}>
-              <td class="text-[12px] whitespace-nowrap {vencido ? 'text-alerta' : ''}">{dataBr(t.vencimento)}</td>
-              <td class="font-mono text-[12px] whitespace-nowrap">{t.codigo}</td>
-              <td class="text-[12px]">{t.pessoa}</td>
-              <td>{t.descricao}{#if t.referencia}<span class="ml-1 text-[11px] text-texto-3">{t.referencia}</span>{/if}</td>
+              <td class="t-legenda whitespace-nowrap {vencido ? 'text-alerta' : ''}">{dataBr(t.vencimento)}</td>
+              <td class="font-mono t-legenda whitespace-nowrap">{t.codigo}</td>
+              <td class="t-legenda">{t.pessoa}</td>
+              <td>{t.descricao}{#if t.referencia}<span class="ml-1 t-legenda text-texto-3">{t.referencia}</span>{/if}</td>
               <td class="num text-right">{moeda(t.valor)}</td>
               <td class="num text-right">{saldo(t) ? moeda(saldo(t)) : ''}</td>
               <td class="whitespace-nowrap"><Badge texto={STATUS[t.status][0]} tom={STATUS[t.status][1]} />{#if vencido}<Badge texto="vencido" tom="amarelo" />{/if}</td>

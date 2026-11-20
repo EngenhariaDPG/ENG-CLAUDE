@@ -69,17 +69,17 @@
       <div class="grade-form">
         <Campo rotulo="Tarefas automáticas por dia" dica="Passou disso, vão para o próximo dia útil (urgentes não contam)"><input class="input w-24" type="number" min="1" max="100" bind:value={ag.limite_diario} /></Campo>
         <Campo rotulo="Follow-up de proposta (dias após enviar)"><input class="input" bind:value={fu} placeholder="3, 7, 15" /></Campo>
-        <p class="text-[12px] text-texto-3">Os toques para o lead que não respondeu (WhatsApp, ligação, e-mail) ficam na cadência de cada campanha.</p>
-        <label class="inteiro flex items-center gap-2 text-[13px]"><input type="checkbox" bind:checked={ag.questionario_semanal} /> Lembrar do questionário de uso toda sexta-feira</label>
+        <p class="t-legenda text-texto-3">Os toques para o lead que não respondeu (WhatsApp, ligação, e-mail) ficam na cadência de cada campanha.</p>
+        <label class="inteiro flex items-center gap-2 t-texto"><input type="checkbox" bind:checked={ag.questionario_semanal} /> Lembrar do questionário de uso toda sexta-feira</label>
       </div>
       <div>
         <div class="rotulo">Taxa esperada de fechamento pela força do motivo</div>
         <div class="flex flex-wrap gap-3">
           {#each [4, 3, 2, 1, 0] as i (i)}
-            <label class="flex items-center gap-1.5 text-[13px]">força {i + 1}: <input class="input w-20" type="number" step="0.1" min="0" max="100" bind:value={vd.taxa_por_forca[i]} />%</label>
+            <label class="flex items-center gap-1.5 t-texto">força {i + 1}: <input class="input w-20" type="number" step="0.1" min="0" max="100" bind:value={vd.taxa_por_forca[i]} />%</label>
           {/each}
         </div>
-        <p class="mt-1 text-[11px] text-texto-3">Depois de um piloto, a hipótese passa a usar a taxa real medida.</p>
+        <p class="mt-1 t-legenda text-texto-3">Depois de um piloto, a hipótese passa a usar a taxa real medida.</p>
       </div>
       <div class="grade-form">
         <Campo rotulo="Amostra padrão do piloto"><input class="input w-24" type="number" min="5" max="500" bind:value={vd.amostra_piloto} /></Campo>
@@ -91,7 +91,7 @@
       </div>
       <div class="flex justify-end"><button class="btn btn-primario">Salvar</button></div>
     </form>
-    <div class="flex flex-wrap items-center gap-3 border-t border-borda px-4 py-3 text-[13px]">
+    <div class="flex flex-wrap items-center gap-3 border-t border-borda px-4 py-3 t-texto">
       <span class="font-medium">Horas fora da engenharia</span>
       {#if uso && uso.respostas.length}
         <span class="text-texto-2">início: <b>{uso.inicio_media}</b> h/semana{uso.atual_media ? ` · agora: ` : ''}{#if uso.atual_media}<b>{uso.atual_media}</b> h/semana{/if} · {uso.respostas.length} resposta(s), última em {data(uso.respostas[uso.respostas.length - 1].data)}</span>

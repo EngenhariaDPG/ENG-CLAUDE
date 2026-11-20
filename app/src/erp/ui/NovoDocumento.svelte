@@ -77,11 +77,11 @@
   <Ficha bind:dados travado={alvo !== 'empresa' && alvoId !== null} {alvoNome} {erros} />
   <div class="mt-4 rounded-[2px] border border-dashed border-borda p-3">
     <div class="rotulo">Arquivo</div>
-    <div class="flex flex-wrap items-center gap-2 text-[13px]">
+    <div class="flex flex-wrap items-center gap-2 t-texto">
       {#if noDesktop}
         <button class="btn" onclick={escolher}>Escolher arquivo…</button>
       {:else}
-        <input bind:this={campo} type="file" class="text-[12px]" onchange={escolher} />
+        <input bind:this={campo} type="file" class="t-legenda" onchange={escolher} />
       {/if}
       {#if arquivo}<span class="font-medium">{arquivo.mostrar}</span>{:else}<span class="text-texto-3">PDF, DWG, foto, planilha… (opcional agora)</span>{/if}
       {#if erros.arquivo}<span class="text-perigo">{erros.arquivo}</span>{/if}

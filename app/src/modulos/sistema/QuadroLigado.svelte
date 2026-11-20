@@ -39,7 +39,7 @@
   <div class="card-titulo">
     <span>O que está ligado</span>
     {#if funcoes}
-      <span class="flex gap-3 font-normal text-[12px]">
+      <span class="flex gap-3 font-normal t-legenda">
         <span><span class="mr-1 inline-block h-2 w-2 rounded-full bg-ok"></span>{conta('ligado')} ligadas</span>
         {#if conta('atencao')}<span><span class="mr-1 inline-block h-2 w-2 rounded-full bg-alerta"></span>{conta('atencao')} pedem atenção</span>{/if}
         {#if conta('desligado')}<span><span class="mr-1 inline-block h-2 w-2 rounded-full bg-perigo"></span>{conta('desligado')} desligadas</span>{/if}
@@ -53,13 +53,13 @@
     <div class="grid gap-x-6 px-4 py-2 lg:grid-cols-2">
       {#each areas as area (area)}
         <div class="py-1">
-          <div class="py-1 text-[11px] font-medium tracking-wide text-texto-3 uppercase">{area}</div>
+          <div class="py-1 t-legenda font-medium tracking-wide text-texto-3 uppercase">{area}</div>
           {#each funcoes.filter((f) => f.area === area) as f (f.id)}
-            <div class="flex items-start gap-2.5 border-t border-borda py-2 text-[13px] first-of-type:border-t-0">
+            <div class="flex items-start gap-2.5 border-t border-borda py-2 t-texto first-of-type:border-t-0">
               <span class="mt-1.5 inline-block h-2 w-2 shrink-0 rounded-full {COR[f.estado]}" title={ROTULO[f.estado]}></span>
               <div class="min-w-0 flex-1">
                 <div><span class="font-medium">{f.nome}</span> <span class="text-texto-2">— {f.texto}</span></div>
-                {#if f.sem_isso}<div class="text-[12px] text-texto-3">Sem isso: {f.sem_isso}</div>{/if}
+                {#if f.sem_isso}<div class="t-legenda text-texto-3">Sem isso: {f.sem_isso}</div>{/if}
               </div>
               {#if f.id === 'fila' && f.estado !== 'ligado' && f.texto.startsWith('Pausada')}
                 <button class="btn btn-sm btn-primario shrink-0" disabled={mexendo} onclick={retomarFila}>Retomar a fila</button>

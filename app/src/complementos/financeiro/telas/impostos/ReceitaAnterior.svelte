@@ -34,7 +34,7 @@
           <td class="text-right"><button class="btn btn-sm" onclick={() => (editando = { mes: r.mes.slice(0, 7), receita: r.receita, folha: r.folha })}>Editar</button></td>
         </tr>
       {:else}
-        <tr><td colspan="4" class="py-4 text-center text-[13px] text-texto-3">Informe a receita dos 12 meses antes de começar a usar o programa (está nos DAS ou com o contador).</td></tr>
+        <tr><td colspan="4" class="py-4 text-center t-texto text-texto-3">Informe a receita dos 12 meses antes de começar a usar o programa (está nos DAS ou com o contador).</td></tr>
       {/each}
     </tbody>
   </table>

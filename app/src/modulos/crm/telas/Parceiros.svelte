@@ -87,7 +87,7 @@
   {/if}
   <div class="card">
     <div class="flex items-center gap-3 border-b border-borda px-3 py-2">
-      <label class="flex items-center gap-1.5 text-[12px] text-texto-2"><input type="checkbox" bind:checked={arquivados} onchange={carregar} /> mostrar arquivados</label>
+      <label class="flex items-center gap-1.5 t-legenda text-texto-2"><input type="checkbox" bind:checked={arquivados} onchange={carregar} /> mostrar arquivados</label>
     </div>
     {#if !lista}
       <Carregando />
@@ -100,15 +100,15 @@
           <tbody>
             {#each lista as p (p.id)}
               <tr class="clicavel {p.arquivado_em ? 'opacity-60' : ''}" onclick={() => abrir(p)}>
-                <td class="font-medium">{p.nome}{#if p.cidade}<div class="text-[11px] font-normal text-texto-3">{p.cidade}</div>{/if}</td>
-                <td class="text-[12px]">{TIPOS[p.tipo] ?? p.tipo}</td>
-                <td class="text-[12px]">{p.contato ?? ''}{p.telefone ? ` · ${telefone(p.telefone)}` : ''}</td>
+                <td class="font-medium">{p.nome}{#if p.cidade}<div class="t-legenda font-normal text-texto-3">{p.cidade}</div>{/if}</td>
+                <td class="t-legenda">{TIPOS[p.tipo] ?? p.tipo}</td>
+                <td class="t-legenda">{p.contato ?? ''}{p.telefone ? ` · ${telefone(p.telefone)}` : ''}</td>
                 <td class="num">{inteiro(p.indicacoes)}</td>
                 <td class="num">{inteiro(p.abertas)}</td>
                 <td class="num">{inteiro(p.ganhas)}</td>
                 <td class="num">{moeda(p.valor_ganho)}</td>
                 <td class="num">{p.comissao_pct ? moeda(comissao(p)) : '—'}</td>
-                <td class="text-[12px]">{p.ultima_indicacao ? data(p.ultima_indicacao) : '—'}</td>
+                <td class="t-legenda">{p.ultima_indicacao ? data(p.ultima_indicacao) : '—'}</td>
                 <td class="text-right" onclick={(e) => e.stopPropagation()}>
                   {#if p.telefone && p.telefone.length === 11}<button class="btn btn-sm" onclick={() => whatsapp(p)}>WhatsApp</button>{/if}
                 </td>

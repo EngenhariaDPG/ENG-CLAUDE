@@ -16,7 +16,7 @@
   const pos = $derived(etapas.findIndex((e) => e.id === atual));
 </script>
 
-<ol class="flex flex-wrap items-center gap-1 text-[12px]" aria-label="Etapas">
+<ol class="flex flex-wrap items-center gap-1 t-legenda" aria-label="Etapas">
   {#each etapas as e, i (e.id)}
     {@const feita = i < pos}
     <!-- a etapa segue acesa quando a situação de fora não é final (pausado, substituído: cinza) -->

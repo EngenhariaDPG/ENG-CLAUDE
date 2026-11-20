@@ -47,7 +47,7 @@
 
 <div class="w-full space-y-3 px-6 py-5">
   <div class="flex flex-wrap items-center gap-3">
-    <h1 class="text-lg font-semibold">Ordens de serviço</h1>
+    <h1 class="t-pagina font-semibold">Ordens de serviço</h1>
     <div class="ml-auto flex items-center gap-2">
       <input class="input w-72" placeholder="Buscar por código, título ou cliente" bind:value={busca} oninput={() => { clearTimeout(espera); espera = setTimeout(carregar, 300); }} />
       <button class="btn" onclick={gerar} title="Cria as OS dos contratos recorrentes até 30 dias à frente">Gerar as do período</button>
@@ -57,7 +57,7 @@
   <div class="flex flex-wrap items-end gap-3">
     <Abas {abas} bind:atual={status} />
     {#if status === 'pendentes'}
-      <div class="ml-auto flex gap-1 pb-1 text-[12px]" role="group" aria-label="Até quando">
+      <div class="ml-auto flex gap-1 pb-1 t-legenda" role="group" aria-label="Até quando">
         {#each [['hoje', 'Até hoje'], ['semana', 'Próximos 7 dias'], ['todas', 'Todas']] as [v, r] (v)}
           <button class="btn btn-sm {prazo === v ? 'btn-primario' : ''}" onclick={() => (prazo = v as typeof prazo)}>{r}</button>
         {/each}
@@ -79,11 +79,11 @@
           <tbody>
             {#each lista as o (o.id)}
               <tr class="clicavel" onclick={() => ir(`/os/${o.id}`)}>
-                <td class="text-[12px] whitespace-nowrap {o.atrasada ? 'text-alerta' : ''}">{o.data_prevista ? dataBr(o.data_prevista) : 'sem data'}{o.hora_prevista ? ` ${o.hora_prevista}` : ''}</td>
-                <td class="font-mono text-[12px] whitespace-nowrap">{o.codigo}</td>
-                <td class="font-medium">{o.titulo}<span class="ml-1 text-[11px] font-normal text-texto-3">{o.contrato_codigo ?? ORIGENS[o.origem]}</span></td>
-                <td class="text-[12px]">{o.parceiro_nome}</td>
-                <td class="text-[12px]">{o.responsavel ?? ''}</td>
+                <td class="t-legenda whitespace-nowrap {o.atrasada ? 'text-alerta' : ''}">{o.data_prevista ? dataBr(o.data_prevista) : 'sem data'}{o.hora_prevista ? ` ${o.hora_prevista}` : ''}</td>
+                <td class="font-mono t-legenda whitespace-nowrap">{o.codigo}</td>
+                <td class="font-medium">{o.titulo}<span class="ml-1 t-legenda font-normal text-texto-3">{o.contrato_codigo ?? ORIGENS[o.origem]}</span></td>
+                <td class="t-legenda">{o.parceiro_nome}</td>
+                <td class="t-legenda">{o.responsavel ?? ''}</td>
                 <td class="num text-right">{o.valor_a_faturar ? moeda(o.valor_a_faturar) : ''}</td>
                 <td class="whitespace-nowrap"><Badge texto={STATUS[o.status][0]} tom={STATUS[o.status][1]} />{#if o.atrasada}<Badge texto="atrasada" tom="amarelo" />{/if}</td>
               </tr>

@@ -84,11 +84,11 @@
         ['Na fila', String(s.contagem.fila)],
         ['Respostas a conferir', String(s.contagem.respostas_pendentes)],
       ] as [r, v] (r)}
-        <div class="bg-superficie px-3 py-2"><div class="text-[11px] text-texto-3">{r}</div><div class="text-[15px] font-semibold">{v}</div></div>
+        <div class="bg-superficie px-3 py-2"><div class="t-legenda text-texto-3">{r}</div><div class="t-cartao font-semibold">{v}</div></div>
       {/each}
     </div>
-    {#if s.correio.ultimo_erro}<div class="mb-4 rounded-[2px] border border-perigo/25 bg-perigo-suave px-3 py-2 text-[12px] text-perigo">{s.correio.ultimo_erro}</div>{/if}
-    <p class="mb-3 text-[11px] text-texto-3">
+    {#if s.correio.ultimo_erro}<div class="mb-4 rounded-[2px] border border-perigo/25 bg-perigo-suave px-3 py-2 t-legenda text-perigo">{s.correio.ultimo_erro}</div>{/if}
+    <p class="mb-3 t-legenda text-texto-3">
       Envio em dias úteis das {s.config.hora_inicio}h às {s.config.hora_fim}h, um a cada {Math.round(s.config.intervalo_min_s / 60)} min no mínimo;
       primeiros contatos começam em {s.config.limite_inicial}/dia e sobem {s.config.aumento_semanal} por semana até {s.config.limite_maximo}.
       {#if s.correio.ultima_leitura}Última leitura: {dataHora(s.correio.ultima_leitura)}.{/if}
@@ -110,19 +110,19 @@
       {:else}
         <div class="card divide-y divide-borda">
           {#each respostas as r (r.id)}
-            <div class="px-4 py-3 text-[13px]">
+            <div class="px-4 py-3 t-texto">
               <div class="flex flex-wrap items-center gap-2">
                 <b>{r.nome_de ?? r.de}</b>
-                {#if r.lead_id}<a class="link text-[12px]" href="#/leads/{r.lead_id}">{r.lead_nome}</a>{/if}
+                {#if r.lead_id}<a class="link t-legenda" href="#/leads/{r.lead_id}">{r.lead_nome}</a>{/if}
                 <Badge texto={rotulo(CLASSES_RESPOSTA, r.classificacao)} tom={tom(r.classificacao)} />
                 {#if r.estado === 'pendente'}<Badge texto="conferir" tom="amarelo" />{/if}
-                <span class="text-[11px] text-texto-3">{r.classificado_por === 'ia' ? 'pela IA' : r.classificado_por === 'regra' ? 'pelas regras' : 'por você'} · {dataHora(r.recebido_em ?? r.criado_em)}</span>
+                <span class="t-legenda text-texto-3">{r.classificado_por === 'ia' ? 'pela IA' : r.classificado_por === 'regra' ? 'pelas regras' : 'por você'} · {dataHora(r.recebido_em ?? r.criado_em)}</span>
               </div>
-              <div class="text-[12px] text-texto-2">{r.assunto}</div>
+              <div class="t-legenda text-texto-2">{r.assunto}</div>
               <button class="mt-1 block w-full text-left whitespace-pre-line {aberto === r.id ? '' : 'line-clamp-2'}" onclick={() => (aberto = aberto === r.id ? null : r.id)}>{r.texto}</button>
               {#if r.estado === 'pendente'}
                 <div class="mt-2 flex flex-wrap gap-1.5">
-                  <span class="self-center text-[12px] text-texto-3">É isso mesmo?</span>
+                  <span class="self-center t-legenda text-texto-3">É isso mesmo?</span>
                   {#each entradas(CLASSES_RESPOSTA) as [k, v] (k)}
                     <button class="btn btn-sm {k === r.classificacao ? 'btn-primario' : ''}" onclick={() => confirmar(r, k)}>{v}</button>
                   {/each}
@@ -142,11 +142,11 @@
           <tbody>
             {#each envios as e (e.id)}
               <tr>
-                <td><div>{e.nome_para ?? e.para}</div>{#if e.nome_para}<div class="text-[11px] text-texto-3">{e.para}</div>{/if}</td>
-                <td class="max-w-sm"><div class="truncate">{e.assunto}</div>{#if e.erro}<div class="truncate text-[11px] text-perigo" title={e.erro}>{e.erro}</div>{/if}</td>
-                <td class="text-[12px]">{e.tipo.replace('_', ' ')}</td>
+                <td><div>{e.nome_para ?? e.para}</div>{#if e.nome_para}<div class="t-legenda text-texto-3">{e.para}</div>{/if}</td>
+                <td class="max-w-sm"><div class="truncate">{e.assunto}</div>{#if e.erro}<div class="truncate t-legenda text-perigo" title={e.erro}>{e.erro}</div>{/if}</td>
+                <td class="t-legenda">{e.tipo.replace('_', ' ')}</td>
                 <td><Badge texto={rotulo(ESTADOS_ENVIO, e.estado)} tom={tom(e.estado)} /></td>
-                <td class="text-[12px] whitespace-nowrap">{dataHora(e.enviado_em ?? e.agendado_para)}</td>
+                <td class="t-legenda whitespace-nowrap">{dataHora(e.enviado_em ?? e.agendado_para)}</td>
                 <td class="text-right whitespace-nowrap">
                   {#if e.lead_id}<a class="btn btn-fantasma btn-sm" href="#/leads/{e.lead_id}">Lead</a>{/if}
                   {#if e.estado === 'fila'}<button class="btn btn-fantasma btn-sm" onclick={() => cancelar(e)}>Cancelar</button>{/if}

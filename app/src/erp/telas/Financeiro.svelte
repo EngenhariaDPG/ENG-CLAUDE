@@ -79,11 +79,11 @@
 {/if}
 <div bind:this={alvo}></div>
 {#if pagina && situacao && !montado && (!situacao.ligado || !situacao.telas)}
-  <p class="text-[13px] text-texto-3">O complemento Financeiro não está ligado.</p>
+  <p class="t-texto text-texto-3">O complemento Financeiro não está ligado.</p>
 {:else if situacao && !montado && (!situacao.ligado || !situacao.telas)}
   <div class="w-full space-y-3 px-6 py-5">
-    <h1 class="text-lg font-semibold">Financeiro</h1>
-    <section class="card p-4 text-[13px]">
+    <h1 class="t-pagina font-semibold">Financeiro</h1>
+    <section class="card p-4 t-texto">
       {#if situacao.instalado && situacao.erro}
         <p class="text-perigo">O complemento Financeiro está instalado mas não ligou: {situacao.erro}</p>
         <button class="btn btn-sm mt-2" onclick={tentarDeNovo}>Tentar de novo</button>
@@ -105,9 +105,9 @@
           <tbody>
             {#each aFaturar as o (o.chave)}
               <tr>
-                <td class="text-[12px] whitespace-nowrap">{dataBr(o.vencimento)}</td>
-                <td class="font-mono text-[12px]">{o.referencia}</td>
-                <td class="text-[12px]">{o.cliente.nome}</td>
+                <td class="t-legenda whitespace-nowrap">{dataBr(o.vencimento)}</td>
+                <td class="font-mono t-legenda">{o.referencia}</td>
+                <td class="t-legenda">{o.cliente.nome}</td>
                 <td>{o.descricao}</td>
                 <td class="num text-right">{moeda(o.valor)}</td>
               </tr>

@@ -335,18 +335,18 @@
 <div class="w-full px-6 py-5">
   <div class="mb-4">
     {#if modoSegmento}
-      <a class="link text-[12px]" href="#/vendas?aba=segmentos">← Segmentos</a>
+      <a class="link t-legenda" href="#/vendas?aba=segmentos">← Segmentos</a>
       <h1 class="titulo-pagina">{rota.consulta.get('editar') === '1' ? `Editar segmento ${segmentoNome}` : 'Novo segmento'}</h1>
       <p class="sub">Um segmento é um filtro salvo da base da Receita (ex.: padarias de BH). Ele mede o tamanho do mercado e vira campanha com um clique.</p>
     {:else}
-      <a class="link text-[12px]" href="#/campanhas">← Campanhas</a>
+      <a class="link t-legenda" href="#/campanhas">← Campanhas</a>
       <h1 class="titulo-pagina">{piloto.ativo ? 'Novo piloto' : 'Nova campanha'}</h1>
       {#if segmentoNome}<p class="sub">Filtros do segmento “{segmentoNome}”.</p>{/if}
     {/if}
   </div>
 
   {#if !modoSegmento}
-  <ol class="mb-4 flex gap-2 text-[13px]">
+  <ol class="mb-4 flex gap-2 t-texto">
     {#each ['Quem procurar', 'Como abordar', 'Revisar e criar'] as t, i (t)}
       <li class="flex items-center gap-2 rounded-full border px-3 py-1 {passo === i + 1 ? 'border-acento bg-acento-suave font-medium text-acento' : passo > i + 1 ? 'border-ok/30 text-ok' : 'border-borda text-texto-3'}">
         <span class="tabular-nums">{passo > i + 1 ? '✓' : i + 1}</span>{t}
@@ -363,12 +363,12 @@
           <div class="flex flex-wrap gap-1">
             {#each UFS as uf (uf)}
               <button type="button" onclick={() => alternarUf(uf)} title={importadas.includes(uf) ? 'Na base local' : 'Ainda não importado'}
-                class="w-10 rounded border py-1 text-[12px] font-medium transition-colors {ufs.includes(uf) ? 'border-acento bg-acento text-white' : importadas.includes(uf) ? 'border-ok/40 text-ok hover:border-acento/40' : 'border-borda text-texto-3 hover:border-acento/40'}">{uf}</button>
+                class="w-10 rounded border py-1 t-legenda font-medium transition-colors {ufs.includes(uf) ? 'border-acento bg-acento text-white' : importadas.includes(uf) ? 'border-ok/40 text-ok hover:border-acento/40' : 'border-borda text-texto-3 hover:border-acento/40'}">{uf}</button>
             {/each}
           </div>
-          <p class="mt-1 text-[11px] text-texto-3">Em verde, os estados que já estão na base local.</p>
+          <p class="mt-1 t-legenda text-texto-3">Em verde, os estados que já estão na base local.</p>
           {#if faltando.length}
-            <div class="mt-3 rounded-[2px] border border-alerta/30 bg-alerta-suave px-3 py-2 text-[13px] text-alerta">
+            <div class="mt-3 rounded-[2px] border border-alerta/30 bg-alerta-suave px-3 py-2 t-texto text-alerta">
               {faltando.join(', ')} ainda não {faltando.length > 1 ? 'estão' : 'está'} na base local. Importe abaixo — o Eng mostra o tamanho antes de baixar.
             </div>
             <div class="mt-3"><ConfigReceita compacto onimportado={async () => { await carregarBase(); contar(); }} /></div>
@@ -381,14 +381,14 @@
             <button type="button" class="btn btn-sm ml-auto" onclick={() => (novoSetor = true)}>+ Novo setor</button>
           </div>
           {#if !todosSetores.length}
-            <p class="text-[13px] text-texto-2">Nenhum setor cadastrado ainda. Cadastre o primeiro: nome (ex.: “Construtoras”) e as atividades da tabela oficial de CNAE.</p>
+            <p class="t-texto text-texto-2">Nenhum setor cadastrado ainda. Cadastre o primeiro: nome (ex.: “Construtoras”) e as atividades da tabela oficial de CNAE.</p>
           {:else}
             <div class="grid gap-1.5 sm:grid-cols-2">
               {#each todosSetores as st (st.id)}
-                <label class="flex items-start gap-2 rounded-[2px] border px-3 py-2 text-[13px] {setoresIds.includes(st.id) ? 'border-acento bg-acento-suave' : 'border-borda hover:border-acento/40'}">
+                <label class="flex items-start gap-2 rounded-[2px] border px-3 py-2 t-texto {setoresIds.includes(st.id) ? 'border-acento bg-acento-suave' : 'border-borda hover:border-acento/40'}">
                   <input type="checkbox" class="mt-0.5" checked={setoresIds.includes(st.id)} onchange={() => (setoresIds = setoresIds.includes(st.id) ? setoresIds.filter((x) => x !== st.id) : [...setoresIds, st.id])} />
                   <span><b>{st.nome}</b>
-                    <span class="block text-[11px] text-texto-3">{st.cnaes.map((c) => formatarCnae(c.codigo)).join(', ')}{st.palavras ? ` · nome: ${st.palavras}` : ''}</span></span>
+                    <span class="block t-legenda text-texto-3">{st.cnaes.map((c) => formatarCnae(c.codigo)).join(', ')}{st.palavras ? ` · nome: ${st.palavras}` : ''}</span></span>
                 </label>
               {/each}
             </div>
@@ -403,9 +403,9 @@
             {#if opcoesMun.length}
               <div class="absolute z-10 mt-1 max-h-64 w-full overflow-y-auto rounded-[2px] border border-borda bg-superficie shadow-lg">
                 {#each opcoesMun as o (o.codigo)}
-                  <button type="button" class="flex w-full justify-between gap-2 px-3 py-1.5 text-left text-[13px] hover:bg-superficie-2"
+                  <button type="button" class="flex w-full justify-between gap-2 px-3 py-1.5 text-left t-texto hover:bg-superficie-2"
                     onclick={() => { municipios = [...municipios, o]; opcoesMun = []; buscaMun = ''; }}>
-                    <span>{o.nome}</span><span class="text-[11px] text-texto-3">{o.extra}</span>
+                    <span>{o.nome}</span><span class="t-legenda text-texto-3">{o.extra}</span>
                   </button>
                 {/each}
               </div>
@@ -414,7 +414,7 @@
           {#if municipios.length}
             <div class="mt-2 flex flex-wrap gap-1.5">
               {#each municipios as m (m.codigo)}
-                <span class="inline-flex items-center gap-1 rounded-full border border-acento/30 bg-acento-suave px-2 py-0.5 text-[12px]">{m.nome}
+                <span class="inline-flex items-center gap-1 rounded-full border border-acento/30 bg-acento-suave px-2 py-0.5 t-legenda">{m.nome}
                   <button type="button" aria-label="Remover" onclick={() => (municipios = municipios.filter((x) => x.codigo !== m.codigo))}><Icone nome="x" tamanho={12} /></button>
                 </span>
               {/each}
@@ -424,11 +424,11 @@
 
         <section class="card mb-4 p-4">
           <div class="rotulo">Perfil das empresas</div>
-          <div class="mb-3 flex flex-wrap gap-3 text-[13px]">
+          <div class="mb-3 flex flex-wrap gap-3 t-texto">
             {#each Object.entries(PORTES) as [k, v] (k)}
               <label class="flex items-center gap-1.5"><input type="checkbox" checked={f.portes.includes(k)} onchange={() => (f.portes = alternar(f.portes, k))} />{v}</label>
             {/each}
-            <span class="text-[11px] text-texto-3">(nenhum marcado = todos)</span>
+            <span class="t-legenda text-texto-3">(nenhum marcado = todos)</span>
           </div>
           <div class="grade-form">
             <Campo rotulo="Contato na Receita">
@@ -443,7 +443,7 @@
             <Campo rotulo="Abertas há pelo menos (anos)"><input class="input" type="number" min="0" bind:value={f.idade_min_anos} placeholder="0" /></Campo>
             <Campo rotulo="Capital social mínimo (R$)"><input class="input" bind:value={f.capital_min} placeholder="ex.: 50.000" /></Campo>
           </div>
-          <div class="mt-2 grid gap-1.5 text-[13px] sm:grid-cols-2">
+          <div class="mt-2 grid gap-1.5 t-texto sm:grid-cols-2">
             <label class="flex items-center gap-2"><input type="checkbox" bind:checked={f.excluir_individual} /> Tirar MEI/empresário individual</label>
             <label class="flex items-center gap-2"><input type="checkbox" bind:checked={f.so_matriz} /> Só matrizes (sem filiais)</label>
             <label class="flex items-center gap-2"><input type="checkbox" bind:checked={f.excluir_clientes} /> Tirar quem já está nas minhas empresas</label>
@@ -474,7 +474,7 @@
           <div class="mb-3 flex flex-wrap gap-2">
             {#each entradas(CANAIS) as [k, v] (k)}
               <button type="button" onclick={() => (a.canais = alternar(a.canais, k))}
-                class="flex items-center gap-1.5 rounded-[2px] border px-3 py-1.5 text-[13px] {a.canais.includes(k) ? 'border-acento bg-acento-suave text-acento' : 'border-borda text-texto-2'}">
+                class="flex items-center gap-1.5 rounded-[2px] border px-3 py-1.5 t-texto {a.canais.includes(k) ? 'border-acento bg-acento-suave text-acento' : 'border-borda text-texto-2'}">
                 <Icone nome={k === 'ligacao' ? 'telefone' : k} tamanho={14} />{v}
               </button>
             {/each}
@@ -482,10 +482,10 @@
           <div class="rotulo">Tom</div>
           <div class="mb-3 flex flex-wrap gap-2">
             {#each entradas(TONS_CAMPANHA) as [k, v] (k)}
-              <label class="flex items-center gap-1.5 text-[13px]"><input type="radio" name="tom" value={k} bind:group={a.tom} />{v}</label>
+              <label class="flex items-center gap-1.5 t-texto"><input type="radio" name="tom" value={k} bind:group={a.tom} />{v}</label>
             {/each}
           </div>
-          <label class="flex items-center gap-2 text-[13px]"><input type="checkbox" bind:checked={a.nota_propria} /> Nota mínima própria para esta campanha (padrão: {notaPadrao})</label>
+          <label class="flex items-center gap-2 t-texto"><input type="checkbox" bind:checked={a.nota_propria} /> Nota mínima própria para esta campanha (padrão: {notaPadrao})</label>
           {#if a.nota_propria}
             <div class="mt-2 flex items-center gap-3"><input type="range" min="0" max="100" step="5" class="w-64" bind:value={a.nota_minima} /><b>{a.nota_minima}</b></div>
           {/if}
@@ -493,31 +493,31 @@
 
         <section class="card mb-4 p-4">
           <div class="rotulo">Modelos de mensagem <span class="font-normal text-texto-3">(seu texto; a IA, se ligada, personaliza a partir dele)</span></div>
-          <p class="mb-2 text-[11px] text-texto-3">
+          <p class="mb-2 t-legenda text-texto-3">
             Campos: {#each campos as c, i (c.campo)}<code class="rounded bg-superficie-2 px-1" title={c.descricao}>{c.campo}</code>{i < campos.length - 1 ? ' ' : ''}{/each}
           </p>
           <div class="flex flex-col gap-3">
             {#each a.canais as k (k)}
               <div>
-                <div class="mb-1 flex items-center gap-1.5 text-[12px] font-medium"><Icone nome={k === 'ligacao' ? 'telefone' : k} tamanho={13} />{CANAIS[k]}{k === 'ligacao' ? ' (roteiro)' : k === 'visita' ? ' (roteiro da visita)' : ''}</div>
+                <div class="mb-1 flex items-center gap-1.5 t-legenda font-medium"><Icone nome={k === 'ligacao' ? 'telefone' : k} tamanho={13} />{CANAIS[k]}{k === 'ligacao' ? ' (roteiro)' : k === 'visita' ? ' (roteiro da visita)' : ''}</div>
                 {#if k === 'email'}<input class="input mb-1" bind:value={modelos[k].assunto} placeholder="Assunto do e-mail" />{/if}
                 <textarea class="input" rows="3" bind:value={modelos[k].texto}
                   placeholder={k === 'whatsapp' ? 'Olá {primeiro_nome}, aqui é {remetente}, da {escritorio}. Vi que a {empresa} …' : 'Deixe vazio para a IA escrever (ou para escrever na tela do lead)'}></textarea>
               </div>
             {/each}
           </div>
-          <div class="mt-3 grid gap-1.5 text-[13px] sm:grid-cols-2">
+          <div class="mt-3 grid gap-1.5 t-texto sm:grid-cols-2">
             <label class="flex items-center gap-2"><input type="checkbox" bind:checked={usarIaPesquisa} disabled={!iaInstalada} /> IA escreve o Raio-X de cada empresa e dá a nota</label>
             <label class="flex items-center gap-2"><input type="checkbox" bind:checked={usarIaMensagens} disabled={!iaInstalada} /> IA também escreve mensagens de primeiro contato (opcional)</label>
           </div>
-          <p class="mt-1 text-[11px] text-texto-3">
+          <p class="mt-1 t-legenda text-texto-3">
             {#if !iaInstalada}A IA não está instalada: a nota vem dos dados da Receita e as mensagens dos seus modelos. Nada fica parado.
             {:else}Sem IA, a nota vem dos dados da Receita e as mensagens saem dos seus modelos; canal sem modelo você escreve na tela do lead.{/if}
           </p>
         </section>
 
         <section class="card mb-4 p-4">
-          <label class="flex items-center gap-2 text-[13px] font-medium"><input type="checkbox" bind:checked={piloto.ativo} /> Rodar como piloto (testar uma hipótese numa amostra pequena antes de escalar)</label>
+          <label class="flex items-center gap-2 t-texto font-medium"><input type="checkbox" bind:checked={piloto.ativo} /> Rodar como piloto (testar uma hipótese numa amostra pequena antes de escalar)</label>
           {#if piloto.ativo}
             <div class="mt-3 grade-form">
               <Campo rotulo="Hipótese" obrigatorio classe="inteiro">
@@ -531,12 +531,12 @@
               <Campo rotulo="Meta de resposta (%)"><input class="input" type="number" min="1" max="100" bind:value={piloto.meta_resposta_pct} /></Campo>
               <Campo rotulo="Meta de propostas"><input class="input" type="number" min="0" bind:value={piloto.meta_propostas} /></Campo>
             </div>
-            {#if !hipoteses.length}<p class="mt-2 text-[12px] text-alerta">Nenhuma hipótese cadastrada. Crie em <a class="link" href="#/vendas?aba=mercado">Resultados → Mercado</a>.</p>{/if}
+            {#if !hipoteses.length}<p class="mt-2 t-legenda text-alerta">Nenhuma hipótese cadastrada. Crie em <a class="link" href="#/vendas?aba=mercado">Resultados → Mercado</a>.</p>{/if}
           {/if}
         </section>
       {:else}
-        <section class="card mb-4 p-4 text-[13px]">
-          <h2 class="mb-2 text-[15px] font-semibold">{a.nome}</h2>
+        <section class="card mb-4 p-4 t-texto">
+          <h2 class="mb-2 t-cartao font-semibold">{a.nome}</h2>
           <dl class="grid gap-x-4 gap-y-1.5 sm:grid-cols-[160px_1fr]">
             <dt class="text-texto-2">Estados</dt><dd>{ufs.join(', ')}</dd>
             <dt class="text-texto-2">Cidades</dt><dd>{municipios.length ? municipios.map((m) => m.nome).join(', ') : 'todas'}</dd>
@@ -580,26 +580,26 @@
       <div class="card p-4">
         <div class="rotulo">Empresas encontradas</div>
         {#if !podeContar}
-          <p class="text-[13px] text-texto-3">Escolha estados e um setor para ver quantas empresas a campanha terá.</p>
+          <p class="t-texto text-texto-3">Escolha estados e um setor para ver quantas empresas a campanha terá.</p>
         {:else if erroContagem}
-          <p class="text-[13px] text-perigo">{erroContagem}</p>
+          <p class="t-texto text-perigo">{erroContagem}</p>
         {:else if contagem}
-          <div class="text-3xl font-semibold tabular-nums {contando ? 'opacity-50' : ''}">{inteiro(contagem.total)}</div>
-          <div class="mt-1 space-y-0.5 text-[12px] text-texto-2">
+          <div class="t-pagina font-semibold tabular-nums {contando ? 'opacity-50' : ''}">{inteiro(contagem.total)}</div>
+          <div class="mt-1 space-y-0.5 t-legenda text-texto-2">
             <div>{inteiro(contagem.com_telefone)} com telefone · {inteiro(contagem.com_celular)} com celular</div>
             <div>{inteiro(contagem.com_email)} com e-mail</div>
           </div>
-          {#if contagem.ufs_faltando.length}<p class="mt-2 text-[12px] text-alerta">Sem dados de {contagem.ufs_faltando.join(', ')} ainda.</p>{/if}
+          {#if contagem.ufs_faltando.length}<p class="mt-2 t-legenda text-alerta">Sem dados de {contagem.ufs_faltando.join(', ')} ainda.</p>{/if}
           {#if contagem.amostra.length}
             <div class="mt-3 border-t border-borda pt-2">
-              <div class="mb-1 text-[11px] font-medium text-texto-3 uppercase">Primeiros da fila</div>
+              <div class="mb-1 t-legenda font-medium text-texto-3 uppercase">Primeiros da fila</div>
               {#each contagem.amostra as e (e.cnpj)}
-                <div class="flex justify-between gap-2 py-0.5 text-[12px]"><span class="truncate">{e.nome}</span><span class="shrink-0 text-texto-3">{e.cidade ?? e.uf}</span></div>
+                <div class="flex justify-between gap-2 py-0.5 t-legenda"><span class="truncate">{e.nome}</span><span class="shrink-0 text-texto-3">{e.cidade ?? e.uf}</span></div>
               {/each}
             </div>
           {/if}
         {:else}
-          <p class="text-[13px] text-texto-3">{contando ? 'Contando…' : ''}</p>
+          <p class="t-texto text-texto-3">{contando ? 'Contando…' : ''}</p>
         {/if}
       </div>
     </aside>
@@ -610,7 +610,7 @@
   <Campo rotulo="Nome do segmento" obrigatorio dica="Ex.: Padarias de BH, Construtoras médias de MG">
     <input class="input" bind:value={nomeSegmento} />
   </Campo>
-  {#if contagem}<p class="mt-2 text-[12px] text-texto-2">{inteiro(contagem.total)} empresas hoje com estes filtros.</p>{/if}
+  {#if contagem}<p class="mt-2 t-legenda text-texto-2">{inteiro(contagem.total)} empresas hoje com estes filtros.</p>{/if}
 </FormModal>
 
 <FormSetor bind:aberto={novoSetor} onsalvo={async (st) => { await carregarSetores(); setoresIds = [...setoresIds, st.id]; }} />

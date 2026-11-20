@@ -268,10 +268,10 @@
         </div>
         <div class="grid grid-cols-3 gap-px bg-borda sm:grid-cols-7">
           {#each [['Abordadas', `${p.abordadas}/${Math.min(pil.amostra, p.leads)}`], ['Responderam', String(p.responderam)], ['Resposta', pct(p.taxa_resposta_pct)], ['Conversas', String(p.conversas)], ['Propostas', `${p.propostas}/${pil.meta_propostas}`], ['Fechadas', String(p.fechadas)], ['Recusas', String(p.recusas)]] as [r, v] (r)}
-            <div class="bg-superficie px-3 py-2"><div class="text-[11px] text-texto-3">{r}</div><div class="text-lg font-semibold tabular-nums">{v}</div></div>
+            <div class="bg-superficie px-3 py-2"><div class="t-legenda text-texto-3">{r}</div><div class="t-pagina font-semibold tabular-nums">{v}</div></div>
           {/each}
         </div>
-        <div class="flex flex-wrap items-center gap-3 px-4 py-3 text-[13px]">
+        <div class="flex flex-wrap items-center gap-3 px-4 py-3 t-texto">
           <span>Meta: {pil.meta_resposta_pct}% de resposta e {pil.meta_propostas} proposta(s).</span>
           <Badge texto={`Sugestão: ${rotulo(SUGESTOES_PILOTO, pil.sugestao)}`} tom={tom(pil.sugestao)} />
           <span class="text-texto-2">{pil.motivo_sugestao}</span>
@@ -294,12 +294,12 @@
     {@const n = c.numeros}
     {@const pesquisados = n.total - n.novo - n.pesquisando - n.descartado}
     <section class="card mb-4">
-      <div class="flex flex-wrap items-center gap-2 px-4 py-3 text-[13px]">
+      <div class="flex flex-wrap items-center gap-2 px-4 py-3 t-texto">
         <span class="font-medium">Contatos validados</span>
         <span class="text-texto-2 tabular-nums">{inteiro(n.validados)} de {inteiro(Math.max(pesquisados, n.validados))}</span>
         {#each [['confirmado', n.val_confirmado], ['divergente', n.val_divergente], ['sem_confirmacao', n.val_sem_confirmacao], ['problema', n.val_problema], ['pendente', Math.max(pesquisados - n.validados, 0)]] as [k, q] (k)}
           {#if q}
-            <button class="rounded-full border px-2 py-0.5 text-[12px] {valFiltro === k ? 'border-acento bg-acento-suave text-acento' : 'border-borda hover:border-acento/40'}"
+            <button class="rounded-full border px-2 py-0.5 t-legenda {valFiltro === k ? 'border-acento bg-acento-suave text-acento' : 'border-borda hover:border-acento/40'}"
               onclick={() => filtrarValidacao(String(k))} title="Mostrar só estes">
               {k === 'problema' ? 'Sem contato bom / fechada' : SITUACAO_VALIDACAO[k]} <b class="tabular-nums">{inteiro(Number(q))}</b>
             </button>
@@ -307,7 +307,7 @@
         {/each}
         <span class="ml-auto flex items-center gap-2">
           {#if sv?.tarefa.ativo}
-            <span class="text-[12px] text-texto-2">Validando… {sv.tarefa.feito}/{sv.tarefa.total}</span>
+            <span class="t-legenda text-texto-2">Validando… {sv.tarefa.feito}/{sv.tarefa.total}</span>
             <button class="btn btn-sm btn-fantasma" onclick={() => executar('campanha_validar_cancelar', {}).then(() => acompanharValidacao(true))}>Parar</button>
           {:else}
             <button class="btn btn-sm" onclick={() => validarContatos(false)} title="Confere os contatos da Receita com o site e a busca{sv?.maps_configurado ? '; o Google Maps só para quem passa da nota mínima ou já tem mensagens' : ''}">Validar os pendentes</button>
@@ -316,7 +316,7 @@
         </span>
       </div>
       {#if sv && !sv.tarefa.ativo}
-        <p class="border-t border-borda px-4 py-1.5 text-[11px] text-texto-3">
+        <p class="border-t border-borda px-4 py-1.5 t-legenda text-texto-3">
           {sv.maps_configurado ? `Google Maps: ${sv.maps_uso_mes}/${sv.maps_limite_mes} consultas neste mês${sv.maps_automatico ? ' (consultado sozinho para quem passa da nota mínima)' : ''}.` : 'Sem chave do Google Maps: a validação usa o site, a busca e a base da Receita.'}
           Os e-mails em lote só saem para contatos que não foram descartados.
         </p>
@@ -325,13 +325,13 @@
 
     <div class="mb-3 flex flex-wrap gap-1.5">
       {#each etapas as e (e.id)}
-        <button class="rounded-[2px] border px-3 py-1.5 text-[12px] transition-colors {etapa === e.id && !comErro ? 'border-acento bg-acento-suave text-acento' : 'border-borda bg-superficie hover:border-acento/40'}"
+        <button class="rounded-[2px] border px-3 py-1.5 t-legenda transition-colors {etapa === e.id && !comErro ? 'border-acento bg-acento-suave text-acento' : 'border-borda bg-superficie hover:border-acento/40'}"
           onclick={() => escolherEtapa(e.id)}>
           {e.rotulo} <b class="ml-1 tabular-nums">{inteiro(e.n)}</b>
         </button>
       {/each}
       {#if c.numeros.com_erro}
-        <button class="rounded-[2px] border px-3 py-1.5 text-[12px] {comErro ? 'border-perigo bg-perigo-suave text-perigo' : 'border-perigo/30 text-perigo'}" onclick={() => escolherEtapa('', true)}>
+        <button class="rounded-[2px] border px-3 py-1.5 t-legenda {comErro ? 'border-perigo bg-perigo-suave text-perigo' : 'border-perigo/30 text-perigo'}" onclick={() => escolherEtapa('', true)}>
           Com erro <b class="ml-1">{c.numeros.com_erro}</b>
         </button>
       {/if}
@@ -340,7 +340,7 @@
     {#if (comErro || erroTipo) && erros.length}
       <section class="card mb-3">
         <div class="card-titulo">Erros da fila por motivo <span class="font-normal text-texto-3">clique para ver só aquele grupo; depois "Pesquisar de novo" na barra</span></div>
-        <ul class="divide-y divide-borda text-[12px]">
+        <ul class="divide-y divide-borda t-legenda">
           {#each erros as g (g.grupo)}
             <li class="flex items-center gap-3 px-4 py-1.5 {erroTipo === g.grupo ? 'bg-perigo-suave' : ''}">
               <button class="link text-left" onclick={() => verErro(g.grupo)} title={g.exemplo}>{g.grupo || '(sem descrição)'}</button>
@@ -364,11 +364,11 @@
         <button class="btn btn-sm {nFiltros ? 'btn-primario' : ''}" onclick={() => (mostrarFiltros = !mostrarFiltros)}>
           <Icone nome="funil" tamanho={13} />Filtros{nFiltros ? ` (${nFiltros})` : ''}
         </button>
-        {#if nFiltros || erroTipo}<button class="link text-[12px]" onclick={limparFiltros}>Limpar filtros</button>{/if}
+        {#if nFiltros || erroTipo}<button class="link t-legenda" onclick={limparFiltros}>Limpar filtros</button>{/if}
         {#if c.numeros.abaixo_nota && etapa === 'pesquisado'}
-          <span class="text-[12px] text-texto-3">{inteiro(c.numeros.abaixo_nota)} abaixo da nota mínima (sem mensagens)</span>
+          <span class="t-legenda text-texto-3">{inteiro(c.numeros.abaixo_nota)} abaixo da nota mínima (sem mensagens)</span>
         {/if}
-        <span class="ml-auto text-[12px] text-texto-3">{inteiro(total)} lead(s)</span>
+        <span class="ml-auto t-legenda text-texto-3">{inteiro(total)} lead(s)</span>
       </div>
       {#if mostrarFiltros}<FiltrosLeads bind:valor={av} onmudou={refiltrar} />{/if}
       <LoteLeads campanhaId={id} filtro={filtroAtual} {total} bind:ids={sel} onfeito={carregar} onvalidar={() => acompanharValidacao(true)} />
@@ -386,18 +386,18 @@
                 <td onclick={(e) => e.stopPropagation()}><input type="checkbox" checked={sel.includes(l.id)} onchange={() => marcar(l.id)} /></td>
                 <td>
                   <div class="font-medium">{l.nome_fantasia || l.razao_social}</div>
-                  <div class="max-w-md truncate text-[11px] text-texto-3">{l.cnae_descricao ?? ''}{l.site ? ' · ' + l.site.replace(/^https?:\/\//, '').replace(/\/$/, '') : ''}</div>
+                  <div class="max-w-md truncate t-legenda text-texto-3">{l.cnae_descricao ?? ''}{l.site ? ' · ' + l.site.replace(/^https?:\/\//, '').replace(/\/$/, '') : ''}</div>
                 </td>
                 <td>{l.cidade ?? '—'}{l.uf ? '/' + l.uf : ''}</td>
-                <td class="text-[12px]">{rotulo(PORTES, l.porte)}</td>
-                <td class="text-[12px]">
+                <td class="t-legenda">{rotulo(PORTES, l.porte)}</td>
+                <td class="t-legenda">
                   {l.telefone1 ? telefone(l.telefone1) : ''}{l.email ? (l.telefone1 ? ' · ' : '') + l.email : ''}{!l.telefone1 && !l.email ? '—' : ''}
                   {#if l.validacao}<div><Badge texto={SITUACAO_VALIDACAO[l.validacao] ?? l.validacao} tom={TOM_VALIDACAO[l.validacao] ?? 'cinza'} /></div>{/if}
                 </td>
                 <td>
                   <Badge texto={rotulo(ETAPAS_LEAD, l.etapa)} tom={tom(l.etapa)} />
-                  {#if l.erro && l.tentativas >= 3}<span class="ml-1 text-[11px] text-perigo" title={l.erro}>erro</span>{/if}
-                  {#if l.urgente}<span class="ml-1 text-[11px] text-acento" title="Na frente da fila">urgente</span>{/if}
+                  {#if l.erro && l.tentativas >= 3}<span class="ml-1 t-legenda text-perigo" title={l.erro}>erro</span>{/if}
+                  {#if l.urgente}<span class="ml-1 t-legenda text-acento" title="Na frente da fila">urgente</span>{/if}
                 </td>
                 <td class="num text-texto-2">{l.prioridade}</td>
                 <td class="num">{#if l.nota !== null}<Badge texto={String(l.nota)} tom={tomNota(l.nota, c.nota_minima_efetiva)} />{:else}—{/if}</td>
@@ -407,7 +407,7 @@
         </table>
         </div>
         {#if total > POR_PAGINA}
-          <div class="flex items-center justify-between border-t border-borda px-3 py-2 text-[12px]">
+          <div class="flex items-center justify-between border-t border-borda px-3 py-2 t-legenda">
             <button class="btn btn-sm" disabled={pagina === 0} onclick={() => { pagina -= 1; carregarLeads(); }}>Anterior</button>
             <span>Página {pagina + 1} de {Math.ceil(total / POR_PAGINA)}</span>
             <button class="btn btn-sm" disabled={(pagina + 1) * POR_PAGINA >= total} onclick={() => { pagina += 1; carregarLeads(); }}>Próxima</button>
@@ -431,7 +431,7 @@
     </Campo>
     <Campo rotulo="O que vai oferecer" classe="inteiro"><textarea class="input" rows="2" bind:value={d.oferta}></textarea></Campo>
     <Campo rotulo="Argumento / gancho" classe="inteiro"><textarea class="input" rows="2" bind:value={d.gancho}></textarea></Campo>
-    <div class="inteiro flex flex-wrap gap-3 text-[13px]">
+    <div class="inteiro flex flex-wrap gap-3 t-texto">
       {#each entradas(CANAIS) as [k, v] (k)}
         <label class="flex items-center gap-1.5"><input type="checkbox" checked={d.canais.includes(k)} onchange={() => (d.canais = d.canais.includes(k) ? d.canais.filter((x) => x !== k) : [...d.canais, k])} />{v}</label>
       {/each}
@@ -443,7 +443,7 @@
       <label class="rotulo flex items-center gap-2"><input type="checkbox" bind:checked={d.nota_propria} /> Nota mínima própria</label>
       {#if d.nota_propria}<div class="flex items-center gap-2"><input type="range" min="0" max="100" step="5" bind:value={d.nota_minima} /><b>{d.nota_minima}</b></div>{/if}
     </div>
-    <div class="inteiro flex flex-wrap gap-4 text-[13px]">
+    <div class="inteiro flex flex-wrap gap-4 t-texto">
       <label class="flex items-center gap-1.5"><input type="checkbox" bind:checked={d.usar_ia_pesquisa} /> IA lê a pesquisa</label>
       <label class="flex items-center gap-1.5"><input type="checkbox" bind:checked={d.usar_ia_mensagens} /> IA escreve as mensagens</label>
     </div>
@@ -453,12 +453,12 @@
         <textarea class="input" rows="3" bind:value={d.modelos[k].texto} placeholder="Use {'{primeiro_nome}'}, {'{empresa}'}, {'{cidade}'}, {'{servico}'}, {'{remetente}'}…"></textarea>
       </Campo>
     {/each}
-    <p class="inteiro text-[11px] text-texto-3">Mudanças valem para os próximos leads processados. Os filtros de quem procurar não mudam depois de criada (crie outra campanha).</p>
+    <p class="inteiro t-legenda text-texto-3">Mudanças valem para os próximos leads processados. Os filtros de quem procurar não mudam depois de criada (crie outra campanha).</p>
   </div>
 </FormModal>
 
 <FormModal bind:aberto={decidir} titulo={`Decisão do piloto: ${rotulo(SUGESTOES_PILOTO, decisao).toLowerCase()}`} largura="max-w-md" form={formConfirmarDecisao} rotulo="Confirmar" classe="">
-  <p class="mb-3 text-[13px] text-texto-2">
+  <p class="mb-3 t-texto text-texto-2">
     {#if decisao === 'escalar'}A hipótese fica validada, a taxa real do piloto passa a valer no ranking e o Eng cria a campanha completa (sem quem já foi abordado).
     {:else if decisao === 'ajustar'}A hipótese fica para ajustar (mensagem, canal ou segmento). Crie outro piloto quando tiver a nova versão.
     {:else}A hipótese é abandonada e sai do ranking. Fica registrado o porquê.{/if}

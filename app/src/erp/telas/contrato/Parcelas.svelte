@@ -34,9 +34,9 @@
         {@const s = status(p)}
         {@const vencida = s === 'prevista' && !!p.vencimento && p.vencimento < hoje}
         <tr class={s === 'cancelada' ? 'text-texto-3 line-through' : ''}>
-          <td>{p.descricao}{#if 'origem' in p && p.origem !== 'contrato'}<span class="ml-1 text-[11px] text-texto-3">({p.origem === 'aditivo' ? 'aditivo' : 'renovação'})</span>{/if}</td>
-          <td class="text-[12px]">{mes(p.competencia)}</td>
-          <td class="text-[12px] whitespace-nowrap {vencida ? 'text-alerta' : ''}">{p.vencimento ? dataBr(p.vencimento) : 'sem data'}</td>
+          <td>{p.descricao}{#if 'origem' in p && p.origem !== 'contrato'}<span class="ml-1 t-legenda text-texto-3">({p.origem === 'aditivo' ? 'aditivo' : 'renovação'})</span>{/if}</td>
+          <td class="t-legenda">{mes(p.competencia)}</td>
+          <td class="t-legenda whitespace-nowrap {vencida ? 'text-alerta' : ''}">{p.vencimento ? dataBr(p.vencimento) : 'sem data'}</td>
           <td class="num text-right">{moeda(p.valor)}</td>
           <td>
             {#if previa}<Badge texto="vai gerar" tom="cinza" />
@@ -48,11 +48,11 @@
           </td>
         </tr>
       {:else}
-        <tr><td colspan="5" class="py-4 text-center text-[13px] text-texto-3">{previa ? 'Preencha o pagamento para ver as parcelas.' : 'Nenhuma parcela.'}</td></tr>
+        <tr><td colspan="5" class="py-4 text-center t-texto text-texto-3">{previa ? 'Preencha o pagamento para ver as parcelas.' : 'Nenhuma parcela.'}</td></tr>
       {/each}
     </tbody>
   </table>
 </div>
 {#if quantasCanceladas}
-  <label class="flex items-center gap-1 px-4 py-2 text-[12px] text-texto-2"><input type="checkbox" bind:checked={canceladas} /> mostrar as {quantasCanceladas} canceladas</label>
+  <label class="flex items-center gap-1 px-4 py-2 t-legenda text-texto-2"><input type="checkbox" bind:checked={canceladas} /> mostrar as {quantasCanceladas} canceladas</label>
 {/if}

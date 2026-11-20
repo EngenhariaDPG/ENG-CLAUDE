@@ -54,12 +54,12 @@
       {#each lista as c (c.id)}
         <button class="card px-4 py-3 text-left transition-colors hover:border-acento/40" onclick={() => ir(`/campanhas/${c.id}`)}>
           <div class="flex flex-wrap items-center gap-2">
-            <span class="text-[15px] font-semibold">{c.nome}</span>
+            <span class="t-cartao font-semibold">{c.nome}</span>
             <Badge texto={rotulo(STATUS_CAMPANHA, c.status)} tom={tom(c.status)} />
             {#if c.arquivado_em}<Badge texto="arquivada" />{/if}
-            <span class="ml-auto text-[11px] text-texto-3">{c.codigo} · criada em {data(c.criado_em)}</span>
+            <span class="ml-auto t-legenda text-texto-3">{c.codigo} · criada em {data(c.criado_em)}</span>
           </div>
-          <div class="mt-0.5 text-[12px] text-texto-2">
+          <div class="mt-0.5 t-legenda text-texto-2">
             {c.filtros.ufs.join(', ')} · {c.servico_nome ?? c.oferta} · {c.canais.map((k) => CANAIS[k]).join(', ')}
           </div>
           <div class="mt-2.5 flex h-2 overflow-hidden rounded-full bg-borda" title="Andamento dos leads">
@@ -68,7 +68,7 @@
             <div class="bg-acento" style="width: {pct(c, c.numeros.aprovado + c.numeros.mensagens)}%"></div>
             <div class="bg-acento/40" style="width: {pct(c, c.numeros.pesquisado)}%"></div>
           </div>
-          <div class="mt-1.5 flex flex-wrap gap-x-4 text-[12px] text-texto-2">
+          <div class="mt-1.5 flex flex-wrap gap-x-4 t-legenda text-texto-2">
             <span><b class="text-texto">{inteiro(c.numeros.total)}</b> leads</span>
             <span>{inteiro(c.numeros.novo + c.numeros.pesquisando)} na fila</span>
             <span>{inteiro(c.numeros.mensagens)} mensagens prontas</span>
@@ -81,5 +81,5 @@
       {/each}
     </div>
   {/if}
-  <label class="mt-4 flex items-center gap-2 text-[12px] text-texto-2"><input type="checkbox" bind:checked={arquivadas} onchange={carregar} /> Mostrar arquivadas</label>
+  <label class="mt-4 flex items-center gap-2 t-legenda text-texto-2"><input type="checkbox" bind:checked={arquivadas} onchange={carregar} /> Mostrar arquivadas</label>
 </div>

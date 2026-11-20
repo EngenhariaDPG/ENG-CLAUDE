@@ -14,8 +14,8 @@
   <span class="rotulo">{rotulo}{#if obrigatorio}<span class="text-perigo"> *</span>{/if}</span>
   {@render children()}
   {#if erro}
-    <p class="mt-1 text-xs text-perigo">{erro}</p>
+    <p class="mt-1 t-legenda text-perigo">{erro}</p>
   {:else if dica}
-    <p class="mt-1 text-[11px] text-texto-3">{dica}</p>
+    <p class="mt-1 t-legenda text-texto-3">{dica}</p>
   {/if}
 </div>

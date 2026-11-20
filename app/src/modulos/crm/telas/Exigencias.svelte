@@ -88,13 +88,13 @@
     <Carregando />
   {:else}
     {#if semServico.size}
-      <div class="mb-3 rounded-[2px] border border-alerta/30 bg-alerta-suave px-3 py-2 text-[13px] text-alerta">
+      <div class="mb-3 rounded-[2px] border border-alerta/30 bg-alerta-suave px-3 py-2 t-texto text-alerta">
         Nenhum serviço do catálogo atende: {[...semServico].map(rotulo).join(', ')}. O Raio-X mostra a necessidade, mas não indica serviço — marque a necessidade num serviço do <a class="link" href="#/config/servicos">catálogo</a>, ou é um serviço que falta oferecer.
       </div>
     {/if}
     <input class="input mb-3 w-80" bind:value={filtro} placeholder="Filtrar por CNAE, norma ou palavra" />
     <div class="card overflow-x-auto">
-      <table class="tabela w-full text-[13px]">
+      <table class="tabela w-full t-texto">
         <thead>
           <tr><th class="w-28 text-left">CNAE começa com</th><th class="text-left">Necessidade</th><th class="text-left">Exigência</th><th class="text-left">Norma</th><th class="text-left">Serviços que atendem</th></tr>
         </thead>
@@ -106,7 +106,7 @@
               <td class="text-texto-2">{x.exigencia}</td>
               <td class="whitespace-nowrap">{x.norma ?? ''}</td>
               <td>
-                {#if x.servico_codigo_erp}<span class="font-mono text-[11px] text-texto-3">{x.servico_codigo_erp}</span> {doErp.find((s) => s.codigo_erp === x.servico_codigo_erp)?.nome ?? ''}
+                {#if x.servico_codigo_erp}<span class="font-mono t-legenda text-texto-3">{x.servico_codigo_erp}</span> {doErp.find((s) => s.codigo_erp === x.servico_codigo_erp)?.nome ?? ''}
                 {:else if servicosDo(x.tema).length}{servicosDo(x.tema).map((s) => s.nome).join(', ')}{:else}<span class="text-alerta">nenhum</span>{/if}
               </td>
             </tr>

@@ -48,7 +48,7 @@
 
 <div class="w-full space-y-3 px-6 py-5">
   <div class="flex flex-wrap items-center gap-3">
-    <h1 class="text-lg font-semibold">Documentos</h1>
+    <h1 class="t-pagina font-semibold">Documentos</h1>
     <div class="ml-auto flex flex-wrap items-center gap-2">
       <select class="input w-56" bind:value={tipo} aria-label="Tipo">
         <option value="">Todos os tipos</option>
@@ -75,15 +75,15 @@
           <tbody>
             {#each lista as d (d.id)}
               <tr class="clicavel" onclick={() => ir(`/documentos/${d.id}`)}>
-                <td class="whitespace-nowrap text-[12px]">{tipoCurto(d.dados.tipo)}</td>
-                <td class="font-medium">{d.dados.titulo}{#if d.dados.numero}<span class="ml-1 text-[11px] font-normal text-texto-3">nº {d.dados.numero}</span>{/if}</td>
-                <td class="text-[12px]">{deQuem(d)}</td>
-                <td class="whitespace-nowrap text-[12px]">
+                <td class="whitespace-nowrap t-legenda">{tipoCurto(d.dados.tipo)}</td>
+                <td class="font-medium">{d.dados.titulo}{#if d.dados.numero}<span class="ml-1 t-legenda font-normal text-texto-3">nº {d.dados.numero}</span>{/if}</td>
+                <td class="t-legenda">{deQuem(d)}</td>
+                <td class="whitespace-nowrap t-legenda">
                   {d.dados.validade ? dataBr(d.dados.validade) : ''}
                   {#if d.situacao !== 'valido' && d.situacao !== 'sem_validade'}<Badge texto={SITUACAO[d.situacao][0]} tom={SITUACAO[d.situacao][1]} />{/if}
                 </td>
-                <td class="text-[12px]">{#if d.arquivo}{d.arquivo}{#if d.revisoes > 1}<span class="ml-1 text-texto-3">(rev. {d.revisoes})</span>{/if}{:else}<span class="text-alerta">sem arquivo</span>{/if}</td>
-                <td class="font-mono text-[12px] whitespace-nowrap">{d.codigo}</td>
+                <td class="t-legenda">{#if d.arquivo}{d.arquivo}{#if d.revisoes > 1}<span class="ml-1 text-texto-3">(rev. {d.revisoes})</span>{/if}{:else}<span class="text-alerta">sem arquivo</span>{/if}</td>
+                <td class="font-mono t-legenda whitespace-nowrap">{d.codigo}</td>
               </tr>
             {/each}
           </tbody>

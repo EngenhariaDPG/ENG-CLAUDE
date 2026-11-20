@@ -82,7 +82,7 @@
     <input class="input" type="date" bind:value={dados.validade} />
   </Campo>
   {#if travado}
-    <Campo rotulo="De quem" classe="sm:col-span-2"><div class="py-1.5 text-[13px]">{alvoNome || ALVOS[dados.alvo]}</div></Campo>
+    <Campo rotulo="De quem" classe="sm:col-span-2"><div class="py-1.5 t-texto">{alvoNome || ALVOS[dados.alvo]}</div></Campo>
   {:else}
     <Campo rotulo="De quem" obrigatorio>
       <select class="input" bind:value={dados.alvo} onchange={mudouAlvo}>

@@ -194,15 +194,15 @@
     </CabecalhoFicha>
 
     {#if d.orcamento_id}
-      <div class="mb-3 text-[13px] text-texto-2">Do orçamento <a class="link" href={`#/orcamentos/${d.orcamento_id}`}>{c?.orcamento_codigo ?? 'aceito'}</a>{#if !c}: confira o pagamento e salve.{/if}</div>
+      <div class="mb-3 t-texto text-texto-2">Do orçamento <a class="link" href={`#/orcamentos/${d.orcamento_id}`}>{c?.orcamento_codigo ?? 'aceito'}</a>{#if !c}: confira o pagamento e salve.{/if}</div>
     {/if}
     {#if c?.encerramento}
-      <div class="mb-3 rounded-[2px] border border-borda bg-superficie-2 px-3 py-2 text-[13px]">
+      <div class="mb-3 rounded-[2px] border border-borda bg-superficie-2 px-3 py-2 t-texto">
         {c.status === 'cancelado' ? 'Cancelado' : 'Encerrado'} em {dataBr(c.encerramento.em)}: {MOTIVOS_FIM[c.encerramento.motivo]}{c.encerramento.obs ? ` — ${c.encerramento.obs}` : ''}.
       </div>
     {/if}
     {#if c?.status === 'ativo'}
-      <div class="mb-3 rounded-[2px] border border-borda bg-superficie-2 px-3 py-2 text-[12px] text-texto-2">
+      <div class="mb-3 rounded-[2px] border border-borda bg-superficie-2 px-3 py-2 t-legenda text-texto-2">
         Contrato ativo: mudanças de valor, prazo ou escopo entram por <b>aditivo</b>{c.dados.tipo === 'recorrente' ? ', reajuste ou renovação' : ''}, e ficam no histórico.
       </div>
     {/if}
@@ -242,7 +242,7 @@
         <section class="card">
           <div class="card-titulo">Escopo</div>
           <Escopo bind:itens={d.itens} {editavel} />
-          {#if form.erro === 'itens'}<p class="px-4 pb-3 text-[12px] text-perigo">Confira os serviços: cada um com o que é e a quantidade.</p>{/if}
+          {#if form.erro === 'itens'}<p class="px-4 pb-3 t-legenda text-perigo">Confira os serviços: cada um com o que é e a quantidade.</p>{/if}
         </section>
 
         <section class="card">
@@ -258,7 +258,7 @@
             <Campo rotulo="IR" dica="1,5"><input class="input num" inputmode="decimal" value={d.retencoes.ir ?? ''} oninput={(e) => d && (d.retencoes.ir = e.currentTarget.value || null)} /></Campo>
             <Campo rotulo="PIS/COFINS/CSLL" dica="4,65"><input class="input num" inputmode="decimal" value={d.retencoes.pcc ?? ''} oninput={(e) => d && (d.retencoes.pcc = e.currentTarget.value || null)} /></Campo>
           </div>
-          {#if form.erro === 'retencoes'}<p class="px-4 pb-3 text-[12px] text-perigo">As retenções somadas ficam abaixo de 50%.</p>{/if}
+          {#if form.erro === 'retencoes'}<p class="px-4 pb-3 t-legenda text-perigo">As retenções somadas ficam abaixo de 50%.</p>{/if}
         </fieldset>
 
         <fieldset class="card" disabled={!editavel}>
@@ -276,11 +276,11 @@
         {#if ordens.length}
           <section class="card">
             <div class="card-titulo">Ordens de serviço</div>
-            <div class="divide-y divide-borda text-[13px]">
+            <div class="divide-y divide-borda t-texto">
               {#each ordens as o (o.id)}
                 <a class="flex items-center gap-3 px-4 py-2 hover:bg-superficie-2" href={`#/os/${o.id}`}>
-                  <span class="w-24 shrink-0 text-[12px] {o.atrasada ? 'text-alerta' : 'text-texto-3'}">{o.data_prevista ? dataBr(o.data_prevista) : 'sem data'}</span>
-                  <span class="font-mono text-[12px]">{o.codigo}</span>
+                  <span class="w-24 shrink-0 t-legenda {o.atrasada ? 'text-alerta' : 'text-texto-3'}">{o.data_prevista ? dataBr(o.data_prevista) : 'sem data'}</span>
+                  <span class="font-mono t-legenda">{o.codigo}</span>
                   <span class="flex-1">{o.titulo}</span>
                   <Badge texto={STATUS_OS[o.status][0]} tom={STATUS_OS[o.status][1]} />
                 </a>
@@ -292,10 +292,10 @@
         {#if c?.alteracoes.length}
           <section class="card">
             <div class="card-titulo">Histórico</div>
-            <div class="divide-y divide-borda text-[13px]">
+            <div class="divide-y divide-borda t-texto">
               {#each c.alteracoes as a (a.id)}
                 <div class="flex items-center gap-3 px-4 py-2">
-                  <span class="w-28 shrink-0 text-[12px] text-texto-3">{dataBr(a.data)}</span>
+                  <span class="w-28 shrink-0 t-legenda text-texto-3">{dataBr(a.data)}</span>
                   <span class="flex-1">{a.tipo === 'aditivo' ? `Aditivo nº ${a.numero}: ` : ''}{a.descricao}</span>
                   <button class="btn btn-sm" onclick={() => (documento = { titulo: a.tipo === 'aditivo' ? `Termo aditivo nº ${a.numero}` : 'Termo', alteracao: a.id })}>Termo</button>
                 </div>
@@ -309,17 +309,17 @@
         <Totais {totais} dados={d} rascunho={editavel} />
         <!-- faturado × custo das OS até hoje (1.0): o contrato está dando lucro? -->
         {#if resultado && c && c.status !== 'rascunho'}
-          <div class="card px-4 py-3 text-[13px]">
-            <div class="mb-2 text-[12px] font-medium text-texto-2">Resultado até hoje</div>
+          <div class="card px-4 py-3 t-texto">
+            <div class="mb-2 t-legenda font-medium text-texto-2">Resultado até hoje</div>
             <div class="flex justify-between"><span>Faturado</span><span class="num">{moeda(resultado.faturado)}</span></div>
             {#if resultado.recebido !== null}<div class="flex justify-between text-texto-2"><span>Recebido</span><span class="num">{moeda(resultado.recebido)}</span></div>{/if}
             <div class="flex justify-between"><span>Custo das OS</span><span class="num">− {moeda(resultado.custo_os)}</span></div>
-            <div class="text-[11px] text-texto-3">{resultado.os_total} OS ({resultado.os_concluidas} concluídas) · {Number(resultado.horas).toLocaleString('pt-BR')} h</div>
+            <div class="t-legenda text-texto-3">{resultado.os_total} OS ({resultado.os_concluidas} concluídas) · {Number(resultado.horas).toLocaleString('pt-BR')} h</div>
             <div class="mt-1 flex justify-between border-t border-borda pt-1 font-medium {Number(resultado.resultado) < 0 ? 'text-perigo' : ''}"><span>Resultado</span><span class="num">{moeda(resultado.resultado)}{resultado.margem !== null ? ` · ${Number(resultado.margem).toLocaleString('pt-BR')}%` : ''}</span></div>
           </div>
         {/if}
         <!-- o resumo do contrato salvo, para ler de relance ou mandar ao cliente (0.8) -->
-        {#if c}<div class="card px-4 py-3"><div class="mb-2 text-[12px] font-medium text-texto-2">Resumo</div><SugestaoTexto cmd="sugestao_resumo_contrato" id={c.id} rotulo="Resumir o contrato" /></div>{/if}
+        {#if c}<div class="card px-4 py-3"><div class="mb-2 t-legenda font-medium text-texto-2">Resumo</div><SugestaoTexto cmd="sugestao_resumo_contrato" id={c.id} rotulo="Resumir o contrato" /></div>{/if}
       </aside>
     </div>
     <!-- os documentos dele: ART, laudos, projetos, o assinado (GED, 1.1) -->

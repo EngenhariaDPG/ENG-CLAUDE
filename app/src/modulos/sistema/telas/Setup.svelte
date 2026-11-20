@@ -47,12 +47,12 @@
 <div class="flex min-h-full items-center justify-center p-6">
   {#if !manual}
   <div class="card w-full max-w-lg p-6">
-    <div class="mb-3 flex items-center gap-2"><img src="/icone.svg" alt="" class="h-8 w-8" /><span class="text-lg font-semibold">Eng CRM</span></div>
-    <h1 class="text-base font-semibold">Não consegui ligar o banco de dados</h1>
+    <div class="mb-3 flex items-center gap-2"><img src="/icone.svg" alt="" class="h-8 w-8" /><span class="t-pagina font-semibold">Eng CRM</span></div>
+    <h1 class="t-cartao font-semibold">Não consegui ligar o banco de dados</h1>
     {#if status.erro}
-      <p class="mt-3 rounded-[2px] border border-perigo/30 bg-perigo-suave px-3 py-2 text-[13px] leading-relaxed text-perigo">{status.erro}</p>
+      <p class="mt-3 rounded-[2px] border border-perigo/30 bg-perigo-suave px-3 py-2 t-texto leading-relaxed text-perigo">{status.erro}</p>
     {/if}
-    <p class="mt-3 text-[13px] text-texto-2">O Eng traz o próprio banco de dados (PostgreSQL) e liga ele sozinho. Se o problema foi resolvido, tente de novo. Se preferir, use um PostgreSQL já instalado neste computador.</p>
+    <p class="mt-3 t-texto text-texto-2">O Eng traz o próprio banco de dados (PostgreSQL) e liga ele sozinho. Se o problema foi resolvido, tente de novo. Se preferir, use um PostgreSQL já instalado neste computador.</p>
     <div class="mt-5 flex justify-between gap-2">
       <button class="btn btn-fantasma" onclick={() => (manual = true)}>Usar outro PostgreSQL…</button>
       <button class="btn btn-primario" disabled={tentando} onclick={tentarDeNovo}>{tentando ? 'Ligando…' : 'Tentar de novo'}</button>
@@ -61,13 +61,13 @@
   {:else}
   <div class="card w-full max-w-lg">
     <div class="border-b border-borda px-6 py-5">
-      <div class="mb-3 flex items-center gap-2"><img src="/icone.svg" alt="" class="h-8 w-8" /><span class="text-lg font-semibold">Eng CRM</span></div>
-      <h1 class="text-base font-semibold">Conectar ao PostgreSQL</h1>
-      <p class="mt-1 text-[13px] text-texto-2">
+      <div class="mb-3 flex items-center gap-2"><img src="/icone.svg" alt="" class="h-8 w-8" /><span class="t-pagina font-semibold">Eng CRM</span></div>
+      <h1 class="t-cartao font-semibold">Conectar ao PostgreSQL</h1>
+      <p class="mt-1 t-texto text-texto-2">
         O Eng guarda tudo num PostgreSQL (versão 14 ou mais nova). Informe a conexão; o banco é criado e preparado automaticamente.
       </p>
       {#if status.erro}
-        <p class="mt-3 rounded-[2px] border border-perigo/30 bg-perigo-suave px-3 py-2 text-xs text-perigo">Última tentativa: {status.erro}</p>
+        <p class="mt-3 rounded-[2px] border border-perigo/30 bg-perigo-suave px-3 py-2 t-legenda text-perigo">Última tentativa: {status.erro}</p>
       {/if}
     </div>
     <form class="grade-form px-6 py-5" onsubmit={(e) => { e.preventDefault(); conectar(); }}>
@@ -78,7 +78,7 @@
       <Campo rotulo="Nome do banco" dica="Letras, números e _"><input class="input" bind:value={c.banco} /></Campo>
       <Campo rotulo="Pasta de arquivos (opcional)" dica="Backups e anexos. Padrão: Documentos\Eng"><input class="input" bind:value={pasta} /></Campo>
       <div class="inteiro flex items-center justify-between pt-1">
-        <span class="text-[11px] text-texto-3">Config: {status.arquivo_config}</span>
+        <span class="t-legenda text-texto-3">Config: {status.arquivo_config}</span>
         <span class="flex gap-2">
           {#if status.embutido_disponivel}<button type="button" class="btn btn-fantasma" onclick={() => (manual = false)}>Voltar</button>{/if}
           <button class="btn btn-primario" disabled={conectando}>{conectando ? 'Conectando…' : 'Conectar e preparar banco'}</button>

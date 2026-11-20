@@ -42,7 +42,7 @@
 <FormModal bind:aberto titulo={tipo === 'concluir' ? 'Concluir a OS' : 'Cancelar a OS'} {form} rotulo={tipo === 'concluir' ? 'Concluir' : 'Cancelar a OS'} tom={tipo === 'concluir' ? 'ok' : 'perigo'} podeSalvar={tipo === 'cancelar' || !os.pendencias.length}>
   {#if tipo === 'concluir'}
     {#if os.pendencias.length}
-      <div class="inteiro rounded-[2px] bg-alerta-suave px-3 py-2 text-[13px] text-alerta">
+      <div class="inteiro rounded-[2px] bg-alerta-suave px-3 py-2 t-texto text-alerta">
         Salve a OS depois de: {os.pendencias.join('; ')}.
       </div>
     {/if}

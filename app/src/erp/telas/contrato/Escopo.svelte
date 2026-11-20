@@ -18,10 +18,10 @@
           <td>
             {#if editavel}
               <input class="input" bind:value={it.descricao} placeholder="O que é" aria-label="Serviço" />
-              <textarea class="input mt-1 text-[12px]" rows="1" value={it.detalhe ?? ''} oninput={(e) => (it.detalhe = e.currentTarget.value || null)} placeholder="Detalhe do escopo (opcional)" aria-label="Detalhe"></textarea>
+              <textarea class="input mt-1 t-legenda" rows="1" value={it.detalhe ?? ''} oninput={(e) => (it.detalhe = e.currentTarget.value || null)} placeholder="Detalhe do escopo (opcional)" aria-label="Detalhe"></textarea>
             {:else}
               <div class="font-medium">{it.descricao}{it.exige_art ? ' · ART' : ''}</div>
-              {#if it.detalhe}<div class="text-[12px] whitespace-pre-line text-texto-2">{it.detalhe}</div>{/if}
+              {#if it.detalhe}<div class="t-legenda whitespace-pre-line text-texto-2">{it.detalhe}</div>{/if}
             {/if}
           </td>
           <td class="text-right">{#if editavel}<input class="input num" inputmode="decimal" bind:value={it.quantidade} aria-label="Quantidade" />{:else}<span class="num">{it.quantidade}</span>{/if}</td>
@@ -31,7 +31,7 @@
           {#if editavel}<td><button type="button" class="btn btn-fantasma btn-sm" title="Tirar" onclick={() => itens.splice(i, 1)}>×</button></td>{/if}
         </tr>
       {:else}
-        <tr><td colspan="6" class="py-4 text-center text-[13px] text-texto-3">Nenhum serviço no escopo.</td></tr>
+        <tr><td colspan="6" class="py-4 text-center t-texto text-texto-3">Nenhum serviço no escopo.</td></tr>
       {/each}
     </tbody>
   </table>

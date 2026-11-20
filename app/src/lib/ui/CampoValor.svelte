@@ -36,7 +36,7 @@
 </script>
 
 <div class="relative">
-  {#if prefixo}<span class="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-xs text-texto-3">{prefixo}</span>{/if}
+  {#if prefixo}<span class="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 t-legenda text-texto-3">{prefixo}</span>{/if}
   <input {id} class="input num {prefixo ? 'pl-8' : ''} {erro ? 'input-erro' : ''}" inputmode="decimal" {placeholder} disabled={desligado}
     value={texto} oninput={digitar}
     onfocus={() => (focado = true)}

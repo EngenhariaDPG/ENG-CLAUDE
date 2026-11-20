@@ -23,7 +23,7 @@
     <textarea class="input" rows="4" disabled={!editavel} value={relato ?? ''} oninput={(e) => (relato = e.currentTarget.value || null)} placeholder="Limpeza dos filtros e da bandeja; medições dentro do padrão, exceto…"></textarea>
   </Campo>
 </div>
-<div class="border-t border-borda px-4 pt-3 pb-1 text-[12px] font-medium text-texto-2">Não conformidades</div>
+<div class="border-t border-borda px-4 pt-3 pb-1 t-legenda font-medium text-texto-2">Não conformidades</div>
 <div class="overflow-x-auto">
   <table class="tabela">
     <thead><tr><th>O que foi encontrado</th><th class="w-52">Gravidade</th><th>Recomendação</th>{#if editavel}<th class="w-8"></th>{/if}</tr></thead>
@@ -36,7 +36,7 @@
           {#if editavel}<td><button type="button" class="btn btn-fantasma btn-sm" title="Tirar" onclick={() => naoConformidades.splice(i, 1)}>×</button></td>{/if}
         </tr>
       {:else}
-        <tr><td colspan="4" class="py-3 text-center text-[13px] text-texto-3">Nenhuma.</td></tr>
+        <tr><td colspan="4" class="py-3 text-center t-texto text-texto-3">Nenhuma.</td></tr>
       {/each}
     </tbody>
   </table>

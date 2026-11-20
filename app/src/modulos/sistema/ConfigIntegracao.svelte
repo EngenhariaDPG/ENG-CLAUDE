@@ -51,11 +51,11 @@
 
 <section class="card" id="integracao">
   <div class="card-titulo"><span>Integração com o Eng ERP</span></div>
-  <div class="space-y-4 p-4 text-[13px]">
+  <div class="space-y-4 p-4 t-texto">
     {#if !t}
       <Carregando />
     {:else}
-      <p class="text-[12px] text-texto-3">
+      <p class="t-legenda text-texto-3">
         O Eng ERP (contratos, orçamentos, ordens de serviço, contas a pagar e a receber) é um programa à parte. Ligue a porta e copie o endereço e a chave nas configurações do ERP:
         ele busca os clientes, os serviços e as vendas fechadas daqui, e manda de volta os contratos, as OS concluídas e as faturas — que entram na carteira, na história do cliente e na agenda.
       </p>
@@ -68,7 +68,7 @@
         <div class="flex justify-end"><button class="btn btn-primario btn-sm" disabled={salvando} onclick={salvar}>Salvar</button></div>
       {/if}
       {#if d.na_rede && d.ativo}
-        <p class="text-[12px] text-alerta">Na rede, o Windows pode perguntar se libera o Eng no firewall: libere só para "redes privadas".</p>
+        <p class="t-legenda text-alerta">Na rede, o Windows pode perguntar se libera o Eng no firewall: libere só para "redes privadas".</p>
       {/if}
 
       {#if t.config.ativo}
@@ -76,18 +76,18 @@
           <div class="flex items-center gap-2">
             <span class="inline-block h-2 w-2 rounded-full {t.porta.ouvindo ? 'bg-ok' : 'bg-alerta'}"></span>
             {#if t.porta.ouvindo}Porta aberta ({t.porta.ouvindo}){:else if t.porta.erro}<span class="text-alerta">{t.porta.erro}</span>{:else}Abrindo a porta…{/if}
-            <button class="link ml-auto text-[12px]" onclick={carregar}>atualizar</button>
+            <button class="link ml-auto t-legenda" onclick={carregar}>atualizar</button>
           </div>
           <div class="grid grid-cols-[110px_1fr] items-center gap-x-2 gap-y-1">
             <span class="text-texto-3">Endereço</span>
             <span class="flex flex-wrap gap-2">
-              {#each t.enderecos as e (e)}<button class="rounded-[2px] bg-superficie-2 px-2 py-0.5 font-mono text-[12px]" title="Copiar" onclick={() => copiar(e)}>{e}</button>{/each}
+              {#each t.enderecos as e (e)}<button class="rounded-[2px] bg-superficie-2 px-2 py-0.5 font-mono t-legenda" title="Copiar" onclick={() => copiar(e)}>{e}</button>{/each}
             </span>
             <span class="text-texto-3">Chave</span>
             <span class="flex items-center gap-2">
-              <code class="rounded-[2px] bg-superficie-2 px-2 py-0.5 text-[12px]">{verChave ? t.config.chave : '•'.repeat(16)}</code>
-              <button class="link text-[12px]" onclick={() => (verChave = !verChave)}>{verChave ? 'esconder' : 'mostrar'}</button>
-              <button class="link text-[12px]" onclick={() => t && copiar(t.config.chave)}>copiar</button>
+              <code class="rounded-[2px] bg-superficie-2 px-2 py-0.5 t-legenda">{verChave ? t.config.chave : '•'.repeat(16)}</code>
+              <button class="link t-legenda" onclick={() => (verChave = !verChave)}>{verChave ? 'esconder' : 'mostrar'}</button>
+              <button class="link t-legenda" onclick={() => t && copiar(t.config.chave)}>copiar</button>
               <button class="btn btn-sm btn-fantasma ml-auto" onclick={novaChave}>Gerar chave nova</button>
             </span>
           </div>
@@ -108,10 +108,10 @@
               <tbody>
                 {#each s.avisos as a (a.id)}
                   <tr>
-                    <td class="text-[12px] whitespace-nowrap">{dataHora(a.recebido_em)}</td>
-                    <td class="text-[12px]">{TIPOS[a.tipo] ?? a.tipo}</td>
-                    <td class="text-[12px]">{#if a.empresa_id}<a class="link" href={`#/empresas/${a.empresa_id}`}>{a.empresa_nome}</a>{:else}—{/if}</td>
-                    <td class="text-[12px] {a.erro ? 'text-alerta' : 'text-texto-2'}">{a.erro ?? a.resultado ?? ''}</td>
+                    <td class="t-legenda whitespace-nowrap">{dataHora(a.recebido_em)}</td>
+                    <td class="t-legenda">{TIPOS[a.tipo] ?? a.tipo}</td>
+                    <td class="t-legenda">{#if a.empresa_id}<a class="link" href={`#/empresas/${a.empresa_id}`}>{a.empresa_nome}</a>{:else}—{/if}</td>
+                    <td class="t-legenda {a.erro ? 'text-alerta' : 'text-texto-2'}">{a.erro ?? a.resultado ?? ''}</td>
                     <td class="text-right">{#if a.erro}<button class="btn btn-sm" title="Depois de cadastrar o cliente, por exemplo" onclick={() => refazer(a)}>Refazer</button>{/if}</td>
                   </tr>
                 {/each}

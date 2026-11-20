@@ -9,10 +9,10 @@
 </script>
 
 <Modal bind:aberto {titulo} largura="max-w-sm" onenviar={() => { aberto = false; onconfirmar(motivo); }}>
-  <p class="mb-3 text-[13px] text-texto-2">O motivo alimenta o relatório de perdas.</p>
+  <p class="mb-3 t-texto text-texto-2">O motivo alimenta o relatório de perdas.</p>
   <div class="flex flex-col gap-1.5">
     {#each Object.entries(MOTIVOS_PERDA) as [k, v] (k)}
-      <label class="flex items-center gap-2 rounded-[2px] border border-borda px-3 py-2 text-[13px] {motivo === k ? 'border-acento bg-acento-suave' : ''}">
+      <label class="flex items-center gap-2 rounded-[2px] border border-borda px-3 py-2 t-texto {motivo === k ? 'border-acento bg-acento-suave' : ''}">
         <input type="radio" name="motivo" value={k} bind:group={motivo} /> {v}
       </label>
     {/each}

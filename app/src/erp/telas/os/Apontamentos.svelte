@@ -22,7 +22,7 @@
   }
 </script>
 
-<div class="px-4 pt-3 pb-1 text-[12px] font-medium text-texto-2">Horas</div>
+<div class="px-4 pt-3 pb-1 t-legenda font-medium text-texto-2">Horas</div>
 <div class="overflow-x-auto">
   <table class="tabela">
     <thead><tr><th class="w-36">Dia</th><th>Quem</th><th class="w-44">Custo da hora</th><th class="w-20 text-right">Horas</th><th>O que fez</th>{#if editavel}<th class="w-8"></th>{/if}</tr></thead>
@@ -47,7 +47,7 @@
 </div>
 {#if editavel}<div class="px-4 py-2"><button type="button" class="btn btn-sm" onclick={() => horas.push(novaHora())}>+ Horas</button></div>{/if}
 
-<div class="border-t border-borda px-4 pt-3 pb-1 text-[12px] font-medium text-texto-2">Materiais</div>
+<div class="border-t border-borda px-4 pt-3 pb-1 t-legenda font-medium text-texto-2">Materiais</div>
 <div class="overflow-x-auto">
   <table class="tabela">
     <thead><tr><th>Material</th><th class="w-24 text-right">Qtd.</th><th class="w-24">Unidade</th><th class="w-32 text-right">Custo un.</th>{#if editavel}<th class="w-8"></th>{/if}</tr></thead>

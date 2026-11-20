@@ -38,14 +38,14 @@
   <section class="card mb-4">
     <div class="card-titulo">
       <span class="flex items-center gap-2"><Icone nome="raio" tamanho={14} />Raio-X de oportunidades</span>
-      <span class="flex items-center gap-3 text-xs font-normal">
+      <span class="flex items-center gap-3 t-legenda font-normal">
         <span class="text-texto-3">{ultima ? `notícias lidas ${relativo(ultima)}` : 'ainda não rodou'}</span>
         <button class="link" disabled={rodando} onclick={atualizar}>{rodando ? 'Lendo notícias…' : 'Atualizar'}</button>
         <a class="link" href="#/radar">ver tudo</a>
       </span>
     </div>
     {#if !lista.length}
-      <p class="px-4 py-5 text-[13px] text-texto-3">
+      <p class="px-4 py-5 t-texto text-texto-3">
         {ultima ? 'Nenhuma oportunidade nova agora. O Eng lê as notícias a cada 6 horas e cruza com seu catálogo, clientes e leads.' : 'Clique em Atualizar para o Eng ler as notícias e cruzar com seu catálogo, clientes e leads.'}
       </p>
     {:else}

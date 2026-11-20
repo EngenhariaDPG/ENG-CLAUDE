@@ -105,26 +105,26 @@
   <div class="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-4 pt-[12vh]" role="presentation"
     onmousedown={(e) => { if (e.target === e.currentTarget) aberto = false; }}>
     <div class="card w-full max-w-xl overflow-hidden" role="dialog" aria-label="Paleta de comandos">
-      <input bind:this={campo} class="w-full border-b border-borda bg-transparent px-4 py-3 text-[15px] outline-none placeholder:text-texto-3"
+      <input bind:this={campo} class="w-full border-b border-borda bg-transparent px-4 py-3 t-cartao outline-none placeholder:text-texto-3"
         {placeholder}
         bind:value={texto} oninput={buscar} onkeydown={tecla} />
       <ul class="max-h-[50vh] overflow-y-auto py-1">
         {#each itens as it, i (it.grupo + it.rotulo + (it.dica ?? '') + i)}
           {#if i === 0 || itens[i - 1].grupo !== it.grupo}
-            <li class="px-4 pt-2 pb-1 text-[10px] font-semibold tracking-wider text-texto-3 uppercase">{it.grupo}</li>
+            <li class="px-4 pt-2 pb-1 t-legenda font-semibold tracking-wider text-texto-3 uppercase">{it.grupo}</li>
           {/if}
           <li>
             <button class="flex w-full items-baseline gap-2 px-4 py-1.5 text-left {i === ativo ? 'bg-acento-suave' : ''}"
               onmouseenter={() => (ativo = i)} onclick={() => executar(it)}>
-              <span class="text-[13px] text-texto">{it.rotulo}</span>
-              {#if it.dica}<span class="truncate text-[11px] text-texto-3">{it.dica}</span>{/if}
+              <span class="t-texto text-texto">{it.rotulo}</span>
+              {#if it.dica}<span class="truncate t-legenda text-texto-3">{it.dica}</span>{/if}
             </button>
           </li>
         {:else}
-          <li class="px-4 py-6 text-center text-[13px] text-texto-3">Nada encontrado</li>
+          <li class="px-4 py-6 text-center t-texto text-texto-3">Nada encontrado</li>
         {/each}
       </ul>
-      <div class="flex gap-3 border-t border-borda bg-superficie-2 px-4 py-1.5 text-[11px] text-texto-3">
+      <div class="flex gap-3 border-t border-borda bg-superficie-2 px-4 py-1.5 t-legenda text-texto-3">
         <span><span class="kbd">↑↓</span> navegar</span><span><span class="kbd">Enter</span> abrir</span><span><span class="kbd">Esc</span> fechar</span>
       </div>
     </div>

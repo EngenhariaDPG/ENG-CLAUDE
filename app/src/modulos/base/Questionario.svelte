@@ -31,7 +31,7 @@
 </script>
 
 <Modal bind:aberto titulo="Questionário da semana (1 minuto)" largura="max-w-md" onenviar={salvar}>
-  <p class="mb-3 text-[13px] text-texto-2">
+  <p class="mb-3 t-texto text-texto-2">
     Mede se o Eng está tirando trabalho das suas costas. Responda de cabeça, sem precisão.
   </p>
   <div class="flex flex-col gap-3">

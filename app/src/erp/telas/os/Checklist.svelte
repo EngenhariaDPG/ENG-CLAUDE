@@ -22,7 +22,7 @@
   const feitos = $derived(itens.filter((i) => i.situacao !== 'pendente').length);
 </script>
 
-<div class="px-4 pt-2 text-[12px] text-texto-2">{feitos} de {itens.length} marcados</div>
+<div class="px-4 pt-2 t-legenda text-texto-2">{feitos} de {itens.length} marcados</div>
 <div class="divide-y divide-borda">
   {#each itens as it, i (i)}
     <div class="flex flex-wrap items-center gap-2 px-4 py-2">
@@ -30,8 +30,8 @@
         {#if editavel && !it.servico}
           <input class="input" bind:value={it.texto} placeholder="O que conferir ou fazer" aria-label="Item" />
         {:else}
-          <span class="text-[13px] {it.obrigatorio ? 'font-medium' : ''}">{it.texto}{#if it.obrigatorio}<span class="text-perigo"> *</span>{/if}</span>
-          {#if it.servico}<span class="ml-1 text-[11px] text-texto-3">{it.servico}</span>{/if}
+          <span class="t-texto {it.obrigatorio ? 'font-medium' : ''}">{it.texto}{#if it.obrigatorio}<span class="text-perigo"> *</span>{/if}</span>
+          {#if it.servico}<span class="ml-1 t-legenda text-texto-3">{it.servico}</span>{/if}
         {/if}
       </div>
       <div class="flex gap-1" role="group" aria-label={`Situação de ${it.texto}`}>
@@ -45,7 +45,7 @@
       {#if editavel}<button type="button" class="btn btn-fantasma btn-sm" title="Tirar" onclick={() => itens.splice(i, 1)}>×</button>{/if}
     </div>
   {:else}
-    <p class="px-4 py-3 text-[13px] text-texto-3">Sem checklist. Acrescente do catálogo ou à mão.</p>
+    <p class="px-4 py-3 t-texto text-texto-3">Sem checklist. Acrescente do catálogo ou à mão.</p>
   {/each}
 </div>
 {#if editavel}

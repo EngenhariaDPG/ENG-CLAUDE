@@ -41,7 +41,7 @@
   <div>
     <div class="rotulo">Atividades (CNAE) <span class="font-normal text-texto-3">— da tabela oficial do IBGE; ao menos uma</span></div>
     <SeletorCnae bind:cnaes />
-    <label class="mt-2 flex items-center gap-2 text-[13px]"><input type="checkbox" bind:checked={d.incluir_secundarios} /> Incluir empresas que têm a atividade como secundária</label>
+    <label class="mt-2 flex items-center gap-2 t-texto"><input type="checkbox" bind:checked={d.incluir_secundarios} /> Incluir empresas que têm a atividade como secundária</label>
   </div>
   <Campo rotulo="Palavras no nome (opcional)" dica="Separadas por vírgula. Empresas com estas palavras na razão social ou no nome fantasia também entram, mesmo com CNAE diferente.">
     <input class="input" bind:value={d.palavras} placeholder="construtora, incorporadora" />

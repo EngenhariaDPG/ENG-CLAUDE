@@ -14,7 +14,7 @@
   const temRetencao = $derived(totais && totais.liquido !== totais.total);
 </script>
 
-<section class="card p-4 text-[13px]">
+<section class="card p-4 t-texto">
   <div class="rotulo mb-2">Valores previstos</div>
   {#if !totais}
     <p class="text-texto-3">Preencha o pagamento.</p>
@@ -24,15 +24,15 @@
     {#if Number(totais.vencido) > 0}<div class="flex justify-between text-alerta"><span>Já venceu (a cobrar)</span><span class="num">{moeda(totais.vencido)}</span></div>{/if}
     <div class="flex justify-between text-texto-2"><span>A vencer</span><span class="num">{moeda(totais.a_vencer)}</span></div>
     {#if rascunho && aceite !== null && Math.abs(aceite - total) >= 0.01}
-      <p class="mt-2 rounded-[2px] bg-alerta-suave px-2 py-1 text-[12px] text-alerta">O aceite do orçamento foi {moeda(aceite)}; o contrato soma {moeda(total)}.</p>
+      <p class="mt-2 rounded-[2px] bg-alerta-suave px-2 py-1 t-legenda text-alerta">O aceite do orçamento foi {moeda(aceite)}; o contrato soma {moeda(total)}.</p>
     {/if}
   {/if}
 </section>
 {#if custo !== null}
-  <section class="card p-4 text-[13px]">
+  <section class="card p-4 t-texto">
     <div class="rotulo mb-2">Só para você</div>
     <div class="flex justify-between text-texto-2"><span>Custo orçado</span><span class="num">{moeda(custo)}</span></div>
     {#if dados.tipo === 'avulso'}<div class="flex justify-between"><span>Sobra antes dos impostos</span><span class="num">{moeda(total - custo)}</span></div>{/if}
-    <p class="mt-1 text-[11px] text-texto-3">O resultado de verdade (o que entrou menos o que saiu) vem com o Financeiro.</p>
+    <p class="mt-1 t-legenda text-texto-3">O resultado de verdade (o que entrou menos o que saiu) vem com o Financeiro.</p>
   </section>
 {/if}

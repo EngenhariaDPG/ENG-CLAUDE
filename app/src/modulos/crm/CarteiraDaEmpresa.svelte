@@ -32,10 +32,10 @@
     <tbody>
       {#each itens as i (i.id)}
         <tr>
-          <td><div>{i.descricao}</div><div class="text-[11px] text-texto-3">venda <a class="link" href="#/oportunidades/{i.oportunidade_id}">{i.oportunidade_codigo}</a>{i.avaliacao !== null ? ` · nota ${i.avaliacao}` : ''}</div></td>
-          <td class="text-[12px]">{i.entregue_em ? data(i.entregue_em) : '—'}</td>
-          <td class="text-[12px]">{i.vence_em ? `${data(i.vence_em)} (${relativo(i.vence_em)})` : '—'}</td>
-          <td class="text-[12px]">{SIT[i.situacao] ?? i.situacao}{#if i.renovacao_id} · <a class="link" href="#/oportunidades/{i.renovacao_id}">{i.renovacao_codigo}</a>{/if}</td>
+          <td><div>{i.descricao}</div><div class="t-legenda text-texto-3">venda <a class="link" href="#/oportunidades/{i.oportunidade_id}">{i.oportunidade_codigo}</a>{i.avaliacao !== null ? ` · nota ${i.avaliacao}` : ''}</div></td>
+          <td class="t-legenda">{i.entregue_em ? data(i.entregue_em) : '—'}</td>
+          <td class="t-legenda">{i.vence_em ? `${data(i.vence_em)} (${relativo(i.vence_em)})` : '—'}</td>
+          <td class="t-legenda">{SIT[i.situacao] ?? i.situacao}{#if i.renovacao_id} · <a class="link" href="#/oportunidades/{i.renovacao_id}">{i.renovacao_codigo}</a>{/if}</td>
           <td class="num">{moeda(i.valor)}</td>
         </tr>
       {:else}
@@ -44,6 +44,6 @@
     </tbody>
   </table>
   {#if ofertas.length}
-    <p class="border-t border-borda px-3 py-2 text-[12px] text-texto-2">Para oferecer: {ofertas.map((o) => `${o.servico_nome} (comprou ${o.porque})`).join('; ')}. <a class="link" href="#/carteira">Abrir a Carteira</a></p>
+    <p class="border-t border-borda px-3 py-2 t-legenda text-texto-2">Para oferecer: {ofertas.map((o) => `${o.servico_nome} (comprou ${o.porque})`).join('; ')}. <a class="link" href="#/carteira">Abrir a Carteira</a></p>
   {/if}
 {/if}

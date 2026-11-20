@@ -58,8 +58,8 @@
         <li>
           <button type="button" class="flex w-full flex-col px-3 py-1.5 text-left {i === ativo ? 'bg-acento-suave' : 'hover:bg-superficie-2'}"
             onmousedown={(e) => { e.preventDefault(); escolher(o); }}>
-            <span class="text-[13px] font-medium">{nomeEmpresa(o)}</span>
-            <span class="text-[11px] text-texto-3">{[o.codigo, o.cidade, o.cnpj ? cnpj(o.cnpj) : null].filter(Boolean).join(' · ')}</span>
+            <span class="t-texto font-medium">{nomeEmpresa(o)}</span>
+            <span class="t-legenda text-texto-3">{[o.codigo, o.cidade, o.cnpj ? cnpj(o.cnpj) : null].filter(Boolean).join(' · ')}</span>
           </button>
         </li>
       {/each}

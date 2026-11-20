@@ -104,7 +104,7 @@
   }
 </script>
 
-<div class="flex flex-wrap items-center gap-1.5 border-b border-borda bg-superficie-2 px-3 py-2 text-[12px]">
+<div class="flex flex-wrap items-center gap-1.5 border-b border-borda bg-superficie-2 px-3 py-2 t-legenda">
   <span class="mr-1">Para <b>{escopo}</b>:</span>
   <button class="btn btn-sm" disabled={!n} onclick={() => pedir('repesquisar')}>Pesquisar de novo</button>
   <button class="btn btn-sm" disabled={!n} onclick={() => pedir('gerar_mensagens')}>Gerar mensagens</button>
@@ -123,7 +123,7 @@
 
 <FormModal bind:aberto={abrirDescarte} titulo={`Descartar ${inteiro(n)} lead(s)`} largura="max-w-md" form={formDescarte} rotulo="Descartar" tom="perigo" classe="">
   <Campo rotulo="Motivo (fica na linha do tempo de cada um)"><input class="input" bind:value={desc.motivo} placeholder="ex.: fora do perfil" /></Campo>
-  <label class="mt-2 flex items-center gap-2 text-[13px]"><input type="checkbox" bind:checked={desc.nao_contatar} /> Pôr também na lista de não contatar</label>
+  <label class="mt-2 flex items-center gap-2 t-texto"><input type="checkbox" bind:checked={desc.nao_contatar} /> Pôr também na lista de não contatar</label>
 </FormModal>
 
 <FormModal bind:aberto={abrirContato} titulo={`Registrar contato em ${inteiro(n)} lead(s)`} largura="max-w-md" form={formContato} rotulo="Registrar" classe="">
@@ -135,6 +135,6 @@
       <select class="input" bind:value={ct.resultado}>{#each entradas(RESULTADOS_CONTATO).filter(([k]) => k !== 'retornar' && k !== 'interessado') as [k, v] (k)}<option value={k}>{v}</option>{/each}</select>
     </Campo>
     <Campo rotulo="O que aconteceu (opcional)"><input class="input" bind:value={ct.descricao} /></Campo>
-    <p class="text-[11px] text-texto-3">Interesse e retorno combinado são de um a um (viram tarefa na agenda): registre na ficha do lead.</p>
+    <p class="t-legenda text-texto-3">Interesse e retorno combinado são de um a um (viram tarefa na agenda): registre na ficha do lead.</p>
   </div>
 </FormModal>

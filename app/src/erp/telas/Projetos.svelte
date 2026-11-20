@@ -43,7 +43,7 @@
 
 <div class="w-full space-y-3 px-6 py-5">
   <div class="flex flex-wrap items-center gap-3">
-    <h1 class="text-lg font-semibold">Projetos</h1>
+    <h1 class="t-pagina font-semibold">Projetos</h1>
     <div class="ml-auto flex flex-wrap items-center gap-2">
       <input class="input w-96" placeholder="Buscar por título, código, cliente ou local" bind:value={busca}
         oninput={() => { clearTimeout(espera); espera = setTimeout(carregar, 300); }} />
@@ -66,19 +66,19 @@
           <tbody>
             {#each lista as p (p.id)}
               <tr class="clicavel" onclick={() => ir(`/projetos/${p.id}`)}>
-                <td class="font-mono text-[12px] whitespace-nowrap">{p.codigo}</td>
-                <td class="font-medium">{p.dados.titulo}{#if p.dados.responsavel}<div class="text-[11px] font-normal text-texto-3">{p.dados.responsavel}</div>{/if}</td>
-                <td class="text-[12px]">{p.parceiro_nome}</td>
+                <td class="font-mono t-legenda whitespace-nowrap">{p.codigo}</td>
+                <td class="font-medium">{p.dados.titulo}{#if p.dados.responsavel}<div class="t-legenda font-normal text-texto-3">{p.dados.responsavel}</div>{/if}</td>
+                <td class="t-legenda">{p.parceiro_nome}</td>
                 <td><Badge texto={STATUS[p.status][0]} tom={STATUS[p.status][1]} /></td>
                 <td>
                   <div class="flex items-center gap-2">
                     <div class="h-1.5 flex-1 rounded-full bg-superficie-2"><div class="h-1.5 rounded-full bg-acento" style="width: {p.percentual}%"></div></div>
-                    <span class="num text-[12px]">{p.percentual}%</span>
+                    <span class="num t-legenda">{p.percentual}%</span>
                   </div>
-                  {#if p.etapas_atrasadas}<div class="text-[11px] text-perigo">{p.etapas_atrasadas} etapa(s) atrasada(s)</div>{/if}
+                  {#if p.etapas_atrasadas}<div class="t-legenda text-perigo">{p.etapas_atrasadas} etapa(s) atrasada(s)</div>{/if}
                 </td>
-                <td class="text-[12px] whitespace-nowrap">{p.fim ? dataBr(p.fim) : '—'}</td>
-                <td class="text-[12px] whitespace-nowrap">{p.entregue_em ? `entregue ${dataBr(p.entregue_em)}` : p.dados.entrega_prevista ? dataBr(p.dados.entrega_prevista) : '—'}
+                <td class="t-legenda whitespace-nowrap">{p.fim ? dataBr(p.fim) : '—'}</td>
+                <td class="t-legenda whitespace-nowrap">{p.entregue_em ? `entregue ${dataBr(p.entregue_em)}` : p.dados.entrega_prevista ? dataBr(p.dados.entrega_prevista) : '—'}
                   {#if p.atrasado}<Badge texto="atrasado" tom="vermelho" />{/if}</td>
               </tr>
             {/each}

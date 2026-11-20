@@ -33,8 +33,8 @@
         <tbody>
           {#each conf.pares as p (p.crm.id)}
             <tr>
-              <td>{p.crm.nome} <span class="text-[11px] text-texto-3">{moeda(p.crm.preco_base)}</span></td>
-              <td><span class="font-mono text-[11px] text-texto-3">{p.erp.codigo_erp}</span> {p.erp.nome} <span class="text-[11px] text-texto-3">{moeda(p.erp.preco_base)}</span></td>
+              <td>{p.crm.nome} <span class="t-legenda text-texto-3">{moeda(p.crm.preco_base)}</span></td>
+              <td><span class="font-mono t-legenda text-texto-3">{p.erp.codigo_erp}</span> {p.erp.nome} <span class="t-legenda text-texto-3">{moeda(p.erp.preco_base)}</span></td>
               <td class="text-right"><button class="btn btn-sm" onclick={() => pedir(p)}>Juntar</button></td>
             </tr>
           {/each}
@@ -42,7 +42,7 @@
       </table>
     {/if}
     {#if conf.sem_par.length}
-      <p class="border-t border-borda px-4 py-2 text-[12px] text-texto-2" data-sem-par>
+      <p class="border-t border-borda px-4 py-2 t-legenda text-texto-2" data-sem-par>
         Sem par no Eng ERP: {conf.sem_par.map((s) => s.nome).join(', ')}. Eles continuam nas oportunidades antigas; para vender de novo, cadastre no Eng ERP.
       </p>
     {/if}

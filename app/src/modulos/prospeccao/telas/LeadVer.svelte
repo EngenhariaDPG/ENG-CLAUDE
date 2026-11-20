@@ -218,7 +218,7 @@
     <Carregando />
   {:else}
     <div class="mb-4">
-      <div class="flex items-center justify-between text-[12px]">
+      <div class="flex items-center justify-between t-legenda">
         <a class="link" href="#/campanhas/{v.campanha.id}">← {v.campanha.nome}</a>
         <span class="flex items-center gap-1 text-texto-3">
           <button class="btn btn-fantasma btn-sm" disabled={!v.anterior} onclick={() => ir(`/leads/${v?.anterior}`)} title="Lead anterior (←)">‹ anterior</button>
@@ -230,7 +230,7 @@
         <Badge texto={rotulo(ETAPAS_LEAD, l.etapa)} tom={tom(l.etapa)} />
         {#if l.nota !== null}<Badge texto="nota {l.nota}" tom={tomNota(l.nota)} />{/if}
         {#if v.validacao.situacao !== 'pendente'}<Badge texto={SITUACAO_VALIDACAO[v.validacao.situacao] ?? v.validacao.situacao} tom={TOM_VALIDACAO[v.validacao.situacao] ?? 'cinza'} />{/if}
-        <span class="text-[12px] text-texto-3">{cnpj(l.cnpj)}</span>
+        <span class="t-legenda text-texto-3">{cnpj(l.cnpj)}</span>
         <span class="flex gap-1">
           <button class="btn btn-fantasma btn-sm" title="Pesquisar a empresa no Google (no seu navegador)" onclick={() => l && v && abrirLink(`https://www.google.com/search?q=${encodeURIComponent(`"${v.nome}" ${l.cidade ?? ''} ${l.uf ?? ''}`.trim())}`)}><Icone nome="busca" tamanho={13} />Google</button>
           <button class="btn btn-fantasma btn-sm" title="Procurar a empresa no Google Maps (no seu navegador)" onclick={() => l && v && abrirLink(`https://www.google.com/maps/search/${encodeURIComponent(`${v.nome} ${l.cidade ?? ''} ${l.uf ?? ''}`.trim())}`)}><Icone nome="mapa" tamanho={13} />Maps</button>
@@ -275,7 +275,7 @@
     </div>
 
     {#if perguntarEnvio}
-      <div class="mb-4 flex flex-wrap items-center gap-3 rounded-[2px] border border-acento/30 bg-acento-suave px-3 py-2 text-[13px]">
+      <div class="mb-4 flex flex-wrap items-center gap-3 rounded-[2px] border border-acento/30 bg-acento-suave px-3 py-2 t-texto">
         Enviou a mensagem de {CANAIS[perguntarEnvio]}?
         <button class="btn btn-sm btn-primario" onclick={() => perguntarEnvio && marcarEnviado(perguntarEnvio)}>Sim, registrar envio</button>
         <button class="btn btn-sm" onclick={() => perguntarEnvio && abrirContato(perguntarEnvio)}>Registrar com detalhes</button>
@@ -293,7 +293,7 @@
           <div class="card-titulo">Nota e pesquisa
             {#if l.pesquisado_em}<span class="font-normal text-texto-3">em {dataHora(l.pesquisado_em)}</span>{/if}
           </div>
-          <div class="p-4 text-[13px]">
+          <div class="p-4 t-texto">
             {#if processando}
               <div class="flex items-center gap-2 text-texto-2"><span class="inline-block h-3 w-3 animate-spin rounded-full border-2 border-borda-forte border-t-acento"></span>
                 {l.etapa === 'pesquisando' ? 'Pesquisando na internet e analisando com a IA…' : 'Na fila de pesquisa.'}</div>
@@ -304,11 +304,11 @@
                 <ul class="mt-2 list-disc space-y-0.5 pl-5 text-texto-2">{#each l.pontos as p, i (i)}<li>{p}</li>{/each}</ul>
               {/if}
               <div class="mt-3 grid gap-3 rounded-[2px] bg-superficie-2 px-3 py-2 sm:grid-cols-3">
-                <div><div class="rotulo">Nota</div><span class="text-lg font-semibold">{l.nota ?? '—'}</span><span class="text-texto-3"> /100</span></div>
+                <div><div class="rotulo">Nota</div><span class="t-pagina font-semibold">{l.nota ?? '—'}</span><span class="text-texto-3"> /100</span></div>
                 <div><div class="rotulo">Aderência (IA)</div>{l.aderencia_ia ?? '—'}</div>
                 <div><div class="rotulo">Chance (Receita)</div>{l.prioridade}</div>
               </div>
-              <p class="mt-1 text-[11px] text-texto-3">{l.aderencia_ia !== null ? 'Nota = 75% aderência avaliada pela IA + 25% chance pelos dados da Receita (contato, porte, idade, capital).' : 'Nota pelos dados da Receita (sem IA) ou dada por você.'}</p>
+              <p class="mt-1 t-legenda text-texto-3">{l.aderencia_ia !== null ? 'Nota = 75% aderência avaliada pela IA + 25% chance pelos dados da Receita (contato, porte, idade, capital).' : 'Nota pelos dados da Receita (sem IA) ou dada por você.'}</p>
               {#if l.justificativa}<p class="mt-2"><span class="text-texto-2">Por quê:</span> {l.justificativa}</p>{/if}
               {#if l.servicos_sugeridos?.length}<p class="mt-1"><span class="text-texto-2">Serviços que se aplicam:</span> {l.servicos_sugeridos.join(', ')}</p>{/if}
               {#if l.decisor}<p class="mt-1"><span class="text-texto-2">Quem decide:</span> {l.decisor}</p>{/if}
@@ -323,10 +323,10 @@
         <section class="card">
           <div class="card-titulo">Mensagens de primeiro contato</div>
           {#if escrevendo}
-            <div class="flex items-center gap-2 p-4 text-[13px] text-texto-2"><span class="inline-block h-3 w-3 animate-spin rounded-full border-2 border-borda-forte border-t-acento"></span>A IA está escrevendo as mensagens…</div>
+            <div class="flex items-center gap-2 p-4 t-texto text-texto-2"><span class="inline-block h-3 w-3 animate-spin rounded-full border-2 border-borda-forte border-t-acento"></span>A IA está escrevendo as mensagens…</div>
           {:else}
             {#if !v.mensagens.length}
-              <p class="px-4 pt-3 text-[12px] text-texto-3">
+              <p class="px-4 pt-3 t-legenda text-texto-3">
                 {#if processando}As mensagens são escritas depois da pesquisa — ou escreva a sua agora.
                 {:else if l.nota !== null}Nenhuma mensagem gerada (nota abaixo do mínimo, ou campanha sem modelo e sem IA). Escreva abaixo ou use “Gerar mensagens mesmo assim”.
                 {:else}Sem mensagens: escreva a sua.{/if}
@@ -335,7 +335,7 @@
             <div class="flex gap-1 border-b border-borda px-3" role="tablist">
               {#each [...new Set([...v.mensagens.map((m) => m.canal), ...v.campanha.canais])] as k (k)}
                 <button role="tab" aria-selected={canal === k} onclick={() => trocarCanal(k)}
-                  class="-mb-px flex items-center gap-1.5 border-b-2 px-3 py-2 text-[13px] font-medium {canal === k ? 'border-acento text-acento' : 'border-transparent text-texto-2 hover:text-texto'}">
+                  class="-mb-px flex items-center gap-1.5 border-b-2 px-3 py-2 t-texto font-medium {canal === k ? 'border-acento text-acento' : 'border-transparent text-texto-2 hover:text-texto'}">
                   <Icone nome={k === 'ligacao' ? 'telefone' : k} tamanho={14} />{CANAIS[k]}
                   {#if msg(k)?.status === 'enviada'}<span class="text-ok">✓</span>{:else if !msg(k)}<span class="text-texto-3">·</span>{/if}
                 </button>
@@ -349,7 +349,7 @@
               <div class="flex flex-wrap items-center gap-2">
                 {#if canal === 'whatsapp'}
                   <button class="btn btn-primario" disabled={!numeroWa} onclick={abrirWhatsapp} title={numeroWa ? '' : 'Nenhum celular válido (confira os contatos ao lado)'}><Icone nome="whatsapp" tamanho={14} />Abrir no WhatsApp{numeroWa ? ` (${telefone(numeroWa.slice(2))})` : ''}</button>
-                  <span class="text-[11px] {texto.length > 600 ? 'text-alerta' : 'text-texto-3'}">{texto.length} caracteres</span>
+                  <span class="t-legenda {texto.length > 600 ? 'text-alerta' : 'text-texto-3'}">{texto.length} caracteres</span>
                 {:else if canal === 'email'}
                   {#if gmailAtivo}
                     <button class="btn btn-primario" disabled={!emailDestino || !msg('email') || editado} title={editado ? 'Salve a mensagem antes' : ''} onclick={enviarGmail}><Icone nome="email" tamanho={14} />Enviar pelo Gmail{emailDestino ? ` (${emailDestino})` : ''}</button>
@@ -367,7 +367,7 @@
                 <button class="btn" onclick={() => copiar(canal === 'email' ? `Assunto: ${assunto}\n\n${texto}` : texto)}><Icone nome="copiar" tamanho={14} />Copiar</button>
                 {#if editado}<button class="btn" onclick={salvarMensagem}>{msg(canal) ? 'Salvar alterações' : 'Salvar mensagem'}</button>{/if}
                 {#if msg(canal)}
-                  <span class="ml-auto text-[11px] text-texto-3">
+                  <span class="ml-auto t-legenda text-texto-3">
                     {msg(canal)?.editada ? (msg(canal)?.pela_ia ? 'corrigida por você (a IA aprende com isso)' : 'editada por você') : msg(canal)?.pela_ia ? 'escrita pela IA — corrija à vontade, ela aprende' : 'gerada pelo Eng'} · {msg(canal)?.status === 'enviada' ? `enviada em ${dataHora(msg(canal)?.enviada_em)}` : msg(canal)?.status}
                   </span>
                 {/if}
@@ -381,12 +381,12 @@
           <div class="card-titulo">Linha do tempo</div>
           <ul class="divide-y divide-borda">
             {#each v.eventos as e (e.id)}
-              <li class="flex gap-3 px-4 py-2 text-[13px]">
-                <span class="w-28 shrink-0 text-[11px] text-texto-3">{dataHora(e.criado_em)}</span>
+              <li class="flex gap-3 px-4 py-2 t-texto">
+                <span class="w-28 shrink-0 t-legenda text-texto-3">{dataHora(e.criado_em)}</span>
                 <span class={e.tipo === 'erro' ? 'text-perigo' : e.tipo === 'contato' ? 'font-medium' : 'text-texto-2'}>{e.descricao}</span>
               </li>
             {:else}
-              <li class="px-4 py-3 text-[13px] text-texto-3">Nada ainda.</li>
+              <li class="px-4 py-3 t-texto text-texto-3">Nada ainda.</li>
             {/each}
           </ul>
         </section>
@@ -397,7 +397,7 @@
 
         <section class="card">
           <div class="card-titulo">Dados da Receita</div>
-          <dl class="grid grid-cols-[96px_1fr] gap-x-2 gap-y-1 p-4 text-[12px]">
+          <dl class="grid grid-cols-[96px_1fr] gap-x-2 gap-y-1 p-4 t-legenda">
             <dt class="text-texto-2">Razão social</dt><dd>{v.razao_social}</dd>
             <dt class="text-texto-2">CNPJ</dt><dd>{cnpj(l.cnpj)} {l.matriz ? '(matriz)' : '(filial)'}</dd>
             <dt class="text-texto-2">Atividade</dt><dd>{cnae(l.cnae)} {l.cnae_descricao ?? ''}</dd>
@@ -414,16 +414,16 @@
         {#if v.fontes.length}
           <section class="card">
             <div class="card-titulo">Fontes consultadas</div>
-            <ul class="divide-y divide-borda text-[12px]">
+            <ul class="divide-y divide-borda t-legenda">
               {#each v.fontes as f, i (f.id)}
                 <li class="px-4 py-2">
                   <div class="flex items-start gap-2">
                     <span class="font-mono text-texto-3">[{i + 1}]</span>
                     <div class="min-w-0 flex-1">
                       <button class="link block truncate text-left" onclick={() => abrirLink(f.url)} title={f.url}>{f.titulo || f.url}</button>
-                      <span class="text-[11px] text-texto-3">{f.tipo === 'busca' ? 'resultado de busca' : f.tipo === 'rede_social' ? 'rede social' : 'site'}</span>
+                      <span class="t-legenda text-texto-3">{f.tipo === 'busca' ? 'resultado de busca' : f.tipo === 'rede_social' ? 'rede social' : 'site'}</span>
                       {#if f.texto}
-                        <button class="ml-2 text-[11px] text-acento" onclick={() => (fonteAberta = fonteAberta === f.id ? null : f.id)}>{fonteAberta === f.id ? 'esconder texto' : 'ver texto lido'}</button>
+                        <button class="ml-2 t-legenda text-acento" onclick={() => (fonteAberta = fonteAberta === f.id ? null : f.id)}>{fonteAberta === f.id ? 'esconder texto' : 'ver texto lido'}</button>
                         {#if fonteAberta === f.id}<p class="mt-1 max-h-60 overflow-y-auto whitespace-pre-line text-texto-2">{f.texto}</p>{/if}
                       {/if}
                     </div>
@@ -449,7 +449,7 @@
     {#if ct.resultado === 'retornar'}
       <Campo rotulo="Retornar em" dica="Vira tarefa na agenda"><input class="input" type="date" bind:value={ct.retornar_em} /></Campo>
     {:else if ct.resultado === 'interessado'}
-      <p class="text-[12px] text-texto-2">O Eng cria a tarefa de converter em oportunidade para hoje.</p>
+      <p class="t-legenda text-texto-2">O Eng cria a tarefa de converter em oportunidade para hoje.</p>
     {/if}
     <Campo rotulo="Observação"><textarea class="input" rows="2" bind:value={ct.descricao} placeholder="Ex.: falou com a Maria, pediu proposta até sexta"></textarea></Campo>
   </div>
@@ -458,12 +458,12 @@
 <FormModal bind:aberto={descartar} titulo="Descartar lead" largura="max-w-md" form={formConfirmarDescarte} rotulo="Descartar" tom="perigo" classe="">
   <div class="space-y-3">
     <Campo rotulo="Motivo"><input class="input" bind:value={ds.motivo} placeholder="Ex.: não atua mais no setor" /></Campo>
-    <label class="flex items-start gap-2 text-[13px]"><input type="checkbox" class="mt-0.5" bind:checked={ds.nao_contatar} /> Pediu para não ser contatado — nunca mais entra em campanhas</label>
+    <label class="flex items-start gap-2 t-texto"><input type="checkbox" class="mt-0.5" bind:checked={ds.nao_contatar} /> Pediu para não ser contatado — nunca mais entra em campanhas</label>
   </div>
 </FormModal>
 
 <FormModal bind:aberto={converter} titulo="Converter em oportunidade" largura="max-w-md" form={formConfirmarConversao} rotulo="Converter" classe="">
-  <div class="space-y-3 text-[13px]">
+  <div class="space-y-3 t-texto">
     <p class="text-texto-2">Cadastra a empresa (com os dados da Receita e os sócios como contatos), cria a oportunidade no funil e anota o resumo da pesquisa na linha do tempo.</p>
     <Campo rotulo="Título da oportunidade" dica="Vazio = serviço da campanha — nome da empresa"><input class="input" bind:value={cv.titulo} /></Campo>
     <Campo rotulo="Valor estimado (R$)"><input class="input" bind:value={cv.valor} placeholder="0,00" /></Campo>

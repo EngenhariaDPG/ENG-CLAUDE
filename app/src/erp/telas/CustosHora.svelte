@@ -58,11 +58,11 @@
 
 <div class="w-full space-y-3 px-6 py-5">
   <div class="flex items-center gap-3">
-    <h1 class="text-lg font-semibold">Custo da hora</h1>
-    <label class="ml-auto flex items-center gap-2 text-[12px] text-texto-2"><input type="checkbox" bind:checked={arquivados} onchange={carregar} /> Ver arquivados</label>
+    <h1 class="t-pagina font-semibold">Custo da hora</h1>
+    <label class="ml-auto flex items-center gap-2 t-legenda text-texto-2"><input type="checkbox" bind:checked={arquivados} onchange={carregar} /> Ver arquivados</label>
     <button class="btn btn-primario" onclick={() => abrir()}>Novo</button>
   </div>
-  <p class="text-[13px] text-texto-2">
+  <p class="t-texto text-texto-2">
     O seu custo da hora é o que o mês custa (pró-labore, aluguel, carro, contador, programas, encargos) dividido pelas horas que você
     consegue <b>vender</b> no mês — deslocamento, administração e proposta não entram. É a base do custo dos serviços e dos orçamentos.
   </p>
@@ -81,7 +81,7 @@
             <tr class="clicavel" onclick={() => abrir(c)}>
               <td class="font-medium">{c.dados.nome} {#if c.dados.padrao}<Badge texto="padrão" tom="verde" />{/if}{#if c.arquivado_em}<Badge texto="arquivado" />{/if}</td>
               <td>{c.dados.tipo === 'proprio' ? 'Própria' : 'Terceiro'}</td>
-              <td class="num text-right text-[12px] text-texto-3">{c.dados.tipo === 'proprio' ? `${moeda(c.dados.custo_mensal)} ÷ ${c.dados.horas_mes} h` : ''}</td>
+              <td class="num text-right t-legenda text-texto-3">{c.dados.tipo === 'proprio' ? `${moeda(c.dados.custo_mensal)} ÷ ${c.dados.horas_mes} h` : ''}</td>
               <td class="num text-right font-medium">{moeda(c.valor_hora)}</td>
               <td class="text-right"><button class="btn btn-fantasma btn-sm" onclick={(e) => { e.stopPropagation(); arquivar(c); }}>{c.arquivado_em ? 'Reativar' : 'Arquivar'}</button></td>
             </tr>
@@ -103,10 +103,10 @@
   {#if d.tipo === 'proprio'}
     <Campo rotulo="Quanto o mês custa" erro={form.de('custo_mensal', 'Maior que zero')} dica="Pró-labore + despesas fixas + encargos"><CampoValor bind:valor={d.custo_mensal} /></Campo>
     <Campo rotulo="Horas vendidas no mês" erro={form.de('horas_mes', 'De 1 a 744')} dica="Ex.: 110 (não as horas trabalhadas)"><input class="input" inputmode="decimal" bind:value={d.horas_mes} /></Campo>
-    <div class="inteiro rounded-[2px] bg-superficie-2 px-3 py-2 text-[13px]">Valor da hora: <b class="num">{previa === null ? '—' : moeda(previa)}</b></div>
+    <div class="inteiro rounded-[2px] bg-superficie-2 px-3 py-2 t-texto">Valor da hora: <b class="num">{previa === null ? '—' : moeda(previa)}</b></div>
   {:else}
     <Campo rotulo="Valor da hora" erro={form.de('valor_hora', 'Informe o valor')}><CampoValor bind:valor={d.valor_hora} /></Campo>
   {/if}
-  <label class="inteiro flex items-center gap-2 text-[13px]"><input type="checkbox" bind:checked={d.padrao} /> Padrão (entra sozinho nas horas dos serviços novos)</label>
+  <label class="inteiro flex items-center gap-2 t-texto"><input type="checkbox" bind:checked={d.padrao} /> Padrão (entra sozinho nas horas dos serviços novos)</label>
   <Campo rotulo="Observação" classe="inteiro"><textarea class="input" rows="2" bind:value={d.observacao}></textarea></Campo>
 </FormModal>

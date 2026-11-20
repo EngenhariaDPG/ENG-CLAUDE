@@ -52,11 +52,11 @@
         {#if editavel}<td class="num"><button class="btn btn-fantasma btn-sm text-perigo" aria-label="Tirar" onclick={() => { parcelas = parcelas.filter((_, k) => k !== i); onmudou(); }}><Icone nome="lixo" tamanho={13} /></button></td>{/if}
       </tr>
     {:else}
-      <tr><td colspan="5" class="py-4 text-center text-[13px] text-texto-3">Sem parcelas: o documento mostra só o texto das condições.</td></tr>
+      <tr><td colspan="5" class="py-4 text-center t-texto text-texto-3">Sem parcelas: o documento mostra só o texto das condições.</td></tr>
     {/each}
   </tbody>
   {#if parcelas.length}
-    <tfoot><tr><td colspan="3" class="text-right text-[12px] {somaPct > 100 || Math.abs(soma - total) > 0.01 ? 'text-alerta' : 'text-texto-3'}">
+    <tfoot><tr><td colspan="3" class="text-right t-legenda {somaPct > 100 || Math.abs(soma - total) > 0.01 ? 'text-alerta' : 'text-texto-3'}">
       {somaPct > 0 ? `${somaPct.toLocaleString('pt-BR')}% · ` : ''}{Math.abs(soma - total) > 0.01 ? `soma ${moeda(soma)} de ${moeda(total)}` : 'fecha o total'}
     </td><td class="num font-mono font-semibold">{moeda(soma)}</td>{#if editavel}<td></td>{/if}</tr></tfoot>
   {/if}

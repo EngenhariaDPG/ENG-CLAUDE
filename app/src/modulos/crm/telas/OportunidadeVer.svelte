@@ -122,7 +122,7 @@
     </CabecalhoFicha>
 
     {#if o.estagio === 'perdida'}
-      <div class="mb-4 rounded-[2px] border border-perigo/30 bg-perigo-suave px-3 py-2 text-[13px] text-perigo">Perdida por: <b>{rotulo(MOTIVOS_PERDA, o.motivo_perda)}</b> em {data(o.fechada_em)}</div>
+      <div class="mb-4 rounded-[2px] border border-perigo/30 bg-perigo-suave px-3 py-2 t-texto text-perigo">Perdida por: <b>{rotulo(MOTIVOS_PERDA, o.motivo_perda)}</b> em {data(o.fechada_em)}</div>
     {/if}
 
     <Abas {abas} bind:atual={aba} />
@@ -138,23 +138,23 @@
               <div class="card-titulo">Últimas atividades <button class="btn btn-sm font-normal" onclick={() => (aba = 'atividades')}>Ver todas</button></div>
               <ul class="divide-y divide-borda">
                 {#each atividades.slice(0, 3) as a (a.id)}
-                  <li class="px-4 py-2"><div class="text-[11px] text-texto-3"><b class="text-texto-2">{rotulo(TIPO_ATIVIDADE, a.tipo)}</b> · {dataHora(a.data)}</div><p class="truncate text-[13px]">{a.descricao}</p></li>
+                  <li class="px-4 py-2"><div class="t-legenda text-texto-3"><b class="text-texto-2">{rotulo(TIPO_ATIVIDADE, a.tipo)}</b> · {dataHora(a.data)}</div><p class="truncate t-texto">{a.descricao}</p></li>
                 {:else}
-                  <li class="py-4 text-center text-[13px] text-texto-3">Nenhuma atividade registrada.</li>
+                  <li class="py-4 text-center t-texto text-texto-3">Nenhuma atividade registrada.</li>
                 {/each}
               </ul>
             </section>
           </div>
-          <aside class="card self-start p-4 text-[13px]" data-resumo>
-            <div class="mb-3"><span class="rotulo">Valor estimado</span><span class="text-xl font-semibold tabular-nums">{moeda(o.valor_estimado)}</span></div>
+          <aside class="card self-start p-4 t-texto" data-resumo>
+            <div class="mb-3"><span class="rotulo">Valor estimado</span><span class="t-pagina font-semibold tabular-nums">{moeda(o.valor_estimado)}</span></div>
             <div class="mb-3"><span class="rotulo">Probabilidade</span>{Number(o.probabilidade)}% · ponderado {moeda(Number(o.valor_estimado) * Number(o.probabilidade) / 100)}</div>
             <div class="mb-3">
               <span class="rotulo">Origem</span>
               {#if o.origem_comercial}{rotulo(ORIGENS_COMERCIAIS, o.origem_comercial)}{o.origem_detalhe ? ' — ' + o.origem_detalhe : ''}
-              {:else}<span class="text-alerta">Não informada</span> <button class="link text-[12px]" onclick={() => (editar = true)}>informar</button>{/if}
-              {#if o.parceiro_nome}<div class="text-[12px]">indicado por <a class="link" href="#/parceiros">{o.parceiro_nome}</a></div>{/if}
-              {#if o.campanha_id}<div><a class="link text-[12px]" href="#/campanhas/{o.campanha_id}">ver campanha</a></div>{/if}
-              {#if o.hipotese_id}<div><a class="link text-[12px]" href="#/vendas/hipoteses/{o.hipotese_id}">ver hipótese</a></div>{/if}
+              {:else}<span class="text-alerta">Não informada</span> <button class="link t-legenda" onclick={() => (editar = true)}>informar</button>{/if}
+              {#if o.parceiro_nome}<div class="t-legenda">indicado por <a class="link" href="#/parceiros">{o.parceiro_nome}</a></div>{/if}
+              {#if o.campanha_id}<div><a class="link t-legenda" href="#/campanhas/{o.campanha_id}">ver campanha</a></div>{/if}
+              {#if o.hipotese_id}<div><a class="link t-legenda" href="#/vendas/hipoteses/{o.hipotese_id}">ver hipótese</a></div>{/if}
             </div>
             {#if comErp}
               <div class="mb-3" data-orcamento-erp>
@@ -199,11 +199,11 @@
           <ul class="divide-y divide-borda">
             {#each atividades as a (a.id)}
               <li class="px-4 py-2.5">
-                <div class="text-[11px] text-texto-3"><b class="text-texto-2">{rotulo(TIPO_ATIVIDADE, a.tipo)}</b> · {dataHora(a.data)} {#if !a.concluida}<Badge texto="agendada" tom="amarelo" />{/if}</div>
-                <p class="text-[13px] whitespace-pre-line">{a.descricao}</p>
+                <div class="t-legenda text-texto-3"><b class="text-texto-2">{rotulo(TIPO_ATIVIDADE, a.tipo)}</b> · {dataHora(a.data)} {#if !a.concluida}<Badge texto="agendada" tom="amarelo" />{/if}</div>
+                <p class="t-texto whitespace-pre-line">{a.descricao}</p>
               </li>
             {:else}
-              <li class="py-6 text-center text-[13px] text-texto-3">Nenhuma atividade registrada.</li>
+              <li class="py-6 text-center t-texto text-texto-3">Nenhuma atividade registrada.</li>
             {/each}
           </ul>
         </section>

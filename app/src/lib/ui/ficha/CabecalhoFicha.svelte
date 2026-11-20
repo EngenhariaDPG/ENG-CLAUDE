@@ -51,7 +51,7 @@
 
 <header class="mb-4 space-y-2" data-ficha-cabecalho>
   {#if caminho.length}
-    <nav aria-label="Caminho" class="flex flex-wrap items-center gap-1 text-[12px] text-texto-3">
+    <nav aria-label="Caminho" class="flex flex-wrap items-center gap-1 t-legenda text-texto-3">
       {#each caminho as c, i (i)}
         {#if c.href}<a class="hover:text-acento hover:underline" href={c.href}>{c.rotulo}</a>{:else}<span>{c.rotulo}</span>{/if}
         {#if i < caminho.length - 1}<span aria-hidden="true">›</span>{/if}
@@ -61,11 +61,11 @@
   <div class="flex flex-wrap items-start justify-between gap-3">
     <div class="min-w-0">
       <div class="flex flex-wrap items-center gap-2">
-        {#if codigo}<span class="font-mono text-[12px] text-texto-3">{codigo}</span>{/if}
-        <h1 class="text-lg font-semibold">{titulo}</h1>
+        {#if codigo}<span class="font-mono t-legenda text-texto-3">{codigo}</span>{/if}
+        <h1 class="t-pagina font-semibold">{titulo}</h1>
         {#if situacao}<Badge texto={situacao.texto} tom={situacao.tom} />{/if}
       </div>
-      {#if detalhe}<div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-texto-2">{@render detalhe()}</div>{/if}
+      {#if detalhe}<div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 t-legenda text-texto-2">{@render detalhe()}</div>{/if}
     </div>
     <div class="flex shrink-0 items-center gap-2">
       {#if botoes}{@render botoes()}{/if}
@@ -78,7 +78,7 @@
           {#if menu}
             <div role="menu" class="absolute top-full right-0 z-30 mt-1 min-w-52 rounded-[3px] border border-borda bg-superficie py-1 shadow-lg">
               {#each acoes as a (a.rotulo)}
-                <button role="menuitem" class="block w-full px-3 py-1.5 text-left text-[13px] hover:bg-superficie-2 disabled:opacity-50 {a.perigo ? 'text-perigo' : ''}"
+                <button role="menuitem" class="block w-full px-3 py-1.5 text-left t-texto hover:bg-superficie-2 disabled:opacity-50 {a.perigo ? 'text-perigo' : ''}"
                   disabled={a.desligada} onclick={() => { menu = false; a.acao(); }}>{a.rotulo}</button>
               {/each}
             </div>

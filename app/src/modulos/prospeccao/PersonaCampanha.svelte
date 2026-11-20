@@ -27,12 +27,12 @@
 </script>
 
 <section class="card mb-4">
-  <div class="flex flex-wrap items-center gap-2 px-4 py-3 text-[13px]">
+  <div class="flex flex-wrap items-center gap-2 px-4 py-3 t-texto">
     <span class="font-medium">Persona</span>
     {#if !editando}
       {#if personaNome}
-        <a class="rounded-full border border-borda px-2 py-0.5 text-[12px] hover:border-acento" href="#/personas">{personaNome}</a>
-        <span class="text-[12px] text-texto-3">· a IA escreve para ela e o roteiro usa as dores e objeções</span>
+        <a class="rounded-full border border-borda px-2 py-0.5 t-legenda hover:border-acento" href="#/personas">{personaNome}</a>
+        <span class="t-legenda text-texto-3">· a IA escreve para ela e o roteiro usa as dores e objeções</span>
       {:else}
         <span class="text-texto-3">nenhuma — as mensagens saem só pela pesquisa da empresa</span>
       {/if}
@@ -42,7 +42,7 @@
         <option value="">Sem persona</option>
         {#each personas as p (p.id)}<option value={p.id}>{p.nome}</option>{/each}
       </select>
-      <a class="link text-[12px]" href="#/personas?novo=1">nova persona</a>
+      <a class="link t-legenda" href="#/personas?novo=1">nova persona</a>
       <span class="ml-auto flex gap-2">
         <button class="btn btn-sm" onclick={() => (editando = false)}>Cancelar</button>
         <button class="btn btn-sm btn-primario" onclick={salvar}>Salvar</button>

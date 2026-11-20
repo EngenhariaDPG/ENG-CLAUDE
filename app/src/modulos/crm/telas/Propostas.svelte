@@ -51,7 +51,7 @@
         <tbody>
           {#each lista as p (p.id)}
             <tr class="clicavel" onclick={() => ir(`/propostas/${p.id}`)}>
-              <td><div class="font-medium">{p.codigo} <span class="text-texto-3">Rev.{p.revisao}</span></div><div class="text-[11px] text-texto-3">{p.titulo}</div></td>
+              <td><div class="font-medium">{p.codigo} <span class="text-texto-3">Rev.{p.revisao}</span></div><div class="t-legenda text-texto-3">{p.titulo}</div></td>
               <td>{p.empresa_nome}</td>
               <td><Badge texto={rotulo(STATUS_PROPOSTA, p.status)} tom={tom(p.status)} /></td>
               <td>{data(p.enviada_em)}</td>

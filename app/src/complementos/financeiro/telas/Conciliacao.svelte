@@ -77,26 +77,26 @@
 {#if !contas}
   <Carregando />
 {:else if contas.length === 0}
-  <div class="card px-4 py-6 text-center text-[13px] text-texto-2">
+  <div class="card px-4 py-6 text-center t-texto text-texto-2">
     Cadastre a conta do banco antes de importar o extrato. <button class="link" onclick={() => onabrir('contas')}>Cadastrar</button>
   </div>
 {:else}
   <div class="flex flex-wrap items-end gap-3">
-    <label class="flex flex-col gap-1 text-[12px] text-texto-2">Conta
+    <label class="flex flex-col gap-1 t-legenda text-texto-2">Conta
       <select class="input w-64" value={conta === null ? '' : String(conta)} onchange={(e) => (conta = Number(e.currentTarget.value))}>
         {#each contas as x (x.id)}<option value={String(x.id)}>{x.nome}</option>{/each}
       </select>
     </label>
     <input bind:this={arquivo} type="file" accept=".ofx,.OFX" class="hidden" onchange={importar} aria-label="Arquivo OFX" />
     <button class="btn btn-primario" disabled={importando} onclick={() => arquivo?.click()}>{importando ? 'Importando…' : 'Importar extrato OFX'}</button>
-    <span class="text-[11px] text-texto-3">No banco, exporte o extrato no formato OFX (ou "Money").</span>
+    <span class="t-legenda text-texto-3">No banco, exporte o extrato no formato OFX (ou "Money").</span>
   </div>
   {#if c}
     <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      <div class="card px-4 py-3"><div class="rotulo">Saldo no programa</div><div class="num text-lg font-semibold">{moeda(c.conta.saldo)}</div></div>
-      <div class="card px-4 py-3"><div class="rotulo">Saldo do banco{c.extrato_ate ? ` em ${dataBr(c.extrato_ate)}` : ''}</div><div class="num text-lg font-semibold">{c.saldo_extrato !== null ? moeda(c.saldo_extrato) : '—'}</div></div>
-      <div class="card px-4 py-3"><div class="rotulo">Diferença</div><div class="num text-lg font-semibold {diferenca ? 'text-alerta' : 'text-ok'}">{diferenca === null ? '—' : moeda(diferenca)}</div></div>
-      <div class="card px-4 py-3"><div class="rotulo">Pendentes</div><div class="num text-lg font-semibold">{c.pendentes.length}</div></div>
+      <div class="card px-4 py-3"><div class="rotulo">Saldo no programa</div><div class="num t-pagina font-semibold">{moeda(c.conta.saldo)}</div></div>
+      <div class="card px-4 py-3"><div class="rotulo">Saldo do banco{c.extrato_ate ? ` em ${dataBr(c.extrato_ate)}` : ''}</div><div class="num t-pagina font-semibold">{c.saldo_extrato !== null ? moeda(c.saldo_extrato) : '—'}</div></div>
+      <div class="card px-4 py-3"><div class="rotulo">Diferença</div><div class="num t-pagina font-semibold {diferenca ? 'text-alerta' : 'text-ok'}">{diferenca === null ? '—' : moeda(diferenca)}</div></div>
+      <div class="card px-4 py-3"><div class="rotulo">Pendentes</div><div class="num t-pagina font-semibold">{c.pendentes.length}</div></div>
     </div>
     <section class="card">
       <div class="card-titulo">Para conciliar</div>
@@ -105,10 +105,10 @@
         <tbody>
           {#each c.pendentes as p (p.item.id)}
             <tr>
-              <td class="text-[12px] whitespace-nowrap">{dataBr(p.item.data)}</td>
-              <td class="text-[12px]">{p.item.descricao}</td>
+              <td class="t-legenda whitespace-nowrap">{dataBr(p.item.data)}</td>
+              <td class="t-legenda">{p.item.descricao}</td>
               <td class="num text-right font-medium {lado(p.item.valor)}">{moeda(p.item.valor)}</td>
-              <td class="space-y-1 text-[12px]">
+              <td class="space-y-1 t-legenda">
                 {#each p.titulos as t (t.id)}
                   <button class="btn btn-ok btn-sm mr-1" onclick={() => resolver(executar('fin_conciliar_titulo', { item_id: p.item.id, titulo_id: t.id }), `Baixa dada em ${t.codigo}`)}>
                     {Number(p.item.valor) > 0 ? 'Receber' : 'Pagar'} {t.codigo} · {t.pessoa} · {moeda(t.saldo)}
@@ -124,7 +124,7 @@
               </td>
             </tr>
           {:else}
-            <tr><td colspan="4" class="py-4 text-center text-[13px] text-texto-3">Nada a conciliar. Importe o extrato do banco.</td></tr>
+            <tr><td colspan="4" class="py-4 text-center t-texto text-texto-3">Nada a conciliar. Importe o extrato do banco.</td></tr>
           {/each}
         </tbody>
       </table>
@@ -136,10 +136,10 @@
           <tbody>
             {#each c.resolvidos as r (r.id)}
               <tr class="text-texto-2">
-                <td class="text-[12px] whitespace-nowrap">{dataBr(r.data)}</td>
-                <td class="text-[12px]">{r.descricao}</td>
+                <td class="t-legenda whitespace-nowrap">{dataBr(r.data)}</td>
+                <td class="t-legenda">{r.descricao}</td>
                 <td class="num text-right {lado(r.valor)}">{moeda(r.valor)}</td>
-                <td class="text-[12px]">{r.titulo_codigo ? `Conciliado com ${r.titulo_codigo}` : `Posto de lado: ${r.ignorado_motivo ?? ''}`}</td>
+                <td class="t-legenda">{r.titulo_codigo ? `Conciliado com ${r.titulo_codigo}` : `Posto de lado: ${r.ignorado_motivo ?? ''}`}</td>
                 <td class="text-right"><button class="btn btn-fantasma btn-sm" onclick={() => resolver(executar('fin_extrato_desfazer', { item_id: r.id }), 'Voltou a pendente')}>Desfazer</button></td>
               </tr>
             {/each}
@@ -152,7 +152,7 @@
 
 {#if novo}
   <FormModal bind:aberto={() => novo !== null, (v) => { if (!v) novo = null; }} titulo={Number(novo.item.valor) > 0 ? 'Receita nova, já recebida' : 'Despesa nova, já paga'} {form} largura="max-w-lg">
-    <p class="inteiro text-[12px] text-texto-2">{dataBr(novo.item.data)} · {moeda(novo.item.valor)} · {novo.item.descricao}</p>
+    <p class="inteiro t-legenda text-texto-2">{dataBr(novo.item.data)} · {moeda(novo.item.valor)} · {novo.item.descricao}</p>
     <Campo rotulo={Number(novo.item.valor) > 0 ? 'De quem' : 'Para quem'}><input class="input" bind:value={novo.pessoa} placeholder="vazio = a descrição do banco" /></Campo>
     <Campo rotulo="Categoria">
       <select class="input" value={novo.categoria_id ? String(novo.categoria_id) : ''} onchange={(e) => novo && (novo.categoria_id = e.currentTarget.value ? Number(e.currentTarget.value) : null)}>

@@ -46,7 +46,7 @@
     onmousedown={(e) => { if (e.target === e.currentTarget) aberto = false; }}>
     <div bind:this={caixa} class="card w-full {largura} flex max-h-[84vh] flex-col" role="dialog" aria-modal="true" aria-label={titulo}>
       <div class="flex items-center justify-between border-b border-borda bg-superficie-2 px-4 py-2">
-        <h2 class="text-[14px] font-semibold">{titulo}</h2>
+        <h2 class="t-cartao font-semibold">{titulo}</h2>
         <button class="btn btn-fantasma btn-sm" aria-label="Fechar" onclick={() => (aberto = false)}>✕</button>
       </div>
       <div class="overflow-y-auto px-4 py-4">
@@ -54,7 +54,7 @@
       </div>
       {#if rodape}
         <div class="flex items-center justify-end gap-2 border-t border-borda bg-superficie-2 px-4 py-2.5">
-          {#if onenviar}<span class="mr-auto text-[11px] text-texto-3"><span class="kbd">Ctrl</span>+<span class="kbd">Enter</span> salva</span>{/if}
+          {#if onenviar}<span class="mr-auto t-legenda text-texto-3"><span class="kbd">Ctrl</span>+<span class="kbd">Enter</span> salva</span>{/if}
           {@render rodape()}
         </div>
       {/if}

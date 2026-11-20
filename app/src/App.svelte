@@ -118,8 +118,8 @@
 {#if falhaInicial}
   <div class="flex h-full items-center justify-center p-8">
     <div class="card max-w-md p-6 text-center">
-      <h1 class="mb-2 text-base font-semibold">Não consegui iniciar o Eng</h1>
-      <p class="mb-4 text-[13px] text-texto-2">{falhaInicial}</p>
+      <h1 class="mb-2 t-cartao font-semibold">Não consegui iniciar o Eng</h1>
+      <p class="mb-4 t-texto text-texto-2">{falhaInicial}</p>
       <button class="btn btn-primario" onclick={carregarStatus}>Tentar de novo</button>
     </div>
   </div>
@@ -134,12 +134,12 @@
     <header class="relative z-30 flex h-11 shrink-0 items-center gap-3 border-b border-borda bg-barra px-3">
       <a href="#/" class="flex shrink-0 items-center gap-2" title="Hoje">
         <img src={iconePrograma} alt="" class="h-5 w-5" />
-        <span class="text-[13px] font-semibold">{prog.nome}</span>
+        <span class="t-texto font-semibold">{prog.nome}</span>
       </a>
       <span class="h-5 border-l border-borda"></span>
       <MenuSuperior {grupos} ativo={ativo} />
       <div class="ml-auto"></div>
-      <button class="flex h-7 w-full max-w-64 min-w-36 items-center gap-2 rounded-[2px] border border-borda bg-superficie px-2 text-[12px] text-texto-3 hover:border-acento/50"
+      <button class="flex h-7 w-full max-w-64 min-w-36 items-center gap-2 rounded-[2px] border border-borda bg-superficie px-2 t-legenda text-texto-3 hover:border-acento/50"
         onclick={() => (paleta = true)}>
         <Icone nome="busca" tamanho={13} />
         <span class="flex-1 truncate text-left">Buscar comando, empresa, proposta…</span>
@@ -161,12 +161,12 @@
 
     <div class="flex min-w-0 flex-1 flex-col">
       {#if status.banco?.situacao === 'religando' || status.banco?.situacao === 'falhou'}
-        <div class="flex items-center gap-2 border-b border-perigo/30 bg-perigo-suave px-4 py-2 text-[13px] text-perigo" role="alert">
+        <div class="flex items-center gap-2 border-b border-perigo/30 bg-perigo-suave px-4 py-2 t-texto text-perigo" role="alert">
           {#if status.banco.situacao === 'religando'}<span class="inline-block h-3 w-3 animate-spin rounded-full border-2 border-perigo/30 border-t-perigo"></span>{/if}
           {status.banco.mensagem ?? 'O banco de dados parou.'}
         </div>
       {:else if status.disco && status.disco.nivel !== 'ok'}
-        <div class="border-b px-4 py-2 text-[13px] {status.disco.nivel === 'critico' ? 'border-perigo/30 bg-perigo-suave text-perigo' : 'border-alerta/30 bg-alerta-suave text-alerta'}" role="alert">
+        <div class="border-b px-4 py-2 t-texto {status.disco.nivel === 'critico' ? 'border-perigo/30 bg-perigo-suave text-perigo' : 'border-alerta/30 bg-alerta-suave text-alerta'}" role="alert">
           {status.disco.mensagem}
         </div>
       {/if}
@@ -183,7 +183,7 @@
       </main>
     </div>
     </div>
-    <footer class="flex h-6 shrink-0 items-center gap-4 overflow-hidden border-t border-borda bg-barra px-3 font-mono text-[11px] whitespace-nowrap text-texto-3">
+    <footer class="flex h-6 shrink-0 items-center gap-4 overflow-hidden border-t border-borda bg-barra px-3 font-mono t-legenda whitespace-nowrap text-texto-3">
       <!-- 2.42: nada técnico no rodapé (o banco e a porta estão em Configurações → Banco de dados) -->
       <span><span class={bancoOk ? 'text-ok' : 'text-perigo'}>●</span> {bancoOk ? 'Tudo certo' : 'Banco parado'}</span>
       <span class="hidden md:inline"><span class="kbd">Ctrl K</span> buscar · <span class="kbd">N</span> novo · <span class="kbd">Alt 0–9</span> telas · <span class="kbd">Ctrl J</span> Prumo</span>

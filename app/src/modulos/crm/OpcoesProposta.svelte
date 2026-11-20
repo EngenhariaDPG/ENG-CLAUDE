@@ -35,7 +35,7 @@
 
 <div class="border-t border-borda p-3">
   {#if !opcoes.length}
-    <div class="flex flex-wrap items-center gap-2 text-[13px] text-texto-2">
+    <div class="flex flex-wrap items-center gap-2 t-texto text-texto-2">
       <span class="mr-auto">Ofereça opções lado a lado (básica, completa…): o cliente escolhe uma no aceite.</span>
       {#if editavel}
         {#each servicosComPacotes as s (s.id)}
@@ -56,7 +56,7 @@
             <td><input class="input h-7" disabled={!editavel} bind:value={o.nome} oninput={onmudou} placeholder="Ex.: Completa" /></td>
             <td><input class="input h-7" disabled={!editavel} value={o.descricao ?? ''} oninput={(e) => { o.descricao = e.currentTarget.value || null; onmudou(); }} placeholder="Ex.: inclui o teste hidrostático" /></td>
             <td class="text-center"><input type="radio" name="opcao-recomendada" disabled={!editavel} checked={o.recomendada} onchange={() => recomendar(i)} aria-label="Recomendada" /></td>
-            <td class="num whitespace-nowrap font-medium">{t ? moeda(t.total) : '—'}{#if t && !t.itens}<div class="text-[11px] font-normal text-alerta">sem itens</div>{/if}</td>
+            <td class="num whitespace-nowrap font-medium">{t ? moeda(t.total) : '—'}{#if t && !t.itens}<div class="t-legenda font-normal text-alerta">sem itens</div>{/if}</td>
             {#if editavel}<td class="num"><button class="btn btn-fantasma btn-sm text-perigo" aria-label="Tirar a opção" onclick={() => tirar(i)}><Icone nome="lixo" tamanho={13} /></button></td>{/if}
           </tr>
         {/each}

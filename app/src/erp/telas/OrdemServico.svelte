@@ -188,13 +188,13 @@
     </CabecalhoFicha>
 
     {#if os?.conclusao}
-      <div class="mb-3 rounded-[2px] border border-ok/25 bg-ok-suave px-3 py-2 text-[13px] text-ok">
+      <div class="mb-3 rounded-[2px] border border-ok/25 bg-ok-suave px-3 py-2 t-texto text-ok">
         Concluída em {dataBr(os.conclusao.executada_em)}{os.conclusao.recebido_por ? `; recebida por ${os.conclusao.recebido_por}` : ''}.
         {#if os.dados.valor_a_faturar && Number(os.dados.valor_a_faturar) > 0}<span class="text-texto-2">A faturar: <b>{moeda(os.dados.valor_a_faturar)}</b> (o Financeiro cobra na 0.6).</span>{/if}
       </div>
     {/if}
     {#if os?.cancelamento}
-      <div class="mb-3 rounded-[2px] border border-borda bg-superficie-2 px-3 py-2 text-[13px]">Cancelada em {dataBr(os.cancelamento.em)}: {os.cancelamento.motivo}.</div>
+      <div class="mb-3 rounded-[2px] border border-borda bg-superficie-2 px-3 py-2 t-texto">Cancelada em {dataBr(os.cancelamento.em)}: {os.cancelamento.motivo}.</div>
     {/if}
 
     <div class="grid gap-4 lg:grid-cols-[1fr_280px]">
@@ -220,7 +220,7 @@
         <section class="card">
           <div class="card-titulo">Horas e materiais</div>
           <Apontamentos bind:horas={d.horas} bind:materiais={d.materiais} {custos} {editavel} />
-          {#if form.erro === 'horas' || form.erro === 'materiais'}<p class="px-4 pb-3 text-[12px] text-perigo">Confira as horas e os materiais.</p>{/if}
+          {#if form.erro === 'horas' || form.erro === 'materiais'}<p class="px-4 pb-3 t-legenda text-perigo">Confira as horas e os materiais.</p>{/if}
         </section>
 
         <fieldset class="card" disabled={!editavel}>
@@ -228,7 +228,7 @@
         </fieldset>
       </div>
 
-      <aside class="space-y-3 text-[13px] lg:sticky lg:top-4 lg:self-start">
+      <aside class="space-y-3 t-texto lg:sticky lg:top-4 lg:self-start">
         <section class="card space-y-1 p-4">
           <div class="rotulo mb-1">Resumo</div>
           {#if os}<div class="flex justify-between"><span class="text-texto-2">Origem</span><span>{ORIGENS[os.origem]}</span></div>{/if}
@@ -248,7 +248,7 @@
           <section class="card p-4">
             <div class="rotulo mb-1">Só para você</div>
             <div class="flex justify-between"><span class="text-texto-2">Custo realizado</span><span class="num">{moeda(os.custo)}</span></div>
-            <p class="mt-1 text-[11px] text-texto-3">Horas × custo da hora do dia + materiais. Não sai no relatório.</p>
+            <p class="mt-1 t-legenda text-texto-3">Horas × custo da hora do dia + materiais. Não sai no relatório.</p>
           </section>
         {/if}
       </aside>

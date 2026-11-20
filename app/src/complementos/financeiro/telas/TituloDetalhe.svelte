@@ -66,12 +66,12 @@
 
 <Modal bind:aberto={() => id !== null, (v) => { if (!v) id = null; }} titulo={t ? `${t.titulo.codigo} · ${t.titulo.descricao}` : 'Título'} largura="max-w-3xl">
   {#if t}
-    <div class="mb-3 flex flex-wrap items-center gap-2 text-[13px]">
+    <div class="mb-3 flex flex-wrap items-center gap-2 t-texto">
       <Badge texto={STATUS[t.titulo.status][0]} tom={STATUS[t.titulo.status][1]} />
       {#if t.vencido}<Badge texto="vencido" tom="amarelo" />{/if}
       <span class="text-texto-2">{t.titulo.pessoa}{t.titulo.referencia ? ` · ${t.titulo.referencia}` : ''}</span>
     </div>
-    <div class="grid grid-cols-2 gap-x-6 gap-y-1 text-[13px] sm:grid-cols-4">
+    <div class="grid grid-cols-2 gap-x-6 gap-y-1 t-texto sm:grid-cols-4">
       <div><div class="rotulo">Vencimento</div>{dataBr(t.titulo.vencimento)}</div>
       <div><div class="rotulo">Valor</div><span class="num">{moeda(t.titulo.valor)}</span></div>
       <div><div class="rotulo">Retido na nota</div><span class="num">{moeda(t.titulo.retencoes)}</span></div>
@@ -79,19 +79,19 @@
       <div><div class="rotulo">Categoria</div>{t.titulo.categoria_nome ?? '—'}</div>
       <div><div class="rotulo">Nota fiscal</div>{t.titulo.documento_fiscal ?? '—'}</div>
     </div>
-    {#if t.titulo.cancelamento}<p class="mt-2 text-[13px] text-texto-2">Cancelado em {dataBr(t.titulo.cancelamento.em)}: {t.titulo.cancelamento.motivo}</p>{/if}
+    {#if t.titulo.cancelamento}<p class="mt-2 t-texto text-texto-2">Cancelado em {dataBr(t.titulo.cancelamento.em)}: {t.titulo.cancelamento.motivo}</p>{/if}
     <div class="mt-4 rotulo">Baixas</div>
     <table class="tabela">
       <thead><tr><th>Dia</th><th>Conta</th><th>Forma</th><th class="text-right">Abateu</th><th class="text-right">Juros + multa</th><th class="text-right">Desconto</th><th></th></tr></thead>
       <tbody>
         {#each t.baixas as b (b.id)}
           <tr class={b.estornada_em ? 'text-texto-3 line-through' : ''}>
-            <td class="text-[12px]">{dataBr(b.data)}</td><td class="text-[12px]">{b.conta_nome}</td><td class="text-[12px]">{forma(b.forma)}</td>
+            <td class="t-legenda">{dataBr(b.data)}</td><td class="t-legenda">{b.conta_nome}</td><td class="t-legenda">{forma(b.forma)}</td>
             <td class="num text-right">{moeda(b.valor)}</td><td class="num text-right">{moeda(Number(b.juros) + Number(b.multa))}</td><td class="num text-right">{moeda(b.desconto)}</td>
-            <td class="text-right">{#if !b.estornada_em}<button class="btn btn-fantasma btn-sm" onclick={() => (estornar = b.id)}>Estornar</button>{:else}<span class="text-[11px] no-underline">estornada</span>{/if}</td>
+            <td class="text-right">{#if !b.estornada_em}<button class="btn btn-fantasma btn-sm" onclick={() => (estornar = b.id)}>Estornar</button>{:else}<span class="t-legenda no-underline">estornada</span>{/if}</td>
           </tr>
         {:else}
-          <tr><td colspan="7" class="py-3 text-center text-[13px] text-texto-3">Nenhuma baixa.</td></tr>
+          <tr><td colspan="7" class="py-3 text-center t-texto text-texto-3">Nenhuma baixa.</td></tr>
         {/each}
       </tbody>
     </table>
@@ -99,15 +99,15 @@
       <input bind:this={arquivo} type="file" accept=".pdf,.xml,.png,.jpg,.jpeg" class="hidden" onchange={anexar} aria-label="Arquivo da nota" />
       <button class="btn btn-sm ml-auto normal-case" onclick={() => arquivo?.click()}>Anexar</button>
     </div>
-    <ul class="text-[13px]">
+    <ul class="t-texto">
       {#each t.anexos as a (a.id)}
         <li class="flex items-center gap-2 border-b border-borda py-1">
           <button class="link" onclick={() => ver(a)}>{a.nome}</button>
-          <span class="text-[11px] text-texto-3">{Math.max(1, Math.round(a.tamanho / 1024))} KB · {dataBr(a.criado_em.slice(0, 10))}</span>
+          <span class="t-legenda text-texto-3">{Math.max(1, Math.round(a.tamanho / 1024))} KB · {dataBr(a.criado_em.slice(0, 10))}</span>
           <button class="btn btn-fantasma btn-sm ml-auto" onclick={() => arquivarAnexo(a)}>Arquivar</button>
         </li>
       {:else}
-        <li class="py-1 text-[12px] text-texto-3">Nenhum anexo. Anexe o PDF ou o XML da nota emitida (vai no pacote do contador).</li>
+        <li class="py-1 t-legenda text-texto-3">Nenhum anexo. Anexe o PDF ou o XML da nota emitida (vai no pacote do contador).</li>
       {/each}
     </ul>
   {/if}

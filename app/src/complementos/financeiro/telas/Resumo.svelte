@@ -29,13 +29,13 @@
   <Carregando />
 {:else}
   {#if painel.contas === 0}
-    <div class="rounded-[2px] border border-alerta/30 bg-alerta-suave px-3 py-2 text-[13px] text-alerta">
+    <div class="rounded-[2px] border border-alerta/30 bg-alerta-suave px-3 py-2 t-texto text-alerta">
       Cadastre uma conta (banco ou caixa) com o saldo de hoje: é por ela que entram e saem os pagamentos.
       <button class="link ml-1" onclick={() => onabrir('contas')}>Cadastrar</button>
     </div>
   {/if}
   {#if painel.cobrar_hoje > 0}
-    <div class="rounded-[2px] border border-alerta/30 bg-alerta-suave px-3 py-2 text-[13px] text-alerta">
+    <div class="rounded-[2px] border border-alerta/30 bg-alerta-suave px-3 py-2 t-texto text-alerta">
       {painel.cobrar_hoje === 1 ? '1 título atrasado precisa' : `${painel.cobrar_hoje} títulos atrasados precisam`} de contato de cobrança hoje.
       <button class="link ml-1" onclick={() => onabrir('cobranca')}>Cobrar</button>
     </div>
@@ -67,6 +67,6 @@
         </tbody>
       </table>
     </div>
-    <p class="px-4 py-2 text-[11px] text-texto-3">Realizado: as baixas. Previsto: o saldo dos títulos em aberto pelo vencimento (os atrasados contam no mês de hoje).</p>
+    <p class="px-4 py-2 t-legenda text-texto-3">Realizado: as baixas. Previsto: o saldo dos títulos em aberto pelo vencimento (os atrasados contam no mês de hoje).</p>
   </section>
 {/if}

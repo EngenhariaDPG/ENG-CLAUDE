@@ -53,8 +53,8 @@
 <div class="w-full space-y-4 px-6 py-5">
   <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
-      <h1 class="text-lg font-semibold">Hoje</h1>
-      <p class="text-[12px] text-texto-3 first-letter:uppercase">{hoje}</p>
+      <h1 class="t-pagina font-semibold">Hoje</h1>
+      <p class="t-legenda text-texto-3 first-letter:uppercase">{hoje}</p>
     </div>
     <div class="flex gap-2">
       <a class="btn" href="#/orcamentos/novo">Novo orçamento</a>
@@ -69,8 +69,8 @@
         {#each faltam as [titulo, texto, caminho] (titulo)}
           <a class="flex items-center gap-3 px-4 py-2.5 hover:bg-superficie-2" href={'#' + caminho}>
             <span class="text-alerta"><Icone nome="alerta" tamanho={14} /></span>
-            <span class="text-[13px] font-medium">{titulo}</span>
-            <span class="truncate text-[12px] text-texto-2">{texto}</span>
+            <span class="t-texto font-medium">{titulo}</span>
+            <span class="truncate t-legenda text-texto-2">{texto}</span>
           </a>
         {/each}
       </div>
@@ -88,13 +88,13 @@
             <div class="flex items-center gap-3 px-4 py-2.5">
               <span class="h-2 w-2 shrink-0 rounded-full {COR[p.gravidade]}" title={p.gravidade}></span>
               <div class="min-w-0 flex-1">
-                <div class="truncate text-[13px] font-medium">{p.titulo}</div>
-                <div class="truncate text-[12px] text-texto-3">{p.detalhe}</div>
+                <div class="truncate t-texto font-medium">{p.titulo}</div>
+                <div class="truncate t-legenda text-texto-3">{p.detalhe}</div>
               </div>
               <a class="btn btn-sm shrink-0" href={'#' + p.caminho}>{p.acao}</a>
             </div>
           {:else}
-            <p class="px-4 py-8 text-center text-[13px] text-texto-3">Nada pendente. Bom trabalho.</p>
+            <p class="px-4 py-8 text-center t-texto text-texto-3">Nada pendente. Bom trabalho.</p>
           {/each}
         </div>
       </section>
@@ -105,22 +105,22 @@
             <div class="card-titulo">Fixados</div>
             {#each fix as p (p.id)}
               <a class="block px-4 py-2 hover:bg-superficie-2" href="#/projetos/{p.id}">
-                <div class="truncate text-[13px] font-medium">★ {p.titulo}</div>
-                <div class="truncate text-[11px] text-texto-3">{p.codigo} · {p.cliente}</div>
+                <div class="truncate t-texto font-medium">★ {p.titulo}</div>
+                <div class="truncate t-legenda text-texto-3">{p.codigo} · {p.cliente}</div>
               </a>
             {/each}
           </section>
         {/if}
         {#if rec.length || !fix.length}
           <section class="card">
-            <div class="card-titulo">Recentes <a class="link text-xs font-normal" href="#/projetos">todos os projetos</a></div>
+            <div class="card-titulo">Recentes <a class="link t-legenda font-normal" href="#/projetos">todos os projetos</a></div>
             {#each rec as p (p.id)}
               <a class="block px-4 py-2 hover:bg-superficie-2" href="#/projetos/{p.id}">
-                <div class="truncate text-[13px] font-medium">{p.titulo}</div>
-                <div class="truncate text-[11px] text-texto-3">{p.codigo} · {p.cliente}</div>
+                <div class="truncate t-texto font-medium">{p.titulo}</div>
+                <div class="truncate t-legenda text-texto-3">{p.codigo} · {p.cliente}</div>
               </a>
             {:else}
-              <p class="px-4 py-4 text-[12px] text-texto-3">Os projetos que você abrir aparecem aqui. A estrela (☆) no projeto fixa ele no alto.</p>
+              <p class="px-4 py-4 t-legenda text-texto-3">Os projetos que você abrir aparecem aqui. A estrela (☆) no projeto fixa ele no alto.</p>
             {/each}
           </section>
         {/if}

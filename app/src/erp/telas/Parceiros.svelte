@@ -46,7 +46,7 @@
 
 <div class="w-full space-y-3 px-6 py-5">
   <div class="flex flex-wrap items-center gap-3">
-    <h1 class="text-lg font-semibold">Clientes e fornecedores</h1>
+    <h1 class="t-pagina font-semibold">Clientes e fornecedores</h1>
     <div class="ml-auto flex items-center gap-2">
       <input class="input w-96" placeholder="Buscar por nome, fantasia ou CNPJ/CPF" bind:value={busca} oninput={buscar} />
       <a class="btn btn-primario" href="#/clientes/novo">Novo</a>
@@ -55,7 +55,7 @@
   <div class="flex items-end gap-3">
     <Abas abas={[{ id: '', rotulo: 'Todos' }, { id: 'cliente', rotulo: 'Clientes' }, { id: 'fornecedor', rotulo: 'Fornecedores' }]}
       bind:atual={papel} />
-    <label class="ml-auto flex items-center gap-2 pb-2 text-[12px] text-texto-2"><input type="checkbox" bind:checked={arquivados} /> Ver arquivados</label>
+    <label class="ml-auto flex items-center gap-2 pb-2 t-legenda text-texto-2"><input type="checkbox" bind:checked={arquivados} /> Ver arquivados</label>
   </div>
 
   <section class="card">
@@ -75,24 +75,24 @@
               <tr class="clicavel" onclick={() => ir(`/clientes/${p.id}`)}>
                 <td>
                   <div class="font-medium">{p.nome_fantasia ?? p.nome}</div>
-                  {#if p.nome_fantasia}<div class="text-[12px] text-texto-3">{p.nome}</div>{/if}
+                  {#if p.nome_fantasia}<div class="t-legenda text-texto-3">{p.nome}</div>{/if}
                 </td>
-                <td class="font-mono text-[12px] whitespace-nowrap">{documento(p)}</td>
+                <td class="font-mono t-legenda whitespace-nowrap">{documento(p)}</td>
                 <td class="whitespace-nowrap">
                   {#if p.cliente}<Badge texto="cliente" tom="azul" />{/if}
                   {#if p.fornecedor}<Badge texto="fornecedor" tom="cinza" />{/if}
                 </td>
-                <td class="text-[12px]">
+                <td class="t-legenda">
                   {p.contato_principal ?? ''}
                   {#if p.telefone}<div class="text-texto-3">{fmtTelefone(p.telefone)}</div>{/if}
                 </td>
-                <td class="text-[12px] whitespace-nowrap">{p.cidade ?? ''}{p.uf ? `/${p.uf}` : ''}</td>
+                <td class="t-legenda whitespace-nowrap">{p.cidade ?? ''}{p.uf ? `/${p.uf}` : ''}</td>
               </tr>
             {/each}
           </tbody>
         </table>
       </div>
-      <div class="border-t border-borda px-4 py-2 text-[12px] text-texto-3">{lista.length} {lista.length === 1 ? 'cadastro' : 'cadastros'}{lista.length === 500 ? ' (os 500 primeiros: refine a busca)' : ''}</div>
+      <div class="border-t border-borda px-4 py-2 t-legenda text-texto-3">{lista.length} {lista.length === 1 ? 'cadastro' : 'cadastros'}{lista.length === 500 ? ' (os 500 primeiros: refine a busca)' : ''}</div>
     {/if}
   </section>
 </div>

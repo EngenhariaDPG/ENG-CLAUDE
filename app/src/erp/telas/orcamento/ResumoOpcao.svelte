@@ -17,7 +17,7 @@
   );
 </script>
 
-<section class="card p-4 text-[13px]">
+<section class="card p-4 t-texto">
   <div class="rotulo mb-2">A conta (só para você)</div>
   {#if !t}
     <p class="text-texto-3">Calculando…</p>
@@ -27,6 +27,6 @@
     </dl>
     <div class="mt-3 flex justify-between border-t border-borda pt-2"><span class="text-texto-2">Margem de verdade</span><span class="num font-medium">{t.margem_percentual ? pct(t.margem_percentual) : '—'}</span></div>
     <div class="flex justify-between"><span class="text-texto-2">Horas de trabalho</span><span class="num">{Number(t.horas).toLocaleString('pt-BR')} h</span></div>
-    {#if t.avisos.length}<ul class="mt-3 space-y-1 text-[12px] text-alerta">{#each t.avisos as a (a)}<li>• {a}</li>{/each}</ul>{/if}
+    {#if t.avisos.length}<ul class="mt-3 space-y-1 t-legenda text-alerta">{#each t.avisos as a (a)}<li>• {a}</li>{/each}</ul>{/if}
   {/if}
 </section>

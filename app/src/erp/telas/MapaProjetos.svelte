@@ -17,7 +17,7 @@
   carregar={() => chamar('projeto_mapa', { todos })}
   localizar={() => chamar('mapa_localizar', { limite: 5 })}>
   {#snippet filtros()}
-    <label class="flex items-center gap-2 text-[13px]">
+    <label class="flex items-center gap-2 t-texto">
       <input type="checkbox" bind:checked={todos} onchange={() => tela?.recarregar()} /> Também os concluídos e cancelados
     </label>
   {/snippet}

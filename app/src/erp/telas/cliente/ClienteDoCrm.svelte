@@ -24,7 +24,7 @@
 
 <div class="w-full px-6 py-5">
   {#if semLigacao}
-    <div class="card max-w-xl p-4 text-[13px]" data-sem-ligacao>
+    <div class="card max-w-xl p-4 t-texto" data-sem-ligacao>
       <p>Este cliente do Eng CRM ainda não veio para o Eng ERP. Ele chega na próxima conversa entre os dois programas.</p>
       <a class="btn mt-3" href="#/clientes">Abrir a lista de clientes</a>
     </div>

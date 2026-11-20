@@ -153,9 +153,9 @@
             <section class="card">
               <div class="card-titulo">Precisa de você <span class="font-normal text-texto-3">{pendencias.length}</span></div>
               {#each pendencias as x (x.h)}
-                <a class="flex items-center gap-2 px-4 py-2 text-[13px] hover:bg-superficie-2" href={x.h}><span class="min-w-0 flex-1 truncate">{x.t}</span><span class="text-acento">{x.a}</span></a>
+                <a class="flex items-center gap-2 px-4 py-2 t-texto hover:bg-superficie-2" href={x.h}><span class="min-w-0 flex-1 truncate">{x.t}</span><span class="text-acento">{x.a}</span></a>
               {:else}
-                <p class="px-4 py-3 text-[12px] text-texto-3">Nada pendente com este cliente.</p>
+                <p class="px-4 py-3 t-legenda text-texto-3">Nada pendente com este cliente.</p>
               {/each}
             </section>
             <Historico entidade="parceiro" id={p.id} {versao} />
@@ -174,14 +174,14 @@
           <div class="card-titulo">Contatos <button class="btn btn-sm ml-auto font-normal" onclick={() => (aba = 'dados')}>Editar</button></div>
           {#each p.dados.contatos as c (c.id)}
             {@const z = linkWhatsapp(c.telefone)}
-            <div class="flex flex-wrap items-center gap-x-3 px-4 py-2 text-[13px]">
-              <span class="font-medium">{c.nome}</span>{#if c.principal}<span class="text-[11px] text-texto-3">principal</span>{/if}
+            <div class="flex flex-wrap items-center gap-x-3 px-4 py-2 t-texto">
+              <span class="font-medium">{c.nome}</span>{#if c.principal}<span class="t-legenda text-texto-3">principal</span>{/if}
               {#if c.cargo}<span class="text-texto-2">{c.cargo}</span>{/if}
               {#if c.telefone}<span>{c.telefone}{#if z} · <a class="link" href={z} target="_blank" rel="noreferrer">WhatsApp</a>{/if}</span>{/if}
               {#if c.email}<a class="link" href={`mailto:${c.email}`}>{c.email}</a>{/if}
             </div>
           {:else}
-            <p class="px-4 py-3 text-[12px] text-texto-3">Nenhum contato. Quem recebe as propostas e acompanha as visitas?</p>
+            <p class="px-4 py-3 t-legenda text-texto-3">Nenhum contato. Quem recebe as propostas e acompanha as visitas?</p>
           {/each}
         </section>
       {:else}

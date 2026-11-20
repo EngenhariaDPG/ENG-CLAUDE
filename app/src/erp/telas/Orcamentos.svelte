@@ -37,7 +37,7 @@
 
 <div class="w-full space-y-3 px-6 py-5">
   <div class="flex flex-wrap items-center gap-3">
-    <h1 class="text-lg font-semibold">Orçamentos</h1>
+    <h1 class="t-pagina font-semibold">Orçamentos</h1>
     <div class="ml-auto flex items-center gap-2">
       <input class="input w-72" placeholder="Buscar por código, título ou cliente" bind:value={busca} oninput={() => { clearTimeout(espera); espera = setTimeout(carregar, 300); }} />
       <a class="btn btn-primario" href="#/orcamentos/novo">Novo orçamento</a>
@@ -45,7 +45,7 @@
   </div>
   <div class="flex items-end gap-3">
     <Abas {abas} bind:atual={status} />
-    {#if totalAberto > 0}<span class="ml-auto pb-2 text-[12px] text-texto-2">Esperando resposta: <b class="num">{moeda(totalAberto)}</b></span>{/if}
+    {#if totalAberto > 0}<span class="ml-auto pb-2 t-legenda text-texto-2">Esperando resposta: <b class="num">{moeda(totalAberto)}</b></span>{/if}
   </div>
   <section class="card">
     {#if !lista}
@@ -62,11 +62,11 @@
           <tbody>
             {#each lista as o (o.id)}
               <tr class="clicavel" onclick={() => ir(`/orcamentos/${o.id}`)}>
-                <td class="font-mono text-[12px] whitespace-nowrap">{o.codigo}{o.revisao > 1 ? ` · R${o.revisao}` : ''}</td>
-                <td class="font-medium">{o.titulo}{#if o.opcoes > 1}<span class="ml-1 text-[12px] text-texto-3">({o.opcoes} opções)</span>{/if}</td>
-                <td class="text-[12px]">{o.parceiro_nome}</td>
-                <td class="text-[12px] whitespace-nowrap">{dataBr(o.data)}</td>
-                <td class="text-[12px] whitespace-nowrap {o.vencido ? 'text-alerta' : ''}">{dataBr(o.valido_ate)}{o.vencido ? ' · vencido' : ''}</td>
+                <td class="font-mono t-legenda whitespace-nowrap">{o.codigo}{o.revisao > 1 ? ` · R${o.revisao}` : ''}</td>
+                <td class="font-medium">{o.titulo}{#if o.opcoes > 1}<span class="ml-1 t-legenda text-texto-3">({o.opcoes} opções)</span>{/if}</td>
+                <td class="t-legenda">{o.parceiro_nome}</td>
+                <td class="t-legenda whitespace-nowrap">{dataBr(o.data)}</td>
+                <td class="t-legenda whitespace-nowrap {o.vencido ? 'text-alerta' : ''}">{dataBr(o.valido_ate)}{o.vencido ? ' · vencido' : ''}</td>
                 <td class="num text-right">{moeda(o.valor)}</td>
                 <td><Badge texto={STATUS[o.status][0]} tom={STATUS[o.status][1]} /></td>
               </tr>

@@ -50,13 +50,13 @@
 </script>
 
 <Modal bind:aberto titulo="Sugerir os itens pelo pedido" largura="max-w-2xl">
-  <div class="space-y-3 p-4 text-[13px]">
-    <label class="flex flex-col gap-1 text-[12px] text-texto-2">O pedido do cliente (como ele escreveu)
+  <div class="space-y-3 p-4 t-texto">
+    <label class="flex flex-col gap-1 t-legenda text-texto-2">O pedido do cliente (como ele escreveu)
       <textarea class="input" rows="4" bind:value={pedido} placeholder="Preciso do PMOC dos 12 aparelhos do bloco A e do laudo da caldeira"></textarea>
     </label>
     <button type="button" class="btn" disabled={carregando || !pedido.trim()} onclick={sugerir}>{carregando ? 'Pensando…' : 'Sugerir'}</button>
     {#if s}
-      <div class="text-[11px] text-texto-3">{s.com_ia ? 'Sugestão da IA — confira antes de adicionar' : (s.aviso ?? 'Sugestão sem a IA')}</div>
+      <div class="t-legenda text-texto-3">{s.com_ia ? 'Sugestão da IA — confira antes de adicionar' : (s.aviso ?? 'Sugestão sem a IA')}</div>
       {#if s.itens.length}
         <table class="tabela">
           <thead><tr><th class="w-8"></th><th>Serviço do catálogo</th><th class="w-24 text-right">Qtd.</th><th>Por quê</th></tr></thead>
@@ -66,7 +66,7 @@
                 <td><input type="checkbox" bind:checked={i.marcado} aria-label="Adicionar {i.nome}" /></td>
                 <td>{i.nome}</td>
                 <td><input class="input num text-right" inputmode="decimal" bind:value={i.quantidade} aria-label="Quantidade" /></td>
-                <td class="text-[12px] text-texto-2">{i.motivo ?? ''}</td>
+                <td class="t-legenda text-texto-2">{i.motivo ?? ''}</td>
               </tr>
             {/each}
           </tbody>

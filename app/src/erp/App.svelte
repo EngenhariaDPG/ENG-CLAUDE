@@ -135,8 +135,8 @@
 {#if falha && !status}
   <div class="flex h-full items-center justify-center p-8">
     <div class="card max-w-md p-6 text-center">
-      <h1 class="mb-2 text-base font-semibold">Não consegui iniciar o Eng ERP</h1>
-      <p class="mb-4 text-[13px] text-texto-2">{falha}</p>
+      <h1 class="mb-2 t-cartao font-semibold">Não consegui iniciar o Eng ERP</h1>
+      <p class="mb-4 t-texto text-texto-2">{falha}</p>
       <button class="btn btn-primario" onclick={carregarStatus}>Tentar de novo</button>
     </div>
   </div>
@@ -147,8 +147,8 @@
 {:else if !status.conectado}
   <div class="flex h-full items-center justify-center p-8">
     <div class="card max-w-lg p-6">
-      <h1 class="mb-2 text-base font-semibold">O banco de dados do Eng ERP não ligou</h1>
-      <p class="mb-4 text-[13px] text-texto-2">{status.erro ?? 'Motivo desconhecido.'}</p>
+      <h1 class="mb-2 t-cartao font-semibold">O banco de dados do Eng ERP não ligou</h1>
+      <p class="mb-4 t-texto text-texto-2">{status.erro ?? 'Motivo desconhecido.'}</p>
       <button class="btn btn-primario" onclick={carregarStatus}>Tentar de novo</button>
     </div>
   </div>
@@ -157,12 +157,12 @@
     <header class="relative z-30 flex h-11 shrink-0 items-center gap-3 border-b border-borda bg-barra px-3">
       <a href="#/" class="flex shrink-0 items-center gap-2" title="Hoje">
         <img src="/icone-erp.svg" alt="" class="h-5 w-5" />
-        <span class="text-[13px] font-semibold">Eng ERP</span>
+        <span class="t-texto font-semibold">Eng ERP</span>
       </a>
       <span class="h-5 border-l border-borda"></span>
       <MenuSuperior {grupos} {ativo} icones={Icone} />
       <div class="ml-auto"></div>
-      <button class="flex h-7 w-full max-w-56 min-w-32 items-center gap-2 rounded-[2px] border border-borda bg-superficie px-2 text-[12px] text-texto-3 hover:border-acento/50"
+      <button class="flex h-7 w-full max-w-56 min-w-32 items-center gap-2 rounded-[2px] border border-borda bg-superficie px-2 t-legenda text-texto-3 hover:border-acento/50"
         onclick={() => (paleta = true)}>
         <Icone nome="busca" tamanho={13} />
         <span class="flex-1 truncate text-left">Buscar cliente, projeto, OS…</span>
@@ -189,7 +189,7 @@
         {/if}
       {/key}
     </main>
-    <footer class="flex h-6 shrink-0 items-center gap-4 overflow-hidden border-t border-borda bg-barra px-3 font-mono text-[11px] whitespace-nowrap text-texto-3">
+    <footer class="flex h-6 shrink-0 items-center gap-4 overflow-hidden border-t border-borda bg-barra px-3 font-mono t-legenda whitespace-nowrap text-texto-3">
       <!-- 1.4: nada técnico no rodapé (o banco aparece só se houver problema, na tela de erro) -->
       <span><span class="text-ok">●</span> Tudo certo</span>
       {#if status.disco && status.disco.nivel !== 'ok'}<span class="text-alerta">{status.disco.mensagem}</span>{/if}

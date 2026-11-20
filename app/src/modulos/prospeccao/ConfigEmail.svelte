@@ -52,7 +52,7 @@
     <Carregando />
   {:else}
     <form class="space-y-4 p-4" onsubmit={(e) => { e.preventDefault(); salvar(); }}>
-      <ol class="list-decimal space-y-0.5 pl-5 text-[12px] text-texto-2">
+      <ol class="list-decimal space-y-0.5 pl-5 t-legenda text-texto-2">
         <li>Na sua Conta Google, ative a <b>verificação em duas etapas</b>.</li>
         <li>Crie uma <b>senha de app</b> (16 letras) — <button type="button" class="link" onclick={() => abrirLink('https://myaccount.google.com/apppasswords')}>abrir a página do Google</button>.</li>
         <li>Cole abaixo, clique em <b>Testar</b> e ligue o envio. A senha fica só neste computador.</li>
@@ -63,7 +63,7 @@
           <input class="input font-mono" type="password" bind:value={cfg.senha_app} placeholder={cfg.tem_senha ? '••••••••••••••••' : 'abcd efgh ijkl mnop'} />
         </Campo>
         <Campo rotulo="Nome que aparece" dica="Vazio = responsável técnico do escritório"><input class="input" bind:value={cfg.nome_remetente} /></Campo>
-        <div class="space-y-1.5 self-end pb-1 text-[13px]">
+        <div class="space-y-1.5 self-end pb-1 t-texto">
           <label class="flex items-center gap-2"><input type="checkbox" bind:checked={cfg.ativo} /> Envio ligado</label>
           <label class="flex items-center gap-2"><input type="checkbox" bind:checked={cfg.ler_respostas} /> Ler respostas (a cada 5 min)</label>
           <label class="flex items-center gap-2"><input type="checkbox" bind:checked={cfg.rodape_sair} /> "Responda SAIR" no primeiro contato</label>
@@ -71,7 +71,7 @@
       </div>
       <div>
         <div class="rotulo">Ritmo (proteção da sua conta)</div>
-        <div class="flex flex-wrap items-center gap-2 text-[13px]">
+        <div class="flex flex-wrap items-center gap-2 t-texto">
           Começar com <input class="input w-16" type="number" min="1" bind:value={cfg.limite_inicial} /> primeiros contatos por dia,
           subir <input class="input w-16" type="number" min="0" bind:value={cfg.aumento_semanal} /> por semana até
           <input class="input w-16" type="number" min="1" max="200" bind:value={cfg.limite_maximo} />.
@@ -79,7 +79,7 @@
           <input class="input w-14" type="number" min="1" max="24" bind:value={cfg.hora_fim} />h, um e-mail a cada
           <input class="input w-20" type="number" min="0" bind:value={cfg.intervalo_min_s} /> s no mínimo.
         </div>
-        <p class="mt-1 text-[11px] text-texto-3">Respostas, follow-ups e mensagens de tarefas não contam no limite de primeiros contatos. O Gmail gratuito aceita até ~500 destinatários por dia; para prospecção, poucos e bons protege a sua reputação.</p>
+        <p class="mt-1 t-legenda text-texto-3">Respostas, follow-ups e mensagens de tarefas não contam no limite de primeiros contatos. O Gmail gratuito aceita até ~500 destinatários por dia; para prospecção, poucos e bons protege a sua reputação.</p>
       </div>
       <div>
         <div class="rotulo">Formulário do site</div>
@@ -89,9 +89,9 @@
           </Campo>
           <Campo rotulo="Trecho do assunto" dica="Opcional: só os e-mails com isto no assunto (ex.: Novo contato)"><input class="input" bind:value={cfg.formulario_assunto} /></Campo>
         </div>
-        <p class="mt-1 text-[11px] text-texto-3">Com "Ler respostas" ligado, cada e-mail do formulário vira um contato em <a class="link" href="#/entradas">Entradas</a>, com a tarefa de responder em até 2 horas. O Eng lê nome, e-mail, telefone, empresa, cidade e mensagem pelos rótulos do e-mail.</p>
+        <p class="mt-1 t-legenda text-texto-3">Com "Ler respostas" ligado, cada e-mail do formulário vira um contato em <a class="link" href="#/entradas">Entradas</a>, com a tarefa de responder em até 2 horas. O Eng lê nome, e-mail, telefone, empresa, cidade e mensagem pelos rótulos do e-mail.</p>
       </div>
-      <button type="button" class="link text-[12px]" onclick={() => (avancado = !avancado)}>{avancado ? 'Esconder' : 'Mostrar'} servidores</button>
+      <button type="button" class="link t-legenda" onclick={() => (avancado = !avancado)}>{avancado ? 'Esconder' : 'Mostrar'} servidores</button>
       {#if avancado}
         <div class="grade-form">
           <Campo rotulo="SMTP (envio)"><div class="flex gap-1"><input class="input" bind:value={cfg.smtp_host} /><input class="input w-20" type="number" bind:value={cfg.smtp_porta} /></div></Campo>

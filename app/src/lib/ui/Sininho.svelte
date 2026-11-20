@@ -42,26 +42,26 @@
     onclick={() => { aberto = !aberto; if (aberto) conferir(); }}>
     <Icone nome="sino" tamanho={15} />
     {#if urgentes.length}
-      <span class="absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-perigo px-1 text-center text-[10px] leading-4 font-semibold text-white">{urgentes.length}</span>
+      <span class="absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-perigo px-1 text-center t-legenda leading-4 font-semibold text-white">{urgentes.length}</span>
     {/if}
   </button>
   {#if aberto}
     <div role="dialog" aria-label="Precisa de você" class="absolute top-full right-0 z-40 mt-1 w-96 rounded-[3px] border border-borda bg-superficie shadow-lg">
-      <div class="border-b border-borda px-3 py-2 text-[12px] font-semibold">Precisa de você</div>
+      <div class="border-b border-borda px-3 py-2 t-legenda font-semibold">Precisa de você</div>
       <div class="max-h-96 divide-y divide-borda overflow-y-auto">
         {#each lista.slice(0, 8) as p (p.chave)}
           <a class="flex items-start gap-2 px-3 py-2 hover:bg-superficie-2" href={'#' + p.caminho} onclick={() => (aberto = false)}>
             <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full {COR[p.gravidade]}"></span>
             <span class="min-w-0">
-              <span class="block truncate text-[13px]">{p.titulo}</span>
-              <span class="block truncate text-[11px] text-texto-3">{p.detalhe}</span>
+              <span class="block truncate t-texto">{p.titulo}</span>
+              <span class="block truncate t-legenda text-texto-3">{p.detalhe}</span>
             </span>
           </a>
         {:else}
-          <p class="px-3 py-5 text-center text-[13px] text-texto-3">Nada pendente.</p>
+          <p class="px-3 py-5 text-center t-texto text-texto-3">Nada pendente.</p>
         {/each}
       </div>
-      <a class="block border-t border-borda px-3 py-2 text-center text-[12px] text-acento hover:bg-superficie-2" href={hoje} onclick={() => (aberto = false)}>Ver tudo no Hoje</a>
+      <a class="block border-t border-borda px-3 py-2 text-center t-legenda text-acento hover:bg-superficie-2" href={hoje} onclick={() => (aberto = false)}>Ver tudo no Hoje</a>
     </div>
   {/if}
 </div>

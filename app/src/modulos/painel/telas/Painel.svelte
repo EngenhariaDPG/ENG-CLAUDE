@@ -59,7 +59,7 @@
   {:else}
     {@const p = d.hoje}
     {#if p.propostas_expiradas_agora > 0}
-      <div class="mb-4 rounded-[2px] border border-alerta/30 bg-alerta-suave px-3 py-2 text-[13px] text-alerta">
+      <div class="mb-4 rounded-[2px] border border-alerta/30 bg-alerta-suave px-3 py-2 t-texto text-alerta">
         {p.propostas_expiradas_agora} proposta(s) passaram da validade e foram marcadas como expiradas. <a class="link" href="#/propostas?status=expirada">Ver propostas</a>
       </div>
     {/if}
@@ -79,31 +79,31 @@
             <li class="flex items-center gap-3 px-4 py-2.5">
               <span class="h-2 w-2 shrink-0 rounded-full {COR_GRAVIDADE[x.gravidade]}"></span>
               <div class="min-w-0 flex-1">
-                <div class="truncate text-[13px]">{x.titulo}</div>
-                {#if x.detalhe}<div class="truncate text-[11px] text-texto-3">{x.detalhe}</div>{/if}
+                <div class="truncate t-texto">{x.titulo}</div>
+                {#if x.detalhe}<div class="truncate t-legenda text-texto-3">{x.detalhe}</div>{/if}
               </div>
               <a class="btn btn-sm" href={'#' + x.caminho}>{x.acao}</a>
             </li>
           {:else}
-            <li class="px-4 py-8 text-center text-[13px] text-texto-3">Nada pendente. Bom momento para prospectar.</li>
+            <li class="px-4 py-8 text-center t-texto text-texto-3">Nada pendente. Bom momento para prospectar.</li>
           {/each}
         </ul>
       </section>
 
       <div class="space-y-4">
         <section class="card" data-agenda>
-          <div class="card-titulo">Agenda de hoje <a class="link text-xs font-normal" href="#/agenda">agenda completa</a></div>
-          <div class="border-b border-borda px-4 py-2 text-[12px] text-texto-2">{p.agenda.resumo.join(' ')}</div>
+          <div class="card-titulo">Agenda de hoje <a class="link t-legenda font-normal" href="#/agenda">agenda completa</a></div>
+          <div class="border-b border-borda px-4 py-2 t-legenda text-texto-2">{p.agenda.resumo.join(' ')}</div>
           <ListaTarefas tarefas={[...p.agenda.atrasadas, ...p.agenda.de_hoje]} onmudou={carregar} compacto vazio="Nada pendente para hoje." />
           {#if p.atividades.length}
-            <div class="border-t border-borda px-4 pt-2 text-[11px] font-semibold tracking-wider text-texto-3 uppercase">Atividades agendadas</div>
+            <div class="border-t border-borda px-4 pt-2 t-legenda font-semibold tracking-wider text-texto-3 uppercase">Atividades agendadas</div>
             <ul class="divide-y divide-borda">
               {#each p.atividades as a (a.id)}
                 <li class="flex items-start gap-3 px-4 py-2.5">
                   <button class="mt-0.5 h-4 w-4 shrink-0 rounded border border-borda-forte hover:border-ok hover:bg-ok-suave" title="Concluir" aria-label="Concluir" onclick={() => concluir(a.id)}></button>
                   <div class="min-w-0 flex-1">
-                    <div class="text-[13px]">{a.descricao}</div>
-                    <div class="text-[11px] text-texto-3">
+                    <div class="t-texto">{a.descricao}</div>
+                    <div class="t-legenda text-texto-3">
                       {rotulo(TIPO_ATIVIDADE, a.tipo)} · <a class="link" href="#/empresas/{a.empresa_id}">{a.empresa_nome}</a>
                       {#if a.oportunidade_id} · <a class="link" href="#/oportunidades/{a.oportunidade_id}">{a.oportunidade_codigo}</a>{/if}
                       · {dataHora(a.data)}

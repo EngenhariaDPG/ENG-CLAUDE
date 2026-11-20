@@ -102,8 +102,8 @@
   <div class="card">
     <div class="flex items-center gap-3 border-b border-borda px-3 py-2">
       <input id="filtro-empresas" class="input max-w-sm" placeholder="Filtrar por nome, CNPJ, cidade, contato…" bind:value={texto} oninput={filtrar} />
-      <label class="flex items-center gap-1.5 text-xs text-texto-2"><input type="checkbox" bind:checked={arquivadas} onchange={() => carregar()} /> mostrar arquivadas</label>
-      {#if lista}<span class="ml-auto text-xs text-texto-3">{lista.length}{temMais ? '+' : ''} empresas</span>{/if}
+      <label class="flex items-center gap-1.5 t-legenda text-texto-2"><input type="checkbox" bind:checked={arquivadas} onchange={() => carregar()} /> mostrar arquivadas</label>
+      {#if lista}<span class="ml-auto t-legenda text-texto-3">{lista.length}{temMais ? '+' : ''} empresas</span>{/if}
     </div>
     {#if !lista}
       <Carregando />
@@ -125,9 +125,9 @@
                 onclick={() => ir(`/empresas/${e.id}`)} onmouseenter={() => (sel = i)}>
                 <td>
                   <div class="font-medium">{nomeEmpresa(e)}</div>
-                  <div class="text-[11px] text-texto-3">{e.codigo}{e.nome_fantasia ? ' · ' + e.razao_social : ''}{e.segmento ? ' · ' + e.segmento : ''}</div>
+                  <div class="t-legenda text-texto-3">{e.codigo}{e.nome_fantasia ? ' · ' + e.razao_social : ''}{e.segmento ? ' · ' + e.segmento : ''}</div>
                 </td>
-                <td class="font-mono text-xs whitespace-nowrap">{cnpj(e.cnpj) || '—'}</td>
+                <td class="font-mono t-legenda whitespace-nowrap">{cnpj(e.cnpj) || '—'}</td>
                 <td class="whitespace-nowrap">{e.cidade ?? '—'}{e.uf ? '/' + e.uf : ''}</td>
                 <td>{e.contato_principal ?? '—'}</td>
                 <td class="whitespace-nowrap">{telefone(e.telefone) || '—'}</td>

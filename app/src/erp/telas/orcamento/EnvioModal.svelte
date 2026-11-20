@@ -16,7 +16,7 @@
 </script>
 
 <Modal bind:aberto titulo="Mandar a proposta" largura="max-w-xl">
-  <p class="mb-2 text-[12px] text-texto-2">O orçamento ficou como <b>enviado</b>. Salve a proposta em PDF e mande com a mensagem:</p>
+  <p class="mb-2 t-legenda text-texto-2">O orçamento ficou como <b>enviado</b>. Salve a proposta em PDF e mande com a mensagem:</p>
   <textarea class="input font-sans" rows="8" bind:value={texto}></textarea>
   {#snippet rodape()}
     <button class="btn mr-auto" onclick={onproposta}>Proposta em PDF</button>

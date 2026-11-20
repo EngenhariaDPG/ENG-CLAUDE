@@ -30,7 +30,7 @@
   <Campo rotulo="Anúncio ou campanha" dica="vazio = o canal todo"><input class="input" bind:value={d.anuncio} /></Campo>
   <Campo rotulo="Quanto gastou no mês" erro={form.de('valor', 'Valor inválido')}><input class="input" bind:value={d.valor} placeholder="R$" /></Campo>
   {#if custos.length}
-    <table class="tabela inteiro mt-2 text-[12px]">
+    <table class="tabela inteiro mt-2 t-legenda">
       <thead><tr><th>Mês</th><th>Canal</th><th>Anúncio</th><th class="num">Valor</th></tr></thead>
       <tbody>
         {#each custos as c (`${c.mes}-${c.canal}-${c.anuncio}`)}

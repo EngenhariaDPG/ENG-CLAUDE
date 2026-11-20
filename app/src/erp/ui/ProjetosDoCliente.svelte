@@ -26,14 +26,14 @@
     <tbody>
       {#each lista as p (p.id)}
         <tr class="clicavel" onclick={() => ir(`/projetos/${p.id}`)}>
-          <td class="font-mono text-[12px] whitespace-nowrap">{p.codigo}</td>
+          <td class="font-mono t-legenda whitespace-nowrap">{p.codigo}</td>
           <td class="font-medium">{p.dados.titulo}</td>
           <td><Badge texto={STATUS[p.status][0]} tom={STATUS[p.status][1]} />{#if p.atrasado} <Badge texto="atrasado" tom="vermelho" />{/if}</td>
-          <td class="num text-[12px]">{p.percentual}%</td>
-          <td class="text-[12px] whitespace-nowrap text-texto-2">{p.entregue_em ? `entregue ${dataBr(p.entregue_em)}` : p.dados.entrega_prevista ? `entrega ${dataBr(p.dados.entrega_prevista)}` : ''}</td>
+          <td class="num t-legenda">{p.percentual}%</td>
+          <td class="t-legenda whitespace-nowrap text-texto-2">{p.entregue_em ? `entregue ${dataBr(p.entregue_em)}` : p.dados.entrega_prevista ? `entrega ${dataBr(p.dados.entrega_prevista)}` : ''}</td>
         </tr>
       {:else}
-        <tr><td class="py-3 text-center text-[12px] text-texto-3">Nenhum projeto. O projeto junta o trabalho: cronograma, orçamentos, contrato, OS, documentos e financeiro.</td></tr>
+        <tr><td class="py-3 text-center t-legenda text-texto-3">Nenhum projeto. O projeto junta o trabalho: cronograma, orçamentos, contrato, OS, documentos e financeiro.</td></tr>
       {/each}
     </tbody>
   </table>

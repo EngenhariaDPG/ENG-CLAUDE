@@ -81,20 +81,20 @@
 
 <div class="flex min-h-full">
   <aside class="sticky top-0 flex max-h-[calc(100vh-4.25rem)] w-60 shrink-0 flex-col self-start overflow-y-auto border-r border-borda px-3 py-5">
-    <h1 class="mb-3 px-2 text-lg font-semibold">Configurações</h1>
+    <h1 class="mb-3 px-2 t-pagina font-semibold">Configurações</h1>
     <nav class="flex flex-col gap-3" aria-label="Configurações">
       {#each GRUPOS as g (g.titulo)}
         <div>
-          <div class="px-2 pb-1 text-[11px] font-semibold tracking-wider text-texto-3 uppercase">{g.titulo}</div>
+          <div class="px-2 pb-1 t-legenda font-semibold tracking-wider text-texto-3 uppercase">{g.titulo}</div>
           {#each g.itens as i (i.id)}
             <a href={hrefDe(i)} aria-current={atual === i.id ? 'page' : undefined}
-              class="block rounded-[2px] px-2 py-1.5 text-[13px] {atual === i.id ? 'bg-acento-suave text-acento' : 'text-texto-2 hover:bg-superficie-2 hover:text-texto'}">
+              class="block rounded-[2px] px-2 py-1.5 t-texto {atual === i.id ? 'bg-acento-suave text-acento' : 'text-texto-2 hover:bg-superficie-2 hover:text-texto'}">
               {i.rotulo}
             </a>
           {/each}
         </div>
       {/each}
-      <a href="#/ajuda" class="block rounded-[2px] px-2 py-1.5 text-[13px] text-texto-2 hover:bg-superficie-2 hover:text-texto">Ajuda e manual (F1)</a>
+      <a href="#/ajuda" class="block rounded-[2px] px-2 py-1.5 t-texto text-texto-2 hover:bg-superficie-2 hover:text-texto">Ajuda e manual (F1)</a>
     </nav>
   </aside>
 
@@ -105,7 +105,7 @@
     {:else if atual === 'crm'}<EngCrm />
     {:else if atual === 'financeiro'}
       <div class="max-w-5xl px-6 py-5">
-        <h2 class="mb-3 text-[15px] font-semibold">Financeiro: contas e plano de contas</h2>
+        <h2 class="mb-3 t-cartao font-semibold">Financeiro: contas e plano de contas</h2>
         <Financeiro pagina="cadastros" />
       </div>
     {:else}
@@ -113,11 +113,11 @@
         {#if atual === 'inicio'}
           <section class="card" id="inicio">
             <div class="card-titulo">Tela inicial <span class="font-normal text-texto-3">o que abre primeiro neste computador</span></div>
-            <div class="space-y-2 p-4 text-[13px]">
+            <div class="space-y-2 p-4 t-texto">
               {#each TELAS_INICIAIS as [t, rotulo] (t)}
                 <label class="flex items-center gap-2"><input type="radio" name="inicio" checked={inicio === t} onchange={() => trocarInicio(t)} /> {rotulo}</label>
               {/each}
-              <p class="pt-1 text-[12px] text-texto-3">Se o último projeto aberto foi arquivado, abre a lista de projetos. Quando a primeira tela não é o Hoje, o sininho no alto mostra o que precisa de você.</p>
+              <p class="pt-1 t-legenda text-texto-3">Se o último projeto aberto foi arquivado, abre a lista de projetos. Quando a primeira tela não é o Hoje, o sininho no alto mostra o que precisa de você.</p>
             </div>
           </section>
         {:else if atual === 'ia'}
@@ -128,8 +128,8 @@
             {#if !b}
               <Carregando />
             {:else}
-              <div class="space-y-3 p-4 text-[13px]">
-                <p class="text-[12px] text-texto-2">
+              <div class="space-y-3 p-4 t-texto">
+                <p class="t-legenda text-texto-2">
                   {b.automatico ? 'O backup automático roda uma vez por dia com o programa aberto.' : 'O backup automático está desligado.'}
                   Os arquivos ficam em <span class="font-mono">{b.pasta}</span>.
                 </p>
@@ -139,7 +139,7 @@
                     <thead><tr><th>Dia</th><th>Arquivo</th><th class="text-right">Tamanho</th></tr></thead>
                     <tbody>
                       {#each b.arquivos.slice(0, 10) as a (a.caminho)}
-                        <tr><td class="whitespace-nowrap">{dataBr(a.data ?? null)}</td><td class="font-mono text-[12px]">{a.nome}</td><td class="text-right">{tamanho(a.bytes)}</td></tr>
+                        <tr><td class="whitespace-nowrap">{dataBr(a.data ?? null)}</td><td class="font-mono t-legenda">{a.nome}</td><td class="text-right">{tamanho(a.bytes)}</td></tr>
                       {/each}
                     </tbody>
                   </table>

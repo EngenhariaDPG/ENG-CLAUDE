@@ -21,7 +21,7 @@
     <table class="tabela"><tbody>
       {#each orc as o (o.id)}
         <tr class="clicavel" onclick={() => ir(`/orcamentos/${o.id}`)}>
-          <td class="font-mono text-[12px] whitespace-nowrap">{o.codigo} rev. {o.revisao}</td>
+          <td class="font-mono t-legenda whitespace-nowrap">{o.codigo} rev. {o.revisao}</td>
           <td>{o.titulo}</td>
           <td class="whitespace-nowrap">{dataBr(o.data)}</td>
           <td class="text-right whitespace-nowrap">{moeda(o.valor)}</td>
@@ -37,7 +37,7 @@
     <table class="tabela"><tbody>
       {#each ct as c (c.id)}
         <tr class="clicavel" onclick={() => ir(`/contratos/${c.id}`)}>
-          <td class="font-mono text-[12px] whitespace-nowrap">{c.codigo}</td>
+          <td class="font-mono t-legenda whitespace-nowrap">{c.codigo}</td>
           <td>{c.titulo}</td>
           <td class="whitespace-nowrap">{dataBr(c.inicio)}{c.fim ? ` a ${dataBr(c.fim)}` : ''}</td>
           <td class="text-right whitespace-nowrap">{moeda(c.valor)}</td>
@@ -53,7 +53,7 @@
     <table class="tabela"><tbody>
       {#each ordens as o (o.id)}
         <tr class="clicavel" onclick={() => ir(`/os/${o.id}`)}>
-          <td class="font-mono text-[12px] whitespace-nowrap">{o.codigo}</td>
+          <td class="font-mono t-legenda whitespace-nowrap">{o.codigo}</td>
           <td>{o.titulo}</td>
           <td class="whitespace-nowrap {o.atrasada ? 'text-perigo' : ''}">{dataBr(o.data_prevista)}</td>
           <td><Badge texto={ST_OS[o.status][0]} tom={ST_OS[o.status][1]} /></td>
@@ -63,5 +63,5 @@
   </section>
 {/if}
 {#if !orc.length && !ct.length && !ordens.length && so === 'todos'}
-  <p class="card px-4 py-6 text-center text-[13px] text-texto-3">Nada por aqui ainda.</p>
+  <p class="card px-4 py-6 text-center t-texto text-texto-3">Nada por aqui ainda.</p>
 {/if}

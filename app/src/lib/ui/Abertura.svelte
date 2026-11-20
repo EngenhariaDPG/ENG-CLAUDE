@@ -30,13 +30,13 @@
     <div class="flex min-h-[360px] min-w-0 flex-1 flex-col gap-2 p-8">
       <div class="flex items-center gap-3">
         <img src={icone} alt="" class="h-10 w-10" />
-        <div class="text-[32px] leading-none font-semibold">{nome}</div>
-        {#if versao}<div class="ml-auto font-mono text-[12px] text-[#7d8791]">{versao}</div>{/if}
+        <div class="t-pagina leading-none font-semibold">{nome}</div>
+        {#if versao}<div class="ml-auto font-mono t-legenda text-[#7d8791]">{versao}</div>{/if}
       </div>
-      <div class="text-[14px] text-[#a9b2bb]">{subtitulo}</div>
+      <div class="t-cartao text-[#a9b2bb]">{subtitulo}</div>
       <div class="flex-1"></div>
-      <div class="font-mono text-[12px] leading-relaxed text-[#e6e9ec]"><span style:color={cor}>›</span> {etapa}</div>
-      {#if detalhe}<div class="text-[12px] text-[#7d8791]">{detalhe}</div>{/if}
+      <div class="font-mono t-legenda leading-relaxed text-[#e6e9ec]"><span style:color={cor}>›</span> {etapa}</div>
+      {#if detalhe}<div class="t-legenda text-[#7d8791]">{detalhe}</div>{/if}
       <div class="h-1 overflow-hidden rounded-[1px] bg-[#2f353c]"><div class="abertura-barra h-1 w-1/3" style:background={cor}></div></div>
     </div>
   </div>

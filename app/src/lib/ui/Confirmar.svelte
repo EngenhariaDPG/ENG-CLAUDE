@@ -6,7 +6,7 @@
 </script>
 
 <Modal bind:aberto {titulo} largura="max-w-sm" onenviar={ok}>
-  <p class="text-[13px] leading-relaxed text-texto-2">{texto}</p>
+  <p class="t-texto leading-relaxed text-texto-2">{texto}</p>
   {#snippet rodape()}
     <button class="btn" onclick={() => (aberto = false)}>Cancelar</button>
     <button class="btn {perigo ? 'btn-perigo' : 'btn-primario'}" onclick={ok}>{rotulo}</button>

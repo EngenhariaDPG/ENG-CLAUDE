@@ -172,7 +172,7 @@
       <Carregando />
     {:else}
       {#if r.acoes.length}
-        <section class="mb-4 rounded-[2px] border border-acento/30 bg-acento-suave px-4 py-3 text-[13px]">
+        <section class="mb-4 rounded-[2px] border border-acento/30 bg-acento-suave px-4 py-3 t-texto">
           <div class="mb-1 font-medium text-acento">O que fazer esta semana</div>
           <ul class="list-disc space-y-0.5 pl-5">{#each r.acoes as a, i (i)}<li>{a}</li>{/each}</ul>
         </section>
@@ -180,23 +180,23 @@
 
       <div class="grid gap-4 lg:grid-cols-2">
         <section class="card">
-          <div class="card-titulo">Meta de {mesExtenso(r.meta.mes)} <button class="link text-xs font-normal" onclick={abrirMeta}>{r.meta.meta ? 'alterar' : 'definir'}</button></div>
-          <div class="p-4 text-[13px]">
+          <div class="card-titulo">Meta de {mesExtenso(r.meta.mes)} <button class="link t-legenda font-normal" onclick={abrirMeta}>{r.meta.meta ? 'alterar' : 'definir'}</button></div>
+          <div class="p-4 t-texto">
             {#if r.meta.meta}
               <div class="flex items-baseline justify-between">
-                <a class="text-2xl font-semibold tabular-nums hover:text-acento" href="#/propostas?status=aceita" title="As propostas aceitas">{moeda(r.meta.vendido)}</a>
+                <a class="t-pagina font-semibold tabular-nums hover:text-acento" href="#/propostas?status=aceita" title="As propostas aceitas">{moeda(r.meta.vendido)}</a>
                 <span class="text-texto-2">de {moeda(r.meta.meta)} · {pct(r.meta.pct)}</span>
               </div>
               <div class="my-2 h-2 overflow-hidden rounded-full bg-superficie-2"><div class="h-2 rounded-full bg-acento" style="width: {Math.min(100, r.meta.pct)}%"></div></div>
               <p class="text-texto-2">Faltam <b>{moeda(r.meta.falta)}</b> · {r.meta.dias_uteis_restantes} dia(s) útil(eis) no mês.</p>
-              {#if Number(r.meta.vendido) > 0}<p class="text-[12px] text-texto-3">Venda nova {moeda(Number(r.meta.vendido) - Number(r.meta.vendido_carteira))} · carteira (renovação, cliente antigo) {moeda(r.meta.vendido_carteira)}</p>{/if}
+              {#if Number(r.meta.vendido) > 0}<p class="t-legenda text-texto-3">Venda nova {moeda(Number(r.meta.vendido) - Number(r.meta.vendido_carteira))} · carteira (renovação, cliente antigo) {moeda(r.meta.vendido_carteira)}</p>{/if}
               {#if Number(r.meta.falta) > 0}
                 <div class="mt-3 grid grid-cols-4 gap-2 text-center">
                   {#each [['Abordagens', r.meta.abordagens_necessarias], ['Conversas', r.meta.conversas_necessarias], ['Propostas', r.meta.propostas_necessarias], ['Negócios', r.meta.negocios_necessarios]] as [rot, n] (rot)}
-                    <div class="rounded-[2px] bg-superficie-2 px-2 py-2"><div class="text-lg font-semibold tabular-nums">{n}</div><div class="text-[11px] text-texto-3">{rot}</div></div>
+                    <div class="rounded-[2px] bg-superficie-2 px-2 py-2"><div class="t-pagina font-semibold tabular-nums">{n}</div><div class="t-legenda text-texto-3">{rot}</div></div>
                   {/each}
                 </div>
-                <details class="mt-2 text-[12px] text-texto-2"><summary class="cursor-pointer">Como o Eng chegou nisso</summary>
+                <details class="mt-2 t-legenda text-texto-2"><summary class="cursor-pointer">Como o Eng chegou nisso</summary>
                   <ul class="mt-1 list-disc space-y-0.5 pl-5">{#each r.meta.explicacao as e, i (i)}<li>{e}</li>{/each}</ul>
                 </details>
               {/if}
@@ -209,7 +209,7 @@
 
         <section class="card">
           <div class="card-titulo">Ritmo desta semana <span class="font-normal text-texto-3">desde {data(r.ritmo.semana_inicio)}</span></div>
-          <div class="space-y-3 p-4 text-[13px]">
+          <div class="space-y-3 p-4 t-texto">
             <!-- 2.43 (F4-R08): cada número abre a lista dele -->
             {#each [['Abordagens', r.ritmo.abordagens, r.ritmo.abordagens_meta, '#/campanhas'], ['Propostas enviadas', r.ritmo.propostas, r.ritmo.propostas_meta, '#/propostas?status=enviada']] as [rot, v, m, href] (rot)}
               <div>
@@ -217,10 +217,10 @@
                 <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-superficie-2"><div class="h-1.5 rounded-full {Number(v) >= Number(m) ? 'bg-ok' : 'bg-alerta'}" style="width: {Number(m) > 0 ? barra(Number(v), Number(m)) : 0}%"></div></div>
               </div>
             {/each}
-            <div class="grid grid-cols-3 gap-2 text-center text-[12px]">
-              <a class="rounded-[2px] bg-superficie-2 py-2 hover:bg-acento-suave" href="#/agenda"><b class="block text-base">{r.ritmo.conversas}</b>visitas/reuniões</a>
-              <a class="rounded-[2px] bg-superficie-2 py-2 hover:bg-acento-suave" href="#/propostas?status=aceita"><b class="block text-base">{r.ritmo.vendas}</b>vendas</a>
-              <a class="rounded-[2px] bg-superficie-2 py-2 hover:bg-acento-suave" href="#/agenda"><b class="block text-base {r.ritmo.tarefas_atrasadas ? 'text-perigo' : ''}">{r.ritmo.tarefas_atrasadas}</b>tarefas atrasadas</a>
+            <div class="grid grid-cols-3 gap-2 text-center t-legenda">
+              <a class="rounded-[2px] bg-superficie-2 py-2 hover:bg-acento-suave" href="#/agenda"><b class="block t-cartao">{r.ritmo.conversas}</b>visitas/reuniões</a>
+              <a class="rounded-[2px] bg-superficie-2 py-2 hover:bg-acento-suave" href="#/propostas?status=aceita"><b class="block t-cartao">{r.ritmo.vendas}</b>vendas</a>
+              <a class="rounded-[2px] bg-superficie-2 py-2 hover:bg-acento-suave" href="#/agenda"><b class="block t-cartao {r.ritmo.tarefas_atrasadas ? 'text-perigo' : ''}">{r.ritmo.tarefas_atrasadas}</b>tarefas atrasadas</a>
             </div>
           </div>
         </section>
@@ -235,7 +235,7 @@
               {/each}
             </tbody>
           </table>
-          <p class="px-4 py-2 text-[11px] text-texto-3">
+          <p class="px-4 py-2 t-legenda text-texto-3">
             Funil: oportunidades abertas × chance do estágio{r.taxas.fechamento_historico ? ' ajustada pelo seu histórico' : ''}, fechando em ~{r.taxas.dias_para_fechar} dias.
             Renovações: o que vence na carteira na janela (entregue, sem "não renova").
             {#if Number(r.recorrente_mensal) > 0}Receita recorrente: {moedaCurta(r.recorrente_mensal)} por mês.{/if}
@@ -244,7 +244,7 @@
 
         <section class="card">
           <div class="card-titulo">De onde vêm as vendas <span class="font-normal text-texto-3">90 dias</span></div>
-          <div class="grid gap-4 p-4 text-[12px] sm:grid-cols-2">
+          <div class="grid gap-4 p-4 t-legenda sm:grid-cols-2">
             <div>
               <div class="rotulo">Vendas fechadas</div>
               {#each r.vendas_por_origem as o (o.chave)}
@@ -272,14 +272,14 @@
       <section class="card mt-4">
         <div class="card-titulo">Pilotos rodando</div>
         {#if !r.pilotos.length}
-          <p class="px-4 py-6 text-center text-[13px] text-texto-3">Nenhum piloto. Escolha a hipótese de maior prioridade em Mercado e rode um piloto de 25 empresas.</p>
+          <p class="px-4 py-6 text-center t-texto text-texto-3">Nenhum piloto. Escolha a hipótese de maior prioridade em Mercado e rode um piloto de 25 empresas.</p>
         {:else}
           <table class="tabela">
             <thead><tr><th>Piloto</th><th class="num">Abordadas</th><th class="num">Resposta</th><th class="num">Propostas</th><th class="num">Fechadas</th><th>Prazo</th><th>Sugestão</th></tr></thead>
             <tbody>
               {#each r.pilotos as p (p.campanha_id)}
                 <tr class="clicavel" onclick={() => ir(`/campanhas/${p.campanha_id}`)}>
-                  <td><div class="font-medium">{p.codigo}</div><div class="text-[11px] text-texto-3">{p.nome}</div></td>
+                  <td><div class="font-medium">{p.codigo}</div><div class="t-legenda text-texto-3">{p.nome}</div></td>
                   <td class="num">{p.placar.abordadas}/{Math.min(p.amostra, p.placar.leads)}</td>
                   <td class="num">{pct(p.placar.taxa_resposta_pct)} <span class="text-texto-3">/ {p.meta_resposta_pct}%</span></td>
                   <td class="num">{p.placar.propostas} <span class="text-texto-3">/ {p.meta_propostas}</span></td>
@@ -294,17 +294,17 @@
       </section>
 
       <section class="card mt-4">
-        <div class="card-titulo">Melhores hipóteses <button class="link text-xs font-normal" onclick={() => (aba = 'mercado')}>mercado completo</button></div>
+        <div class="card-titulo">Melhores hipóteses <button class="link t-legenda font-normal" onclick={() => (aba = 'mercado')}>mercado completo</button></div>
         {#if !r.hipoteses.length}
-          <p class="px-4 py-6 text-center text-[13px] text-texto-3">Nenhuma hipótese. Comece pelos motivos de compra e segmentos, depois crie hipóteses (serviço × segmento).</p>
+          <p class="px-4 py-6 text-center t-texto text-texto-3">Nenhuma hipótese. Comece pelos motivos de compra e segmentos, depois crie hipóteses (serviço × segmento).</p>
         {:else}
           <ul class="divide-y divide-borda">
             {#each r.hipoteses as h (h.id)}
               <li><a href="#/vendas/hipoteses/{h.id}" class="flex items-center gap-3 px-4 py-2 hover:bg-superficie-2">
-                <span class="w-28 shrink-0 text-[12px] whitespace-nowrap text-texto-3">{h.codigo}</span>
-                <span class="min-w-0 flex-1 truncate text-[13px]">{h.nome}</span>
+                <span class="w-28 shrink-0 t-legenda whitespace-nowrap text-texto-3">{h.codigo}</span>
+                <span class="min-w-0 flex-1 truncate t-texto">{h.nome}</span>
                 <Badge texto={rotulo(SITUACOES_HIPOTESE, h.situacao)} tom={tom(h.situacao)} />
-                <span class="w-28 text-right text-[12px] tabular-nums">{moedaCurta(h.calculo.prioridade)}</span>
+                <span class="w-28 text-right t-legenda tabular-nums">{moedaCurta(h.calculo.prioridade)}</span>
               </a></li>
             {/each}
           </ul>
@@ -315,11 +315,11 @@
     {#if sug?.ativo}
       <div class="mb-3"><BarraProgresso p={sug} oncancelar={() => executar('mercado_sugerir_cancelar', {})} /></div>
     {:else if sug?.resultado && !sug.erro}
-      <div class="mb-3 rounded-[2px] border border-ok/25 bg-ok-suave px-3 py-2 text-[13px]">{sug.resultado}. As sugestões aparecem com a marca "IA": abra, confira e aceite ou arquive.</div>
+      <div class="mb-3 rounded-[2px] border border-ok/25 bg-ok-suave px-3 py-2 t-texto">{sug.resultado}. As sugestões aparecem com a marca "IA": abra, confira e aceite ou arquive.</div>
     {:else if sug?.erro}
-      <div class="mb-3 rounded-[2px] border border-perigo/25 bg-perigo-suave px-3 py-2 text-[13px] text-perigo">{sug.erro}</div>
+      <div class="mb-3 rounded-[2px] border border-perigo/25 bg-perigo-suave px-3 py-2 t-texto text-perigo">{sug.erro}</div>
     {/if}
-    <div class="mb-2 flex items-center justify-between text-[12px] text-texto-2">
+    <div class="mb-2 flex items-center justify-between t-legenda text-texto-2">
       <span>Prioridade = tamanho × taxa esperada × ticket × confiança. Taxa pela força do melhor motivo (5 = 3%, 4 = 2%, 3 = 1%…); depois do piloto vale a taxa real.</span>
       <label class="flex items-center gap-1.5"><input type="checkbox" bind:checked={abandonadas} onchange={carregar} /> mostrar abandonadas</label>
     </div>
@@ -336,7 +336,7 @@
           <tbody>
             {#each mercado as h (h.id)}
               <tr class="clicavel" onclick={() => ir(`/vendas/hipoteses/${h.id}`)}>
-                <td><div class="font-medium">{h.nome}{#if h.origem === 'ia'} <Badge texto="IA" tom="cinza" />{/if}</div><div class="text-[11px] text-texto-3">{h.codigo} · {h.servico_nome} · {h.segmento_nome}{h.pilotos_ativos ? ` · ${h.pilotos_ativos} piloto(s)` : ''}</div></td>
+                <td><div class="font-medium">{h.nome}{#if h.origem === 'ia'} <Badge texto="IA" tom="cinza" />{/if}</div><div class="t-legenda text-texto-3">{h.codigo} · {h.servico_nome} · {h.segmento_nome}{h.pilotos_ativos ? ` · ${h.pilotos_ativos} piloto(s)` : ''}</div></td>
                 <td><Badge texto={rotulo(SITUACOES_HIPOTESE, h.situacao)} tom={tom(h.situacao)} /></td>
                 <td class="num">{h.calculo.tamanho === null ? 'medir' : inteiro(h.calculo.tamanho)}</td>
                 <td class="num">{h.calculo.forca_max || '—'}</td>
@@ -352,7 +352,7 @@
       </div>
     {/if}
   {:else if aba === 'motivos'}
-    <p class="mb-2 text-[12px] text-texto-2">Por que alguém compra. Obrigação fiscalizada = 5, exigência de terceiro e evento = 4, ganho de dinheiro = 3, obrigação sem fiscalização = 2, “seria bom” = 1. Sem referência (norma, lei, contrato), obrigação vale no máximo 2.</p>
+    <p class="mb-2 t-legenda text-texto-2">Por que alguém compra. Obrigação fiscalizada = 5, exigência de terceiro e evento = 4, ganho de dinheiro = 3, obrigação sem fiscalização = 2, “seria bom” = 1. Sem referência (norma, lei, contrato), obrigação vale no máximo 2.</p>
     {#if !motivos}
       <Carregando />
     {:else}
@@ -364,8 +364,8 @@
               <tr class="clicavel" onclick={() => { motivoEditando = m; formMotivo = true; }}>
                 <td class="num font-semibold">{m.forca}</td>
                 <td>{m.descricao} {#if m.origem === 'sistema'}<Badge texto="base inicial" />{:else if m.origem === 'ia'}<Badge texto="sugerido pela IA" tom="cinza" />{/if}</td>
-                <td class="text-[12px]">{TIPOS_MOTIVO[m.tipo]}</td>
-                <td class="text-[12px] text-texto-2">{m.referencia ?? '—'}</td>
+                <td class="t-legenda">{TIPOS_MOTIVO[m.tipo]}</td>
+                <td class="t-legenda text-texto-2">{m.referencia ?? '—'}</td>
                 <td class="num">{m.servicos.length}</td>
                 <td><button class="btn btn-fantasma btn-sm" aria-label="Arquivar" onclick={(e) => { e.stopPropagation(); arquivarMotivo = m; confirmarArquivoMotivo = true; }}>✕</button></td>
               </tr>
@@ -377,7 +377,7 @@
       </div>
     {/if}
   {:else}
-    <p class="mb-2 text-[12px] text-texto-2">Segmento = filtro salvo da base da Receita. Mede o tamanho do mercado e alimenta hipóteses e campanhas.</p>
+    <p class="mb-2 t-legenda text-texto-2">Segmento = filtro salvo da base da Receita. Mede o tamanho do mercado e alimenta hipóteses e campanhas.</p>
     {#if !segmentos}
       <Carregando />
     {:else if !segmentos.length}
@@ -392,8 +392,8 @@
             {#each segmentos as s (s.id)}
               <tr>
                 <td class="font-medium">{s.nome}</td>
-                <td class="text-[12px] text-texto-2">{s.filtros.ufs.join(', ')} · {s.filtros.cnaes.map((c) => fmtCnae(c)).join(', ')}{s.filtros.palavras ? ` · “${s.filtros.palavras}”` : ''}{s.filtros.municipios.length ? ` · ${s.filtros.municipios.length} cidade(s)` : ''}</td>
-                <td class="num">{#if tamanhos[s.id] !== undefined}{typeof tamanhos[s.id] === 'number' ? inteiro(Number(tamanhos[s.id])) : tamanhos[s.id]}{:else}<button class="link text-[12px]" onclick={() => medirSegmento(s)}>medir</button>{/if}</td>
+                <td class="t-legenda text-texto-2">{s.filtros.ufs.join(', ')} · {s.filtros.cnaes.map((c) => fmtCnae(c)).join(', ')}{s.filtros.palavras ? ` · “${s.filtros.palavras}”` : ''}{s.filtros.municipios.length ? ` · ${s.filtros.municipios.length} cidade(s)` : ''}</td>
+                <td class="num">{#if tamanhos[s.id] !== undefined}{typeof tamanhos[s.id] === 'number' ? inteiro(Number(tamanhos[s.id])) : tamanhos[s.id]}{:else}<button class="link t-legenda" onclick={() => medirSegmento(s)}>medir</button>{/if}</td>
                 <td class="text-right whitespace-nowrap">
                   <button class="btn btn-sm" onclick={() => ir(`/campanhas/nova?segmento=${s.id}`)}>Campanha</button>
                   <button class="btn btn-sm" onclick={() => ir(`/campanhas/nova?modo=segmento&editar=1&segmento=${s.id}`)}>Editar</button>
@@ -411,10 +411,10 @@
 <FormHipotese bind:aberto={novaHipotese} onsalvo={(h) => ir(`/vendas/hipoteses/${h.id}`)} />
 
 <Modal bind:aberto={sugerirAberto} titulo="Mapa de mercado com a IA" largura="max-w-lg" onenviar={sugerir}>
-  <p class="mb-3 text-[13px] text-texto-2">Para cada serviço, a IA propõe motivos de compra (com a norma) e os tipos de empresa que mais compram. O Eng acha os CNAEs na base da Receita, cria as hipóteses, mede o tamanho e ranqueia. Tudo chega marcado como "IA" para você aceitar ou arquivar. Leva cerca de 1 minuto por serviço.</p>
+  <p class="mb-3 t-texto text-texto-2">Para cada serviço, a IA propõe motivos de compra (com a norma) e os tipos de empresa que mais compram. O Eng acha os CNAEs na base da Receita, cria as hipóteses, mede o tamanho e ranqueia. Tudo chega marcado como "IA" para você aceitar ou arquivar. Leva cerca de 1 minuto por serviço.</p>
   <div class="max-h-64 space-y-1 overflow-y-auto">
     {#each servicosSug as sv (sv.id)}
-      <label class="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={escolhidos.includes(sv.id)} onchange={() => (escolhidos = escolhidos.includes(sv.id) ? escolhidos.filter((x) => x !== sv.id) : [...escolhidos, sv.id])} />{sv.nome}</label>
+      <label class="flex items-center gap-2 t-texto"><input type="checkbox" checked={escolhidos.includes(sv.id)} onchange={() => (escolhidos = escolhidos.includes(sv.id) ? escolhidos.filter((x) => x !== sv.id) : [...escolhidos, sv.id])} />{sv.nome}</label>
     {/each}
   </div>
   {#snippet rodape()}

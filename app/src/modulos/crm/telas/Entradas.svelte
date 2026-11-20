@@ -123,9 +123,9 @@
       <select class="input w-36" bind:value={dias} onchange={refiltrar}>
         <option value={7}>7 dias</option><option value={30}>30 dias</option><option value={90}>90 dias</option><option value={365}>12 meses</option>
       </select>
-      <span class="ml-auto text-[12px] text-texto-3">{inteiro(lista?.length ?? 0)} contato(s)</span>
+      <span class="ml-auto t-legenda text-texto-3">{inteiro(lista?.length ?? 0)} contato(s)</span>
     </div>
-    <div class="flex flex-wrap items-center gap-1.5 border-b border-borda bg-superficie-2 px-3 py-2 text-[12px]">
+    <div class="flex flex-wrap items-center gap-1.5 border-b border-borda bg-superficie-2 px-3 py-2 t-legenda">
       <span class="mr-1">Para <b>{sel.length ? `${inteiro(sel.length)} selecionado(s)` : `todos os ${inteiro(lista?.length ?? 0)} da lista`}</b>:</span>
       <button class="btn btn-sm" disabled={!n} onclick={respondidas}>Marcar respondidos</button>
       <button class="btn btn-sm" disabled={!n} onclick={() => { motivo = ''; abrirDescarte = true; }}>Descartar…</button>
@@ -146,19 +146,19 @@
             {#each lista as e (e.id)}
               <tr class={sel.includes(e.id) ? 'bg-acento-suave' : ''}>
                 <td><input type="checkbox" checked={sel.includes(e.id)} onchange={() => marcar(e.id)} /></td>
-                <td class="text-[12px]"><div>{dataHora(e.recebido_em)}</div><div class="text-texto-3">{canalRot(e.canal)}{e.anuncio ? ` · ${e.anuncio}` : ''}</div></td>
+                <td class="t-legenda"><div>{dataHora(e.recebido_em)}</div><div class="text-texto-3">{canalRot(e.canal)}{e.anuncio ? ` · ${e.anuncio}` : ''}</div></td>
                 <td>
                   <div class="font-medium">{e.nome ?? e.empresa_nome ?? '—'}</div>
-                  <div class="text-[11px] text-texto-3">{[e.nome ? e.empresa_nome : null, e.telefone ? telefone(e.telefone) : null, e.email, e.cidade].filter(Boolean).join(' · ')}</div>
+                  <div class="t-legenda text-texto-3">{[e.nome ? e.empresa_nome : null, e.telefone ? telefone(e.telefone) : null, e.email, e.cidade].filter(Boolean).join(' · ')}</div>
                 </td>
-                <td><div class="line-clamp-2 max-w-sm text-[12px]" title={e.mensagem ?? ''}>{e.servico_nome ? `${e.servico_nome}: ` : ''}{e.mensagem ?? ''}</div></td>
+                <td><div class="line-clamp-2 max-w-sm t-legenda" title={e.mensagem ?? ''}>{e.servico_nome ? `${e.servico_nome}: ` : ''}{e.mensagem ?? ''}</div></td>
                 <td>
                   <Badge texto={SITUACOES[e.situacao] ?? e.situacao} tom={TOM[e.situacao] ?? 'cinza'} />
-                  {#if e.situacao === 'nova'}<div class="text-[11px] text-texto-3">{relativo(e.recebido_em)}</div>{/if}
-                  {#if e.oportunidade_id}<div class="text-[11px]"><a class="link" href="#/oportunidades/{e.oportunidade_id}">{e.oportunidade_codigo}</a> · {rotulo(ESTAGIOS, e.oportunidade_estagio)}</div>{/if}
-                  {#if e.motivo}<div class="max-w-[10rem] truncate text-[11px] text-texto-3">{e.motivo}</div>{/if}
+                  {#if e.situacao === 'nova'}<div class="t-legenda text-texto-3">{relativo(e.recebido_em)}</div>{/if}
+                  {#if e.oportunidade_id}<div class="t-legenda"><a class="link" href="#/oportunidades/{e.oportunidade_id}">{e.oportunidade_codigo}</a> · {rotulo(ESTAGIOS, e.oportunidade_estagio)}</div>{/if}
+                  {#if e.motivo}<div class="max-w-[10rem] truncate t-legenda text-texto-3">{e.motivo}</div>{/if}
                 </td>
-                <td class="num text-[12px] {e.minutos_resposta !== null && e.minutos_resposta > 120 ? 'text-alerta' : ''}">{tempo(e.minutos_resposta)}</td>
+                <td class="num t-legenda {e.minutos_resposta !== null && e.minutos_resposta > 120 ? 'text-alerta' : ''}">{tempo(e.minutos_resposta)}</td>
                 <td><div class="flex flex-col items-end gap-1">
                   {#if e.situacao === 'nova' && e.tarefa_id}<button class="btn btn-sm btn-primario" onclick={() => abrirResposta(e)}>Responder</button>{/if}
                   {#if e.situacao === 'nova' || e.situacao === 'respondida'}<button class="btn btn-sm" onclick={() => (converter = e)}>Virar oportunidade</button>{/if}

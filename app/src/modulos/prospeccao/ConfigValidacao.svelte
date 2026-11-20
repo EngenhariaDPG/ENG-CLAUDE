@@ -59,7 +59,7 @@
     <Carregando />
   {:else}
     <form class="space-y-4 p-4" onsubmit={(e) => { e.preventDefault(); salvar(); }}>
-      <p class="text-[12px] text-texto-2">
+      <p class="t-legenda text-texto-2">
         Depois da pesquisa, o Eng confere cada contato da Receita com o site da empresa e outros sites achados na busca. Sites de consulta de CNPJ não contam, porque só copiam a Receita.
         Também procura o mesmo telefone ou e-mail em outras empresas da base (sinal de contador) e testa se o domínio do e-mail recebe e-mail.
         Com uma chave do Google, confere também no <b>Google Maps</b>.
@@ -71,18 +71,18 @@
         <Campo rotulo="Consultas ao Maps por mês" dica="O Google dá 1.000 grátis por mês nesta faixa; acima disso cobra (cerca de US$ 35 por mil)">
           <input class="input w-28" type="number" min="0" bind:value={cfg.maps_limite_mes} />
         </Campo>
-        <div class="space-y-1.5 self-end pb-1 text-[13px]">
+        <div class="space-y-1.5 self-end pb-1 t-texto">
           <label class="flex items-center gap-2"><input type="checkbox" bind:checked={cfg.maps_automatico} /> Consultar o Maps sozinho para os leads que passam da nota mínima</label>
           <label class="flex items-center gap-2"><input type="checkbox" bind:checked={cfg.verificar_email_dominio} /> Conferir se o domínio do e-mail recebe e-mail</label>
         </div>
         <Campo rotulo="Provável contador a partir de" dica="Mesmo telefone/e-mail em quantas outras empresas da base">
-          <div class="flex items-center gap-2 text-[13px]"><input class="input w-20" type="number" min="2" max="100" bind:value={cfg.limite_compartilhado} /> empresas</div>
+          <div class="flex items-center gap-2 t-texto"><input class="input w-20" type="number" min="2" max="100" bind:value={cfg.limite_compartilhado} /> empresas</div>
         </Campo>
       </div>
       {#if st}
-        <p class="text-[12px] text-texto-3">{st.maps_configurado ? `Google Maps: ${st.maps_uso_mes} de ${st.maps_limite_mes} consultas usadas neste mês.` : 'Google Maps desligado (sem chave).'}</p>
+        <p class="t-legenda text-texto-3">{st.maps_configurado ? `Google Maps: ${st.maps_uso_mes} de ${st.maps_limite_mes} consultas usadas neste mês.` : 'Google Maps desligado (sem chave).'}</p>
       {/if}
-      <details class="text-[12px] text-texto-2">
+      <details class="t-legenda text-texto-2">
         <summary class="cursor-pointer text-acento">Como conseguir a chave do Google</summary>
         <ol class="mt-1 list-decimal space-y-0.5 pl-5">
           <li>Entre no <button type="button" class="link" onclick={() => abrirLink('https://console.cloud.google.com/')}>Google Cloud Console</button> com a conta do escritório e crie um projeto (ex.: “Eng”).</li>
@@ -94,7 +94,7 @@
         <p class="mt-1">Por exigência do Google, os dados do Maps (telefone, endereço) são apagados do Eng depois de 30 dias; fica só a referência do lugar.</p>
       </details>
       {#if resultadoTeste}
-        <ul class="rounded-[2px] bg-superficie-2 px-3 py-2 text-[12px]">
+        <ul class="rounded-[2px] bg-superficie-2 px-3 py-2 t-legenda">
           {#each resultadoTeste as r, i (i)}<li><b>{r.nome}</b> — {r.endereco}{r.telefone ? ` · ${r.telefone}` : ''}</li>{:else}<li>Nenhum lugar encontrado para o nome do escritório.</li>{/each}
         </ul>
       {/if}

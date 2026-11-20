@@ -58,6 +58,6 @@
   <Campo rotulo="Juros"><input class="input num" inputmode="decimal" bind:value={juros} /></Campo>
   <Campo rotulo="Multa"><input class="input num" inputmode="decimal" bind:value={multa} /></Campo>
   <Campo rotulo="Forma"><select class="input" bind:value={forma}>{#each FORMAS as [v, r] (v)}<option value={v}>{r}</option>{/each}</select></Campo>
-  <div class="self-end pb-2 text-[13px] text-texto-2">{t.titulo.tipo === 'receber' ? 'Entra' : 'Sai'}: <b class="num">{moeda(entra)}</b></div>
+  <div class="self-end pb-2 t-texto text-texto-2">{t.titulo.tipo === 'receber' ? 'Entra' : 'Sai'}: <b class="num">{moeda(entra)}</b></div>
   <Campo rotulo="Observação" classe="inteiro"><input class="input" bind:value={obs} /></Campo>
 </FormModal>

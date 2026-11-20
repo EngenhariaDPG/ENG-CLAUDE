@@ -91,7 +91,7 @@
   </div>
   <div class="card">
     <div class="flex items-center gap-3 border-b border-borda px-3 py-2">
-      <label class="flex items-center gap-1.5 text-[12px] text-texto-2"><input type="checkbox" bind:checked={arquivadas} onchange={carregar} /> mostrar arquivadas</label>
+      <label class="flex items-center gap-1.5 t-legenda text-texto-2"><input type="checkbox" bind:checked={arquivadas} onchange={carregar} /> mostrar arquivadas</label>
     </div>
     {#if !lista}
       <Carregando />
@@ -103,10 +103,10 @@
           <button class="rounded-[3px] border border-borda p-3 text-left hover:border-acento {p.arquivado_em ? 'opacity-60' : ''}" onclick={() => abrir(p)}>
             <div class="flex items-baseline justify-between gap-2">
               <span class="font-medium">{p.nome}</span>
-              <span class="shrink-0 text-[11px] text-texto-3">{p.campanhas} campanha(s){p.canal_preferido ? ` · ${CANAIS[p.canal_preferido as CanalPersona] ?? ''}` : ''}</span>
+              <span class="shrink-0 t-legenda text-texto-3">{p.campanhas} campanha(s){p.canal_preferido ? ` · ${CANAIS[p.canal_preferido as CanalPersona] ?? ''}` : ''}</span>
             </div>
-            {#if p.cargo || p.empresa}<div class="text-[12px] text-texto-2">{[p.cargo, p.empresa].filter(Boolean).join(' · ')}</div>{/if}
-            <ul class="mt-2 list-disc pl-4 text-[12px] text-texto-2">
+            {#if p.cargo || p.empresa}<div class="t-legenda text-texto-2">{[p.cargo, p.empresa].filter(Boolean).join(' · ')}</div>{/if}
+            <ul class="mt-2 list-disc pl-4 t-legenda text-texto-2">
               {#each linhas(p.dores).slice(0, 3) as l (l)}<li>{l}</li>{/each}
             </ul>
           </button>
@@ -118,7 +118,7 @@
 
 <FormModal bind:aberto titulo={sel ? 'Editar persona' : 'Nova persona'} {form}>
   {#if !sel}
-    <div class="inteiro flex flex-wrap items-center gap-2 text-[12px] text-texto-3">
+    <div class="inteiro flex flex-wrap items-center gap-2 t-legenda text-texto-3">
       Começar de um exemplo:
       {#each EXEMPLOS as e (e.nome)}<button type="button" class="btn btn-sm" onclick={() => (d = { ...e })}>{e.nome}</button>{/each}
     </div>

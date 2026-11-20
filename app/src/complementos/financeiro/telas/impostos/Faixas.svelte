@@ -34,7 +34,7 @@
       <tbody>
         {#each tabelas.faixas.filter((f) => f.anexo === anexo) as f (f.id)}
           <tr>
-            <td class="text-[12px]">{dataBr(f.vigente_desde)}</td>
+            <td class="t-legenda">{dataBr(f.vigente_desde)}</td>
             <td>{f.faixa}ª</td>
             <td class="num text-right">{moeda(f.receita_ate)}</td>
             <td class="num text-right">{percentual(f.aliquota)}</td>
@@ -50,7 +50,7 @@
     </table>
   </section>
 {/each}
-<p class="text-[11px] text-texto-3">Tabelas da Lei Complementar 123/2006 (redação da LC 155/2016, desde 1º/1/2018). Alíquota efetiva = (receita de 12 meses × nominal − parcela a deduzir) ÷ receita de 12 meses.</p>
+<p class="t-legenda text-texto-3">Tabelas da Lei Complementar 123/2006 (redação da LC 155/2016, desde 1º/1/2018). Alíquota efetiva = (receita de 12 meses × nominal − parcela a deduzir) ÷ receita de 12 meses.</p>
 
 {#if editando}
   <FormModal bind:aberto={() => editando !== null, (v) => { if (!v) editando = null; }} titulo={editando.id ? 'Editar a faixa' : 'Faixa a partir de uma data'} {form}>

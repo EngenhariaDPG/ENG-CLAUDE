@@ -48,10 +48,10 @@
 
 <div class="w-full space-y-3 px-6 py-5">
   <div class="flex flex-wrap items-center gap-3">
-    <h1 class="text-lg font-semibold">Catálogo de serviços</h1>
+    <h1 class="t-pagina font-semibold">Catálogo de serviços</h1>
     <div class="ml-auto flex items-center gap-2">
       <input class="input w-80" placeholder="Buscar por nome, código ou categoria" bind:value={busca} oninput={() => { clearTimeout(espera); espera = setTimeout(carregar, 300); }} />
-      <label class="flex items-center gap-2 text-[12px] text-texto-2"><input type="checkbox" bind:checked={arquivados} onchange={carregar} /> Arquivados</label>
+      <label class="flex items-center gap-2 t-legenda text-texto-2"><input type="checkbox" bind:checked={arquivados} onchange={carregar} /> Arquivados</label>
       <button class="btn" onclick={abrirModelos}>Começar de um modelo</button>
       <a class="btn btn-primario" href="#/catalogo/novo">Novo</a>
     </div>
@@ -72,15 +72,15 @@
             {#each lista as s (s.id)}
               <tr class="clicavel" onclick={() => ir(`/catalogo/${s.id}`)}>
                 <td>
-                  <div class="font-medium">{#if s.codigo}<span class="mr-1.5 font-mono text-[12px] text-texto-3">{s.codigo}</span>{/if}{s.nome}</div>
+                  <div class="font-medium">{#if s.codigo}<span class="mr-1.5 font-mono t-legenda text-texto-3">{s.codigo}</span>{/if}{s.nome}</div>
                   <div class="mt-0.5 flex gap-1">
                     {#if s.recorrente}<Badge texto="recorrente" tom="azul" />{/if}
                     {#if s.exige_art}<Badge texto="ART" tom="cinza" />{/if}
                     {#if s.avisos}<Badge texto={s.avisos === 1 ? '1 aviso' : `${s.avisos} avisos`} tom="amarelo" />{/if}
                   </div>
                 </td>
-                <td class="text-[12px]">{s.categoria ?? ''}</td>
-                <td class="text-[12px]">{UNIDADES[s.unidade]}</td>
+                <td class="t-legenda">{s.categoria ?? ''}</td>
+                <td class="t-legenda">{UNIDADES[s.unidade]}</td>
                 <td class="num text-right">{s.preco_base ? moeda(s.preco_base) : '—'}</td>
                 <td class="num text-right">{moeda(s.custo)}</td>
                 <td class="num text-right {s.margem_percentual && Number(s.margem_percentual) < 0 ? 'text-perigo' : ''}">{s.margem_percentual ? pct(s.margem_percentual) : '—'}</td>
@@ -97,15 +97,15 @@
   {#if !modelos}
     <Carregando />
   {:else}
-    <p class="mb-3 text-[12px] text-texto-2">Pontos de partida: o checklist é geral e os custos estão em zero. Confira com a norma e o seu jeito de trabalhar antes de salvar.</p>
+    <p class="mb-3 t-legenda text-texto-2">Pontos de partida: o checklist é geral e os custos estão em zero. Confira com a norma e o seu jeito de trabalhar antes de salvar.</p>
     <div class="divide-y divide-borda rounded-[2px] border border-borda">
       {#each modelos as m (m.codigo)}
         <button class="flex w-full items-start gap-3 px-3 py-2.5 text-left hover:bg-superficie-2" onclick={() => usarModelo(m)}>
           <div class="min-w-0 flex-1">
-            <div class="text-[13px] font-medium">{m.nome}</div>
-            <div class="text-[12px] text-texto-2">{m.descricao}</div>
+            <div class="t-texto font-medium">{m.nome}</div>
+            <div class="t-legenda text-texto-2">{m.descricao}</div>
           </div>
-          <span class="shrink-0 text-[12px] text-texto-3">{m.checklist.length} itens</span>
+          <span class="shrink-0 t-legenda text-texto-3">{m.checklist.length} itens</span>
         </button>
       {/each}
     </div>

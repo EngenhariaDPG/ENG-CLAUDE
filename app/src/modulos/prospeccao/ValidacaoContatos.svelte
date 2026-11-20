@@ -74,14 +74,14 @@
     Contatos
     <span class="ml-auto"><Badge texto={rotulo(SITUACAO_VALIDACAO, validacao.situacao)} tom={TOM_VALIDACAO[validacao.situacao] ?? 'cinza'} /></span>
   </div>
-  <div class="space-y-3 p-4 text-[13px]">
+  <div class="space-y-3 p-4 t-texto">
     {#if validacao.situacao === 'fechada'}
       <p class="rounded-[2px] border border-perigo/40 bg-perigo/10 px-3 py-2 text-perigo">O Google Maps diz que esta empresa fechou definitivamente. Confira antes de abordar.</p>
     {/if}
     {#if validacao.validado_em}
-      <p class="text-[12px] text-texto-2">{validacao.resumo}</p>
+      <p class="t-legenda text-texto-2">{validacao.resumo}</p>
     {:else}
-      <p class="text-[12px] text-texto-3">Os contatos da Receita ainda não foram conferidos com o site, a busca e o Google Maps.</p>
+      <p class="t-legenda text-texto-3">Os contatos da Receita ainda não foram conferidos com o site, a busca e o Google Maps.</p>
     {/if}
 
     {#if validacao.contatos.length}
@@ -91,10 +91,10 @@
             <div class="flex flex-wrap items-center gap-1.5">
               <Icone nome={c.tipo === 'email' ? 'email' : c.tipo === 'whatsapp' ? 'whatsapp' : 'telefone'} tamanho={13} />
               <span class="font-medium {['suspeito_contador', 'invalido', 'errado_engenheiro'].includes(c.status) ? 'line-through' : ''}">{val(c)}</span>
-              {#if escolhido(c)}<span class="text-[11px] text-ok" title="O Eng usa este para abordar">★ usar</span>{/if}
+              {#if escolhido(c)}<span class="t-legenda text-ok" title="O Eng usa este para abordar">★ usar</span>{/if}
               <span class="ml-auto"><Badge texto={rotulo(STATUS_CONTATO, c.status)} tom={TOM_CONTATO[c.status] ?? 'cinza'} /></span>
             </div>
-            <div class="mt-0.5 text-[11px] text-texto-3">
+            <div class="mt-0.5 t-legenda text-texto-3">
               {#each c.fontes ?? [] as f, i (i)}
                 {#if i > 0} · {/if}
                 {#if f.url && f.tipo !== 'receita'}
@@ -116,7 +116,7 @@
     {/if}
 
     {#if validacao.maps}
-      <div class="rounded-[2px] bg-superficie-2 px-3 py-2 text-[12px]">
+      <div class="rounded-[2px] bg-superficie-2 px-3 py-2 t-legenda">
         {#if validacao.maps.nao_achou}
           <span class="text-texto-2">Google Maps:</span> nada parecido com esta empresa na cidade.
         {:else}
@@ -125,7 +125,7 @@
           {#if validacao.maps.endereco}<div class="text-texto-3">{validacao.maps.endereco}</div>{/if}
           {#if validacao.maps.telefone}<div>{telefone(validacao.maps.telefone)}</div>{/if}
         {/if}
-        <div class="text-[11px] text-texto-3">consultado em {dataHora(validacao.maps.consultado_em)}</div>
+        <div class="t-legenda text-texto-3">consultado em {dataHora(validacao.maps.consultado_em)}</div>
       </div>
     {/if}
 
@@ -151,7 +151,7 @@
       {/if}
       {#if !novo}<button class="btn btn-sm btn-fantasma" onclick={() => (novo = { tipo: 'telefone', valor: '' })}>+ Contato que você achou</button>{/if}
     </div>
-    <p class="text-[11px] text-texto-3">
+    <p class="t-legenda text-texto-3">
       {#if mapsOk}{usoMaps}.{:else}Sem chave do Google Maps: valida com o site, a busca e a base da Receita. <a class="link" href="#/config?secao=validacao">Configurar</a>{/if}
     </p>
   </div>

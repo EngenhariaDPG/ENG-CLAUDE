@@ -54,8 +54,8 @@
   {carregando ? 'Pensando…' : rotulo}
 </button>
 {#if s}
-  <div class="mt-2 rounded-[2px] border border-acento/40 bg-acento-suave/30 p-3 text-[13px]">
-    <div class="mb-1 text-[11px] text-texto-3">{s.com_ia ? 'Sugestão da IA — confira antes de usar' : (s.aviso ?? 'Sugestão sem a IA')}</div>
+  <div class="mt-2 rounded-[2px] border border-acento/40 bg-acento-suave/30 p-3 t-texto">
+    <div class="mb-1 t-legenda text-texto-3">{s.com_ia ? 'Sugestão da IA — confira antes de usar' : (s.aviso ?? 'Sugestão sem a IA')}</div>
     <p class="whitespace-pre-wrap select-text">{s.valor}</p>
     <div class="mt-2 flex gap-2">
       {#if onusar}<button type="button" class="btn btn-primario btn-sm" onclick={() => { onusar?.(s?.valor ?? ''); s = null; }}>Usar este texto</button>

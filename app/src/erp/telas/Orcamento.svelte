@@ -193,17 +193,17 @@
     </CabecalhoFicha>
 
     {#if o?.status === 'substituido' && o.substituido_por}
-      <div class="mb-3 rounded-[2px] border border-borda bg-superficie-2 px-3 py-2 text-[13px]">Há uma revisão mais nova. <a class="link" href={`#/orcamentos/${o.substituido_por}`}>Abrir</a></div>
+      <div class="mb-3 rounded-[2px] border border-borda bg-superficie-2 px-3 py-2 t-texto">Há uma revisão mais nova. <a class="link" href={`#/orcamentos/${o.substituido_por}`}>Abrir</a></div>
     {/if}
     {#if o?.aceite}
-      <div class="mb-3 rounded-[2px] border border-ok/25 bg-ok-suave px-3 py-2 text-[13px] text-ok">
+      <div class="mb-3 rounded-[2px] border border-ok/25 bg-ok-suave px-3 py-2 t-texto text-ok">
         Aceito em {dataBr(o.aceite.em)} por {o.aceite.por} ({CANAIS[o.aceite.canal]}){o.dados.opcoes.length > 1 ? `, opção ${o.dados.opcoes[o.aceite.opcao]?.nome}` : ''}: <b>{moeda(o.aceite.valor)}</b>.
         {#if contrato}<a class="link ml-1" href={`#/contratos/${contrato.id}`}>Contrato {contrato.codigo}</a>{/if}
         {#if ordem}<a class="link ml-1" href={`#/os/${ordem.id}`}>{ordem.codigo}</a>{/if}
       </div>
     {/if}
     {#if o?.recusa}
-      <div class="mb-3 rounded-[2px] border border-perigo/25 bg-perigo-suave px-3 py-2 text-[13px] text-perigo">Recusado em {dataBr(o.recusa.em)}: {MOTIVOS[o.recusa.motivo]}{o.recusa.obs ? ` — ${o.recusa.obs}` : ''}.</div>
+      <div class="mb-3 rounded-[2px] border border-perigo/25 bg-perigo-suave px-3 py-2 t-texto text-perigo">Recusado em {dataBr(o.recusa.em)}: {MOTIVOS[o.recusa.motivo]}{o.recusa.obs ? ` — ${o.recusa.obs}` : ''}.</div>
     {/if}
 
     <div class="grid gap-4 lg:grid-cols-[1fr_280px]">
@@ -239,7 +239,7 @@
           </div>
           {#if d.opcoes[Number(aba)]}
             {#if d.opcoes.length > 1 && editavel}
-              <div class="flex flex-wrap items-center gap-3 border-b border-borda px-4 py-2 text-[13px]">
+              <div class="flex flex-wrap items-center gap-3 border-b border-borda px-4 py-2 t-texto">
                 <input class="input w-56" bind:value={d.opcoes[Number(aba)].nome} aria-label="Nome da opção" />
                 <label class="flex items-center gap-1"><input type="radio" name="recomendada" checked={d.opcoes[Number(aba)].recomendada} onchange={() => d?.opcoes.forEach((x, i) => (x.recomendada = i === Number(aba)))} /> recomendada</label>
                 <button type="button" class="btn btn-fantasma btn-sm ml-auto" onclick={() => tirarOpcao(Number(aba))}>Tirar esta opção</button>
@@ -247,7 +247,7 @@
             {/if}
             <ItensOpcao bind:opcao={d.opcoes[Number(aba)]} totais={totais[Number(aba)] ?? null} {editavel} {servicos} />
           {/if}
-          {#if form.erro === 'opcoes'}<p class="px-4 pb-3 text-[12px] text-perigo">Confira as opções e os itens.</p>{/if}
+          {#if form.erro === 'opcoes'}<p class="px-4 pb-3 t-legenda text-perigo">Confira as opções e os itens.</p>{/if}
         </section>
 
         <fieldset class="card" disabled={!editavel}>
@@ -266,13 +266,13 @@
       <aside class="space-y-3 lg:sticky lg:top-4 lg:self-start">
         <ResumoOpcao t={totais[Number(aba)] ?? null} impostos={String(d.impostos_percentual)} />
         {#if totais.length > 1}
-          <section class="card p-4 text-[13px]">
+          <section class="card p-4 t-texto">
             <div class="rotulo mb-2">Opções</div>
             {#each d.opcoes as x, i (i)}<div class="flex justify-between"><span>{x.nome}{x.recomendada ? ' ★' : ''}</span><span class="num">{moeda(totais[i]?.preco)}</span></div>{/each}
           </section>
         {/if}
         {#if o && o.revisoes.length > 1}
-          <section class="card p-4 text-[13px]">
+          <section class="card p-4 t-texto">
             <div class="rotulo mb-2">Revisões</div>
             {#each o.revisoes as r (r.id)}<div><a class="link" href={`#/orcamentos/${r.id}`}>Rev.{r.revisao}</a> <span class="text-texto-3">{r.status}</span></div>{/each}
           </section>
@@ -287,7 +287,7 @@
 {#if o}
   <MoverProjeto bind:aberto={moverProjeto} tipo="orcamento" id={o.id} cliente={o.dados.parceiro_id} atual={projetoAtual} onmudou={(x) => (projetoAtual = x)} />
   <Modal bind:aberto={escolherResposta} titulo="O que o cliente respondeu?">
-    <p class="text-[13px] text-texto-2">Registre a resposta do cliente a este orçamento.</p>
+    <p class="t-texto text-texto-2">Registre a resposta do cliente a este orçamento.</p>
     {#snippet rodape()}
       <button class="btn" onclick={() => (escolherResposta = false)}>Voltar</button>
       <button class="btn" onclick={() => { escolherResposta = false; resposta = 'recusa'; }}>Recusou</button>

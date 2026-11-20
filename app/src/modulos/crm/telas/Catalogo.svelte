@@ -114,14 +114,14 @@
       {#each visiveis as s (s.id)}
         <button class="card p-4 text-left {doErp ? 'cursor-default' : 'hover:border-acento/40'}" onclick={() => abrir(s)} data-servico>
           <div class="flex items-start justify-between gap-2">
-            <div class="text-[14px] font-semibold">{#if s.codigo_erp}<span class="mr-1 font-mono text-[11px] font-normal text-texto-3">{s.codigo_erp}</span>{/if}{s.nome}</div>
-            <div class="text-right text-[13px] tabular-nums">{Number(s.preco_base) > 0 ? moeda(s.preco_base) : 'sob orçamento'}<div class="text-[11px] text-texto-3">por {s.unidade}</div></div>
+            <div class="t-cartao font-semibold">{#if s.codigo_erp}<span class="mr-1 font-mono t-legenda font-normal text-texto-3">{s.codigo_erp}</span>{/if}{s.nome}</div>
+            <div class="text-right t-texto tabular-nums">{Number(s.preco_base) > 0 ? moeda(s.preco_base) : 'sob orçamento'}<div class="t-legenda text-texto-3">por {s.unidade}</div></div>
           </div>
           <div class="mt-1.5 flex gap-1.5">
             {#if s.recorrente}<Badge texto="recorrente" tom="azul" />{/if}
             {#if s.pacotes.length}<Badge texto="{s.pacotes.length} pacote(s)" tom="verde" />{/if}
           </div>
-          {#if s.descricao_padrao}<p class="mt-2 line-clamp-2 text-[12px] text-texto-2">{s.descricao_padrao}</p>{/if}
+          {#if s.descricao_padrao}<p class="mt-2 line-clamp-2 t-legenda text-texto-2">{s.descricao_padrao}</p>{/if}
         </button>
       {/each}
     </div>
@@ -135,7 +135,7 @@
       <datalist id="unidades"><option>serviço</option><option>mês</option><option>hora</option><option>equipamento</option><option>visita</option><option>m²</option></datalist>
     </Campo>
     <Campo rotulo="Preço base" dica="0 = sob orçamento"><CampoValor bind:valor={d.preco_base} /></Campo>
-    <label class="flex items-center gap-2 text-[13px]"><input type="checkbox" bind:checked={d.recorrente} /> Serviço recorrente (PMOC, RT, reinspeção)</label>
+    <label class="flex items-center gap-2 t-texto"><input type="checkbox" bind:checked={d.recorrente} /> Serviço recorrente (PMOC, RT, reinspeção)</label>
     <div class="inteiro">
       <span class="rotulo">Pacotes prontos <span class="font-normal text-texto-3">(escopo, prazo e preço fechados: proposta em 2 minutos)</span></span>
       {#each d.pacotes as p, i (i)}
@@ -151,10 +151,10 @@
     </div>
     <div class="inteiro">
       <span class="rotulo">Quem compra este, costuma precisar também de</span>
-      <p class="mb-1 text-[11px] text-texto-3">O Raio-X de oportunidades sugere oferecer, a quem comprou este serviço, os marcados que ele ainda não comprou. As opções são os serviços deste catálogo.</p>
+      <p class="mb-1 t-legenda text-texto-3">O Raio-X de oportunidades sugere oferecer, a quem comprou este serviço, os marcados que ele ainda não comprou. As opções são os serviços deste catálogo.</p>
       <div class="flex flex-wrap gap-x-4 gap-y-1">
         {#each (lista ?? []).filter((x) => x.id !== sel?.id) as o (o.id)}
-          <label class="flex items-center gap-1.5 text-[12px]"><input type="checkbox" checked={d.relacionados.includes(o.id)} onchange={() => (d.relacionados = alternar(d.relacionados, o.id))} />{o.nome}</label>
+          <label class="flex items-center gap-1.5 t-legenda"><input type="checkbox" checked={d.relacionados.includes(o.id)} onchange={() => (d.relacionados = alternar(d.relacionados, o.id))} />{o.nome}</label>
         {/each}
       </div>
     </div>
@@ -162,7 +162,7 @@
       <span class="rotulo">Motivos de compra <a class="link font-normal" href="#/vendas?aba=motivos">gerenciar</a></span>
       <div class="max-h-36 space-y-0.5 overflow-y-auto">
         {#each motivos as m (m.id)}
-          <label class="flex items-start gap-1.5 text-[12px]"><input type="checkbox" class="mt-0.5" checked={d.motivos.includes(m.id)} onchange={() => (d.motivos = alternar(d.motivos, m.id))} /><span><b>{m.forca}</b> · {m.descricao}</span></label>
+          <label class="flex items-start gap-1.5 t-legenda"><input type="checkbox" class="mt-0.5" checked={d.motivos.includes(m.id)} onchange={() => (d.motivos = alternar(d.motivos, m.id))} /><span><b>{m.forca}</b> · {m.descricao}</span></label>
         {/each}
       </div>
     </div>
@@ -170,7 +170,7 @@
       <span class="rotulo">Necessidades que este serviço atende <span class="font-normal text-texto-3">(o Raio-X indica o serviço quando acha evidência delas)</span></span>
       <div class="flex flex-wrap gap-1.5">
         {#each temas as t (t.codigo)}
-          <label class="flex items-center gap-1.5 rounded-[2px] border border-borda px-2 py-1 text-[12px] {d.temas.includes(t.codigo) ? 'border-acento bg-acento-suave' : ''}">
+          <label class="flex items-center gap-1.5 rounded-[2px] border border-borda px-2 py-1 t-legenda {d.temas.includes(t.codigo) ? 'border-acento bg-acento-suave' : ''}">
             <input type="checkbox" checked={d.temas.includes(t.codigo)} onchange={() => (d.temas = d.temas.includes(t.codigo) ? d.temas.filter((x) => x !== t.codigo) : [...d.temas, t.codigo])} />
             {t.rotulo}{#if t.norma}<span class="text-texto-3">· {t.norma}</span>{/if}
           </label>

@@ -18,12 +18,12 @@
       .then((r) => (dre = r))
       .catch((e) => contexto().tratarErro(e));
   });
-  const estilo = (nivel: number) => (nivel === 0 ? 'bg-superficie-2 font-semibold' : nivel === 1 ? 'font-medium' : 'text-[12px] text-texto-2');
+  const estilo = (nivel: number) => (nivel === 0 ? 'bg-superficie-2 font-semibold' : nivel === 1 ? 'font-medium' : 't-legenda text-texto-2');
 </script>
 
 <div class="flex flex-wrap items-end gap-3">
-  <label class="flex flex-col gap-1 text-[12px] text-texto-2">Mês<input class="input w-44" type="month" bind:value={mes} /></label>
-  <label class="flex flex-col gap-1 text-[12px] text-texto-2">Pela
+  <label class="flex flex-col gap-1 t-legenda text-texto-2">Mês<input class="input w-44" type="month" bind:value={mes} /></label>
+  <label class="flex flex-col gap-1 t-legenda text-texto-2">Pela
     <select class="input w-44" bind:value={base}><option value="competencia">competência</option><option value="caixa">caixa</option></select>
   </label>
 </div>
@@ -43,7 +43,7 @@
         {/each}
       </tbody>
     </table>
-    <p class="px-4 py-2 text-[11px] text-texto-3">
+    <p class="px-4 py-2 t-legenda text-texto-3">
       {base === 'caixa' ? 'Pelo caixa: o que foi recebido e pago no mês; juros e multas recebidos entram em outras receitas, os pagos em despesas financeiras.' : 'Pela competência: o valor das notas e contas do mês, pagas ou não (as canceladas ficam de fora).'}
       As linhas vêm do plano de contas (Cadastros).
     </p>

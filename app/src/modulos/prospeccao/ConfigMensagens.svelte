@@ -47,13 +47,13 @@
   {:else}
     <ul class="divide-y divide-borda">
       {#each modelos as m (m.tipo)}
-        <li class="px-4 py-2 text-[13px]">
+        <li class="px-4 py-2 t-texto">
           {#if sel === m.tipo}
             <div class="space-y-2">
               <div class="font-medium">{m.rotulo}</div>
               <input class="input" bind:value={assunto} placeholder="Assunto (e-mail)" />
               <textarea class="input font-[inherit]" rows="7" bind:value={texto}></textarea>
-              <p class="text-[11px] text-texto-3">Campos: {#each campos as c (c.campo)}<code class="mr-1 rounded bg-superficie-2 px-1" title={c.descricao}>{c.campo}</code>{/each}</p>
+              <p class="t-legenda text-texto-3">Campos: {#each campos as c (c.campo)}<code class="mr-1 rounded bg-superficie-2 px-1" title={c.descricao}>{c.campo}</code>{/each}</p>
               <div class="flex justify-end gap-2">
                 <button class="btn" onclick={() => (sel = null)}>Cancelar</button>
                 <button class="btn btn-primario" onclick={salvar}>Salvar</button>

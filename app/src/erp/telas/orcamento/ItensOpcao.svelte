@@ -50,8 +50,8 @@
           <td><input class="input" bind:value={item.descricao} disabled={!editavel} aria-label="Descrição do item" /></td>
           <td><input class="input num text-right" inputmode="decimal" bind:value={item.quantidade} disabled={!editavel} aria-label="Quantidade" /></td>
           <td><input class="input" bind:value={item.unidade} disabled={!editavel} aria-label="Unidade" /></td>
-          <td class="num text-right text-[12px] text-texto-2">{moeda(t?.custo_unitario)}</td>
-          <td class="num text-right text-[12px] text-texto-2">{moeda(t?.preco_sugerido)}</td>
+          <td class="num text-right t-legenda text-texto-2">{moeda(t?.custo_unitario)}</td>
+          <td class="num text-right t-legenda text-texto-2">{moeda(t?.preco_sugerido)}</td>
           <td>
             {#if editavel}<CampoValor bind:valor={item.preco_unitario} placeholder={t ? Number(t.preco_sugerido).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '0,00'} erro={!!t?.abaixo_do_minimo} />
             {:else}<div class="num text-right">{moeda(t?.preco_unitario)}</div>{/if}
@@ -65,12 +65,12 @@
             <td colspan="8" class="bg-superficie-2">
               <div class="space-y-2 py-1">
                 <textarea class="input" rows="2" placeholder="Escopo detalhado (vai na proposta)" bind:value={item.detalhe} disabled={!editavel}></textarea>
-                <div class="flex flex-wrap gap-4 text-[12px]">
+                <div class="flex flex-wrap gap-4 t-legenda">
                   <label class="flex items-center gap-1"><input type="checkbox" bind:checked={item.exige_art} disabled={!editavel} /> Exige ART</label>
                   <label class="flex items-center gap-1"><input type="checkbox" bind:checked={item.recorrente} disabled={!editavel} /> Recorrente</label>
                   {#if t}<span class="text-texto-3">Preço mínimo (sem lucro): {moeda(t.preco_minimo)}</span>{/if}
                 </div>
-                <div class="text-[11px] font-medium tracking-wide text-texto-3 uppercase">Custo de uma unidade</div>
+                <div class="t-legenda font-medium tracking-wide text-texto-3 uppercase">Custo de uma unidade</div>
                 {#each item.composicao as l, j (j)}
                   <div class="grid grid-cols-[120px_1fr_70px_130px_auto] items-center gap-2">
                     <select class="input" bind:value={l.tipo} disabled={!editavel} aria-label="Tipo de custo">{#each Object.entries(TIPOS_CUSTO) as [v, r] (v)}<option value={v}>{r}</option>{/each}</select>

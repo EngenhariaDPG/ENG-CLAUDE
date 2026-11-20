@@ -112,7 +112,7 @@
     </div>
   </div>
   {#if p}
-    <p class="mb-3 text-[12px] text-texto-3">
+    <p class="mb-3 t-legenda text-texto-3">
       {p.config.ufs.join(', ')} · {p.config.modalidades.map((m) => MODALIDADES[m] ?? m).join(', ')} · propostas até {p.config.dias} dias · {p.config.palavras.length} palavras ·
       {p.buscado_em ? `última busca ${relativo(p.buscado_em)}` : 'ainda não buscou'}
     </p>
@@ -123,7 +123,7 @@
       <select class="input w-48" bind:value={situacao} onchange={carregar}>
         <option value="">Novos e com interesse</option><option value="novo">Novos</option><option value="interesse">Com interesse</option><option value="descartado">Descartados</option>
       </select>
-      <span class="ml-auto text-[12px] text-texto-3">{inteiro(p?.editais.length ?? 0)} edital(is)</span>
+      <span class="ml-auto t-legenda text-texto-3">{inteiro(p?.editais.length ?? 0)} edital(is)</span>
     </div>
     {#if !p}
       <Carregando />
@@ -136,15 +136,15 @@
           <tbody>
             {#each p.editais as e (e.numero)}
               <tr>
-                <td class="whitespace-nowrap text-[12px]">{e.encerra_em ? dataHora(e.encerra_em) : '—'}<div class="text-texto-3">{e.encerra_em ? relativo(e.encerra_em) : ''}</div></td>
-                <td class="text-[12px]"><div class="font-medium">{e.orgao}</div><div class="text-texto-3">{e.municipio ?? ''}{e.uf ? `/${e.uf}` : ''} · {e.modalidade}</div></td>
+                <td class="whitespace-nowrap t-legenda">{e.encerra_em ? dataHora(e.encerra_em) : '—'}<div class="text-texto-3">{e.encerra_em ? relativo(e.encerra_em) : ''}</div></td>
+                <td class="t-legenda"><div class="font-medium">{e.orgao}</div><div class="text-texto-3">{e.municipio ?? ''}{e.uf ? `/${e.uf}` : ''} · {e.modalidade}</div></td>
                 <td>
-                  <div class="line-clamp-3 max-w-xl text-[12px]" title={e.objeto}>{e.objeto}</div>
+                  <div class="line-clamp-3 max-w-xl t-legenda" title={e.objeto}>{e.objeto}</div>
                   <div class="mt-0.5 flex flex-wrap gap-1">{#each e.palavras as w (w)}<Badge texto={w} tom="azul" />{/each}</div>
-                  {#if e.oportunidade_id}<a class="link text-[11px]" href="#/oportunidades/{e.oportunidade_id}">{e.oportunidade_codigo}</a>{/if}
-                  {#if e.situacao === 'descartado' && e.motivo}<div class="text-[11px] text-texto-3">{e.motivo}</div>{/if}
+                  {#if e.oportunidade_id}<a class="link t-legenda" href="#/oportunidades/{e.oportunidade_id}">{e.oportunidade_codigo}</a>{/if}
+                  {#if e.situacao === 'descartado' && e.motivo}<div class="t-legenda text-texto-3">{e.motivo}</div>{/if}
                 </td>
-                <td class="num text-[12px]">{e.valor ? moeda(e.valor) : '—'}</td>
+                <td class="num t-legenda">{e.valor ? moeda(e.valor) : '—'}</td>
                 <td><div class="flex flex-col items-end gap-1">
                   {#if e.link}<button class="btn btn-sm" onclick={() => e.link && abrirLink(e.link)}>Abrir edital</button>{/if}
                   {#if e.situacao === 'novo'}
@@ -168,20 +168,20 @@
   <Campo rotulo="Propostas que encerram em até (dias)"><input class="input w-24" type="number" min="7" max="180" bind:value={cfg.dias} /></Campo>
   <div class="inteiro">
     <div class="rotulo">Modalidades</div>
-    <div class="flex flex-wrap gap-3 text-[13px]">
+    <div class="flex flex-wrap gap-3 t-texto">
       {#each Object.entries(MODALIDADES) as [k, v] (k)}
         <label class="flex items-center gap-1.5"><input type="checkbox" checked={cfg.modalidades.includes(Number(k))} onchange={() => (cfg.modalidades = cfg.modalidades.includes(Number(k)) ? cfg.modalidades.filter((m) => m !== Number(k)) : [...cfg.modalidades, Number(k)])} />{v}</label>
       {/each}
     </div>
   </div>
   <Campo rotulo="Palavras no objeto (uma por linha)" classe="inteiro" dica="sem diferença de acento e maiúsculas; o edital entra se tiver qualquer uma" erro={formConfig.de('palavras', 'Ao menos uma palavra')}>
-    <textarea class="input font-mono text-[12px]" rows="8" bind:value={cfg.palavras}></textarea>
+    <textarea class="input font-mono t-legenda" rows="8" bind:value={cfg.palavras}></textarea>
   </Campo>
 </FormModal>
 
 <FormModal bind:aberto={abrirInteresse} titulo="Interesse no edital" form={formInteresse} rotulo="Criar oportunidade">
   {#if alvo}
-    <p class="inteiro text-[12px] text-texto-2">{alvo.orgao} — {alvo.objeto.slice(0, 200)}{alvo.objeto.length > 200 ? '…' : ''}</p>
+    <p class="inteiro t-legenda text-texto-2">{alvo.orgao} — {alvo.objeto.slice(0, 200)}{alvo.objeto.length > 200 ? '…' : ''}</p>
     <Campo rotulo="Serviço do catálogo" obrigatorio erro={formInteresse.de('servico_id', 'Escolha o serviço')}>
       <select class="input" bind:value={di.servico_id}><option value="">Escolha…</option>{#each servicos as s (s.id)}<option value={String(s.id)}>{s.nome}</option>{/each}</select>
     </Campo>

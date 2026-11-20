@@ -45,21 +45,21 @@
   {#if opcoes.length}
     <div class="absolute z-20 mt-1 max-h-72 w-full overflow-y-auto rounded-[2px] border border-borda bg-superficie shadow-lg">
       {#each opcoes as o (o.codigo)}
-        <button type="button" class="flex w-full gap-2 px-3 py-1.5 text-left text-[13px] hover:bg-superficie-2 {cnaes.some((x) => x.codigo === o.codigo) ? 'opacity-50' : ''}"
+        <button type="button" class="flex w-full gap-2 px-3 py-1.5 text-left t-texto hover:bg-superficie-2 {cnaes.some((x) => x.codigo === o.codigo) ? 'opacity-50' : ''}"
           onmousedown={(e) => { e.preventDefault(); escolher(o); }}>
-          <span class="shrink-0 font-mono text-[11px] text-texto-3">{formatarCnae(o.codigo)}</span>
-          <span>{o.descricao}<span class="block text-[11px] text-texto-3">{o.classe_descricao}</span></span>
+          <span class="shrink-0 font-mono t-legenda text-texto-3">{formatarCnae(o.codigo)}</span>
+          <span>{o.descricao}<span class="block t-legenda text-texto-3">{o.classe_descricao}</span></span>
         </button>
       {/each}
     </div>
   {/if}
 </div>
-{#if naoAchou}<p class="mt-1 text-[11px] text-alerta">Nada na tabela oficial com “{busca}”. Tente outra palavra (ex.: “fabricação”, “comércio”, “instalação”).</p>{/if}
+{#if naoAchou}<p class="mt-1 t-legenda text-alerta">Nada na tabela oficial com “{busca}”. Tente outra palavra (ex.: “fabricação”, “comércio”, “instalação”).</p>{/if}
 {#if cnaes.length}
   <div class="mt-2 flex flex-wrap gap-1.5">
     {#each cnaes as c (c.codigo)}
-      <span class="inline-flex items-center gap-1 rounded-full border border-acento/30 bg-acento-suave px-2 py-0.5 text-[12px]">
-        <span class="font-mono text-[10px] text-texto-3">{formatarCnae(c.codigo)}</span>{c.descricao}
+      <span class="inline-flex items-center gap-1 rounded-full border border-acento/30 bg-acento-suave px-2 py-0.5 t-legenda">
+        <span class="font-mono t-legenda text-texto-3">{formatarCnae(c.codigo)}</span>{c.descricao}
         <button type="button" aria-label="Remover" onclick={() => (cnaes = cnaes.filter((x) => x.codigo !== c.codigo))}><Icone nome="x" tamanho={12} /></button>
       </span>
     {/each}

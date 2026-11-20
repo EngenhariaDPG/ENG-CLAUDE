@@ -80,12 +80,12 @@
     <label class="rotulo flex items-center gap-2"><input type="checkbox" bind:checked={d.recorrente} /> Contrato recorrente</label>
     {#if d.recorrente}<input class="input" bind:value={d.valor_mensal} placeholder="valor por mês (R$)" />{/if}
   </div>
-  <div class="inteiro mt-1 border-t border-borda pt-3 text-[12px] text-texto-2">Vendido por {moeda(i.valor)}{i.servico_nome ? ` · ${i.servico_nome}` : ''}</div>
+  <div class="inteiro mt-1 border-t border-borda pt-3 t-legenda text-texto-2">Vendido por {moeda(i.valor)}{i.servico_nome ? ` · ${i.servico_nome}` : ''}</div>
   <Campo rotulo="Nota do cliente (0 a 10)" erro={form.de('avaliacao', 'De 0 a 10')}>
     <input class="input" type="number" min="0" max="10" bind:value={nota} disabled={!d.entregue_em} />
   </Campo>
   <Campo rotulo="O que o cliente disse"><input class="input" bind:value={obs} disabled={!d.entregue_em} /></Campo>
-  <label class="inteiro flex items-center gap-2 text-[13px]"><input type="checkbox" bind:checked={depoimento} disabled={!d.entregue_em || !obs.trim()} /> O cliente autorizou usar o que disse como depoimento</label>
+  <label class="inteiro flex items-center gap-2 t-texto"><input type="checkbox" bind:checked={depoimento} disabled={!d.entregue_em || !obs.trim()} /> O cliente autorizou usar o que disse como depoimento</label>
   {#snippet acoes()}
     {#if i.situacao === 'renovacao' || i.situacao === 'nao_renova'}<button class="btn btn-fantasma mr-auto" onclick={reabrir}>Voltar para "entregue"</button>{/if}
     <button class="btn btn-fantasma {i.situacao === 'renovacao' || i.situacao === 'nao_renova' ? '' : 'mr-auto'}" onclick={arquivar}>Arquivar</button>

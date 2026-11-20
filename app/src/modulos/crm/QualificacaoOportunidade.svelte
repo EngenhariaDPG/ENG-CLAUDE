@@ -77,10 +77,10 @@
       <button class="btn btn-sm" onclick={() => (aberto = !aberto)}>{aberto ? 'Fechar' : f.ficha.atualizado_em ? 'Editar' : 'Preencher'}</button>
     </div>
     {#if f.falta.length && !fechada}
-      <p class="px-4 pt-2 text-[12px] text-texto-2">Falta saber: {f.falta.join('; ')}.</p>
+      <p class="px-4 pt-2 t-legenda text-texto-2">Falta saber: {f.falta.join('; ')}.</p>
     {/if}
     {#if !aberto}
-      <dl class="grid grid-cols-2 gap-x-4 gap-y-1 px-4 py-3 text-[12px]">
+      <dl class="grid grid-cols-2 gap-x-4 gap-y-1 px-4 py-3 t-legenda">
         <dt class="text-texto-3">Por que agora</dt><dd>{d.motivo_compra ? MOTIVOS[d.motivo_compra] : '—'}{d.motivo_detalhe ? ` · ${d.motivo_detalhe}` : ''}</dd>
         <dt class="text-texto-3">Até quando</dt><dd>{d.prazo ? data(d.prazo) : '—'}</dd>
         <dt class="text-texto-3">Quem decide</dt><dd>{d.decisor || '—'}{d.falou_com_decisor ? ' (já falou)' : ''}</dd>
@@ -98,7 +98,7 @@
           <select class="input" bind:value={d.verba}><option value="">—</option>{#each Object.entries(VERBAS) as [k, v] (k)}<option value={k}>{v}</option>{/each}</select>
         </Campo>
         <Campo rotulo="Quem decide (nome e cargo)"><input class="input" bind:value={d.decisor} /></Campo>
-        <label class="flex items-center gap-2 self-end pb-2 text-[13px]"><input type="checkbox" bind:checked={d.falou_com_decisor} /> Já falei com quem decide</label>
+        <label class="flex items-center gap-2 self-end pb-2 t-texto"><input type="checkbox" bind:checked={d.falou_com_decisor} /> Já falei com quem decide</label>
         <Campo rotulo="Concorrentes"><input class="input" bind:value={d.concorrentes} /></Campo>
         <Campo rotulo="Tamanho" dica="quantos equipamentos, área, pontos"><input class="input" bind:value={d.tamanho} /></Campo>
         <Campo rotulo="Visita técnica em"><input class="input" type="date" bind:value={d.visita_em} /></Campo>
@@ -106,7 +106,7 @@
         <div class="inteiro">
           <div class="rotulo">Roteiro da visita <span class="font-normal text-texto-3">(do checklist do serviço no catálogo)</span></div>
           {#each d.roteiro as p, i (i)}
-            <div class="mb-1 flex items-center gap-2 text-[13px]">
+            <div class="mb-1 flex items-center gap-2 t-texto">
               <input type="checkbox" bind:checked={p.feito} />
               <span class="w-64 shrink-0 {p.feito ? 'text-texto-3 line-through' : ''}">{p.item}</span>
               <input class="input" bind:value={p.obs} placeholder="medidas, quantidades, observação" />
@@ -123,14 +123,14 @@
     <div class="border-t border-borda px-4 py-3" data-objecoes>
       <div class="rotulo">Objeções</div>
       {#each f.ficha.objecoes as o, i (i)}
-        <div class="text-[12px]"><b>{rotuloObj(o.tipo)}</b>{o.texto ? ` — ${o.texto}` : ''} <span class="text-texto-3">{dataHora(o.em)}</span></div>
+        <div class="t-legenda"><b>{rotuloObj(o.tipo)}</b>{o.texto ? ` — ${o.texto}` : ''} <span class="text-texto-3">{dataHora(o.em)}</span></div>
       {/each}
       <div class="mt-2 flex flex-wrap gap-2">
         <select class="input w-56" bind:value={objTipo}>{#each f.respostas as r (r.tipo)}<option value={r.tipo}>{r.rotulo}</option>{/each}</select>
         <input class="input flex-1" bind:value={objTexto} placeholder="O que o cliente disse" />
         <button class="btn btn-sm" onclick={registrarObjecao}>Registrar</button>
       </div>
-      {#if resposta}<p class="mt-2 rounded-[2px] bg-superficie-2 px-3 py-2 text-[12px] text-texto-2"><b>Como responder:</b> {resposta.resposta}</p>{/if}
+      {#if resposta}<p class="mt-2 rounded-[2px] bg-superficie-2 px-3 py-2 t-legenda text-texto-2"><b>Como responder:</b> {resposta.resposta}</p>{/if}
     </div>
     {/if}
   </section>

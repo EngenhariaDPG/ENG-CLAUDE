@@ -29,14 +29,14 @@
 </script>
 
 <Modal bind:aberto {titulo} largura="max-w-4xl">
-  {#if aviso}<p class="mb-2 text-[12px] text-texto-2">{aviso}</p>{/if}
+  {#if aviso}<p class="mb-2 t-legenda text-texto-2">{aviso}</p>{/if}
   {#if html === null}
-    <p class="text-[13px] text-texto-3">Montando o documento…</p>
+    <p class="t-texto text-texto-3">Montando o documento…</p>
   {:else}
     <iframe bind:this={quadro} title={titulo} srcdoc={html} class="h-[70vh] w-full rounded-[2px] border border-borda bg-white"></iframe>
   {/if}
   {#snippet rodape()}
-    <span class="mr-auto text-[12px] text-texto-3">Na impressão, escolha “Salvar como PDF” para anexar.</span>
+    <span class="mr-auto t-legenda text-texto-3">Na impressão, escolha “Salvar como PDF” para anexar.</span>
     <button class="btn" onclick={() => (aberto = false)}>Fechar</button>
     <button class="btn btn-primario" disabled={html === null} onclick={imprimir}>Imprimir / salvar em PDF</button>
   {/snippet}

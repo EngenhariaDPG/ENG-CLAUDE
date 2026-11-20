@@ -75,7 +75,7 @@
   }
 </script>
 
-<div class="grid gap-x-4 gap-y-2 border-b border-borda bg-superficie-2 px-3 py-3 text-[12px] sm:grid-cols-2 lg:grid-cols-4">
+<div class="grid gap-x-4 gap-y-2 border-b border-borda bg-superficie-2 px-3 py-3 t-legenda sm:grid-cols-2 lg:grid-cols-4">
   <label class="flex flex-col gap-1">
     <span class="text-texto-3">UF</span>
     <input class="input uppercase" value={valor.ufs.join(', ')} placeholder="ex.: MG, RJ"

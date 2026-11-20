@@ -28,26 +28,26 @@
 </script>
 
 <section class="card mb-4">
-  <div class="flex flex-wrap items-center gap-2 px-4 py-3 text-[13px]">
+  <div class="flex flex-wrap items-center gap-2 px-4 py-3 t-texto">
     <span class="font-medium">Cadência</span>
     {#if !editando}
-      <span class="rounded-full border border-borda px-2 py-0.5 text-[12px]">Dia 0 · primeiro contato</span>
+      <span class="rounded-full border border-borda px-2 py-0.5 t-legenda">Dia 0 · primeiro contato</span>
       {#each cadencia as p, i (i)}
         <span class="text-texto-3">→</span>
-        <span class="rounded-full border border-borda px-2 py-0.5 text-[12px]">Dia {p.dia} · {NOMES[p.canal] ?? p.canal}</span>
+        <span class="rounded-full border border-borda px-2 py-0.5 t-legenda">Dia {p.dia} · {NOMES[p.canal] ?? p.canal}</span>
       {:else}
         <span class="text-texto-3">sem toques depois do primeiro contato</span>
       {/each}
-      <span class="text-[12px] text-texto-3">· para quando o lead responde</span>
+      <span class="t-legenda text-texto-3">· para quando o lead responde</span>
       <button class="btn btn-sm ml-auto" onclick={editar}><Icone nome="editar" tamanho={13} />Editar</button>
     {:else}
-      <span class="text-[12px] text-texto-3">dias depois do primeiro contato (até seis toques, até o dia 90)</span>
+      <span class="t-legenda text-texto-3">dias depois do primeiro contato (até seis toques, até o dia 90)</span>
     {/if}
   </div>
   {#if editando}
     <div class="flex flex-col gap-2 border-t border-borda px-4 py-3">
       {#each passos as p, i (i)}
-        <div class="flex items-center gap-2 text-[13px]">
+        <div class="flex items-center gap-2 t-texto">
           <span class="w-14 text-texto-3">{i + 1}º toque</span>
           <span>dia</span><input class="input h-7 w-20" type="number" min="1" max="90" bind:value={p.dia} />
           <select class="input h-7 w-40" bind:value={p.canal}>

@@ -39,7 +39,7 @@
 
 <div class="w-full px-6 py-5">
   <div class="mb-4 flex flex-wrap items-center gap-3">
-    <h1 class="text-lg font-semibold">Ajuda</h1>
+    <h1 class="t-pagina font-semibold">Ajuda</h1>
     <input class="input w-96" type="search" bind:value={busca} placeholder="Procurar no manual (ex.: reajuste, nota, backup)" aria-label="Procurar no manual" />
     <button class="btn ml-auto" onclick={imprimir}>Imprimir ou salvar em PDF</button>
     <button class="btn" onclick={versaoNova}>Ver se há versão nova</button>
@@ -53,7 +53,7 @@
     </article>
   {/if}
   <div class="grid gap-4 lg:grid-cols-[260px_1fr]">
-    <nav class="card h-fit p-2 text-[13px] lg:sticky lg:top-4" aria-label="Seções do manual">
+    <nav class="card h-fit p-2 t-texto lg:sticky lg:top-4" aria-label="Seções do manual">
       {#each achadas as s (s.id)}
         <button class="block w-full rounded-[2px] px-3 py-1.5 text-left {mostrada?.id === s.id ? 'bg-acento-suave text-texto font-medium' : 'text-texto-2 hover:bg-superficie-2'}" onclick={() => (atual = s.id)}>{s.titulo}</button>
       {:else}
@@ -61,8 +61,8 @@
       {/each}
     </nav>
     {#if mostrada}
-      <article class="card manual px-6 py-5 text-[14px] leading-relaxed">
-        <h2 class="mb-3 text-[16px] font-semibold">{mostrada.titulo}</h2>
+      <article class="card manual px-6 py-5 t-cartao leading-relaxed">
+        <h2 class="mb-3 t-cartao font-semibold">{mostrada.titulo}</h2>
         <!-- o HTML vem do manual do próprio programa, já escapado pelo $lib/markdown -->
         {@html mostrada.html}
       </article>

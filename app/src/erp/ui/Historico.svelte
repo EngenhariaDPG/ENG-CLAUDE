@@ -23,12 +23,12 @@
     <ol class="divide-y divide-borda">
       {#each lista as m, i (i)}
         <li class="px-4 py-2">
-          <div class="text-[13px] first-letter:uppercase">{m.frase}</div>
-          <div class="text-[11px] text-texto-3">{dataBr(m.quando.slice(0, 10))} {hora(m.quando)} · {m.quem}</div>
+          <div class="t-texto first-letter:uppercase">{m.frase}</div>
+          <div class="t-legenda text-texto-3">{dataBr(m.quando.slice(0, 10))} {hora(m.quando)} · {m.quem}</div>
         </li>
       {/each}
     </ol>
   {:else if lista}
-    <p class="px-4 py-3 text-[12px] text-texto-3">Nada gravado ainda.</p>
+    <p class="px-4 py-3 t-legenda text-texto-3">Nada gravado ainda.</p>
   {/if}
 </section>

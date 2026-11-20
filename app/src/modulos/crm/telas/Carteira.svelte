@@ -130,7 +130,7 @@
 
   <div class="mb-3 flex flex-wrap gap-1.5">
     {#each ABAS as [k, rot] (k)}
-      <button class="rounded-[2px] border px-3 py-1.5 text-[12px] {visao === k ? 'border-acento bg-acento-suave text-acento' : 'border-borda bg-superficie hover:border-acento/40'}" onclick={() => aba(k)}>
+      <button class="rounded-[2px] border px-3 py-1.5 t-legenda {visao === k ? 'border-acento bg-acento-suave text-acento' : 'border-borda bg-superficie hover:border-acento/40'}" onclick={() => aba(k)}>
         {rot}{#if contagem(k) !== null}<b class="ml-1 tabular-nums">{inteiro(contagem(k))}</b>{/if}
       </button>
     {/each}
@@ -139,9 +139,9 @@
   <div class="card mb-4">
     <div class="flex flex-wrap items-center gap-3 border-b border-borda px-3 py-2">
       <input class="input max-w-xs" placeholder="Cliente ou serviço…" bind:value={texto} oninput={buscar} />
-      <span class="ml-auto text-[12px] text-texto-3">{inteiro(itens?.length ?? 0)} item(ns)</span>
+      <span class="ml-auto t-legenda text-texto-3">{inteiro(itens?.length ?? 0)} item(ns)</span>
     </div>
-    <div class="flex flex-wrap items-center gap-1.5 border-b border-borda bg-superficie-2 px-3 py-2 text-[12px]">
+    <div class="flex flex-wrap items-center gap-1.5 border-b border-borda bg-superficie-2 px-3 py-2 t-legenda">
       <span class="mr-1">Para <b>{sel.length ? `${inteiro(sel.length)} selecionado(s)` : `todos os ${inteiro(itens?.length ?? 0)} desta aba`}</b>:</span>
       <button class="btn btn-sm" disabled={!n} onclick={() => { entregaEm = hojeISO(); abrirEntrega = true; }}>Marcar entregue…</button>
       <button class="btn btn-sm" disabled={!n} onclick={() => (confirmarRenovar = true)} title="Cria uma oportunidade de renovação no funil para cada item">Abrir renovação</button>
@@ -167,16 +167,16 @@
                 <td><a class="link" href="#/empresas/{i.empresa_id}" onclick={(e) => e.stopPropagation()}>{i.empresa_nome}</a></td>
                 <td>
                   <div class="max-w-md truncate">{i.descricao}</div>
-                  <div class="text-[11px] text-texto-3">{i.servico_nome ?? ''}{i.recorrente ? ' · recorrente' : ''} · venda <a class="link" href="#/oportunidades/{i.oportunidade_id}" onclick={(e) => e.stopPropagation()}>{i.oportunidade_codigo}</a></div>
+                  <div class="t-legenda text-texto-3">{i.servico_nome ?? ''}{i.recorrente ? ' · recorrente' : ''} · venda <a class="link" href="#/oportunidades/{i.oportunidade_id}" onclick={(e) => e.stopPropagation()}>{i.oportunidade_codigo}</a></div>
                 </td>
-                <td class="text-[12px]">{i.entregue_em ? data(i.entregue_em) : '—'}</td>
-                <td class="text-[12px]">{#if i.vence_em}{data(i.vence_em)}<div class="text-[11px] {i.vence_em < hojeISO() ? 'text-perigo' : 'text-texto-3'}">{relativo(i.vence_em)}</div>{:else}—{/if}</td>
+                <td class="t-legenda">{i.entregue_em ? data(i.entregue_em) : '—'}</td>
+                <td class="t-legenda">{#if i.vence_em}{data(i.vence_em)}<div class="t-legenda {i.vence_em < hojeISO() ? 'text-perigo' : 'text-texto-3'}">{relativo(i.vence_em)}</div>{:else}—{/if}</td>
                 <td>
                   <Badge texto={SITUACOES[i.situacao] ?? i.situacao} tom={TOM[i.situacao] ?? 'cinza'} />
-                  {#if i.renovacao_id}<div class="text-[11px]"><a class="link" href="#/oportunidades/{i.renovacao_id}" onclick={(e) => e.stopPropagation()}>{i.renovacao_codigo}</a> · {rotulo(ESTAGIOS, i.renovacao_estagio)}</div>{/if}
-                  {#if i.motivo}<div class="max-w-[12rem] truncate text-[11px] text-texto-3" title={i.motivo}>{i.motivo}</div>{/if}
+                  {#if i.renovacao_id}<div class="t-legenda"><a class="link" href="#/oportunidades/{i.renovacao_id}" onclick={(e) => e.stopPropagation()}>{i.renovacao_codigo}</a> · {rotulo(ESTAGIOS, i.renovacao_estagio)}</div>{/if}
+                  {#if i.motivo}<div class="max-w-[12rem] truncate t-legenda text-texto-3" title={i.motivo}>{i.motivo}</div>{/if}
                 </td>
-                <td class="num">{moeda(i.valor)}{#if i.valor_mensal}<div class="text-[11px] text-texto-3">{moeda(i.valor_mensal)}/mês</div>{/if}</td>
+                <td class="num">{moeda(i.valor)}{#if i.valor_mensal}<div class="t-legenda text-texto-3">{moeda(i.valor_mensal)}/mês</div>{/if}</td>
                 <td class="num">{i.avaliacao ?? (i.indicacao_pedida_em ? 'pedida' : '—')}</td>
               </tr>
             {/each}
@@ -196,14 +196,14 @@
       {#if painel.depoimentos.length}
         <ul class="divide-y divide-borda">
           {#each painel.depoimentos as d (d.item_id)}
-            <li class="flex items-start gap-3 px-4 py-2 text-[13px]">
+            <li class="flex items-start gap-3 px-4 py-2 t-texto">
               <span class="flex-1">“{d.texto}” <span class="text-texto-3">— {d.empresa_nome}, {d.descricao} · nota {d.nota} · {data(d.em)}</span></span>
               <button class="btn btn-sm" onclick={() => copiar(`“${d.texto}” — ${d.empresa_nome}`)}>Copiar</button>
             </li>
           {/each}
         </ul>
       {:else}
-        <p class="px-4 py-3 text-[12px] text-texto-3">Nenhum depoimento autorizado ainda. Na avaliação do item, marque "pode usar como depoimento".</p>
+        <p class="px-4 py-3 t-legenda text-texto-3">Nenhum depoimento autorizado ainda. Na avaliação do item, marque "pode usar como depoimento".</p>
       {/if}
     </section>
   {/if}
@@ -231,7 +231,7 @@
 
 <FormModal bind:aberto={abrirEntrega} titulo={`Marcar ${inteiro(n)} item(ns) como entregue`} largura="max-w-sm" form={formEntrega} rotulo="Marcar entregue" classe="">
   <Campo rotulo="Data da entrega"><input class="input" type="date" bind:value={entregaEm} /></Campo>
-  <p class="mt-2 text-[11px] text-texto-3">O vencimento de cada um sai da validade do serviço no catálogo (laudo anual = 12 meses).</p>
+  <p class="mt-2 t-legenda text-texto-3">O vencimento de cada um sai da validade do serviço no catálogo (laudo anual = 12 meses).</p>
 </FormModal>
 
 <FormModal bind:aberto={abrirNaoRenova} titulo={`${inteiro(n)} item(ns) não vão renovar`} largura="max-w-md" form={formNaoRenova} rotulo="Confirmar" tom="perigo" classe="">

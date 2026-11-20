@@ -14,10 +14,10 @@
 
 <section class="card" id="inicio">
   <div class="card-titulo">Tela inicial <span class="font-normal text-texto-3">o que abre primeiro neste computador</span></div>
-  <div class="space-y-2 p-4 text-[13px]">
+  <div class="space-y-2 p-4 t-texto">
     {#each TELAS_INICIAIS_CRM as [t, rotulo] (t)}
       <label class="flex items-center gap-2"><input type="radio" name="inicio" checked={inicio === t} onchange={() => trocar(t)} /> {rotulo}</label>
     {/each}
-    <p class="pt-1 text-[12px] text-texto-3">Se a última oportunidade foi arquivada, abre o Funil. Quando a primeira tela não é o Hoje, o sininho no alto mostra o que precisa de você.</p>
+    <p class="pt-1 t-legenda text-texto-3">Se a última oportunidade foi arquivada, abre o Funil. Quando a primeira tela não é o Hoje, o sininho no alto mostra o que precisa de você.</p>
   </div>
 </section>

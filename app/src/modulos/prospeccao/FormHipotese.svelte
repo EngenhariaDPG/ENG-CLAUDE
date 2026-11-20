@@ -69,7 +69,7 @@
 </script>
 
 <FormModal bind:aberto titulo={hipotese ? `Editar ${hipotese.codigo}` : 'Nova hipótese'} largura="max-w-2xl" {form} classe="">
-  <p class="mb-3 text-[12px] text-texto-2">Hipótese = “este serviço vende para este segmento, por estes motivos”. O Eng calcula o tamanho, o potencial e a prioridade; o piloto confirma.</p>
+  <p class="mb-3 t-legenda text-texto-2">Hipótese = “este serviço vende para este segmento, por estes motivos”. O Eng calcula o tamanho, o potencial e a prioridade; o piloto confirma.</p>
   <div class="grade-form">
     <Campo rotulo="Serviço" obrigatorio erro={form.de('servico_id', 'Obrigatório')}>
       <select class="input" bind:value={d.servico_id} onchange={escolherServico}>
@@ -90,12 +90,12 @@
       <span class="rotulo">Motivos de compra</span>
       <div class="max-h-56 space-y-1 overflow-y-auto rounded-[2px] border border-borda p-2">
         {#each ordenados as m (m.id)}
-          <label class="flex items-start gap-2 text-[12px]">
+          <label class="flex items-start gap-2 t-legenda">
             <input type="checkbox" class="mt-0.5" checked={d.motivos.includes(m.id)}
               onchange={() => (d.motivos = d.motivos.includes(m.id) ? d.motivos.filter((x) => x !== m.id) : [...d.motivos, m.id])} />
             <span><b class="tabular-nums">{m.forca}</b> · {m.descricao} <span class="text-texto-3">({TIPOS_MOTIVO[m.tipo]}{m.referencia ? ' · ' + m.referencia : ''})</span></span>
           </label>
-        {:else}<p class="text-[12px] text-texto-3">Nenhum motivo cadastrado.</p>{/each}
+        {:else}<p class="t-legenda text-texto-3">Nenhum motivo cadastrado.</p>{/each}
       </div>
     </div>
     <Campo rotulo="Notas" classe="inteiro"><textarea class="input" rows="2" bind:value={d.notas}></textarea></Campo>

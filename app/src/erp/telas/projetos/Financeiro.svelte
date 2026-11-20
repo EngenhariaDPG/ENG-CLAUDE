@@ -80,9 +80,9 @@
   <div class="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
     {#each cards as [rotulo, valor, sub] (rotulo)}
       <div class="card px-4 py-3">
-        <div class="text-[11px] text-texto-3 uppercase">{rotulo}</div>
-        <div class="num text-[18px] font-semibold {rotulo === 'Resultado' && valor && Number(valor) < 0 ? 'text-perigo' : ''}">{valor === null ? '—' : moeda(valor)}</div>
-        <div class="text-[11px] text-texto-3">{sub}</div>
+        <div class="t-legenda text-texto-3 uppercase">{rotulo}</div>
+        <div class="num t-pagina font-semibold {rotulo === 'Resultado' && valor && Number(valor) < 0 ? 'text-perigo' : ''}">{valor === null ? '—' : moeda(valor)}</div>
+        <div class="t-legenda text-texto-3">{sub}</div>
       </div>
     {/each}
   </div>
@@ -97,20 +97,20 @@
       {/if}
     </div>
     {#if !ligado}
-      <p class="px-4 py-4 text-[13px] text-texto-3">Com o complemento Eng ERP Financeiro, aqui aparecem as contas a receber e a pagar do projeto e dá para lançar as despesas dele (material, terceiro, deslocamento, taxa da ART).</p>
+      <p class="px-4 py-4 t-texto text-texto-3">Com o complemento Eng ERP Financeiro, aqui aparecem as contas a receber e a pagar do projeto e dá para lançar as despesas dele (material, terceiro, deslocamento, taxa da ART).</p>
     {:else}
       <table class="tabela">
         <tbody>
           {#each r.financeiro?.titulos ?? [] as t (t.id)}
             <tr>
-              <td class="font-mono text-[12px] whitespace-nowrap">{t.codigo}</td>
-              <td>{t.descricao}<div class="text-[11px] text-texto-3">{t.pessoa}{t.origem ? ' · veio do ERP' : ' · lançado no projeto'}</div></td>
-              <td class="text-[12px] whitespace-nowrap">{dataBr(t.vencimento)}</td>
+              <td class="font-mono t-legenda whitespace-nowrap">{t.codigo}</td>
+              <td>{t.descricao}<div class="t-legenda text-texto-3">{t.pessoa}{t.origem ? ' · veio do ERP' : ' · lançado no projeto'}</div></td>
+              <td class="t-legenda whitespace-nowrap">{dataBr(t.vencimento)}</td>
               <td class="num text-right {t.tipo === 'pagar' ? 'text-perigo' : ''}">{t.tipo === 'pagar' ? '−' : ''}{moeda(t.valor)}</td>
               <td><Badge texto={t.status} tom={t.status === 'pago' ? 'verde' : t.status === 'parcial' ? 'amarelo' : 'cinza'} /></td>
             </tr>
           {:else}
-            <tr><td class="py-4 text-center text-[13px] text-texto-3">Nenhuma conta ainda. As parcelas dos contratos ativos e as OS concluídas com valor entram sozinhas.</td></tr>
+            <tr><td class="py-4 text-center t-texto text-texto-3">Nenhuma conta ainda. As parcelas dos contratos ativos e as OS concluídas com valor entram sozinhas.</td></tr>
           {/each}
         </tbody>
       </table>

@@ -37,5 +37,5 @@
   <Campo rotulo="Telefone"><input class="input" value={d.telefone} oninput={(e) => (d.telefone = tel(e))} /></Campo>
   <Campo rotulo="WhatsApp"><input class="input" value={d.whatsapp} oninput={(e) => (d.whatsapp = tel(e))} /></Campo>
   <Campo rotulo="E-mail" classe="inteiro" erro={form.de('email', 'E-mail inválido')}><input class="input" type="email" bind:value={d.email} /></Campo>
-  <label class="inteiro flex items-center gap-2 text-[13px]"><input type="checkbox" bind:checked={d.principal} /> Contato principal</label>
+  <label class="inteiro flex items-center gap-2 t-texto"><input type="checkbox" bind:checked={d.principal} /> Contato principal</label>
 </FormModal>

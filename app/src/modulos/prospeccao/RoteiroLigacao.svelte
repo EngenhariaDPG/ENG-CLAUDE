@@ -65,35 +65,35 @@
 
 <Modal bind:aberto titulo="Roteiro de ligação" largura="max-w-3xl">
   {#if !r}
-    <p class="text-[13px] text-texto-3">Carregando…</p>
+    <p class="t-texto text-texto-3">Carregando…</p>
   {:else}
     <div class="mb-3 flex flex-wrap items-center gap-3">
       <div class="mr-auto">
-        <div class="text-[15px] font-semibold">{r.nome}</div>
-        <div class="text-[12px] text-texto-3">{r.decisor ?? 'decisor não identificado'}{r.cidade ? ` · ${r.cidade}` : ''}{r.servico ? ` · ${r.servico}` : ''}{r.persona ? ` · persona: ${r.persona}` : ''}</div>
+        <div class="t-cartao font-semibold">{r.nome}</div>
+        <div class="t-legenda text-texto-3">{r.decisor ?? 'decisor não identificado'}{r.cidade ? ` · ${r.cidade}` : ''}{r.servico ? ` · ${r.servico}` : ''}{r.persona ? ` · persona: ${r.persona}` : ''}</div>
       </div>
-      {#if r.telefone}<button class="btn btn-primario" onclick={() => r?.telefone && abrirLink(`tel:${r.telefone}`)}>Ligar {telefone(r.telefone)}</button>{:else}<span class="text-[12px] text-alerta">Sem telefone: valide os contatos do lead.</span>{/if}
+      {#if r.telefone}<button class="btn btn-primario" onclick={() => r?.telefone && abrirLink(`tel:${r.telefone}`)}>Ligar {telefone(r.telefone)}</button>{:else}<span class="t-legenda text-alerta">Sem telefone: valide os contatos do lead.</span>{/if}
     </div>
     <div class="grid gap-3 md:grid-cols-2">
       <div class="flex flex-col gap-3">
         <div>
           <div class="rotulo">Abertura</div>
-          <p class="rounded-[2px] bg-superficie-2 px-3 py-2 text-[13px] leading-relaxed">{r.abertura}</p>
+          <p class="rounded-[2px] bg-superficie-2 px-3 py-2 t-texto leading-relaxed">{r.abertura}</p>
         </div>
         {#if r.motivos.length}
           <div>
             <div class="rotulo">Por que ligar</div>
-            <ul class="list-disc pl-5 text-[13px]">{#each r.motivos as m (m)}<li>{m}</li>{/each}</ul>
+            <ul class="list-disc pl-5 t-texto">{#each r.motivos as m (m)}<li>{m}</li>{/each}</ul>
           </div>
         {/if}
         <div>
           <div class="rotulo">Perguntas</div>
           {#if r.perguntas.length}
             {#each r.perguntas as p, i (i)}
-              <label class="flex items-start gap-2 py-0.5 text-[13px]"><input type="checkbox" class="mt-1" bind:checked={feitas[i]} /><span class={feitas[i] ? 'text-texto-3 line-through' : ''}>{p}</span></label>
+              <label class="flex items-start gap-2 py-0.5 t-texto"><input type="checkbox" class="mt-1" bind:checked={feitas[i]} /><span class={feitas[i] ? 'text-texto-3 line-through' : ''}>{p}</span></label>
             {/each}
           {:else}
-            <p class="text-[12px] text-texto-3">{r.sem_raio_x ? 'Sem Raio-X ainda: ' : ''}pergunte quem decide, quando vence o laudo/inspeção e quantos equipamentos (ou qual área) são.</p>
+            <p class="t-legenda text-texto-3">{r.sem_raio_x ? 'Sem Raio-X ainda: ' : ''}pergunte quem decide, quando vence o laudo/inspeção e quantos equipamentos (ou qual área) são.</p>
           {/if}
         </div>
       </div>
@@ -102,7 +102,7 @@
           <div class="rotulo">Se disserem…</div>
           <div class="flex flex-col gap-1">
             {#each r.objecoes as o, i (o.rotulo)}
-              <button type="button" class="rounded-[2px] border border-borda px-3 py-1.5 text-left text-[13px] hover:border-acento/40 {objecao === i ? 'border-acento bg-acento-suave' : ''}" onclick={() => (objecao = objecao === i ? null : i)}>
+              <button type="button" class="rounded-[2px] border border-borda px-3 py-1.5 text-left t-texto hover:border-acento/40 {objecao === i ? 'border-acento bg-acento-suave' : ''}" onclick={() => (objecao = objecao === i ? null : i)}>
                 <b>{o.rotulo}</b>
                 {#if objecao === i}<div class="mt-1 text-texto-2">{o.resposta}</div>{/if}
               </button>
@@ -112,7 +112,7 @@
         {#if r.historico.length}
           <div>
             <div class="rotulo">Histórico</div>
-            <ul class="text-[12px] text-texto-2">{#each r.historico as h, i (i)}<li>{h}</li>{/each}</ul>
+            <ul class="t-legenda text-texto-2">{#each r.historico as h, i (i)}<li>{h}</li>{/each}</ul>
           </div>
         {/if}
       </div>
@@ -124,7 +124,7 @@
   {/if}
   {#snippet rodape()}
     <div class="flex w-full flex-wrap items-center gap-2">
-      <span class="mr-auto text-[12px] text-texto-3">Resultado em um clique:</span>
+      <span class="mr-auto t-legenda text-texto-3">Resultado em um clique:</span>
       {#each RESULTADOS as [k, rot, cls] (k)}
         <button class={cls} disabled={!r || gravando} onclick={() => registrar(k, rot)}>{rot}</button>
       {/each}

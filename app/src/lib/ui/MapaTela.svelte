@@ -78,11 +78,11 @@
 
 <div class="w-full space-y-3 px-6 py-5">
   <div class="flex flex-wrap items-center gap-3">
-    <h1 class="text-lg font-semibold">{titulo}</h1>
+    <h1 class="t-pagina font-semibold">{titulo}</h1>
     {#if filtros}{@render filtros()}{/if}
     <div class="ml-auto flex items-center gap-2">
       {#if rodando}
-        <span class="text-[12px] text-texto-2">{progresso || 'Procurando…'}</span>
+        <span class="t-legenda text-texto-2">{progresso || 'Procurando…'}</span>
         <button class="btn btn-sm" onclick={() => (parar = true)}>Parar</button>
       {:else if dados?.a_procurar}
         <button class="btn btn-primario btn-sm" onclick={procurar} title="Procura cada endereço no OpenStreetMap (internet), um por segundo">Localizar os endereços ({dados.a_procurar})</button>
@@ -93,7 +93,7 @@
   {#if !dados}
     <Carregando />
   {:else}
-    <div class="flex flex-wrap items-center gap-4 text-[12px] text-texto-2">
+    <div class="flex flex-wrap items-center gap-4 t-legenda text-texto-2">
       {#each Object.entries(legenda) as [g, nome] (g)}
         {#if presentes.has(g)}
           <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full" style="background: {cores[g]}"></span>{nome} ({dados.marcadores.filter((m) => m.grupo === g).length})</span>
@@ -104,11 +104,11 @@
     </div>
     <Mapa bind:this={mapa} marcadores={dados.marcadores} {cores} />
     {#if dados.sem_endereco.length}
-      <details class="text-[12px] text-texto-2">
+      <details class="t-legenda text-texto-2">
         <summary class="cursor-pointer">{dados.sem_endereco.length} sem cidade e UF (nem CEP) no cadastro: não aparecem no mapa</summary>
         <p class="mt-1">{dados.sem_endereco.join(' · ')}</p>
       </details>
     {/if}
-    <p class="text-[11px] text-texto-3">O fundo do mapa e a busca dos endereços usam a internet (OpenStreetMap). Cada endereço é procurado uma vez; mudou o endereço no cadastro, ele é procurado de novo.</p>
+    <p class="t-legenda text-texto-3">O fundo do mapa e a busca dos endereços usam a internet (OpenStreetMap). Cada endereço é procurado uma vez; mudou o endereço no cadastro, ele é procurado de novo.</p>
   {/if}
 </div>

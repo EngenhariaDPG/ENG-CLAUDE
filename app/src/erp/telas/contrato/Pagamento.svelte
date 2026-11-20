@@ -41,7 +41,7 @@
   </div>
 {/if}
 
-<div class="border-t border-borda px-4 pt-3 pb-1 text-[12px] font-medium text-texto-2">
+<div class="border-t border-borda px-4 pt-3 pb-1 t-legenda font-medium text-texto-2">
   {d.tipo === 'avulso' ? 'Parcelas (como o cliente paga)' : 'Cobranças únicas (implantação, levantamento…) — opcional'}
 </div>
 <div class="overflow-x-auto">
@@ -58,13 +58,13 @@
       {/each}
     </tbody>
     {#if d.parcelas_avulsas.length}
-      <tfoot><tr><td colspan="2" class="text-right text-[12px] text-texto-2">Soma</td><td class="num text-right font-medium">{moeda(somaParcelas)}</td>{#if editavel}<td></td>{/if}</tr></tfoot>
+      <tfoot><tr><td colspan="2" class="text-right t-legenda text-texto-2">Soma</td><td class="num text-right font-medium">{moeda(somaParcelas)}</td>{#if editavel}<td></td>{/if}</tr></tfoot>
     {/if}
   </table>
 </div>
-{#if erro === 'parcelas_avulsas'}<p class="px-4 text-[12px] text-perigo">Confira as parcelas: cada uma com o que é e um valor.</p>{/if}
+{#if erro === 'parcelas_avulsas'}<p class="px-4 t-legenda text-perigo">Confira as parcelas: cada uma com o que é e um valor.</p>{/if}
 {#if editavel}
-  <div class="flex flex-wrap items-center gap-2 px-4 py-2 text-[12px]">
+  <div class="flex flex-wrap items-center gap-2 px-4 py-2 t-legenda">
     <button type="button" class="btn btn-sm" onclick={() => d.parcelas_avulsas.push(parcelaVazia())}>+ Parcela</button>
     <span class="ml-auto text-texto-2">Dividir o total em</span>
     <input class="input w-16" type="number" min="1" max="60" bind:value={vezes} aria-label="Quantas parcelas" />

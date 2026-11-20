@@ -73,6 +73,30 @@
   --font-mono: 'IBM Plex Mono', Consolas, ui-monospace, monospace;
 }
 
+/* Os quatro tamanhos de texto dos dois programas (fase 6 do acabamento, F6-R03, docs/acabamento/fase-6.md).
+   Nenhuma tela usa tamanho solto (text-[13px], text-lg…): a revisão automática aponta (F6-R06). */
+@utility t-pagina {
+  /* título de página e os números grandes */
+  font-size: 20px;
+  line-height: 28px;
+}
+@utility t-cartao {
+  /* título de cartão, de janela e de seção */
+  font-size: 14px;
+  line-height: 20px;
+}
+@utility t-texto {
+  /* o texto das telas, dos campos e dos botões */
+  font-size: 13px;
+  line-height: 19px;
+}
+@utility t-legenda {
+  /* legenda, rótulo, etiqueta, a linha de explicação */
+  font-size: 12px;
+  line-height: 16px;
+}
+
+
 html,
 body {
   height: 100%;
@@ -102,10 +126,10 @@ body {
     @apply rounded-[4px] border border-borda bg-superficie;
   }
   .card-titulo {
-    @apply flex min-h-9 items-center justify-between gap-2 rounded-t-[4px] border-b border-borda bg-superficie-2 px-4 py-1.5 text-[12px] font-semibold text-texto;
+    @apply flex min-h-9 items-center justify-between gap-2 rounded-t-[4px] border-b border-borda bg-superficie-2 px-4 py-1.5 t-cartao font-semibold text-texto;
   }
   .btn {
-    @apply inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[2px] border border-borda-forte bg-superficie-2 px-3 text-[13px] font-medium whitespace-nowrap text-texto transition-colors select-none hover:bg-superficie-2 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[2px] border border-borda-forte bg-superficie-2 px-3 t-texto font-medium whitespace-nowrap text-texto transition-colors select-none hover:bg-superficie-2 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primario {
     @apply border-acento bg-acento text-white hover:bg-acento-forte dark:text-[#0e1a22];
@@ -120,10 +144,10 @@ body {
     @apply border-transparent bg-transparent shadow-none hover:bg-superficie-2;
   }
   .btn-sm {
-    @apply h-7 px-2 text-xs;
+    @apply h-7 px-2 t-legenda;
   }
   .input {
-    @apply h-8 w-full rounded-[2px] border border-borda-forte bg-superficie px-2.5 text-[13px] text-texto outline-none placeholder:text-texto-3 focus:border-acento focus:ring-2 focus:ring-acento/20 disabled:bg-superficie-2 disabled:text-texto-2;
+    @apply h-8 w-full rounded-[2px] border border-borda-forte bg-superficie px-2.5 t-texto text-texto outline-none placeholder:text-texto-3 focus:border-acento focus:ring-2 focus:ring-acento/20 disabled:bg-superficie-2 disabled:text-texto-2;
   }
   textarea.input {
     @apply h-auto min-h-20 py-1.5 leading-snug;
@@ -153,13 +177,13 @@ body {
     color: transparent;
   }
   .rotulo {
-    @apply mb-1 block text-xs font-medium text-texto-2;
+    @apply mb-1 block t-legenda font-medium text-texto-2;
   }
   .tabela {
-    @apply w-full border-collapse text-[13px];
+    @apply w-full border-collapse t-texto;
   }
   .tabela th {
-    @apply sticky top-0 z-[1] border-b border-borda bg-superficie-2 px-3 py-1.5 text-left text-[10px] font-medium tracking-[0.08em] text-texto-3 uppercase;
+    @apply sticky top-0 z-[1] border-b border-borda bg-superficie-2 px-3 py-1.5 text-left t-legenda font-medium tracking-[0.08em] text-texto-3 uppercase;
   }
   .tabela td {
     @apply border-b border-borda px-3 py-1.5 align-middle;
@@ -177,16 +201,16 @@ body {
     @apply text-right whitespace-nowrap tabular-nums;
   }
   .kbd {
-    @apply rounded-[2px] border border-borda-forte bg-superficie-2 px-1 font-mono text-[10px] text-texto-2;
+    @apply rounded-[2px] border border-borda-forte bg-superficie-2 px-1 font-mono t-legenda text-texto-2;
   }
   .link {
     @apply cursor-pointer text-acento hover:underline;
   }
   .titulo-pagina {
-    @apply text-lg font-semibold text-texto;
+    @apply t-pagina font-semibold text-texto;
   }
   .sub {
-    @apply text-xs text-texto-2;
+    @apply t-legenda text-texto-2;
   }
   .grade-form {
     @apply grid grid-cols-2 gap-x-3 gap-y-3;
@@ -195,7 +219,7 @@ body {
     @apply col-span-2;
   }
   .codigo {
-    @apply font-mono text-[12px] whitespace-nowrap;
+    @apply font-mono t-legenda whitespace-nowrap;
   }
   /* faixa de ferramentas (2.5) */
   .faixa {
@@ -211,7 +235,7 @@ body {
     @apply pt-1 text-center text-[9px] font-medium tracking-[0.1em] text-texto-3 uppercase;
   }
   .faixa-botao {
-    @apply flex min-h-14 w-[72px] cursor-pointer flex-col items-center gap-1 rounded-[2px] border border-transparent px-1 py-1 text-center text-[11px] leading-tight text-texto transition-colors hover:border-borda-forte hover:bg-superficie disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-transparent disabled:hover:bg-transparent;
+    @apply flex min-h-14 w-[72px] cursor-pointer flex-col items-center gap-1 rounded-[2px] border border-transparent px-1 py-1 text-center t-legenda leading-tight text-texto transition-colors hover:border-borda-forte hover:bg-superficie disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-transparent disabled:hover:bg-transparent;
   }
   .faixa-botao.destaque {
     @apply border-borda-forte bg-superficie;

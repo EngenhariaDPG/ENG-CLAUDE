@@ -45,9 +45,9 @@
     {#if opcoes.length}
       <div class="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-[2px] border border-borda bg-superficie shadow-lg">
         {#each opcoes as m (m.codigo_ibge)}
-          <button type="button" class="flex w-full justify-between gap-2 px-3 py-1.5 text-left text-[13px] hover:bg-superficie-2"
+          <button type="button" class="flex w-full justify-between gap-2 px-3 py-1.5 text-left t-texto hover:bg-superficie-2"
             onmousedown={(e) => { e.preventDefault(); escolher(m); }}>
-            <span>{m.nome}</span><span class="text-[11px] text-texto-3">{m.uf}{m.ddd ? ` · DDD ${m.ddd}` : ''}</span>
+            <span>{m.nome}</span><span class="t-legenda text-texto-3">{m.uf}{m.ddd ? ` · DDD ${m.ddd}` : ''}</span>
           </button>
         {/each}
       </div>
@@ -58,4 +58,4 @@
     {#each UFS as u (u)}<option>{u}</option>{/each}
   </select>
 </div>
-{#if !confirmada && cidade.trim().length >= 2 && !opcoes.length}<p class="mt-1 text-[11px] text-alerta">Escolha a cidade na lista (confira a UF).</p>{/if}
+{#if !confirmada && cidade.trim().length >= 2 && !opcoes.length}<p class="mt-1 t-legenda text-alerta">Escolha a cidade na lista (confira a UF).</p>{/if}

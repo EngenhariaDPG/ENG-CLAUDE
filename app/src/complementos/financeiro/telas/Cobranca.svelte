@@ -51,26 +51,26 @@
 {#if !lista}
   <Carregando />
 {:else if lista.length === 0}
-  <div class="card px-4 py-6 text-center text-[13px] text-texto-2">Nenhum título a receber atrasado.</div>
+  <div class="card px-4 py-6 text-center t-texto text-texto-2">Nenhum título a receber atrasado.</div>
 {:else}
-  <p class="text-[13px] text-texto-2">{lista.length} cliente(s) com {moeda(total)} em atraso.</p>
+  <p class="t-texto text-texto-2">{lista.length} cliente(s) com {moeda(total)} em atraso.</p>
   {#each lista as d (d.pessoa + (d.documento ?? ''))}
     <section class="card">
       <div class="flex flex-wrap items-center gap-2 px-4 pt-3">
-        <b class="text-[14px]">{d.pessoa}</b>
-        {#if d.cobrar_hoje}<Badge texto="cobrar hoje" tom="amarelo" />{:else if d.proximo_contato}<span class="text-[12px] text-texto-3">próximo contato {dataBr(d.proximo_contato)}</span>{/if}
+        <b class="t-cartao">{d.pessoa}</b>
+        {#if d.cobrar_hoje}<Badge texto="cobrar hoje" tom="amarelo" />{:else if d.proximo_contato}<span class="t-legenda text-texto-3">próximo contato {dataBr(d.proximo_contato)}</span>{/if}
         <span class="ml-auto num font-semibold">{moeda(d.total)}</span>
-        <span class="text-[12px] text-perigo">{d.dias} dia(s) de atraso</span>
+        <span class="t-legenda text-perigo">{d.dias} dia(s) de atraso</span>
       </div>
       <table class="tabela">
         <tbody>
           {#each d.titulos as t (t.id)}
             <tr>
-              <td class="text-[12px]">{t.codigo}</td>
-              <td class="text-[12px]">{t.descricao}{t.documento_fiscal ? ` · NF ${t.documento_fiscal}` : ''}</td>
-              <td class="text-[12px] whitespace-nowrap">venceu {dataBr(t.vencimento)}</td>
+              <td class="t-legenda">{t.codigo}</td>
+              <td class="t-legenda">{t.descricao}{t.documento_fiscal ? ` · NF ${t.documento_fiscal}` : ''}</td>
+              <td class="t-legenda whitespace-nowrap">venceu {dataBr(t.vencimento)}</td>
               <td class="num text-right">{moeda(t.saldo)}</td>
-              <td class="text-[11px] text-texto-3">{t.ultimo_em ? `cobrado por ${t.ultimo_canal} em ${dataBr(t.ultimo_em.slice(0, 10))}${t.ultimo_obs ? `: ${t.ultimo_obs}` : ''}` : 'nunca cobrado'}</td>
+              <td class="t-legenda text-texto-3">{t.ultimo_em ? `cobrado por ${t.ultimo_canal} em ${dataBr(t.ultimo_em.slice(0, 10))}${t.ultimo_obs ? `: ${t.ultimo_obs}` : ''}` : 'nunca cobrado'}</td>
             </tr>
           {/each}
         </tbody>

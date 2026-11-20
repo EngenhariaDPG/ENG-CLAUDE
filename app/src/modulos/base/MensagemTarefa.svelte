@@ -75,9 +75,9 @@
   {#if !r}
     <Carregando />
   {:else if !r.tem_mensagem}
-    <p class="text-[13px] text-texto-2">Esta tarefa não é de contato com cliente.</p>
+    <p class="t-texto text-texto-2">Esta tarefa não é de contato com cliente.</p>
   {:else}
-    <p class="mb-3 text-[12px] text-texto-2">
+    <p class="mb-3 t-legenda text-texto-2">
       {tarefa?.titulo}
       {#if r.origem === 'ia'}<span class="ml-1 rounded-full bg-acento-suave px-1.5 text-acento">reescrita pela IA — revise</span>{/if}
     </p>
@@ -87,7 +87,7 @@
         <Campo rotulo="Assunto"><input class="input" bind:value={assunto} /></Campo>
       {/if}
       <textarea class="input font-[inherit] leading-relaxed" rows="10" bind:value={texto}></textarea>
-      <div class="flex flex-wrap items-center gap-2 text-[12px] text-texto-3">
+      <div class="flex flex-wrap items-center gap-2 t-legenda text-texto-3">
         {#if r.para_nome}<span>Para: {r.para_nome}</span>{/if}
         {#if r.whatsapp}<span>· WhatsApp {fmtTel(r.whatsapp)}</span>{/if}
         {#if r.telefone}<span>· Tel. {fmtTel(r.telefone)}</span>{/if}
@@ -95,7 +95,7 @@
       </div>
     </div>
     {#if perguntarConcluir}
-      <div class="mt-3 flex items-center gap-2 rounded-[2px] border border-acento/30 bg-acento-suave px-3 py-2 text-[13px]">
+      <div class="mt-3 flex items-center gap-2 rounded-[2px] border border-acento/30 bg-acento-suave px-3 py-2 t-texto">
         Enviou? <button class="btn btn-sm btn-primario" onclick={concluir}>Sim, concluir a tarefa</button>
         <button class="btn btn-sm btn-fantasma" onclick={() => (perguntarConcluir = false)}>Ainda não</button>
       </div>

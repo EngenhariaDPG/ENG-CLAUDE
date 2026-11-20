@@ -47,13 +47,13 @@
         <Campo rotulo="Nota mínima para gerar mensagens: {cfg.nota_minima}" dica="Leads abaixo disso ficam pesquisados, sem mensagens (dá para pedir manualmente). Cada campanha pode ter a sua.">
           <input type="range" min="0" max="100" step="5" class="w-full accent-[var(--acento)]" bind:value={cfg.nota_minima} />
         </Campo>
-        <div class="space-y-2 text-[13px]">
+        <div class="space-y-2 t-texto">
           <label class="flex items-center gap-2"><input type="checkbox" bind:checked={cfg.fila_pausada} /> Pausar a fila (nenhuma campanha é processada)</label>
           <label class="flex items-center gap-2"><input type="checkbox" bind:checked={cfg.pesquisar_web} /> Pesquisar os leads na internet</label>
           <label class="flex items-center gap-2"><input type="checkbox" bind:checked={cfg.usar_navegador} disabled={!cfg.pesquisar_web} /> Usar o Edge/Chrome (lê sites feitos em JavaScript, o Google e o Maps)</label>
         </div>
       </div>
-      <div class="space-y-3 rounded-[2px] border border-borda p-3 text-[13px]">
+      <div class="space-y-3 rounded-[2px] border border-borda p-3 t-texto">
         <div class="font-medium">Busca na internet</div>
         <div class="grid gap-3 sm:grid-cols-3">
           <Campo rotulo="Buscador" dica="O Google é lido da página, no navegador (sem API). Sem o navegador, vale o DuckDuckGo.">
@@ -69,21 +69,21 @@
             <label class="flex items-center gap-2"><input type="checkbox" bind:checked={cfg.mostrar_navegador} disabled={!cfg.pesquisar_web || !cfg.usar_navegador} /> Mostrar a janela do navegador</label>
           </div>
         </div>
-        <p class="text-[12px] text-texto-3">
+        <p class="t-legenda text-texto-3">
           O Eng pesquisa no ritmo de uma pessoa: ao menos 20 segundos entre buscas no Google e respeita o robots.txt dos sites.
           Se o Google pedir "não sou um robô": com a janela visível, resolva lá e a pesquisa continua sozinha; sem janela, o Eng busca no DuckDuckGo por 20 minutos e volta ao Google depois.
           A leitura da página do Google e do Maps não é um uso previsto pelos termos do Google; use para o volume do escritório.
         </p>
       </div>
-      <div class="space-y-2 rounded-[2px] border border-borda p-3 text-[13px]">
+      <div class="space-y-2 rounded-[2px] border border-borda p-3 t-texto">
         <label class="flex items-center gap-2"><input type="checkbox" bind:checked={cfg.redes_com_login} disabled={!cfg.pesquisar_web} /> No Raio-X, ler o Instagram e o Facebook da empresa com a conta do escritório</label>
-        <p class="text-[12px] text-texto-3">
+        <p class="t-legenda text-texto-3">
           Use uma conta do escritório, nunca a pessoal. O Eng só lê (não segue, não curte, não manda mensagem), uma empresa por vez, com um minuto entre perfis, e para na primeira verificação.
           Sem login as redes mostram quase nada.
         </p>
         <button type="button" class="btn btn-sm" onclick={entrarNasRedes}>Entrar nas redes com a conta do escritório</button>
       </div>
-      <button type="button" class="link text-[12px]" onclick={() => (avancado = !avancado)}>{avancado ? 'Esconder' : 'Mostrar'} opções avançadas</button>
+      <button type="button" class="link t-legenda" onclick={() => (avancado = !avancado)}>{avancado ? 'Esconder' : 'Mostrar'} opções avançadas</button>
       {#if avancado}
         <div class="grade-form">
           <Campo rotulo="Segundos entre acessos ao mesmo site"><input class="input" type="number" min="1" bind:value={cfg.intervalo_site_s} /></Campo>

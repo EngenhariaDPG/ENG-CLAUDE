@@ -81,7 +81,7 @@
 </script>
 
 {#if !tarefas.length}
-  <p class="px-4 py-6 text-center text-[13px] text-texto-3">{vazio}</p>
+  <p class="px-4 py-6 text-center t-texto text-texto-3">{vazio}</p>
 {:else}
   <ul class="divide-y divide-borda">
     {#each tarefas as t (t.id)}
@@ -90,22 +90,22 @@
         {#if t.estado === 'pendente'}
           <button class="mt-0.5 h-4 w-4 shrink-0 rounded border border-borda-forte hover:border-ok hover:bg-ok-suave" title="Concluir" aria-label="Concluir {t.titulo}" onclick={() => abrirConcluir(t)}></button>
         {:else}
-          <span class="mt-0.5 h-4 w-4 shrink-0 text-center text-[12px] {t.estado === 'concluida' ? 'text-ok' : 'text-texto-3'}">{t.estado === 'concluida' ? '✓' : '–'}</span>
+          <span class="mt-0.5 h-4 w-4 shrink-0 text-center t-legenda {t.estado === 'concluida' ? 'text-ok' : 'text-texto-3'}">{t.estado === 'concluida' ? '✓' : '–'}</span>
         {/if}
         <div class="min-w-0 flex-1">
-          <div class="flex flex-wrap items-center gap-1.5 text-[13px]">
+          <div class="flex flex-wrap items-center gap-1.5 t-texto">
             {#if t.prioridade === 1 && t.estado === 'pendente'}<Badge texto="urgente" tom="vermelho" />{/if}
             {#if l}<a class="hover:underline" href={l}>{t.titulo}</a>{:else}<span>{t.titulo}</span>{/if}
           </div>
-          <div class="text-[11px] text-texto-3">
+          <div class="t-legenda text-texto-3">
             {rotulo(TIPOS_TAREFA, t.tipo)}
             {#if t.empresa_nome} · <a class="link" href="#/empresas/{t.empresa_id}">{t.empresa_nome}</a>{/if}
             {#if t.oportunidade_codigo} · <a class="link" href="#/oportunidades/{t.oportunidade_id}">{t.oportunidade_codigo}</a>{/if}
             · <span class={t.estado === 'pendente' && relativo(t.data).startsWith('há') ? 'text-perigo' : ''}>{data(t.data)}{t.estado === 'pendente' ? ` (${relativo(t.data)})` : ''}</span>
             {#if t.adiamentos >= 3 && t.estado === 'pendente'}<span class="text-alerta"> · adiada {t.adiamentos}x: resolva ou descarte</span>{/if}
           </div>
-          {#if t.descricao && !compacto}<p class="mt-0.5 whitespace-pre-line text-[12px] text-texto-2">{t.descricao}</p>{/if}
-          {#if t.resultado}<p class="mt-0.5 text-[12px] text-texto-2">→ {t.resultado}</p>{/if}
+          {#if t.descricao && !compacto}<p class="mt-0.5 whitespace-pre-line t-legenda text-texto-2">{t.descricao}</p>{/if}
+          {#if t.resultado}<p class="mt-0.5 t-legenda text-texto-2">→ {t.resultado}</p>{/if}
         </div>
         {#if t.estado === 'pendente'}
           <div class="flex shrink-0 gap-1 opacity-60 group-hover:opacity-100">
@@ -126,7 +126,7 @@
 
 <FormModal bind:aberto={modalConcluir} titulo="Concluir tarefa" form={formConcluir} rotulo="Concluir" classe="">
   {#if concluindo}
-    <p class="mb-3 text-[13px]">{concluindo.titulo}</p>
+    <p class="mb-3 t-texto">{concluindo.titulo}</p>
     <Campo rotulo="O que aconteceu? (opcional)" dica={concluindo.empresa_id ? 'Fica no histórico da empresa' : undefined}>
       <textarea class="input min-h-20" bind:value={resultado} placeholder="Ex.: Cliente pediu para retornar em novembro"></textarea>
     </Campo>

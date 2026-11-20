@@ -61,24 +61,24 @@
     <tbody>
       {#each projeto.itens as i (`${i.tipo}${i.id}`)}
         <tr class="clicavel" onclick={() => ir(`${ITEM[i.tipo][1]}/${i.id}`)}>
-          <td class="w-24 text-[12px] text-texto-2">{ITEM[i.tipo][0]}</td>
-          <td class="font-mono text-[12px] whitespace-nowrap">{i.codigo}</td>
+          <td class="w-24 t-legenda text-texto-2">{ITEM[i.tipo][0]}</td>
+          <td class="font-mono t-legenda whitespace-nowrap">{i.codigo}</td>
           <td class="font-medium">{i.titulo}</td>
           <td><Badge texto={i.status.replace('_', ' ')} tom="cinza" /></td>
-          <td class="text-[12px] whitespace-nowrap text-texto-2">{i.data ? dataBr(i.data) : ''}{i.fim ? ` a ${dataBr(i.fim)}` : ''}</td>
+          <td class="t-legenda whitespace-nowrap text-texto-2">{i.data ? dataBr(i.data) : ''}{i.fim ? ` a ${dataBr(i.fim)}` : ''}</td>
           <td class="text-right">
             {#if i.ligado && !fechado}
               <button class="btn btn-fantasma btn-sm" onclick={(ev) => { ev.stopPropagation(); desligar(i.tipo, i.id); }}>Desligar</button>
-            {:else if !i.ligado}<span class="text-[11px] text-texto-3">veio de outro</span>{/if}
+            {:else if !i.ligado}<span class="t-legenda text-texto-3">veio de outro</span>{/if}
           </td>
         </tr>
       {:else}
-        <tr><td class="py-4 text-center text-[13px] text-texto-3">Nada ligado ainda. Ligue o orçamento (o contrato e as OS que vierem dele entram sozinhos) ou crie um novo aqui.</td></tr>
+        <tr><td class="py-4 text-center t-texto text-texto-3">Nada ligado ainda. Ligue o orçamento (o contrato e as OS que vierem dele entram sozinhos) ou crie um novo aqui.</td></tr>
       {/each}
     </tbody>
   </table>
   {#if !fechado}
-    <div class="flex flex-wrap items-center gap-2 border-t border-borda px-4 py-2.5 text-[13px]">
+    <div class="flex flex-wrap items-center gap-2 border-t border-borda px-4 py-2.5 t-texto">
       <span class="text-texto-2">Ligar um que já existe:</span>
       <select class="input w-36" bind:value={tipo} aria-label="Tipo">
         <option value="orcamento">Orçamento</option><option value="contrato">Contrato</option><option value="os">OS</option>

@@ -60,7 +60,7 @@
 </script>
 
 <Modal bind:aberto titulo={atual ? 'Mover para outro projeto' : 'Ligar a um projeto'} onenviar={mover}>
-  {#if atual}<p class="mb-3 text-[13px] text-texto-2">Hoje está em <b>{atual.codigo} · {atual.dados.titulo}</b>.</p>{/if}
+  {#if atual}<p class="mb-3 t-texto text-texto-2">Hoje está em <b>{atual.codigo} · {atual.dados.titulo}</b>.</p>{/if}
   {#if opcoes.length}
     <Campo rotulo="Projeto do mesmo cliente">
       <select class="input" bind:value={escolhido} aria-label="Projeto">
@@ -69,7 +69,7 @@
       </select>
     </Campo>
   {:else}
-    <p class="text-[13px] text-texto-3">O cliente não tem outro projeto aberto.</p>
+    <p class="t-texto text-texto-3">O cliente não tem outro projeto aberto.</p>
   {/if}
   {#snippet rodape()}
     {#if atual}<button class="btn btn-fantasma mr-auto" onclick={tirar}>Tirar do projeto</button>{/if}

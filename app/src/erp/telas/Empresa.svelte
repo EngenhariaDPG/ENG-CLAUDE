@@ -46,11 +46,11 @@
 
 <div class="w-full px-6 py-5">
   <div class="mb-1 flex items-center gap-3">
-    <h1 class="text-lg font-semibold">Dados da empresa</h1>
+    <h1 class="t-pagina font-semibold">Dados da empresa</h1>
   </div>
-  <p class="mb-4 text-[13px] text-texto-2">Saem nos orçamentos, nas propostas, nos contratos e nos relatórios. O regime tributário e o ISS guiam os impostos do orçamento.</p>
+  <p class="mb-4 t-texto text-texto-2">Saem nos orçamentos, nas propostas, nos contratos e nos relatórios. O regime tributário e o ISS guiam os impostos do orçamento.</p>
   {#if doCrm}
-    <p class="mb-4 rounded-[2px] border border-borda bg-superficie-2 px-3 py-2 text-[12px] text-texto-2" data-do-crm>
+    <p class="mb-4 rounded-[2px] border border-borda bg-superficie-2 px-3 py-2 t-legenda text-texto-2" data-do-crm>
       Com o Eng CRM ligado, o nome, o CNPJ, o CREA, o responsável, o contato e o endereço vêm de lá a cada conversa. Mude no Eng CRM; o regime, o ISS e os impostos são só daqui.
     </p>
   {/if}
@@ -70,7 +70,7 @@
         <Campo rotulo="Cidade"><input class="input" bind:value={d.cidade} /></Campo>
         <Campo rotulo="UF" erro={erro('uf')}><input class="input w-20 uppercase" maxlength="2" bind:value={d.uf} /></Campo>
       </div>
-      <div class="border-t border-borda px-4 pt-3 text-[12px] font-medium tracking-wide text-texto-3 uppercase">Impostos</div>
+      <div class="border-t border-borda px-4 pt-3 t-legenda font-medium tracking-wide text-texto-3 uppercase">Impostos</div>
       <div class="grade-form p-4">
         <Campo rotulo="Regime tributário">
           <select class="input" bind:value={d.regime_tributario}>

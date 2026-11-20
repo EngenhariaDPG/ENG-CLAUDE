@@ -117,12 +117,12 @@
           </div>
         </Campo>
         {#if jaCadastrado}
-          <div class="inteiro rounded-[2px] border border-alerta/25 bg-alerta-suave px-3 py-2 text-[12px] text-alerta">
+          <div class="inteiro rounded-[2px] border border-alerta/25 bg-alerta-suave px-3 py-2 t-legenda text-alerta">
             Esse CNPJ já está cadastrado: <a class="link" href={`#/clientes/${jaCadastrado[0]}`}>{jaCadastrado[1]}</a>.
           </div>
         {/if}
         {#if d.situacao_receita && d.situacao_receita !== 'ATIVA'}
-          <div class="inteiro rounded-[2px] border border-perigo/25 bg-perigo-suave px-3 py-2 text-[12px] text-perigo">Situação na Receita: {d.situacao_receita}.</div>
+          <div class="inteiro rounded-[2px] border border-perigo/25 bg-perigo-suave px-3 py-2 t-legenda text-perigo">Situação na Receita: {d.situacao_receita}.</div>
         {/if}
         <Campo rotulo={d.tipo_pessoa === 'pj' ? 'Razão social' : 'Nome completo'} obrigatorio erro={erro('nome')} classe="inteiro"><input class="input" bind:value={d.nome} onblur={procurarParecidos} /></Campo>
         {#if d.tipo_pessoa === 'pj'}<Campo rotulo="Nome fantasia"><input class="input" bind:value={d.nome_fantasia} /></Campo>{/if}
@@ -143,26 +143,26 @@
       </div>
 
       <div class="flex items-center border-t border-borda px-4 pt-3">
-        <span class="text-[12px] font-medium tracking-wide text-texto-3 uppercase">Contatos</span>
+        <span class="t-legenda font-medium tracking-wide text-texto-3 uppercase">Contatos</span>
         <button type="button" class="btn btn-sm ml-auto" onclick={novoContato}>+ Contato</button>
       </div>
       <div class="space-y-2 p-4">
-        {#if !d.contatos.length}<p class="text-[12px] text-texto-3">Nenhum contato. Quem recebe as propostas e acompanha as visitas?</p>{/if}
+        {#if !d.contatos.length}<p class="t-legenda text-texto-3">Nenhum contato. Quem recebe as propostas e acompanha as visitas?</p>{/if}
         {#each d.contatos as c, i (i)}
           <div class="grid items-center gap-2 sm:grid-cols-[1.2fr_1fr_1fr_1.3fr_auto_auto]">
             <input class="input" placeholder="Nome" bind:value={c.nome} aria-label="Nome do contato" />
             <input class="input" placeholder="Cargo" bind:value={c.cargo} aria-label="Cargo" />
             <input class="input" placeholder="Telefone" value={c.telefone ?? ''} oninput={(e) => (c.telefone = mascaraTelefone(e.currentTarget.value) || null)} aria-label="Telefone do contato" />
             <input class="input" placeholder="E-mail" bind:value={c.email} aria-label="E-mail do contato" />
-            <label class="flex items-center gap-1 text-[12px] text-texto-2" title="Contato principal"><input type="radio" name="principal" checked={c.principal} onchange={() => principal(c)} /> principal</label>
+            <label class="flex items-center gap-1 t-legenda text-texto-2" title="Contato principal"><input type="radio" name="principal" checked={c.principal} onchange={() => principal(c)} /> principal</label>
             <button type="button" class="btn btn-fantasma btn-sm" title="Tirar da lista" onclick={() => d?.contatos.splice(i, 1)}>×</button>
           </div>
         {/each}
-        {#if form.erro === 'contatos'}<p class="text-[12px] text-perigo">Confira os contatos.</p>{/if}
+        {#if form.erro === 'contatos'}<p class="t-legenda text-perigo">Confira os contatos.</p>{/if}
       </div>
 
       {#if parecidos.length}
-        <div class="mx-3 mt-3 rounded-[2px] border border-alerta/25 bg-alerta-suave px-3 py-2 text-[12px]" data-parecidos>
+        <div class="mx-3 mt-3 rounded-[2px] border border-alerta/25 bg-alerta-suave px-3 py-2 t-legenda" data-parecidos>
           <div class="font-medium text-alerta">Já existe um cadastro parecido. Confira antes de criar outro:</div>
           {#each parecidos as x (x.id)}
             <div class="mt-1 flex items-center gap-2">

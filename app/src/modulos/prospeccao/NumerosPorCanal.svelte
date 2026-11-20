@@ -28,7 +28,7 @@
     <span>Números por canal</span>
     <span class="flex gap-1 font-normal">
       {#each [30, 90, 180, 365] as d (d)}
-        <button class="rounded-[2px] border px-2 py-0.5 text-[11px] {dias === d ? 'border-acento bg-acento-suave text-acento' : 'border-borda'}" onclick={() => trocar(d)}>{d} dias</button>
+        <button class="rounded-[2px] border px-2 py-0.5 t-legenda {dias === d ? 'border-acento bg-acento-suave text-acento' : 'border-borda'}" onclick={() => trocar(d)}>{d} dias</button>
       {/each}
     </span>
   </div>
@@ -61,7 +61,7 @@
       </tbody>
     </table>
   </div>
-  <p class="px-4 py-2 text-[11px] text-texto-3">
+  <p class="px-4 py-2 t-legenda text-texto-3">
     Pelo campo "de onde veio" da oportunidade. Contatos: leads contatados na prospecção ativa, contatos registrados em Entradas no inbound, oportunidades nos outros. Custo: o que você lançou em Entradas → Custos.
     {#if comMeta}A meta que falta é repartida pela parte de cada canal no vendido dos últimos 90 dias.{/if}
   </p>

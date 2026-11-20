@@ -68,8 +68,8 @@
   {#if !s}
     <Carregando />
   {:else}
-    <div class="space-y-4 p-4 text-[13px]">
-      <p class="text-[12px] text-texto-2">A IA só sugere (composição do orçamento, texto da proposta e do relatório). Tudo funciona à mão sem ela.</p>
+    <div class="space-y-4 p-4 t-texto">
+      <p class="t-legenda text-texto-2">A IA só sugere (composição do orçamento, texto da proposta e do relatório). Tudo funciona à mão sem ela.</p>
       {#if s.instalacao.instalado}
         <div class="rounded-[2px] border border-ok/25 bg-ok-suave px-3 py-2">
           Em uso: <b>{s.instalacao.modelo?.nome}</b> ({s.instalacao.backend === 'cpu' ? 'processador' : s.instalacao.backend?.toUpperCase()}){#if s.instalacao.modelo_de} — o mesmo arquivo do <b>{s.instalacao.modelo_de}</b>, sem cópia{/if}.
@@ -83,7 +83,7 @@
       {#if s.tarefa.ativo}
         <BarraProgresso p={s.tarefa} oncancelar={() => executar('ia_cancelar', {})} />
       {:else if s.tarefa.erro}
-        <div class="rounded-[2px] border border-perigo/25 bg-perigo-suave px-3 py-2 text-[12px] text-perigo">Última tentativa: {s.tarefa.erro}</div>
+        <div class="rounded-[2px] border border-perigo/25 bg-perigo-suave px-3 py-2 t-legenda text-perigo">Última tentativa: {s.tarefa.erro}</div>
       {/if}
 
       <ModelosDeOutros lista={s.de_outros} atual={s.instalacao.modelo?.id ?? null} ocupado={s.tarefa.ativo} onusar={usarDeOutro} />
@@ -97,7 +97,7 @@
         <div>
           <div class="rotulo">Recomendação</div>
           <div>{s.modelos.find((m) => m.id === s?.recomendacao.modelo)?.nome}</div>
-          <div class="text-[12px] text-texto-2">{s.recomendacao.motivo}</div>
+          <div class="t-legenda text-texto-2">{s.recomendacao.motivo}</div>
         </div>
       </div>
 

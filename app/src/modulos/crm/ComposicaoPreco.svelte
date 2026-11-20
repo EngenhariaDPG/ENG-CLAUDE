@@ -46,8 +46,8 @@
     <Kpi rotulo="Preço da proposta" valor={moeda(p.preco)} detalhe="impostos {moeda(p.impostos)}" />
     <Kpi rotulo="Sobra" valor={moeda(p.lucro)} tom={p.prejuizo ? 'perigo' : Number(p.margem_real_pct ?? 0) < Number(p.margem_pct) ? 'alerta' : 'ok'} detalhe={p.margem_real_pct !== null ? `${Number(p.margem_real_pct).toLocaleString('pt-BR')}% do preço` : ''} />
   </div>
-  {#if p.prejuizo}<p class="mx-4 mt-3 rounded-[2px] border border-perigo/30 bg-perigo-suave px-3 py-2 text-[13px] text-perigo">Este preço não paga o custo e os impostos.</p>{/if}
-  {#if abaixoDaMinima}<p class="mx-4 mt-3 rounded-[2px] border border-alerta/30 bg-alerta-suave px-3 py-2 text-[13px] text-alerta">Sobra {Number(p.margem_real_pct).toLocaleString('pt-BR')}% do preço, abaixo da margem mínima do escritório ({minima}%). Antes de baixar o preço, tente tirar escopo ou dividir em etapas.</p>{/if}
+  {#if p.prejuizo}<p class="mx-4 mt-3 rounded-[2px] border border-perigo/30 bg-perigo-suave px-3 py-2 t-texto text-perigo">Este preço não paga o custo e os impostos.</p>{/if}
+  {#if abaixoDaMinima}<p class="mx-4 mt-3 rounded-[2px] border border-alerta/30 bg-alerta-suave px-3 py-2 t-texto text-alerta">Sobra {Number(p.margem_real_pct).toLocaleString('pt-BR')}% do preço, abaixo da margem mínima do escritório ({minima}%). Antes de baixar o preço, tente tirar escopo ou dividir em etapas.</p>{/if}
 {/if}
 
 <div class="grid gap-4 p-4 lg:grid-cols-2">
@@ -82,6 +82,6 @@
   </div>
 </div>
 <div class="flex items-center justify-between border-t border-borda px-4 py-3">
-  <span class="text-[12px] text-texto-3">Interno: não aparece no documento.</span>
+  <span class="t-legenda text-texto-3">Interno: não aparece no documento.</span>
   <button class="btn btn-primario btn-sm" disabled={!sujo} onclick={salvar}>Calcular e salvar</button>
 </div>

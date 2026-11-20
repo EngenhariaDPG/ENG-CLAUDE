@@ -66,16 +66,16 @@
 
 <Modal bind:aberto titulo="Proposta aceita" largura="max-w-2xl" onenviar={registrar}>
   {#if !pc}
-    <p class="text-[13px] text-texto-3">Carregando…</p>
+    <p class="t-texto text-texto-3">Carregando…</p>
   {:else}
     {@const p = pc.proposta}
-    <p class="mb-3 text-[13px] text-texto-2">{p.codigo} Rev.{p.revisao} · {p.empresa_nome} · proposta de {moeda(p.total)}. Registre como o cliente fechou: a oportunidade fica ganha pelo valor fechado.</p>
+    <p class="mb-3 t-texto text-texto-2">{p.codigo} Rev.{p.revisao} · {p.empresa_nome} · proposta de {moeda(p.total)}. Registre como o cliente fechou: a oportunidade fica ganha pelo valor fechado.</p>
     {#if pc.opcoes.length}
       <div class="mb-3">
         <div class="rotulo">Qual opção o cliente fechou</div>
         <div class="flex flex-col gap-1">
           {#each pc.opcoes as o (o.numero)}
-            <label class="flex items-center gap-2 rounded-[2px] border border-borda px-3 py-2 text-[13px] {ac.opcao === o.numero ? 'border-acento bg-acento-suave' : ''}">
+            <label class="flex items-center gap-2 rounded-[2px] border border-borda px-3 py-2 t-texto {ac.opcao === o.numero ? 'border-acento bg-acento-suave' : ''}">
               <input type="radio" name="opcao-aceite" checked={ac.opcao === o.numero} onchange={() => escolher(o.numero)} />
               <span class="flex-1"><b>{o.numero}. {o.nome}</b>{o.recomendada ? ' (recomendada)' : ''}{#if o.descricao}<span class="text-texto-3"> — {o.descricao}</span>{/if}</span>
               <span class="font-mono">{moeda(o.total)}</span>
@@ -97,7 +97,7 @@
       </Campo>
       <Campo rotulo="Observação" classe="inteiro"><textarea class="input" rows="2" bind:value={ac.obs}></textarea></Campo>
     </div>
-    {#if problema}<p class="mt-3 text-[12px] text-alerta">{problema}</p>{/if}
+    {#if problema}<p class="mt-3 t-legenda text-alerta">{problema}</p>{/if}
   {/if}
   {#snippet rodape()}
     <button class="btn" onclick={() => (aberto = false)}>Cancelar</button>

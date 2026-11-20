@@ -168,8 +168,8 @@
     <div class="flex items-center gap-2 border-b border-borda bg-barra px-3 py-2">
       <span class="grid h-7 w-7 place-items-center rounded-[2px] bg-acento/15 text-acento"><Icone nome="prumo" tamanho={17} /></span>
       <div class="min-w-0 flex-1 leading-tight">
-        <div class="text-[13px] font-semibold">Prumo</div>
-        <div class="text-[11px] text-texto-3">assistente do {programa} · IA deste computador</div>
+        <div class="t-texto font-semibold">Prumo</div>
+        <div class="t-legenda text-texto-3">assistente do {programa} · IA deste computador</div>
       </div>
       {#if linhas.length}<button class="btn btn-fantasma btn-sm" onclick={limpar} title="Começar outra conversa">Limpar</button>{/if}
       <button class="btn btn-fantasma btn-sm" onclick={() => (prumo.aberto = false)} aria-label="Fechar"><Icone nome="fechar" tamanho={14} /></button>
@@ -177,34 +177,34 @@
 
     <div bind:this={lista} class="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-3 py-3">
       {#if !linhas.length}
-        <div class="px-1 text-[13px] text-texto-2">
+        <div class="px-1 t-texto text-texto-2">
           <p>Oi! Eu sou o <b class="text-texto">Prumo</b>. {apresentacao}</p>
-          <p class="mt-2 text-[12px] text-texto-3">Antes de gravar ou arquivar qualquer coisa eu mostro o que vou fazer e espero você confirmar.</p>
+          <p class="mt-2 t-legenda text-texto-3">Antes de gravar ou arquivar qualquer coisa eu mostro o que vou fazer e espero você confirmar.</p>
           <div class="mt-3 flex flex-col gap-1.5">
             {#each sugestoes as s (s)}
-              <button class="rounded-[2px] border border-borda px-2.5 py-1.5 text-left text-[12px] text-texto-2 hover:border-acento hover:text-texto" onclick={() => enviar(s)}>{s}</button>
+              <button class="rounded-[2px] border border-borda px-2.5 py-1.5 text-left t-legenda text-texto-2 hover:border-acento hover:text-texto" onclick={() => enviar(s)}>{s}</button>
             {/each}
           </div>
         </div>
       {/if}
       {#each linhas as l, i (i)}
         {#if l.tipo === 'usuario'}
-          <div class="ml-10 rounded-[3px] bg-acento/15 px-3 py-2 text-[13px] whitespace-pre-line text-texto">{l.texto}</div>
+          <div class="ml-10 rounded-[3px] bg-acento/15 px-3 py-2 t-texto whitespace-pre-line text-texto">{l.texto}</div>
         {:else if l.tipo === 'prumo'}
           <div class="mr-6 flex gap-2">
             <span class="mt-0.5 shrink-0 text-acento"><Icone nome="prumo" tamanho={14} /></span>
-            <div class="text-[13px] whitespace-pre-line text-texto">{l.texto}</div>
+            <div class="t-texto whitespace-pre-line text-texto">{l.texto}</div>
           </div>
         {:else if l.tipo === 'resultado'}
-          <details class="ml-6 text-[11px] {l.ok ? 'text-texto-3' : 'text-perigo'}">
+          <details class="ml-6 t-legenda {l.ok ? 'text-texto-3' : 'text-perigo'}">
             <summary class="cursor-pointer select-none">{l.ok ? '✓' : '✕'} {l.titulo}</summary>
-            <pre class="mt-1 max-h-40 overflow-auto rounded-[2px] bg-superficie-2 p-2 font-mono text-[10px] whitespace-pre-wrap">{l.texto}</pre>
+            <pre class="mt-1 max-h-40 overflow-auto rounded-[2px] bg-superficie-2 p-2 font-mono t-legenda whitespace-pre-wrap">{l.texto}</pre>
           </details>
         {:else}
           {@const p = l.passo}
           <div class="ml-6 rounded-[3px] border {p.perigo === 'arquiva' ? 'border-perigo/50' : 'border-acento/50'} bg-superficie-2">
-            <div class="border-b border-borda px-3 py-1.5 text-[12px] font-semibold {p.perigo === 'arquiva' ? 'text-perigo' : 'text-acento'}">{p.titulo}</div>
-            <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 px-3 py-2 text-[12px]">
+            <div class="border-b border-borda px-3 py-1.5 t-legenda font-semibold {p.perigo === 'arquiva' ? 'text-perigo' : 'text-acento'}">{p.titulo}</div>
+            <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 px-3 py-2 t-legenda">
               {#each p.resumo as [k, v] (k)}<dt class="text-texto-3">{k}</dt><dd class="min-w-0 break-words">{v}</dd>{/each}
               {#if !p.resumo.length}<dd class="col-span-2 text-texto-3">sem campos</dd>{/if}
             </dl>
@@ -214,18 +214,18 @@
                 <button class="btn btn-sm {p.perigo === 'arquiva' ? 'btn-perigo' : 'btn-primario'}" onclick={() => confirmar(l)}>{p.perigo === 'arquiva' ? 'Arquivar' : 'Confirmar'}</button>
               </div>
             {:else}
-              <div class="border-t border-borda px-3 py-1.5 text-[11px] {l.estado === 'feito' ? 'text-ok' : 'text-texto-3'}">{l.estado === 'feito' ? 'Confirmado' : 'Cancelado'}</div>
+              <div class="border-t border-borda px-3 py-1.5 t-legenda {l.estado === 'feito' ? 'text-ok' : 'text-texto-3'}">{l.estado === 'feito' ? 'Confirmado' : 'Cancelado'}</div>
             {/if}
           </div>
         {/if}
       {/each}
       {#if pensando}
-        <div class="flex items-center gap-2 text-[12px] text-texto-3"><span class="prumo-pendulo text-acento"><Icone nome="prumo" tamanho={14} /></span>pensando…</div>
+        <div class="flex items-center gap-2 t-legenda text-texto-3"><span class="prumo-pendulo text-acento"><Icone nome="prumo" tamanho={14} /></span>pensando…</div>
       {/if}
     </div>
 
     <form class="flex items-end gap-2 border-t border-borda p-2" onsubmit={(e) => { e.preventDefault(); enviar(); }}>
-      <textarea bind:this={campo} bind:value={texto} rows="2" class="input min-h-[2.5rem] flex-1 resize-none text-[13px]"
+      <textarea bind:this={campo} bind:value={texto} rows="2" class="input min-h-[2.5rem] flex-1 resize-none t-texto"
         placeholder={pendente ? 'Confirme ou cancele o cartão acima…' : 'Pergunte ou peça algo ao Prumo'}
         disabled={pensando || pendente}
         onkeydown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enviar(); } }}></textarea>
@@ -235,7 +235,7 @@
 {/if}
 
 {#if flutuante && !prumo.aberto}
-  <button class="prumo-botao fixed right-4 bottom-9 z-40 flex h-11 items-center gap-2 rounded-[3px] border border-acento/60 bg-barra pr-3.5 pl-2.5 text-[13px] font-semibold text-texto shadow-lg hover:border-acento"
+  <button class="prumo-botao fixed right-4 bottom-9 z-40 flex h-11 items-center gap-2 rounded-[3px] border border-acento/60 bg-barra pr-3.5 pl-2.5 t-texto font-semibold text-texto shadow-lg hover:border-acento"
     onclick={abrir} title="Prumo, o assistente do {programa} (Ctrl+J)">
     <span class="grid h-7 w-7 place-items-center rounded-[2px] bg-acento text-[#0d1216]"><Icone nome="prumo" tamanho={17} /></span>Prumo
   </button>
