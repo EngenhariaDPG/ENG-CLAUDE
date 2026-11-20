@@ -6,6 +6,7 @@ use eng_plataforma::erro::{Erro, Resultado};
 use eng_protocolo::integracao_v1::{
     AvisoErpV1, ClienteV1, EventosV1, InfoV1, LegadoV1, RecebimentoV1, ServicoV1,
 };
+use eng_protocolo::integracao_v2::{CatalogoV2, ContratosV2, RecebidoV2};
 use serde::de::DeserializeOwned;
 use std::time::Duration;
 
@@ -121,6 +122,36 @@ impl ClienteCrm {
             outro => Err(outro),
         })?;
         Ok(())
+    }
+
+    /// `PUT` da v2 (ERP 1.6, fase 5): manda `corpo` em `caminho`. O CRM 2.43 ou mais velho não tem a
+    /// rota e responde 404: devolve `None` e a conversa segue sem ela.
+    async fn put_v2<C: serde::Serialize, T: DeserializeOwned>(
+        &self,
+        caminho: &str,
+        corpo: &C,
+    ) -> Resultado<Option<T>> {
+        let r = self
+            .http
+            .put(format!("{}{caminho}", self.base))
+            .bearer_auth(&self.chave)
+            .json(corpo)
+            .send()
+            .await;
+        if matches!(&r, Ok(x) if x.status() == reqwest::StatusCode::NOT_FOUND) {
+            return Ok(None);
+        }
+        self.ler(r).await.map(Some)
+    }
+
+    /// Manda o catálogo inteiro do ERP (F5-R02). `None`: o CRM ainda não fala a v2.
+    pub async fn catalogo(&self, c: &CatalogoV2) -> Resultado<Option<RecebidoV2>> {
+        self.put_v2("/integracao/v2/catalogo", c).await
+    }
+
+    /// Manda os contratos ativos do ERP (F5-R05). `None`: o CRM ainda não fala a v2.
+    pub async fn contratos(&self, c: &ContratosV2) -> Resultado<Option<RecebidoV2>> {
+        self.put_v2("/integracao/v2/contratos", c).await
     }
 
     /// Manda os avisos do ERP (até 500).

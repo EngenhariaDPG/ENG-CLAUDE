@@ -33,6 +33,8 @@ pub struct Conversa {
     pub enviados: usize,
     /// Os avisos do Eng CRM que deram erro aqui.
     pub erros: Vec<String>,
+    /// O que a v2 fez (catálogo, contratos e dados da empresa; ERP 1.6).
+    pub v2: crate::v2::FeitoV2,
 }
 
 /// Quantos dias antes da primeira conversa ainda entram venda, perda e pedido de orçamento.
@@ -124,6 +126,8 @@ async fn com(
     ler_avisos(db, &cli, &mut c).await?;
     c.avisos_novos = saida::gerar(db, situacoes, hoje).await?;
     c.enviados = saida::enviar(db, &cli).await?;
+    // 1.6 (fase 5): o catálogo e os contratos vão para o CRM; os dados da empresa vêm de lá
+    c.v2 = crate::v2::enviar(db, &cli).await?;
     if let Some(e) = c.erros.first() {
         Integracao::anotar(
             db,

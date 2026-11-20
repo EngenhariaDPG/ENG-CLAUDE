@@ -13,6 +13,7 @@
 //! | volta | [`saida`] | os avisos de proposta, contrato, OS e fatura, com fila |
 //! | conversa | [`sincronia`] | carga inicial, leitura dos avisos, confirmação e envio |
 //! | Eng Gestão | [`legado`] | a importação dos contratos e contas antigos |
+//! | v2 (1.6) | [`v2`] | o catálogo e os contratos ativos para o CRM; os dados da empresa de lá |
 //! | tela e comandos | [`servico`], [`comandos`] | |
 //! | SQL | [`repositorio`] | schema `integracao` |
 //!
@@ -28,3 +29,4 @@ pub mod repositorio;
 pub mod saida;
 pub mod servico;
 pub mod sincronia;
+pub mod v2;

@@ -654,7 +654,11 @@ enviados: number,
 /**
  * Os avisos do Eng CRM que deram erro aqui.
  */
-erros: Array<string>, };
+erros: Array<string>, 
+/**
+ * O que a v2 fez (catálogo, contratos e dados da empresa; ERP 1.6).
+ */
+v2: FeitoV2, };
 
 export type CrmConversar = Record<symbol, never>;
 
@@ -1788,6 +1792,24 @@ tela: string | null,
  * o que o comando devolveu (qualquer comando do Eng)
  */
 valor: JsonValue | null, };
+
+export type FeitoV2 = { 
+/**
+ * O CRM fala a v2.
+ */
+crm_tem_v2: boolean, 
+/**
+ * Serviços mandados.
+ */
+servicos: number, 
+/**
+ * Contratos ativos mandados.
+ */
+contratos: number, 
+/**
+ * Os dados da empresa mudaram e foram gravados.
+ */
+empresa_mudou: boolean, };
 
 export type FinanceiroAFaturar = Record<symbol, never>;
 

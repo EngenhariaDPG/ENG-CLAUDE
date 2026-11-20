@@ -150,6 +150,17 @@ pub struct ContratoIntegracao {
     pub periodicidade_meses: i16,
 }
 
+/// Um contrato ativo para a carteira do Eng CRM (ERP 1.6, fase 5): o contrato e o CNPJ ou CPF do
+/// cliente (para o CRM achar a empresa quando o cliente não veio de lá).
+#[derive(Debug, Clone, sqlx::FromRow, PartialEq)]
+pub struct ContratoAtivoIntegracao {
+    /// O contrato.
+    #[sqlx(flatten)]
+    pub contrato: ContratoIntegracao,
+    /// CNPJ ou CPF do cliente (só números).
+    pub documento: Option<String>,
+}
+
 /// Uma parcela prevista para o aviso de fatura ao Eng CRM (ERP 0.7).
 #[derive(Debug, Clone, sqlx::FromRow, PartialEq)]
 pub struct ParcelaIntegracao {
@@ -176,6 +187,15 @@ impl Contratos {
              FROM contrato.contrato WHERE parceiro_id = ANY($1) AND status <> 'rascunho' AND arquivado_em IS NULL ORDER BY id",
         )
         .bind(parceiros)
+        .fetch_all(db)
+        .await?)
+    }
+
+    /// Todos os contratos ativos, com o documento do cliente (a carteira do Eng CRM, ERP 1.6).
+    pub async fn ativos_para_integracao(db: &Db) -> Resultado<Vec<ContratoAtivoIntegracao>> {
+        Ok(sqlx::query_as(
+            "SELECT c.id, c.codigo, c.titulo, c.status, c.parceiro_id, c.orcamento_id, c.inicio, c.fim, c.valor_periodo,              c.periodicidade_meses, p.documento FROM contrato.contrato c JOIN cadastro.parceiro p ON p.id=c.parceiro_id              WHERE c.status = 'ativo' AND c.arquivado_em IS NULL ORDER BY c.id",
+        )
         .fetch_all(db)
         .await?)
     }

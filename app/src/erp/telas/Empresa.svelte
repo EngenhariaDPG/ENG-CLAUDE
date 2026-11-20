@@ -35,44 +35,25 @@
   });
   const erro = (campo: string) => (form.erro === campo ? 'Confira este campo' : undefined);
 
-  // "Trazer do Eng CRM" (1.2.1, pedido do Denys): os dados que já estão no Eng CRM preenchem o
-  // formulário (só o que lá está preenchido); nada é gravado até clicar em Salvar. Precisa da
-  // integração ligada; o Eng CRM antes da 2.40 manda só o nome e o CNPJ.
-  let trazendo = $state(false);
-  async function trazerDoCrm() {
-    if (!d) return;
-    trazendo = true;
-    try {
-      const r = await chamar('crm_empresa');
-      const c = r.dados;
-      const cheio = (v: string | null | undefined) => (v && v.trim() ? v.trim() : null);
-      if (cheio(c.razao_social)) d.razao_social = c.razao_social.trim();
-      d.nome_fantasia = cheio(c.nome_fantasia) ?? d.nome_fantasia;
-      d.cnpj = cheio(c.cnpj) ? mascaraCnpj(c.cnpj!) : d.cnpj;
-      d.registro_crea = cheio(c.crea) ?? d.registro_crea;
-      d.responsavel_tecnico = cheio(c.responsavel) ?? d.responsavel_tecnico;
-      d.telefone = cheio(c.telefone) ?? d.telefone;
-      d.email = cheio(c.email) ?? d.email;
-      d.endereco = cheio(c.endereco) ?? d.endereco;
-      d.cidade = cheio(c.cidade) ?? d.cidade;
-      d.uf = cheio(c.uf) ?? d.uf;
-      // os dados bancários vão para o rodapé, se ele estiver vazio (o rodapé pode ter mais coisa)
-      if (cheio(c.dados_bancarios) && !cheio(d.texto_rodape)) d.texto_rodape = c.dados_bancarios;
-      toast.info(r.completo ? 'Dados trazidos do Eng CRM: confira e clique em Salvar' : 'O Eng CRM desta versão mandou só o nome e o CNPJ (atualize para a 2.40 para trazer o resto). Confira e salve.');
-    } catch (e) {
-      tratarErro(e);
-    } finally {
-      trazendo = false;
-    }
-  }
+  // Com o Eng CRM ligado, os dados da empresa vêm de lá a cada conversa (1.6, F5-R06,
+  // docs/acabamento/fase-5.md; `eng-erp-integracao`, `v2::escritorio`): o botão "Trazer do Eng CRM"
+  // saiu. O que lá está vazio não apaga o daqui; regime, ISS e impostos são só do ERP.
+  let doCrm = $state(false);
+  onMount(() => {
+    chamar('integracao_ver').then((t) => (doCrm = t.conexao.ligada), () => {});
+  });
 </script>
 
 <div class="w-full px-6 py-5">
   <div class="mb-1 flex items-center gap-3">
     <h1 class="text-lg font-semibold">Dados da empresa</h1>
-    <button class="btn ml-auto" disabled={!d || trazendo} onclick={trazerDoCrm} title="Precisa do Eng ERP ligado ao Eng CRM (Orçamentos e contratos → Do Eng CRM)">{trazendo ? 'Trazendo…' : 'Trazer do Eng CRM'}</button>
   </div>
   <p class="mb-4 text-[13px] text-texto-2">Saem nos orçamentos, nas propostas, nos contratos e nos relatórios. O regime tributário e o ISS guiam os impostos do orçamento.</p>
+  {#if doCrm}
+    <p class="mb-4 rounded-[2px] border border-borda bg-superficie-2 px-3 py-2 text-[12px] text-texto-2" data-do-crm>
+      Com o Eng CRM ligado, o nome, o CNPJ, o CREA, o responsável, o contato e o endereço vêm de lá a cada conversa. Mude no Eng CRM; o regime, o ISS e os impostos são só daqui.
+    </p>
+  {/if}
   {#if !d}
     <Carregando />
   {:else}
