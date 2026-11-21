@@ -122,6 +122,8 @@ seguir o que está estabelecido na etapa". Decisão:
 2. **Os instaladores continuam três**, com a identidade de cada um (pasta, registro, chave de desinstalação, marca):
    muda o desenho das imagens (um gerador só, `erp/instalador/gerar_imagens.py`), os textos e as etapas numeradas.
    O Financeiro ganhou imagens próprias. A seta "→" saiu dos textos: a fonte da janela do NSIS não a tem.
+   Decisão do Denys (21/11): cada instalador mostra a marca do próprio programa (o cubo no Eng CRM, as camadas no
+   Eng ERP e as camadas verdes no Financeiro); o "cubo da marca" do F7-R01 é lido assim.
 3. **A abertura** tem o nome, a marca, a cor e o texto da etapa em `$lib/abertura.ts`.
 
 ## Fases seguintes
