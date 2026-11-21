@@ -693,6 +693,12 @@ export type HvacImportarDxf = {
  */
 caminho: string, };
 
+export type HvacImportarPlanilha = { 
+/**
+ * Caminho da planilha.
+ */
+caminho: string, };
+
 export type HvacMemorial = Record<symbol, never>;
 
 export type HvacNormas = Record<symbol, never>;
@@ -1740,6 +1746,7 @@ export interface Comandos {
   hvac_exportar_csv: { entrada: HvacExportarCsv; saida: string };
   hvac_exportar_memorial: { entrada: HvacExportarMemorial; saida: string };
   hvac_importar_dxf: { entrada: HvacImportarDxf; saida: Painel };
+  hvac_importar_planilha: { entrada: HvacImportarPlanilha; saida: Painel };
   hvac_memorial: { entrada: HvacMemorial; saida: string };
   hvac_normas: { entrada: HvacNormas; saida: Biblioteca };
   hvac_novo: { entrada: HvacNovo; saida: Painel };

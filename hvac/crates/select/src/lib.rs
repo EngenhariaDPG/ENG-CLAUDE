@@ -262,10 +262,15 @@ mod testes {
             ..ItemCadastro::default()
         };
         assert_eq!(
-            ventilador(TipoItem::Ventilador, 1500.0, 120.0, std::slice::from_ref(&v))
-                .item
-                .unwrap()
-                .id,
+            ventilador(
+                TipoItem::Ventilador,
+                1500.0,
+                120.0,
+                std::slice::from_ref(&v)
+            )
+            .item
+            .unwrap()
+            .id,
             9
         );
         assert!(ventilador(TipoItem::Ventilador, 1500.0, 200.0, &[v])

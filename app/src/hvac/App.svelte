@@ -3,7 +3,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import Toasts from '$lib/ui/Toasts.svelte';
-  import { estado, iniciar, alterar, novoProjeto, abrirProjeto, salvarProjeto, type Tela } from './estado.svelte';
+  import { estado, iniciar, alterar, novoProjeto, abrirProjeto, salvarProjeto, importarPlanilha, type Tela } from './estado.svelte';
   import { br } from './formato';
   import Alertas from './ui/Alertas.svelte';
   import TelaProjeto from './telas/Projeto.svelte';
@@ -76,6 +76,7 @@
       <button class="btn btn-sm btn-fantasma" onclick={abrirProjeto} title="Ctrl+O">Abrir</button>
       <button class="btn btn-sm btn-fantasma" onclick={() => salvarProjeto()} title="Ctrl+S">Salvar</button>
       <button class="btn btn-sm btn-fantasma" onclick={() => salvarProjeto(true)} title="Ctrl+Shift+S">Salvar como</button>
+      <button class="btn btn-sm btn-fantasma" onclick={importarPlanilha} title="Planilha de carga térmica antiga (.xls ou .xlsx)">Importar planilha</button>
     </div>
     <div class="ml-2 flex gap-1 border-l border-borda pl-2">
       <button class="btn btn-sm btn-fantasma" disabled={!p?.desfazer} title={p?.desfazer ? `Desfazer: ${p.desfazer} (Ctrl+Z)` : 'Nada para desfazer'} onclick={() => alterar('hvac_desfazer', {})}>↶ Desfazer</button>

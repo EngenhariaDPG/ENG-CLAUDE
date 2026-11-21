@@ -1,6 +1,6 @@
 [package]
 name = "hvac-cli"
-version = "0.2.0"
+version = "0.3.0"
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
@@ -15,6 +15,7 @@ hvac-store.workspace = true
 hvac-calc.workspace = true
 hvac-report.workspace = true
 hvac-model.workspace = true
+hvac-io-sheet.workspace = true
 serde_json.workspace = true
 
 [lints]

@@ -1,0 +1,40 @@
+ENG HVAC
+========
+
+Projeto de climatização: carga térmica (método Carrier), ar externo e exaustão pelas normas,
+seleção de equipamentos e terminais pelo seu cadastro, linha frigorígena e dreno, redes de dutos
+e memorial de cálculo.
+
+PRIMEIROS PASSOS
+
+1. Cadastro: cadastre os modelos que você usa (evaporadoras com capacidade e tubos, difusores e
+   grelhas com vazão, ventiladores com vazão e pressão). Nenhuma marca vem de fábrica.
+2. Projeto e normas: obra, condições de projeto, transmitâncias. Confira as regras por tipo de uso
+   com o texto da norma em vigor e marque como conferidas (vêm todas como "não conferida").
+3. Planta: Importar DXF (no AutoCAD, Salvar como → DXF). Ferramenta Contorno: clique os cantos de
+   cada ambiente; marque as paredes externas no painel ao lado; Janela e Porta: dois cliques sobre a
+   parede e a altura.
+   Sem planta: em Ambientes, "Novo ambiente sem contorno" e digite as áreas por direção.
+   Planilha antiga: "Importar planilha" (a planilha de carga térmica .xls ou .xlsx).
+4. Ambientes, Equipamentos, Redes de dutos: o que falta digitar; tudo recalcula na hora.
+5. Memorial: Imprimir / salvar PDF.
+
+ARQUIVOS
+
+- Cada projeto é um arquivo .enghvac (salve junto com a ART). Ele grava sozinho a cada alteração e
+  guarda o desfazer (Ctrl+Z) dentro dele.
+- Projeto ainda sem nome: fica em %APPDATA%\eng-hvac\recuperacao.enghvac.
+- Cadastro de equipamentos: %APPDATA%\eng-hvac\cadastro.json (vale para todos os projetos).
+- Registro de erros: %APPDATA%\eng-hvac\logs.
+
+LINHA DE COMANDO
+
+  cli\enghvac.exe calcular obra.enghvac
+  cli\enghvac.exe memorial obra.enghvac memorial.html
+  cli\enghvac.exe importar planilha.xls obra.enghvac
+
+ATALHOS
+
+  Ctrl+N novo · Ctrl+O abrir · Ctrl+S salvar · Ctrl+Z desfazer · Ctrl+Y refazer
+  Ctrl+1 a Ctrl+8: as telas
+  Na planta: V selecionar · C contorno · J janela · P porta · D duto · F enquadrar · Esc cancelar

@@ -3,7 +3,7 @@
 // painel pelo que voltou (projeto + resultado já recalculado) — a tela nunca calcula nada.
 
 import type { Ambiente, Comandos, Painel, Planta } from './gerado/api';
-import { chamar, escolherArquivo, salvarComo, FILTRO_DXF, FILTRO_PROJETO } from './api';
+import { chamar, escolherArquivo, salvarComo, FILTRO_DXF, FILTRO_PLANILHA, FILTRO_PROJETO } from './api';
 import { tratarErro } from '$lib/canal';
 import { toast } from '$lib/toast.svelte';
 
@@ -130,5 +130,15 @@ export async function recarregar() {
     estado.painel = await chamar('hvac_painel');
   } catch (e) {
     tratarErro(e);
+  }
+}
+
+/** Importa a planilha de carga térmica antiga (.xls/.xlsx) como projeto novo. */
+export async function importarPlanilha() {
+  if (estado.painel?.alterado && !confirm('Importar a planilha como projeto novo? O atual fica gravado no arquivo de recuperação.')) return;
+  const caminho = await escolherArquivo('Importar planilha de carga térmica', FILTRO_PLANILHA);
+  if (caminho && (await alterar('hvac_importar_planilha', { caminho }, 'Planilha importada: confira o tipo de uso de cada ambiente'))) {
+    estado.selecionado = null;
+    estado.tela = 'ambientes';
   }
 }

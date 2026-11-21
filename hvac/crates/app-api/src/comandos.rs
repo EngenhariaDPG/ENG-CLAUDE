@@ -53,6 +53,7 @@ impl Modulo<Hvac> for ModuloHvac {
             .registrar::<HvacNovo>(Self::NOME)
             .registrar::<HvacAbrir>(Self::NOME)
             .registrar::<HvacSalvar>(Self::NOME)
+            .registrar::<HvacImportarPlanilha>(Self::NOME)
             .registrar::<HvacDesfazer>(Self::NOME)
             .registrar::<HvacRefazer>(Self::NOME)
             .registrar::<HvacDefinirObra>(Self::NOME)
@@ -117,6 +118,13 @@ comando!(
         #[ts(optional = nullable)]
         caminho: Option<String>,
     }, |s, h| h.salvar(s.caminho.as_deref().map(Path::new))
+);
+comando!(
+    /// Importa a planilha de carga térmica antiga (.xls ou .xlsx) como projeto novo.
+    HvacImportarPlanilha, "hvac_importar_planilha", Painel, {
+        /// Caminho da planilha.
+        caminho: String,
+    }, |s, h| h.importar_planilha(Path::new(&s.caminho))
 );
 comando!(
     /// Desfaz a última alteração.

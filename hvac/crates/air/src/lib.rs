@@ -7,7 +7,7 @@
 //! - mínimo por área (NBR 7256, ambientes de saúde).
 //!
 //! Se o usuário digitou o ar externo por pessoa do ambiente, vale o dele, com um alerta quando
-//! fica abaixo da norma. A exaustão é o maior entre a vazão por área e as renovações por hora.
+//! fica abaixo da norma (com 1 % de tolerância de arredondamento). A exaustão é o maior entre a vazão por área e as renovações por hora.
 
 use hvac_model::CategoriaUso;
 use hvac_units::l_s_para_m3_h;
@@ -117,7 +117,8 @@ pub fn vazoes(cat: &CategoriaUso, nivel: u8, d: &DadosAr) -> ResultadoAr {
     let adotado = match d.digitado_m3h_pessoa {
         Some(v) if d.renovacao => {
             let a = v * d.pessoas;
-            if a + 1e-6 < exigido {
+            // 1 % de tolerância: 26,97 m³/h digitados contra 27 da norma é arredondamento, não erro
+            if a < exigido * 0.99 {
                 alertas.push(format!(
                     "{}: ar externo digitado ({} m³/h) abaixo do exigido pela norma ({} m³/h)",
                     d.nome,

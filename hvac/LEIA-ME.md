@@ -5,7 +5,7 @@ externo, exaustão e pressurização, seleção de equipamentos e terminais, red
 venezianas, filtros, ventiladores), memorial, especificação e folhas. É um **terceiro produto** no repositório do
 Eng, ao lado do Eng CRM e do Eng ERP, e usa a mesma base (ADR 0050, `docs/decisoes/`).
 
-**Situação (21/11/2026): versão 0.2.0 em código, sem instalador.** Fundação (fase 0) e o núcleo da carga térmica
+**Situação (21/11/2026): versão 0.3.0 com instalador (`EngHVAC-0.3.0-setup.exe`).** Fundação (fase 0) e o núcleo da carga térmica
 (fase 1, método Carrier) prontos e testados: arquivo `.enghvac`, desfazer e refazer, planta DXF de fundo, contorno à
 mão com paredes e orientação automáticas, janelas e portas com altura digitada, regras normativas editáveis, ar
 externo, carga hora a hora, pico simultâneo e memorial; na 0.2.0, seleção de equipamentos e terminais pelo cadastro, linha
@@ -27,7 +27,7 @@ cargo run -p hvac-cli -- calcular obra.enghvac                # resumo pela linh
 Tipos das telas: depois de mudar um comando, `ENG_GERAR_TIPOS=1 cargo test -p hvac-app-api tipos_das_telas_em_dia`
 regrava `app/src/hvac/gerado/api.ts`.
 
-## O que está pronto (0.2.0)
+## O que está pronto (0.3.0)
 
 | Crate | O que faz |
 | --- | --- |
@@ -44,6 +44,7 @@ regrava `app/src/hvac/gerado/api.ts`.
 | `hvac-ducts` | redes de dutos: vazões pela árvore de trechos, igual perda (fórmulas da planilha de dutos), caminho crítico, pressão, bitola, material |
 | `hvac-select` | seleção no cadastro: equipamento do ambiente, difusores e grelhas, ventilador, exaustor, veneziana |
 | `hvac-refrig` | linha frigorígena (limites e carga adicional de fluido pelo cadastro) e dreno (faixas editáveis) |
+| `hvac-io-sheet` | importa a planilha de carga térmica antiga (abas PROJETO e C1…Cn, .xls ou .xlsx, com o calamine) como projeto com áreas digitadas |
 | `hvac-report` | memorial em HTML (imprime em PDF pela impressão do Windows) e CSV |
 | `hvac-app-api` | comandos tipados `hvac_*`, validação, desfazer e refazer, gravação automática |
 | `hvac-cli` | `enghvac calcular`, `memorial` e `csv` |
@@ -80,7 +81,7 @@ commit da mudança de código que depende dela.
 | Telas | `../app/src/hvac` | telas em Svelte, com `$lib/ui` e `$lib/kit` do Eng |
 | Bibliotecas iniciais | `dados/` | clima, materiais, tabelas Carrier, regras normativas, padrão de folha |
 | Testes de referência | `testes/referencia/` | projetos com resultado esperado (primeiro: o Laboratório Veterinário) |
-| Instalador | `instalador/` | script do instalador, como o do ERP |
+| Instalador | `instalador/` | `hvac.nsi`, `build-windows.sh`, imagens e LEIA-ME do pacote |
 
 ## Regras
 

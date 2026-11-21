@@ -4,6 +4,7 @@
 //! enghvac calcular obra.enghvac            resumo por ambiente e pico simultâneo
 //! enghvac memorial obra.enghvac saida.html memorial de cálculo em HTML
 //! enghvac csv obra.enghvac saida.csv       resumo em CSV (Excel)
+//! enghvac importar planilha.xls obra.enghvac  planilha de carga térmica antiga → projeto
 //! enghvac --version
 //! ```
 //!
@@ -16,6 +17,7 @@ const AJUDA: &str = "Uso:
   enghvac calcular <projeto.enghvac>
   enghvac memorial <projeto.enghvac> <saida.html>
   enghvac csv <projeto.enghvac> <saida.csv>
+  enghvac importar <planilha.xls> <projeto.enghvac>
   enghvac --version";
 
 fn main() -> ExitCode {
@@ -41,6 +43,12 @@ fn executar(args: &[String]) -> Result<(), String> {
         ["csv", arq, saida] => gravar(arq, saida, |p, r| {
             format!("\u{feff}{}", hvac_report::resumo_csv(p, r))
         }),
+        ["importar", planilha, saida] => {
+            let p = hvac_io_sheet::importar(Path::new(planilha)).map_err(|e| e.to_string())?;
+            hvac_store::salvar(Path::new(saida), &p, &[]).map_err(|e| e.to_string())?;
+            println!("{} ambientes → {saida}", p.ambientes.len());
+            Ok(())
+        }
         _ => Err(AJUDA.into()),
     }
 }

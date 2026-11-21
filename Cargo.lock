@@ -349,6 +349,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "atoi_simd"
+version = "0.16.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c2a49e05797ca52e312a0c658938b7d00693ef037799ef7187678f212d7684cf"
+dependencies = [
+ "debug_unsafe",
+]
+
+[[package]]
 name = "atomic-waker"
 version = "1.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -611,6 +620,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "calamine"
+version = "0.31.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "da56b262e8a827c6b12c3dde4ea4622e0ff542bd2e9ea5855e4cb523481d77b7"
+dependencies = [
+ "atoi_simd",
+ "byteorder",
+ "codepage",
+ "encoding_rs",
+ "fast-float2",
+ "log",
+ "quick-xml 0.38.4",
+ "serde",
+ "zip 4.6.1",
+]
+
+[[package]]
 name = "camino"
 version = "1.2.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -766,6 +792,15 @@ name = "clap_lex"
 version = "1.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1c133bc6a41be0d194c306b5506d15e6feeea7b1d6604bd3f8310dfb2ca96486"
+
+[[package]]
+name = "codepage"
+version = "0.1.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bdff162541cd8b79de82e2edcc7eff3a8c2a6dc3d75152636028f96d93de3b26"
+dependencies = [
+ "encoding_rs",
+]
 
 [[package]]
 name = "colorchoice"
@@ -1088,6 +1123,12 @@ dependencies = [
  "libdbus-sys",
  "windows-sys 0.61.2",
 ]
+
+[[package]]
+name = "debug_unsafe"
+version = "0.1.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7eed2c4702fa172d1ce21078faa7c5203e69f5394d48cc436d25928394a867a2"
 
 [[package]]
 name = "defmt"
@@ -1455,7 +1496,7 @@ dependencies = [
  "sqlx",
  "tracing",
  "ts-rs",
- "zip",
+ "zip 2.4.2",
 ]
 
 [[package]]
@@ -1511,7 +1552,7 @@ dependencies = [
  "tracing",
  "ts-rs",
  "windows-sys 0.61.2",
- "zip",
+ "zip 2.4.2",
 ]
 
 [[package]]
@@ -1658,7 +1699,7 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "ts-rs",
- "zip",
+ "zip 2.4.2",
 ]
 
 [[package]]
@@ -1805,7 +1846,7 @@ dependencies = [
  "eng-plataforma",
  "eng-sistema",
  "pdf-extract",
- "quick-xml",
+ "quick-xml 0.42.0",
  "rust_decimal",
  "rust_decimal_macros",
  "serde",
@@ -1858,7 +1899,7 @@ dependencies = [
  "getrandom 0.2.17",
  "lettre",
  "mail-parser",
- "quick-xml",
+ "quick-xml 0.42.0",
  "regex",
  "reqwest 0.12.28",
  "rust_decimal",
@@ -1870,7 +1911,7 @@ dependencies = [
  "tokio-rustls",
  "tracing",
  "ts-rs",
- "zip",
+ "zip 2.4.2",
 ]
 
 [[package]]
@@ -1958,7 +1999,7 @@ dependencies = [
  "tracing",
  "ts-rs",
  "windows-sys 0.61.2",
- "zip",
+ "zip 2.4.2",
 ]
 
 [[package]]
@@ -2066,6 +2107,12 @@ name = "fallible-streaming-iterator"
 version = "0.1.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7360491ce676a36bf9bb3c56c1aa791658183a54d2744120f27285738d90465a"
+
+[[package]]
+name = "fast-float2"
+version = "0.2.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c6e8948ce679d00a02a94739ea185595dca7118ed04feb991127e443bd3d761f"
 
 [[package]]
 name = "fastrand"
@@ -2779,7 +2826,7 @@ checksum = "df3b46402a9d5adb4c86a0cf463f42e19994e3ee891101b1841f30a545cb49a9"
 
 [[package]]
 name = "hvac-air"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "hvac-model",
  "hvac-units",
@@ -2789,12 +2836,13 @@ dependencies = [
 
 [[package]]
 name = "hvac-app-api"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "eng-plataforma",
  "hvac-calc",
  "hvac-geom",
  "hvac-io-dxf",
+ "hvac-io-sheet",
  "hvac-model",
  "hvac-norms",
  "hvac-report",
@@ -2808,7 +2856,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-calc"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "hvac-air",
  "hvac-ducts",
@@ -2825,9 +2873,10 @@ dependencies = [
 
 [[package]]
 name = "hvac-cli"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "hvac-calc",
+ "hvac-io-sheet",
  "hvac-model",
  "hvac-report",
  "hvac-store",
@@ -2836,7 +2885,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-desktop"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "chrono",
  "dirs 5.0.1",
@@ -2856,7 +2905,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-ducts"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "hvac-model",
  "serde",
@@ -2866,7 +2915,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-geom"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "hvac-model",
  "serde",
@@ -2875,15 +2924,25 @@ dependencies = [
 
 [[package]]
 name = "hvac-io-dxf"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "hvac-model",
  "thiserror 2.0.21",
 ]
 
 [[package]]
+name = "hvac-io-sheet"
+version = "0.3.0"
+dependencies = [
+ "calamine",
+ "hvac-model",
+ "hvac-norms",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "hvac-loads"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "hvac-model",
  "hvac-psy",
@@ -2895,7 +2954,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-model"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -2904,7 +2963,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-norms"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "hvac-model",
  "serde",
@@ -2914,7 +2973,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-psy"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "serde",
  "ts-rs",
@@ -2922,7 +2981,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-refrig"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "hvac-model",
  "serde",
@@ -2931,7 +2990,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-report"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "chrono",
  "hvac-calc",
@@ -2946,7 +3005,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-select"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "hvac-model",
  "serde",
@@ -2955,7 +3014,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-store"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "chrono",
  "hvac-model",
@@ -2966,7 +3025,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-units"
-version = "0.2.0"
+version = "0.3.0"
 
 [[package]]
 name = "hybrid-array"
@@ -4339,7 +4398,7 @@ checksum = "2896bade328c13f7042a297ea5ac5b0951f6cf989dea5f32c2fd98da398195cb"
 dependencies = [
  "base64 0.23.1",
  "indexmap 2.14.2",
- "quick-xml",
+ "quick-xml 0.42.0",
  "serde",
  "time",
 ]
@@ -4500,6 +4559,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
 dependencies = [
  "unicode-ident",
+]
+
+[[package]]
+name = "quick-xml"
+version = "0.38.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b66c2058c55a409d601666cffe35f04333cf1013010882cec174a7467cd4e21c"
+dependencies = [
+ "encoding_rs",
+ "memchr",
 ]
 
 [[package]]
@@ -8012,6 +8081,20 @@ dependencies = [
  "indexmap 2.14.2",
  "memchr",
  "thiserror 2.0.21",
+ "zopfli",
+]
+
+[[package]]
+name = "zip"
+version = "4.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "caa8cd6af31c3b31c6631b8f483848b91589021b28fffe50adada48d4f4d2ed1"
+dependencies = [
+ "arbitrary",
+ "crc32fast",
+ "flate2",
+ "indexmap 2.14.2",
+ "memchr",
  "zopfli",
 ]
 

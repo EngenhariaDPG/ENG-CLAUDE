@@ -221,6 +221,19 @@ impl Hvac {
         Ok(montar_painel(&s, &self.cadastro()))
     }
 
+    /// Importa a planilha de carga térmica antiga como um projeto novo, ainda sem nome.
+    pub fn importar_planilha(&self, caminho: &Path) -> Resultado<Painel> {
+        let projeto = hvac_io_sheet::importar(caminho).map_err(|e| Erro::Regra(e.to_string()))?;
+        let mut s = self.sessao();
+        *s = Sessao {
+            projeto,
+            alterado: true,
+            ..Sessao::default()
+        };
+        self.gravar_automatico(&s);
+        Ok(montar_painel(&s, &self.cadastro()))
+    }
+
     /// Salva no caminho dado (ou no atual).
     pub fn salvar(&self, caminho: Option<&Path>) -> Resultado<Painel> {
         let mut s = self.sessao();

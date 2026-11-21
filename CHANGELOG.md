@@ -1,5 +1,17 @@
 # Changelog
 
+## Eng HVAC 0.3.0 — 2026-11-21
+
+**Primeiro instalador e a planilha antiga** (ADR 0050, `hvac/`).
+
+- `EngHVAC-0.3.0-setup.exe`: instala em `%LOCALAPPDATA%\Programs\Eng HVAC` sem pedir administrador, liga os arquivos
+  `.enghvac` ao programa (duplo clique abre o projeto), atalhos no menu Iniciar e na área de trabalho; atualização,
+  reinstalação e volta de versão como os outros instaladores do Eng. Não precisa de banco de dados.
+- "Importar planilha": a planilha de carga térmica antiga (.xls ou .xlsx) vira um projeto, um ambiente por aba C1…Cn,
+  com as áreas, as cargas internas, os perfis e o ar externo dela; o tipo de uso é sugerido pelo nome do ambiente. Também
+  pela linha de comando: `enghvac importar planilha.xls obra.enghvac`.
+- Ar externo digitado só vira alerta quando fica mais de 1 % abaixo da norma (26,97 contra 27 m³/h é arredondamento).
+
 ## Eng HVAC 0.2.0 — 2026-11-21
 
 **Equipamentos e redes** (ADR 0050, `hvac/`). Só código; o instalador sai na 0.3.0.

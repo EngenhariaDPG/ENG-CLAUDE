@@ -19,6 +19,7 @@ validar, feito.
 | Data | O que mudou |
 | --- | --- |
 | 20/11/2026 | Especificação e documentação técnica trazidas para `hvac/docs`; ADR 0050 proposta |
+| 21/11/2026 | 0.3.0: importação da planilha antiga (a do Laboratório Veterinário abre com os 26 ambientes) e o primeiro instalador |
 | 21/11/2026 | 0.2.0: seleção pelo cadastro, frigorígena e dreno, redes de dutos com o teste da planilha de dutos (39 trechos iguais) |
 | 21/11/2026 | 0.1.0 em código: crates `hvac-*`, `EngHVAC.exe` (compila para Windows), seis telas. Teste de referência: o motor bate com a planilha do Laboratório Veterinário componente a componente (fora os desvios da planilha). Sem instalador: o Denys pediu `.exe` a cada três versões |
 
@@ -29,4 +30,6 @@ validar, feito.
 | 0.1.0 | Fundação e carga Carrier | não (só código) |
 | 0.2.0 | Seleção pelo cadastro, frigorígena e dreno, redes de dutos (tabela e desenho) | não (só código) |
 | 0.3.0 | Importar a planilha de carga térmica antiga como projeto; instalador | **sim**: `EngHVAC-0.3.0-setup.exe` |
-| 0.4.0 em diante | RTS, folhas com carimbo, IFC, EnergyPlus (ver as fases acima) | a cada três versões |
+| 0.4.0 e 0.5.0 | RTS e folhas com carimbo (folha A1/A3 em DXF e PDF com as redes) | não (só código) |
+| 0.6.0 | IFC (entrada BIM) e primeiros detalhes | **sim** |
+| depois | EnergyPlus, pressurização de escadas (NBR 14880), cozinhas (NBR 14518) | a cada três versões |
