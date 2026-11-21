@@ -70,7 +70,7 @@ Var VersaoAnterior
 !insertmacro MUI_PAGE_FINISH
 ; F7-R04 (fase 7): a desinstalação começa dizendo o que acontece com os dados e onde eles ficam
 !define MUI_WELCOMEPAGE_TITLE "Desinstalar o Eng ERP"
-!define MUI_WELCOMEPAGE_TEXT "O programa sai deste computador. Os dados ficam:$\r$\n$\r$\n• banco e IA local: %LOCALAPPDATA%\Eng ERP$\r$\n• arquivos e backups: Documentos\Eng ERP$\r$\n• configuração: %APPDATA%\eng-erp$\r$\n$\r$\nO Financeiro fica no mesmo banco. Ao instalar de novo, tudo volta como estava. Para apagar os dados, apague essas pastas depois."
+!define MUI_WELCOMEPAGE_TEXT "O programa sai deste computador. Os dados ficam:$\r$\n$\r$\n• banco, anexos e IA: %LOCALAPPDATA%\Eng ERP$\r$\n• backups: Documentos\Eng ERP$\r$\n• configuração: %APPDATA%\eng-erp$\r$\n$\r$\nO Financeiro fica no mesmo banco. Ao instalar de novo, tudo volta como estava. Para apagar os dados, apague essas pastas depois."
 !insertmacro MUI_UNPAGE_WELCOME
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES

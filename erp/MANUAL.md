@@ -35,6 +35,13 @@ e três números do mês (cada um abre a lista dele). O **sininho** mostra quant
 **Tela inicial:** em Configurações → Tela inicial, escolha o que abre primeiro neste computador: Hoje, Projetos, o
 mapa dos projetos ou o último projeto aberto (se ele foi arquivado, abre a lista de projetos).
 
+## A primeira abertura (1.8)
+
+Na primeira vez, um assistente de cinco passos prepara o programa: a empresa (com o Eng CRM ligado, os dados de lá
+já vêm preenchidos), o custo da hora (quanto o mês custa e quantas horas você vende), o catálogo (marque os modelos
+dos serviços que você vende), os clientes (trazer do Eng CRM ou cadastrar os primeiros) e a tela inicial. "Pular o
+assistente" fecha; ele volta em Configurações → Primeira abertura. Abrir de novo não apaga nada.
+
 ## As listas e o "Novo" (1.7)
 
 Toda lista tem a mesma cara: o título e uma linha dizendo o que ela mostra, a **busca à esquerda**, os filtros

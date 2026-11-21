@@ -1,5 +1,19 @@
 # Changelog do Eng ERP
 
+## 1.8.0 — 2026-11-21
+
+**Banho de loja, fase 7: instalador e primeira abertura** (ADR 0049, `docs/acabamento/fase-7.md`). Nenhum dado muda.
+
+- **Assistente da primeira abertura:** a empresa (com os dados do Eng CRM quando a integração está ligada), o custo
+  da hora, o catálogo a partir dos modelos, os clientes (trazer do Eng CRM ou cadastrar) e a tela inicial. Abre
+  sozinho só na primeira abertura; quem já usa não é interrompido. Pular ou terminar marca como feito; Configurações
+  → Primeira abertura abre de novo.
+- **Instalador com a mesma cara do Eng CRM:** imagens no mesmo desenho, com as camadas e o índigo do ERP;
+  boas-vindas em três linhas; cada etapa acima da barra ("Baixando o banco de dados, 4 de 5"); "Abrir o Eng ERP"
+  marcado no fim; a desinstalação abre dizendo onde os dados ficam. A nota de como ligar ao Eng CRM ficou curta.
+- **Tela de abertura igual à do Eng CRM**, com a etapa no mesmo texto.
+- Financeiro 1.6.0 (instalador novo).
+
 ## 1.7.0 — 2026-11-20
 
 **Banho de loja, fase 6: o mesmo visual nos dois programas** (ADR 0049, `docs/acabamento/fase-6.md`). Nenhum dado muda.

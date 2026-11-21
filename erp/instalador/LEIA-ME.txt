@@ -6,6 +6,9 @@ Onde fica cada coisa neste computador:
   Configuração .... %APPDATA%\eng-erp\eng-erp.toml (e os registros em logs\)
   Backups ......... Documentos\Eng ERP\backups
 
+Na primeira abertura, um assistente pede a empresa, o custo da hora, o catálogo, os clientes e a tela inicial.
+Ele volta em Configurações → Primeira abertura.
+
 O Eng ERP é separado do Eng CRM (o antigo Eng Comercial): cada um tem o seu banco. Se os dois estiverem instalados,
 o ERP pode usar o mesmo modelo de IA que o Eng CRM já baixou (Configurações → IA local), sem
 baixar de novo.

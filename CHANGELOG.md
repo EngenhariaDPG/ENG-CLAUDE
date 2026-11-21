@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.46.0 — 2026-11-21
+
+**Banho de loja, fase 7: instalador e primeira abertura** (ADR 0049, `docs/acabamento/fase-7.md`). Nenhum dado muda.
+
+- **Assistente da primeira abertura:** o escritório, o catálogo, o e-mail e a IA local (os dois últimos opcionais),
+  no mesmo molde do Eng ERP. Abre sozinho só na primeira abertura; quem já usa o Eng CRM não é interrompido. Dá para
+  pular e abrir de novo em Configurações → Primeira abertura.
+- **Instalador com a mesma cara do Eng ERP:** imagens no mesmo desenho, com o cubo e o azul do Eng CRM; boas-vindas
+  em três linhas; cada etapa acima da barra ("Baixando o banco de dados e a IA, 4 de 5"); "Abrir o Eng CRM"
+  marcado no fim; a desinstalação abre dizendo onde os dados ficam (nada é apagado). O nome é Eng CRM em todo texto.
+- **Tela de abertura igual à do Eng ERP**, com a etapa no mesmo texto ("Ligando o Eng CRM…").
+
 ## 2.45.0 — 2026-11-20
 
 **Banho de loja, fase 6: o mesmo visual nos dois programas** (ADR 0049, `docs/acabamento/fase-6.md`). Só muda a

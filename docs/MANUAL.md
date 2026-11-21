@@ -3,6 +3,10 @@
 O Eng é o programa comercial do escritório: clientes, funil, propostas e prospecção (desde a 2.22 é só isso; ADR 0025).
 O atalho "Eng" abre direto no Hoje.
 
+**Primeira abertura** (2.46). Na primeira vez, um assistente pede os dados do escritório (com o CNPJ, "Buscar na
+Receita" preenche o resto), os serviços do catálogo, o e-mail e a IA local; os dois últimos podem ficar para depois.
+"Pular o assistente" fecha; ele volta em Configurações → Primeira abertura.
+
 **Listas** (2.45). Toda lista tem a mesma cara do Eng ERP: o título e uma linha de explicação, a busca à esquerda,
 os filtros ("Ver arquivadas"), a ação principal à direita e as abas com a contagem (por exemplo, nas Entradas: Todas ·
 Sem resposta · Respondido · Virou oportunidade · Descartado). As situações usam as mesmas cinco cores nos dois

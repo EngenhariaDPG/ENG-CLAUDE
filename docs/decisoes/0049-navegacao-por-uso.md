@@ -114,6 +114,16 @@ seguir o que está estabelecido na etapa". Decisão:
    muda. Os endereços `/…/novo` ficaram como atalhos para ela. Substitui o ícone próprio do ERP da ADR 0040 (a
    identidade fica no logotipo e no acento).
 
+## O que entrou no CRM 2.46 e no ERP 1.8 + Financeiro 1.6 (fase 7, 21/11)
+
+1. **Um molde para o assistente** (`$lib/ui/assistente/MoldeAssistente.svelte`): cada programa põe os passos dele;
+   cada passo grava no "Próximo". A marca de "feito" fica na configuração do programa (`primeira_abertura`), por
+   comandos de `eng-sistema` que os dois registram; uma instalação já em uso só é marcada, sem o assistente.
+2. **Os instaladores continuam três**, com a identidade de cada um (pasta, registro, chave de desinstalação, marca):
+   muda o desenho das imagens (um gerador só, `erp/instalador/gerar_imagens.py`), os textos e as etapas numeradas.
+   O Financeiro ganhou imagens próprias. A seta "→" saiu dos textos: a fonte da janela do NSIS não a tem.
+3. **A abertura** tem o nome, a marca, a cor e o texto da etapa em `$lib/abertura.ts`.
+
 ## Fases seguintes
 
-Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5) e CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6). A seguir: a fase 7 (`docs/acabamento/fase-7.md`), instaladores e assistente da primeira abertura.
+Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5), CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6) e CRM 2.46 + ERP 1.8 + Financeiro 1.6 (fase 7). As sete fases do acabamento estão feitas; o que vier depois entra como fase nova em `docs/acabamento/`.

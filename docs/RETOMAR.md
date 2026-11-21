@@ -1,6 +1,6 @@
 # Onde parou (20/11/2026)
 
-## Acabamento por fases (`docs/acabamento/`) — fase 6 entregue (CRM 2.45.0 + ERP 1.7.0 + Financeiro 1.5.0); 3 a 5 antes
+## Acabamento por fases (`docs/acabamento/`) — fase 7 entregue (CRM 2.46.0 + ERP 1.8.0 + Financeiro 1.6.0); as sete feitas
 - Cada fase tem um arquivo `docs/acabamento/fase-N.md` com requisitos `FN-Rxx` escritos no estilo ASD-STE100 (regras e
   glossário em `docs/acabamento/LEIA-ME.md`). `tools/rastreio.py --conferir` recusa texto fora da regra, teste que cita
   requisito que não existe ou não foi aceito, commit da fase sem código, fase feita sem teste; `--entrega N` antes do
@@ -28,8 +28,17 @@
   (`complementos/processo.rs`, `resposta_de`).
 - Sobra para limpar depois: o ramo "novo" das telas Orcamento, OrdemServico e Parceiro (sem id) e a prop `projeto`
   delas ficaram sem uso com a janela curta (o Contrato e a OS ainda usam o ramo para "do orçamento" e "do contrato").
-- **Próxima: fase 7** (`docs/acabamento/fase-7.md`, ainda "a fazer"): mudar para "em andamento", commit de início, e
-  seguir só os requisitos aceitos.
+- Fase 7 feita: instaladores e primeira abertura. Imagens dos três por `erp/instalador/gerar_imagens.py` (o
+  Financeiro tem `imagens-financeiro/`); macros `Etapa`/`Detalhe` nos três `.nsi` (o detalhe põe
+  `SetDetailsPrint listonly` de novo porque o nsExec volta o modo); `tools/ponta_a_ponta/instaladores.py` confere os
+  arquivos e, com `--wine CRM.exe ERP.exe FIN.exe`, instala pela tela (Xvfb :77, cliques com xdotool) e fotografa
+  cada página em `/tmp/claude-0/f7/fotos`. Assistente: `$lib/ui/assistente/MoldeAssistente.svelte`,
+  `erp/assistente.svelte.ts` + `erp/ui/assistente/`, `modulos/sistema/assistente.svelte.ts` +
+  `modulos/sistema/assistente/`; comandos `primeira_abertura_ver/marcar` (`eng-sistema`; `Contexto::mudar_config`).
+  Os scripts dos testes (`subir.sh`, `so-crm.sh`, `so-erp.sh`) marcam a primeira abertura como feita; `fase7.py`
+  desmarca para testar. Abertura: `$lib/abertura.ts`.
+- **As sete fases estão feitas.** Coisa nova entra como fase nova em `docs/acabamento/` (requisitos "proposto" até o
+  Denys aceitar).
 - Depois de reiniciar o espaço de trabalho: `service postgresql start` e `mkdir -p /run/user/0`. O disco é curto:
   `target-windows` (cerca de 8 GB) pode ser apagado entre as entregas.
 - Wine depois de reiniciar o espaço de trabalho: `mkdir -p /run/user/0 && chmod 700 /run/user/0` (sem a pasta, o Wine 9

@@ -1,5 +1,12 @@
 # Changelog do Eng ERP Financeiro
 
+## 1.6.0 — 2026-11-21
+
+- **Instalador com a mesma cara do Eng CRM e do Eng ERP** (com o Eng ERP 1.8, fase 7 do acabamento): imagens
+  próprias (as camadas verdes), boas-vindas em três linhas, as etapas numeradas, "Abrir o Eng ERP" no fim e a
+  desinstalação dizendo que as contas ficam no banco do Eng ERP.
+- As telas e o banco não mudam.
+
 ## 1.5.0 — 2026-11-20
 
 - **A receber e A pagar no molde de lista** (com o Eng ERP 1.7, fase 6 do acabamento): uma linha de explicação, a
