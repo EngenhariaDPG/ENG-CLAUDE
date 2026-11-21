@@ -5,7 +5,7 @@ externo, exaustão e pressurização, seleção de equipamentos e terminais, red
 venezianas, filtros, ventiladores), memorial, especificação e folhas. É um **terceiro produto** no repositório do
 Eng, ao lado do Eng CRM e do Eng ERP, e usa a mesma base (ADR 0050, `docs/decisoes/`).
 
-**Situação (21/11/2026): versão 0.3.0 com instalador (`EngHVAC-0.3.0-setup.exe`).** Fundação (fase 0) e o núcleo da carga térmica
+**Situação (21/11/2026): versão 0.4.0 em código (o último instalador é o da 0.3.0).** Fundação (fase 0) e o núcleo da carga térmica
 (fase 1, método Carrier) prontos e testados: arquivo `.enghvac`, desfazer e refazer, planta DXF de fundo, contorno à
 mão com paredes e orientação automáticas, janelas e portas com altura digitada, regras normativas editáveis, ar
 externo, carga hora a hora, pico simultâneo e memorial; na 0.2.0, seleção de equipamentos e terminais pelo cadastro, linha
@@ -16,6 +16,7 @@ versões**; até lá, só código (a 0.3.0 é a primeira com instalador).
 ## Como rodar e conferir
 
 ```sh
+bash hvac/ferramentas/conferir.sh                    # tudo de uma vez (fmt, clippy, testes, telas, métricas)
 cargo test -p hvac-loads --test referencia      # motor × planilha do Laboratório Veterinário (26 ambientes)
 cargo test -p hvac-units -p hvac-model -p hvac-geom -p hvac-psy -p hvac-norms -p hvac-loads \
   -p hvac-air -p hvac-calc -p hvac-store -p hvac-io-dxf -p hvac-report -p hvac-app-api -p hvac-cli
@@ -27,7 +28,7 @@ cargo run -p hvac-cli -- calcular obra.enghvac                # resumo pela linh
 Tipos das telas: depois de mudar um comando, `ENG_GERAR_TIPOS=1 cargo test -p hvac-app-api tipos_das_telas_em_dia`
 regrava `app/src/hvac/gerado/api.ts`.
 
-## O que está pronto (0.3.0)
+## O que está pronto (0.4.0)
 
 | Crate | O que faz |
 | --- | --- |
@@ -36,7 +37,7 @@ regrava `app/src/hvac/gerado/api.ts`.
 | `hvac-geom` | área do contorno, normal externa e rumo de cada parede pelo norte, áreas líquidas por direção, alertas |
 | `hvac-psy` | psicrometria com as fórmulas da planilha (confere célula a célula) |
 | `hvac-norms` | quadro de normas e regras por tipo de uso (`dados/normas.json`, tudo com `conferido = false`) |
-| `hvac-loads` | carga Carrier hora a hora por componente, sensível, latente, insuflamento, pico e simultaneidade |
+| `hvac-loads` | carga hora a hora por componente pelo Carrier ou pelo RTS (sol calculado, céu claro ASHRAE, sol-ar, séries CTS e RTS), sensível, latente, insuflamento, pico e simultaneidade |
 | `hvac-air` | ar externo (NBR 16401-3, mínimo por pessoa, mínimo por área), exaustão, vazão total mínima |
 | `hvac-calc` | orquestra geometria → ar → carga → totais e alertas |
 | `hvac-store` | arquivo `.enghvac` (SQLite com `rusqlite`), histórico de desfazer dentro do arquivo |

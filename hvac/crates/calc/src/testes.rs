@@ -97,3 +97,20 @@ fn simultaneo_nunca_passa_da_soma_dos_picos() {
     let r = calcular(&p, &Cadastro::default());
     assert!(r.simultaneo.tr <= r.soma_picos_tr + 1e-9);
 }
+
+#[test]
+fn rts_troca_so_o_metodo() {
+    let mut p = projeto();
+    let a = sala(&mut p);
+    p.ambientes.push(a);
+    let carrier = calcular(&p, &Cadastro::default());
+    p.metodo = hvac_model::MetodoCarga::Rts;
+    let rts = calcular(&p, &Cadastro::default());
+    let (c, r) = (
+        carrier.ambientes[0].carga.as_ref().unwrap(),
+        rts.ambientes[0].carga.as_ref().unwrap(),
+    );
+    assert_ne!(c.total, r.total);
+    assert!(r.pico.tr > 0.0);
+    assert!(rts.alertas.iter().any(|a| a.mensagem.starts_with("RTS")));
+}

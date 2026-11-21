@@ -20,10 +20,17 @@
 //! total menos o latente. A vazão de insuflamento é
 //! `sensível / (cp_int·T_int − cp_ins·T_ins) / ρ_média`. O fator de segurança multiplica tudo.
 //!
+//! O método RTS (ASHRAE) está em [`carga_rts`]: mesma entrada, mesmo resultado, outras contas.
+//!
 //! O teste `tests/referencia.rs` confere estas contas contra os 26 ambientes do Laboratório
 //! Veterinário, componente a componente.
 
+mod rts;
+mod solar;
 mod tabelas;
+
+pub use rts::carga_rts;
+pub use solar::{irradiancia, posicao_sol, temperatura_externa, Irradiancia, Sol};
 
 pub use tabelas::{latitudes, tabelas, TabelasCarrier};
 
@@ -179,12 +186,12 @@ pub struct ResultadoCarga {
 }
 
 /// Uma série de 24 horas a partir de uma função da hora.
-fn serie(f: impl Fn(usize) -> f64) -> Vec<f64> {
+pub(crate) fn serie(f: impl Fn(usize) -> f64) -> Vec<f64> {
     (0..24).map(f).collect()
 }
 
 /// Valor do perfil na hora `h` (perfil curto ou vazio conta como 1).
-fn p(perfil: &[f64], h: usize) -> f64 {
+pub(crate) fn p(perfil: &[f64], h: usize) -> f64 {
     perfil.get(h).copied().unwrap_or(1.0)
 }
 
@@ -272,11 +279,19 @@ fn internas(e: &EntradaCarga, ext: &EstadoAr, int: &EstadoAr) -> Vec<Componente>
 pub fn carga_carrier(e: &EntradaCarga, t: &TabelasCarrier) -> ResultadoCarga {
     let c = &e.clima;
     let (ext, int) = (estado(c.tbs_ext, c.ur_ext), estado(c.tbs_int, c.ur_int));
-    let ins = estado(c.tbs_insuflamento, c.ur_insuflamento);
-    let fs = 1.0 + e.fator_seguranca_pct / 100.0;
     let mut componentes = envoltoria(e, t);
     componentes.extend(superficies(e, t));
     componentes.extend(internas(e, &ext, &int));
+    finalizar(e, componentes)
+}
+
+/// Do conjunto de componentes (sem fator de segurança) ao resultado: fator de segurança, total,
+/// latente, sensível, insuflamento e pico. Comum ao Carrier e ao RTS.
+pub(crate) fn finalizar(e: &EntradaCarga, mut componentes: Vec<Componente>) -> ResultadoCarga {
+    let c = &e.clima;
+    let (ext, int) = (estado(c.tbs_ext, c.ur_ext), estado(c.tbs_int, c.ur_int));
+    let ins = estado(c.tbs_insuflamento, c.ur_insuflamento);
+    let fs = 1.0 + e.fator_seguranca_pct / 100.0;
     for comp in &mut componentes {
         comp.kcal_h.iter_mut().for_each(|v| *v *= fs);
     }

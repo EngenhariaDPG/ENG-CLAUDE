@@ -14,10 +14,10 @@
 use hvac_air::{vazoes, DadosAr, ResultadoAr};
 use hvac_geom::{levantar, Levantamento};
 use hvac_loads::{
-    carga_carrier, pico_simultaneo, tabelas, Cobertura, EntradaCarga, FachadaCarga, ResultadoCarga,
-    SuperficieDt,
+    carga_carrier, carga_rts, pico_simultaneo, tabelas, Cobertura, EntradaCarga, FachadaCarga,
+    ResultadoCarga, SuperficieDt,
 };
-use hvac_model::{Ambiente, Cadastro, CategoriaUso, Projeto, TipoCobertura, HORAS};
+use hvac_model::{Ambiente, Cadastro, CategoriaUso, MetodoCarga, Projeto, TipoCobertura, HORAS};
 use hvac_units::KCAL_H_POR_TR;
 use serde::Serialize;
 
@@ -241,16 +241,21 @@ fn calcular_ambiente(p: &Projeto, a: &Ambiente, alertas: &mut Vec<Alerta>) -> Re
             format!("{}: sem área; desenhe o contorno ou digite a área", a.nome),
         );
     }
-    let carga = match (a.classificacao.climatizacao, tabelas(&p.clima.latitude)) {
-        (false, _) => None,
-        (true, None) => {
-            avisar(
-                Gravidade::Erro,
-                format!("Não há tabela Carrier para a latitude {}", p.clima.latitude),
-            );
-            None
+    let carga = if a.classificacao.climatizacao {
+        let entrada = entrada_carga(p, a, &lev, &ar);
+        match (p.metodo, tabelas(&p.clima.latitude)) {
+            (MetodoCarga::Rts, _) => Some(carga_rts(&entrada, &p.rts)),
+            (MetodoCarga::Carrier, Some(t)) => Some(carga_carrier(&entrada, t)),
+            (MetodoCarga::Carrier, None) => {
+                avisar(
+                    Gravidade::Erro,
+                    format!("Não há tabela Carrier para a latitude {}", p.clima.latitude),
+                );
+                None
+            }
         }
-        (true, Some(t)) => Some(carga_carrier(&entrada_carga(p, a, &lev, &ar), t)),
+    } else {
+        None
     };
     if let Some(c) = &carga {
         if ar.ar_total_min_m3h > c.pico.insuflamento_max_m3h + 1e-6 {
@@ -321,6 +326,13 @@ pub fn calcular(p: &Projeto, cadastro: &Cadastro) -> ResultadoProjeto {
             .for_each(|(s, v)| *s += v);
     }
     alertas.extend(regras_nao_conferidas(p));
+    if p.metodo == MetodoCarga::Rts && !p.rts.conferido {
+        alertas.push(Alerta {
+            gravidade: Gravidade::Aviso,
+            ambiente: None,
+            mensagem: "RTS com as séries geradas pelo programa (aproximação): confira ou digite as séries da ASHRAE para a construção da obra e marque como conferidas".into(),
+        });
+    }
     ResultadoProjeto {
         redes,
         terminais,

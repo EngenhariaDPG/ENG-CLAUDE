@@ -16,12 +16,14 @@ mod cadastro;
 mod projeto;
 mod rede;
 mod regras;
+mod rts;
 
 pub use ambiente::*;
 pub use cadastro::*;
 pub use projeto::*;
 pub use rede::*;
 pub use regras::*;
+pub use rts::*;
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;

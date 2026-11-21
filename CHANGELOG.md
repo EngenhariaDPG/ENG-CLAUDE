@@ -1,5 +1,16 @@
 # Changelog
 
+## Eng HVAC 0.4.0 — 2026-11-21
+
+**Método RTS** (ADR 0050, `hvac/`). Só código; o próximo instalador é o da 0.6.0.
+
+- Em Projeto e normas, o método de carga passa a ser escolhido: Carrier (como a planilha) ou RTS (ASHRAE).
+- RTS: posição do sol pela latitude e pelo mês, irradiância de céu claro da ASHRAE, temperatura externa pelo perfil
+  diário, sol-ar nas paredes e coberturas, atraso da massa pela série CTS, parte radiante das cargas espalhada pela
+  série RTS. Mesmos componentes e mesmo resultado do Carrier para o resto do programa.
+- As séries RTS e CTS de fábrica são geradas pelo programa para construção leve, média e pesada (aproximação): o
+  programa avisa até o responsável conferir ou digitar as da ASHRAE.
+
 ## Eng HVAC 0.3.0 — 2026-11-21
 
 **Primeiro instalador e a planilha antiga** (ADR 0050, `hvac/`).

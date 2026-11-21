@@ -6,7 +6,8 @@ use crate::{Hvac, Painel};
 use eng_plataforma::comando::Registro;
 use eng_plataforma::erro::{Erro, Resultado};
 use hvac_model::{
-    Escolha, LinhaFrigorigena, Ponto, Projeto, Rede, RegrasInstalacao, Terminal, TipoRede, Trecho,
+    Escolha, LinhaFrigorigena, MetodoCarga, ParametrosRts, Ponto, Projeto, Rede, RegrasInstalacao,
+    Terminal, TipoRede, Trecho,
 };
 
 /// Registra os comandos deste arquivo no módulo `hvac`.
@@ -21,7 +22,8 @@ pub fn registrar(r: &mut Registro<Hvac>, modulo: &'static str) {
         .registrar::<HvacExcluirTerminal>(modulo)
         .registrar::<HvacEscolherEquipamento>(modulo)
         .registrar::<HvacDefinirFrigorigena>(modulo)
-        .registrar::<HvacDefinirRegrasInstalacao>(modulo);
+        .registrar::<HvacDefinirRegrasInstalacao>(modulo)
+        .registrar::<HvacDefinirMetodo>(modulo);
 }
 
 fn rede_mut(p: &mut Projeto, id: u64) -> Resultado<&mut Rede> {
@@ -231,6 +233,19 @@ comando!(
         regras: RegrasInstalacao,
     }, |s, h| h.alterar("Alterar regras de dreno", |p| {
         p.instalacao = s.regras;
+        Ok(())
+    })
+);
+comando!(
+    /// Método de carga térmica (Carrier ou RTS) e os parâmetros do RTS.
+    HvacDefinirMetodo, "hvac_definir_metodo", Painel, {
+        /// Método.
+        metodo: MetodoCarga,
+        /// Parâmetros do RTS (guardados mesmo com o Carrier escolhido).
+        rts: ParametrosRts,
+    }, |s, h| h.alterar("Alterar método de carga", |p| {
+        p.metodo = s.metodo;
+        p.rts = s.rts;
         Ok(())
     })
 );

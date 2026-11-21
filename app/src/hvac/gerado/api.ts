@@ -559,6 +559,16 @@ materiais: Materiais,
  */
 vidro: FatoresVidro, };
 
+export type HvacDefinirMetodo = { 
+/**
+ * Método.
+ */
+metodo: MetodoCarga, 
+/**
+ * Parâmetros do RTS (guardados mesmo com o Carrier escolhido).
+ */
+rts: ParametrosRts, };
+
 export type HvacDefinirObra = { 
 /**
  * Os dados.
@@ -915,7 +925,7 @@ quantidade: number,
  */
 unidade: string, };
 
-export type MetodoCarga = "carrier";
+export type MetodoCarga = "carrier" | "rts";
 
 export type Norma = { 
 /**
@@ -966,6 +976,89 @@ refazer: string | null,
  * Quantos segmentos a planta de fundo tem.
  */
 linhas_planta: number, };
+
+export type ParametrosRts = { 
+/**
+ * Latitude (graus; negativa ao sul do equador).
+ */
+latitude_graus: number, 
+/**
+ * Mês do dia de projeto (1 a 12).
+ */
+mes: number, 
+/**
+ * Amplitude diária da temperatura externa (°C): a máxima é a TBS externa do projeto.
+ */
+amplitude_c: number, 
+/**
+ * Número de claridade do céu (1 = céu limpo padrão).
+ */
+claridade: number, 
+/**
+ * Refletância do solo.
+ */
+refletancia_solo: number, 
+/**
+ * Absortância solar das paredes externas.
+ */
+absortancia_parede: number, 
+/**
+ * Absortância solar das coberturas.
+ */
+absortancia_cobertura: number, 
+/**
+ * Fator solar (SHGC) do vidro com a proteção. `None` = 0,87 × fator de proteção do Carrier.
+ */
+shgc: number | null, 
+/**
+ * Peso da construção (séries de fábrica).
+ */
+peso: PesoConstrucao, 
+/**
+ * Série RTS não solar (24 valores somando 1). Vazia = a de fábrica do peso.
+ */
+rts_nao_solar: Array<number>, 
+/**
+ * Série RTS solar (24 valores somando 1). Vazia = a de fábrica do peso.
+ */
+rts_solar: Array<number>, 
+/**
+ * Série CTS das paredes (24 valores somando 1). Vazia = a de fábrica do peso.
+ */
+cts_parede: Array<number>, 
+/**
+ * Série CTS das coberturas (24 valores somando 1). Vazia = a de fábrica do peso.
+ */
+cts_cobertura: Array<number>, 
+/**
+ * Frações radiantes: pessoas (sensível), iluminação, equipamentos, condução de paredes,
+ * de coberturas e de vidros.
+ */
+radiante_pessoas: number, 
+/**
+ * Iluminação.
+ */
+radiante_iluminacao: number, 
+/**
+ * Equipamentos.
+ */
+radiante_equipamentos: number, 
+/**
+ * Condução das paredes.
+ */
+radiante_parede: number, 
+/**
+ * Condução das coberturas.
+ */
+radiante_cobertura: number, 
+/**
+ * Condução dos vidros.
+ */
+radiante_vidro: number, 
+/**
+ * As séries foram conferidas pelo responsável técnico?
+ */
+conferido: boolean, };
 
 export type ParcelaAr = { 
 /**
@@ -1028,6 +1121,8 @@ area_alvenaria_m2: number,
  * U usado na alvenaria.
  */
 u: number, };
+
+export type PesoConstrucao = "leve" | "media" | "pesada";
 
 export type Pessoas = { 
 /**
@@ -1128,6 +1223,10 @@ clima: Clima,
  * Método de cálculo da carga térmica.
  */
 metodo: MetodoCarga, 
+/**
+ * Parâmetros do método RTS.
+ */
+rts: ParametrosRts, 
 /**
  * Transmitâncias (U) padrão das construções.
  */
@@ -1729,6 +1828,7 @@ export interface Comandos {
   hvac_definir_contorno: { entrada: HvacDefinirContorno; saida: Painel };
   hvac_definir_frigorigena: { entrada: HvacDefinirFrigorigena; saida: Painel };
   hvac_definir_materiais: { entrada: HvacDefinirMateriais; saida: Painel };
+  hvac_definir_metodo: { entrada: HvacDefinirMetodo; saida: Painel };
   hvac_definir_obra: { entrada: HvacDefinirObra; saida: Painel };
   hvac_definir_opcoes: { entrada: HvacDefinirOpcoes; saida: Painel };
   hvac_definir_parede: { entrada: HvacDefinirParede; saida: Painel };

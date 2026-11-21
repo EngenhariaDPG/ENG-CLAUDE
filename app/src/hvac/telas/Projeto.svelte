@@ -7,6 +7,7 @@
   import { br } from '../formato';
   import CampoNumero from '../ui/CampoNumero.svelte';
   import EditarRegra from '../ui/EditarRegra.svelte';
+  import MetodoCarga from '../ui/MetodoCarga.svelte';
 
   const p = $derived(estado.painel!.projeto);
   let biblioteca = $state<Biblioteca | null>(null);
@@ -130,6 +131,8 @@
         </table>
       </div>
     </section>
+
+    <MetodoCarga />
 
     <section class="card col-span-2">
       <div class="card-titulo">

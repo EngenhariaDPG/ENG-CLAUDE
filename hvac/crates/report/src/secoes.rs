@@ -136,11 +136,24 @@ pub fn condicoes(h: &mut String, p: &Projeto) {
     let c = &p.clima;
     let m = &p.materiais;
     h.push_str("<h2>2. Condições de projeto</h2>");
-    h.push_str(&format!(
-        "<p>Método de carga térmica: Carrier, tabelas de insolação e de diferença de temperatura equivalente para \
-         latitude {}. Carga calculada hora a hora (6 h a 5 h) e somada para o pico simultâneo. 1 TR = 3.024 kcal/h.</p>",
-        esc(&c.latitude)
-    ));
+    match p.metodo {
+        hvac_model::MetodoCarga::Carrier => h.push_str(&format!(
+            "<p>Método de carga térmica: Carrier, tabelas de insolação e de diferença de temperatura equivalente para \
+             latitude {}. Carga calculada hora a hora (6 h a 5 h) e somada para o pico simultâneo. 1 TR = 3.024 kcal/h.</p>",
+            esc(&c.latitude)
+        )),
+        hvac_model::MetodoCarga::Rts => {
+            let r = &p.rts;
+            h.push_str(&format!(
+                "<p>Método de carga térmica: RTS (Radiant Time Series, ASHRAE). Dia de projeto: 21 do mês {}, latitude {}°, \
+                 céu claro ASHRAE (claridade {}), amplitude diária {} °C a partir da máxima externa. Construção {:?}; \
+                 séries RTS e CTS {}. Absortância das paredes {} e das coberturas {}. 1 TR = 3.024 kcal/h.</p>",
+                r.mes, br(r.latitude_graus, 2), br(r.claridade, 2), br(r.amplitude_c, 1), r.peso,
+                if r.conferido { "conferidas pelo responsável técnico" } else { "geradas pelo programa (aproximação, a conferir)" },
+                br(r.absortancia_parede, 2), br(r.absortancia_cobertura, 2)
+            ));
+        }
+    }
     cabecalho(
         h,
         &[("Condição", false), ("TBS (°C)", true), ("UR (%)", true)],

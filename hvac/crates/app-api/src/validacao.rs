@@ -87,6 +87,7 @@ pub fn projeto(p: &Projeto) -> Resultado<()> {
         numero(k, v, 0.0, 3.0)?;
     }
     numero("norte_graus", p.norte_graus, -360.0, 360.0)?;
+    rts(&p.rts)?;
     let mut ids: Vec<&str> = p.categorias.iter().map(|c| c.id.as_str()).collect();
     if ids.iter().any(|i| i.trim().is_empty()) {
         return Err(invalido(
@@ -249,6 +250,51 @@ pub fn rede(p: &Projeto, r: &Rede) -> Resultado<()> {
         for sg in &t.singularidades {
             numero("coeficiente", sg.coeficiente, 0.0, 100.0)?;
             numero("quantidade", sg.quantidade, 0.0, 1000.0)?;
+        }
+    }
+    Ok(())
+}
+
+/// Valida os parâmetros do RTS.
+pub fn rts(r: &hvac_model::ParametrosRts) -> Resultado<()> {
+    numero("latitude_graus", r.latitude_graus, -90.0, 90.0)?;
+    if !(1..=12).contains(&r.mes) {
+        return Err(invalido("mes", "O mês vai de 1 a 12"));
+    }
+    numero("amplitude_c", r.amplitude_c, 0.0, 30.0)?;
+    numero("claridade", r.claridade, 0.5, 1.5)?;
+    for (k, v) in [
+        ("refletancia_solo", r.refletancia_solo),
+        ("absortancia_parede", r.absortancia_parede),
+        ("absortancia_cobertura", r.absortancia_cobertura),
+        ("radiante_pessoas", r.radiante_pessoas),
+        ("radiante_iluminacao", r.radiante_iluminacao),
+        ("radiante_equipamentos", r.radiante_equipamentos),
+        ("radiante_parede", r.radiante_parede),
+        ("radiante_cobertura", r.radiante_cobertura),
+        ("radiante_vidro", r.radiante_vidro),
+    ] {
+        numero(k, v, 0.0, 1.0)?;
+    }
+    if let Some(s) = r.shgc {
+        numero("shgc", s, 0.0, 1.0)?;
+    }
+    for (k, s) in [
+        ("rts_nao_solar", &r.rts_nao_solar),
+        ("rts_solar", &r.rts_solar),
+        ("cts_parede", &r.cts_parede),
+        ("cts_cobertura", &r.cts_cobertura),
+    ] {
+        if !(s.is_empty() || s.len() == 24)
+            || s.iter().any(|v| !v.is_finite() || *v < 0.0)
+            || (!s.is_empty() && s.iter().sum::<f64>() <= 0.0)
+        {
+            return Err(invalido(
+                k,
+                format!(
+                    "{k}: a série tem 24 valores não negativos (ou fica vazia para a de fábrica)"
+                ),
+            ));
         }
     }
     Ok(())

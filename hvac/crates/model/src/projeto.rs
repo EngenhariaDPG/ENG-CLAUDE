@@ -1,6 +1,6 @@
 //! O projeto inteiro: dados da obra, clima, materiais, planta de fundo e ambientes.
 
-use crate::{Ambiente, CategoriaUso, Rede};
+use crate::{Ambiente, CategoriaUso, ParametrosRts, Rede};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -20,6 +20,8 @@ pub struct Projeto {
     pub clima: Clima,
     /// Método de cálculo da carga térmica.
     pub metodo: MetodoCarga,
+    /// Parâmetros do método RTS.
+    pub rts: ParametrosRts,
     /// Transmitâncias (U) padrão das construções.
     pub materiais: Materiais,
     /// Fatores de correção da insolação nos vidros.
@@ -52,6 +54,7 @@ impl Default for Projeto {
             obra: DadosObra::default(),
             clima: Clima::default(),
             metodo: MetodoCarga::Carrier,
+            rts: ParametrosRts::default(),
             materiais: Materiais::default(),
             vidro: FatoresVidro::default(),
             norte_graus: 0.0,
@@ -161,6 +164,8 @@ impl Default for Clima {
 pub enum MetodoCarga {
     /// Método Carrier (insolação e diferença de temperatura equivalente), como na planilha.
     Carrier,
+    /// Radiant Time Series (ASHRAE): sol calculado, sol-ar, séries CTS e RTS.
+    Rts,
 }
 
 /// Transmitâncias térmicas padrão, em kcal/h·m²·°C. Cada parede pode trocar a sua.
