@@ -189,6 +189,9 @@ pub const MODULOS: &[Modulo] = &[
             "assistente",
             "ia",
             "integracao",
+            // a primeira abertura (fase 7, F7-R05 e F7-R06): primeira_abertura_ver e _marcar (o prefixo
+            // é a primeira palavra do nome do comando)
+            "primeira",
         ],
     },
 ];
