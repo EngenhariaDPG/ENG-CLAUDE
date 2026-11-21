@@ -28,7 +28,9 @@ pub fn registrar(r: &mut Registro<Hvac>, modulo: &'static str) {
         .registrar::<HvacDefinirMetodo>(modulo)
         .registrar::<HvacDefinirFolhas>(modulo)
         .registrar::<HvacFolha>(modulo)
-        .registrar::<HvacExportarFolha>(modulo);
+        .registrar::<HvacExportarFolha>(modulo)
+        .registrar::<HvacLerIfc>(modulo)
+        .registrar::<HvacImportarIfc>(modulo);
 }
 
 fn rede_mut(p: &mut Projeto, id: u64) -> Resultado<&mut Rede> {
@@ -304,5 +306,73 @@ comando!(
         let texto = if s.caminho.to_lowercase().ends_with(".svg") { hvac_drawing::svg(&d, &p.folhas) } else { hvac_drawing::dxf(&d, &p.folhas) };
         std::fs::write(&s.caminho, texto).map_err(|e| Erro::Io(e.to_string()))?;
         Ok(s.caminho)
+    }
+);
+
+/// O resumo de um IFC antes de importar (para escolher o pavimento).
+#[derive(Debug, Clone, Serialize, TS)]
+pub struct ResumoIfc {
+    /// Pavimentos.
+    pub pavimentos: Vec<String>,
+    /// Espaços por pavimento (mesma ordem).
+    pub espacos: Vec<u32>,
+    /// Avisos da leitura.
+    pub alertas: Vec<String>,
+}
+
+fn ler_ifc(caminho: &str) -> Resultado<hvac_io_ifc::ModeloIfc> {
+    let texto = std::fs::read(caminho).map_err(|e| Erro::Io(e.to_string()))?;
+    hvac_io_ifc::ler(&String::from_utf8_lossy(&texto)).map_err(|e| Erro::Regra(e.to_string()))
+}
+
+comando!(
+    /// Lê o IFC e diz quais pavimentos e quantos espaços ele tem.
+    HvacLerIfc, "hvac_ler_ifc", ResumoIfc, {
+        /// Caminho do IFC.
+        caminho: String,
+    }, |s, h| {
+        let m = ler_ifc(&s.caminho)?;
+        let mut pavimentos = m.pavimentos.clone();
+        if m.espacos.iter().any(|e| e.pavimento.is_empty()) {
+            pavimentos.push(String::new());
+        }
+        let espacos = pavimentos.iter().map(|p| m.espacos.iter().filter(|e| &e.pavimento == p).count() as u32).collect();
+        Ok(ResumoIfc { pavimentos, espacos, alertas: m.alertas })
+    }
+);
+comando!(
+    /// Importa os espaços de um pavimento do IFC como ambientes (com as paredes externas sugeridas)
+    /// e as paredes como planta de fundo.
+    HvacImportarIfc, "hvac_importar_ifc", Painel, {
+        /// Caminho do IFC.
+        caminho: String,
+        /// Pavimento ("" = os espaços sem pavimento).
+        pavimento: String,
+    }, |s, h| {
+        let m = ler_ifc(&s.caminho)?;
+        let espacos: Vec<hvac_io_ifc::EspacoIfc> = m.espacos.into_iter().filter(|e| e.pavimento == s.pavimento).collect();
+        if espacos.is_empty() {
+            return Err(Erro::Regra("Nenhum espaço nesse pavimento".into()));
+        }
+        let externas = hvac_io_ifc::sugerir_externas(&espacos, 0.6);
+        let linhas: Vec<[f64; 4]> = m.paredes.into_iter().filter(|(_, p)| *p == s.pavimento).map(|(l, _)| l).collect();
+        let arquivo = std::path::Path::new(&s.caminho).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        h.alterar(&format!("Importar IFC ({} espaços)", espacos.len()), |p| {
+            for (e, ext) in espacos.into_iter().zip(externas) {
+                let id = p.novo_id();
+                let mut a = hvac_model::Ambiente { id, nome: e.nome.clone(), tipo_uso: hvac_norms::tipo_pelo_nome(&e.nome).into(), contorno: e.contorno, pe_direito_m: if e.altura_m > 0.5 { e.altura_m } else { 2.8 }, ..hvac_model::Ambiente::default() };
+                a.classificacao.observacao = format!("Importado do IFC (espaço {}); paredes externas sugeridas, confira", e.numero);
+                a.ajustar_paredes();
+                for (w, x) in a.paredes.iter_mut().zip(ext) {
+                    w.tipo = if x { hvac_model::TipoParede::Externa } else { hvac_model::TipoParede::Interna };
+                }
+                p.ambientes.push(a);
+            }
+            if !linhas.is_empty() {
+                let n = linhas.len();
+                p.planta = Some(hvac_model::Planta { arquivo, linhas, camadas: vec!["IFC-PAREDE".into(); n], camadas_ocultas: Vec::new() });
+            }
+            Ok(())
+        })
     }
 );

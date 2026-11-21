@@ -57,6 +57,38 @@ pub fn norma(id: &str) -> Option<&'static Norma> {
     biblioteca().normas.iter().find(|n| n.id == id)
 }
 
+/// Tipo de uso sugerido pelo nome do ambiente (o usuário confere na grade de ambientes).
+pub fn tipo_pelo_nome(nome: &str) -> &'static str {
+    let n = nome.to_uppercase();
+    let regras: &[(&[&str], &str)] = &[
+        (&["CIRURGIA"], "sala_cirurgia"),
+        (&["RECUPERA", "PREPARO"], "recuperacao"),
+        (&["EXPURGO", "SUJA"], "expurgo"),
+        (&["LIMPA", "ESTERIL"], "area_limpa"),
+        (&["CONSULT"], "consultorio"),
+        (
+            &["ALMOX", "DEPÓSITO", "DEPOSITO", "ARQUIVO"],
+            "almoxarifado",
+        ),
+        (&["SANIT", "WC", "BANHEIRO", "VESTI"], "sanitario"),
+        (&["COZINHA", "COPA"], "cozinha"),
+        (&["REUNI"], "reuniao"),
+        (&["CIRCULA", "CORREDOR", "HALL"], "circulacao"),
+        (&["CPD", "SERVIDOR", "RACK"], "cpd"),
+        (&["AULA"], "sala_aula"),
+        (
+            &[
+                "LAB", "MICRO", "ANÁLISE", "ANALISE", "CLIVAGEM", "PCR", "CULTURA",
+            ],
+            "laboratorio",
+        ),
+    ];
+    regras
+        .iter()
+        .find(|(chaves, _)| chaves.iter().any(|c| n.contains(c)))
+        .map_or("escritorio", |(_, t)| t)
+}
+
 #[cfg(test)]
 mod testes {
     use super::*;
@@ -89,5 +121,12 @@ mod testes {
     fn nada_vem_marcado_como_conferido() {
         // quem confere é o responsável técnico, não o programa
         assert!(biblioteca().categorias.iter().all(|c| !c.conferido));
+    }
+    #[test]
+    fn tipo_de_uso_pelo_nome() {
+        assert_eq!(tipo_pelo_nome("Sala de Cirurgia 1"), "sala_cirurgia");
+        assert_eq!(tipo_pelo_nome("ALMOXARIFADO 2"), "almoxarifado");
+        assert_eq!(tipo_pelo_nome("Microbiologia"), "laboratorio");
+        assert_eq!(tipo_pelo_nome("Diretoria"), "escritorio");
     }
 }

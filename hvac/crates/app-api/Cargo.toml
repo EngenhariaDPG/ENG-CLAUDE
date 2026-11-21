@@ -1,6 +1,6 @@
 [package]
 name = "hvac-app-api"
-version = "0.5.0"
+version = "0.6.0"
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
@@ -14,6 +14,7 @@ hvac-store.workspace = true
 hvac-io-dxf.workspace = true
 hvac-io-sheet.workspace = true
 hvac-drawing.workspace = true
+hvac-io-ifc.workspace = true
 hvac-report.workspace = true
 hvac-geom.workspace = true
 eng-plataforma.workspace = true

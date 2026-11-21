@@ -23,6 +23,7 @@ export interface Filtro {
 
 export const FILTRO_PROJETO: Filtro = { nome: 'Projeto Eng HVAC', extensoes: ['enghvac'] };
 export const FILTRO_DXF: Filtro = { nome: 'Desenho DXF', extensoes: ['dxf'] };
+export const FILTRO_IFC: Filtro = { nome: 'Modelo IFC (BIM)', extensoes: ['ifc'] };
 export const FILTRO_PLANILHA: Filtro = { nome: 'Planilha de carga térmica', extensoes: ['xls', 'xlsx'] };
 
 /** A janela "Abrir" do Windows; `null` = cancelou (ou deu erro, já mostrado). */

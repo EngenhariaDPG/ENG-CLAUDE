@@ -5,7 +5,7 @@ externo, exaustão e pressurização, seleção de equipamentos e terminais, red
 venezianas, filtros, ventiladores), memorial, especificação e folhas. É um **terceiro produto** no repositório do
 Eng, ao lado do Eng CRM e do Eng ERP, e usa a mesma base (ADR 0050, `docs/decisoes/`).
 
-**Situação (21/11/2026): versão 0.5.0 em código (o último instalador é o da 0.3.0).** Fundação (fase 0) e o núcleo da carga térmica
+**Situação (21/11/2026): versão 0.6.0 com instalador (`EngHVAC-0.6.0-setup.exe`).** Fundação (fase 0) e o núcleo da carga térmica
 (fase 1, método Carrier) prontos e testados: arquivo `.enghvac`, desfazer e refazer, planta DXF de fundo, contorno à
 mão com paredes e orientação automáticas, janelas e portas com altura digitada, regras normativas editáveis, ar
 externo, carga hora a hora, pico simultâneo e memorial; na 0.2.0, seleção de equipamentos e terminais pelo cadastro, linha
@@ -28,7 +28,7 @@ cargo run -p hvac-cli -- calcular obra.enghvac                # resumo pela linh
 Tipos das telas: depois de mudar um comando, `ENG_GERAR_TIPOS=1 cargo test -p hvac-app-api tipos_das_telas_em_dia`
 regrava `app/src/hvac/gerado/api.ts`.
 
-## O que está pronto (0.5.0)
+## O que está pronto (0.6.0)
 
 | Crate | O que faz |
 | --- | --- |
@@ -47,6 +47,7 @@ regrava `app/src/hvac/gerado/api.ts`.
 | `hvac-refrig` | linha frigorígena (limites e carga adicional de fluido pelo cadastro) e dreno (faixas editáveis) |
 | `hvac-io-sheet` | importa a planilha de carga térmica antiga (abas PROJETO e C1…Cn, .xls ou .xlsx, com o calamine) como projeto com áreas digitadas |
 | `hvac-drawing` | folhas A0 a A3 (NBR 10068): planta com ambientes, dutos em linha dupla, terminais, frigorígena, quadro de cargas, notas, norte e carimbo; detalhes típicos; saída DXF R12 e SVG |
+| `hvac-io-ifc` | IFC em texto (STEP): IfcSpace por pavimento (extrusão ou brep facetado, posicionamentos em cadeia, unidades), paredes como fundo, sugestão de paredes externas |
 | `hvac-report` | memorial em HTML (imprime em PDF pela impressão do Windows) e CSV |
 | `hvac-app-api` | comandos tipados `hvac_*`, validação, desfazer e refazer, gravação automática |
 | `hvac-cli` | `enghvac calcular`, `memorial` e `csv` |

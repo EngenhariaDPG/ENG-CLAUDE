@@ -15,6 +15,10 @@
   import TelaEquipamentos from './telas/Equipamentos.svelte';
   import TelaRedes from './telas/Redes.svelte';
   import TelaFolhas from './telas/Folhas.svelte';
+  import ImportarIfc from './ui/ImportarIfc.svelte';
+  import type { ResumoIfc } from './gerado/api';
+  import { chamar, escolherArquivo, FILTRO_IFC } from './api';
+  import { tratarErro } from '$lib/canal';
 
   const etapas: { id: Tela; nome: string; atalho: string }[] = [
     { id: 'projeto', nome: 'Projeto e normas', atalho: '1' },
@@ -29,6 +33,18 @@
   ];
 
   let mostrarAlertas = $state(true);
+  let ifc = $state<{ caminho: string; resumo: ResumoIfc } | null>(null);
+
+  /** Escolhe o IFC e lê os pavimentos; a janela de importação faz o resto. */
+  async function importarIfc() {
+    const caminho = await escolherArquivo('Importar modelo IFC', FILTRO_IFC);
+    if (!caminho) return;
+    try {
+      ifc = { caminho, resumo: await chamar('hvac_ler_ifc', { caminho }) };
+    } catch (e) {
+      tratarErro(e);
+    }
+  }
 
   const p = $derived(estado.painel);
   const nomeArquivo = $derived(p?.caminho ? p.caminho.split(/[\\/]/).pop() : 'Projeto sem nome');
@@ -78,6 +94,7 @@
       <button class="btn btn-sm btn-fantasma" onclick={abrirProjeto} title="Ctrl+O">Abrir</button>
       <button class="btn btn-sm btn-fantasma" onclick={() => salvarProjeto()} title="Ctrl+S">Salvar</button>
       <button class="btn btn-sm btn-fantasma" onclick={() => salvarProjeto(true)} title="Ctrl+Shift+S">Salvar como</button>
+      <button class="btn btn-sm btn-fantasma" onclick={importarIfc} title="Espaços e paredes de um modelo BIM (Revit)">Importar IFC</button>
       <button class="btn btn-sm btn-fantasma" onclick={importarPlanilha} title="Planilha de carga térmica antiga (.xls ou .xlsx)">Importar planilha</button>
     </div>
     <div class="ml-2 flex gap-1 border-l border-borda pl-2">
@@ -138,5 +155,9 @@
     {/if}
   </div>
 </div>
+
+{#if ifc}
+  <ImportarIfc caminho={ifc.caminho} resumo={ifc.resumo} fechar={() => (ifc = null)} />
+{/if}
 
 <Toasts />

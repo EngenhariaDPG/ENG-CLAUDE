@@ -808,9 +808,25 @@ export type HvacImportarDxf = {
  */
 caminho: string, };
 
+export type HvacImportarIfc = { 
+/**
+ * Caminho do IFC.
+ */
+caminho: string, 
+/**
+ * Pavimento ("" = os espaços sem pavimento).
+ */
+pavimento: string, };
+
 export type HvacImportarPlanilha = { 
 /**
  * Caminho da planilha.
+ */
+caminho: string, };
+
+export type HvacLerIfc = { 
+/**
+ * Caminho do IFC.
  */
 caminho: string, };
 
@@ -1716,6 +1732,20 @@ vazao_terminais_m3h: Array<number>,
  */
 critico: boolean, };
 
+export type ResumoIfc = { 
+/**
+ * Pavimentos.
+ */
+pavimentos: Array<string>, 
+/**
+ * Espaços por pavimento (mesma ordem).
+ */
+espacos: Array<number>, 
+/**
+ * Avisos da leitura.
+ */
+alertas: Array<string>, };
+
 export type Rumo = "SUL" | "SUDESTE" | "LESTE" | "NORDESTE" | "NORTE" | "NOROESTE" | "OESTE" | "SUDOESTE";
 
 export type Selecao = { 
@@ -1958,7 +1988,9 @@ export interface Comandos {
   hvac_exportar_memorial: { entrada: HvacExportarMemorial; saida: string };
   hvac_folha: { entrada: HvacFolha; saida: FolhaDesenhada };
   hvac_importar_dxf: { entrada: HvacImportarDxf; saida: Painel };
+  hvac_importar_ifc: { entrada: HvacImportarIfc; saida: Painel };
   hvac_importar_planilha: { entrada: HvacImportarPlanilha; saida: Painel };
+  hvac_ler_ifc: { entrada: HvacLerIfc; saida: ResumoIfc };
   hvac_memorial: { entrada: HvacMemorial; saida: string };
   hvac_normas: { entrada: HvacNormas; saida: Biblioteca };
   hvac_novo: { entrada: HvacNovo; saida: Painel };

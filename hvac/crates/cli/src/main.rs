@@ -5,6 +5,7 @@
 //! enghvac memorial obra.enghvac saida.html memorial de cálculo em HTML
 //! enghvac csv obra.enghvac saida.csv       resumo em CSV (Excel)
 //! enghvac importar planilha.xls obra.enghvac  planilha de carga térmica antiga → projeto
+//! enghvac ifc modelo.ifc                  pavimentos e espaços de um modelo IFC
 //! enghvac folha obra.enghvac 1 planta.dxf  folha de desenho (1 planta, 2 detalhes) em .dxf ou .svg
 //! enghvac --version
 //! ```
@@ -20,6 +21,7 @@ const AJUDA: &str = "Uso:
   enghvac csv <projeto.enghvac> <saida.csv>
   enghvac importar <planilha.xls> <projeto.enghvac>
   enghvac folha <projeto.enghvac> <número> <saida.dxf|saida.svg>
+  enghvac ifc <modelo.ifc>
   enghvac --version";
 
 fn main() -> ExitCode {
@@ -56,6 +58,27 @@ fn executar(args: &[String]) -> Result<(), String> {
                 }
             })
         }
+        ["ifc", arq] => {
+            let texto = std::fs::read(arq).map_err(|e| format!("{arq}: {e}"))?;
+            let m =
+                hvac_io_ifc::ler(&String::from_utf8_lossy(&texto)).map_err(|e| e.to_string())?;
+            for e in &m.espacos {
+                println!(
+                    "{:<20} {:<36} {:>6.2} m²  pé-direito {:.2} m",
+                    e.pavimento,
+                    e.nome,
+                    area(&e.contorno),
+                    e.altura_m
+                );
+            }
+            println!(
+                "{} espaços, {} linhas de parede",
+                m.espacos.len(),
+                m.paredes.len()
+            );
+            m.alertas.iter().for_each(|a| println!("! {a}"));
+            Ok(())
+        }
         ["importar", planilha, saida] => {
             let p = hvac_io_sheet::importar(Path::new(planilha)).map_err(|e| e.to_string())?;
             hvac_store::salvar(Path::new(saida), &p, &[]).map_err(|e| e.to_string())?;
@@ -64,6 +87,15 @@ fn executar(args: &[String]) -> Result<(), String> {
         }
         _ => Err(AJUDA.into()),
     }
+}
+
+/// Área de um contorno (m²).
+fn area(c: &[hvac_model::Ponto]) -> f64 {
+    (0..c.len())
+        .map(|i| c[i].x * c[(i + 1) % c.len()].y - c[(i + 1) % c.len()].x * c[i].y)
+        .sum::<f64>()
+        .abs()
+        / 2.0
 }
 
 /// O cadastro de `HVAC_CADASTRO` (o `cadastro.json` do programa), ou vazio.

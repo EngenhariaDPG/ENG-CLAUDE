@@ -1,5 +1,17 @@
 # Changelog
 
+## Eng HVAC 0.6.0 — 2026-11-21
+
+**Entrada por IFC e instalador** (ADR 0050, `hvac/`): `EngHVAC-0.6.0-setup.exe` atualiza o 0.3.0 instalado.
+
+- "Importar IFC" (modelo BIM do Revit, ArchiCAD…): escolhe o pavimento; cada espaço vira um ambiente com o contorno e
+  o pé-direito do modelo, o nome do ambiente e o tipo de uso sugerido pelo nome. Os lados sem outro espaço encostado
+  vêm marcados como paredes externas (para conferir) e as paredes do modelo viram a planta de fundo. Desfazer tira a
+  importação inteira de uma vez.
+- Geometria lida: extrusão de perfil (polilinha, retângulo, curva indexada) e brep facetado, com os posicionamentos em
+  cadeia e a unidade do arquivo (mm, cm, m, pé). Também pela linha de comando: `enghvac ifc modelo.ifc`.
+- O instalador traz as versões 0.4.0 (RTS) e 0.5.0 (folhas de desenho).
+
 ## Eng HVAC 0.5.0 — 2026-11-21
 
 **Folhas de desenho** (ADR 0050, `hvac/`). Só código; o próximo instalador é o da 0.6.0.

@@ -16,8 +16,17 @@ PRIMEIROS PASSOS
    parede e a altura.
    Sem planta: em Ambientes, "Novo ambiente sem contorno" e digite as áreas por direção.
    Planilha antiga: "Importar planilha" (a planilha de carga térmica .xls ou .xlsx).
+   Modelo BIM: "Importar IFC" (no Revit, exporte IFC com os ambientes): os espaços entram com
+   contorno e pé-direito, e as paredes externas vêm sugeridas para conferir.
 4. Ambientes, Equipamentos, Redes de dutos: o que falta digitar; tudo recalcula na hora.
-5. Memorial: Imprimir / salvar PDF.
+5. Folhas: planta de climatização e detalhes típicos, com o carimbo e as camadas editáveis;
+   "Salvar DXF" para o AutoCAD e "Imprimir / salvar PDF".
+6. Memorial: Imprimir / salvar PDF.
+
+MÉTODO DE CARGA
+
+Em Projeto e normas: Carrier (como a planilha) ou RTS (ASHRAE). No RTS, as séries de fábrica são
+uma aproximação: confira ou digite as da ASHRAE e marque como conferidas.
 
 ARQUIVOS
 
@@ -32,9 +41,11 @@ LINHA DE COMANDO
   cli\enghvac.exe calcular obra.enghvac
   cli\enghvac.exe memorial obra.enghvac memorial.html
   cli\enghvac.exe importar planilha.xls obra.enghvac
+  cli\enghvac.exe folha obra.enghvac 1 planta.dxf
+  cli\enghvac.exe ifc modelo.ifc
 
 ATALHOS
 
   Ctrl+N novo · Ctrl+O abrir · Ctrl+S salvar · Ctrl+Z desfazer · Ctrl+Y refazer
-  Ctrl+1 a Ctrl+8: as telas
+  Ctrl+1 a Ctrl+9: as telas
   Na planta: V selecionar · C contorno · J janela · P porta · D duto · F enquadrar · Esc cancelar

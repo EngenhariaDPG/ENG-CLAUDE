@@ -244,3 +244,33 @@ async fn selecao_pelo_cadastro() {
     assert!(p.resultado.ambientes[0].instalacao.is_some());
     let _ = std::fs::remove_dir_all(pasta);
 }
+
+#[tokio::test]
+async fn importa_ifc_com_paredes_externas_sugeridas() {
+    let (h, pasta) = hvac("ifc");
+    let arquivo = concat!(env!("CARGO_MANIFEST_DIR"), "/../../testes/ifc/exemplo.ifc");
+    let resumo = h
+        .chamar("hvac_ler_ifc", json!({"caminho": arquivo}))
+        .await
+        .unwrap();
+    assert_eq!(resumo["pavimentos"][0], "Térreo");
+    assert_eq!(resumo["espacos"][0], 3);
+    let p = chamar(
+        &h,
+        "hvac_importar_ifc",
+        json!({"caminho": arquivo, "pavimento": "Térreo"}),
+    )
+    .await;
+    assert_eq!(p.projeto.ambientes.len(), 3);
+    assert_eq!(p.projeto.ambientes[0].nome, "Sala d'Espera");
+    assert!((p.projeto.ambientes[0].pe_direito_m - 2.8).abs() < 1e-9);
+    assert!(p.projeto.ambientes[0]
+        .paredes
+        .iter()
+        .any(|w| w.tipo == hvac_model::TipoParede::Externa));
+    assert_eq!(p.linhas_planta, 4);
+    // desfazer tira tudo de uma vez
+    let p = chamar(&h, "hvac_desfazer", json!({})).await;
+    assert!(p.projeto.ambientes.is_empty());
+    let _ = std::fs::remove_dir_all(pasta);
+}

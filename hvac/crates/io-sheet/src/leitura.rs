@@ -145,38 +145,6 @@ fn internas(a: &Aba, depois: u32) -> Result<(Pessoas, Iluminacao, f64, Vec<f64>)
     ))
 }
 
-/// Tipo de uso sugerido pelo nome do ambiente (o usuário confere na grade de ambientes).
-fn tipo_pelo_nome(nome: &str) -> &'static str {
-    let n = nome.to_uppercase();
-    let regras: &[(&[&str], &str)] = &[
-        (&["CIRURGIA"], "sala_cirurgia"),
-        (&["RECUPERA", "PREPARO"], "recuperacao"),
-        (&["EXPURGO", "SUJA"], "expurgo"),
-        (&["LIMPA", "ESTERIL"], "area_limpa"),
-        (&["CONSULT"], "consultorio"),
-        (
-            &["ALMOX", "DEPÓSITO", "DEPOSITO", "ARQUIVO"],
-            "almoxarifado",
-        ),
-        (&["SANIT", "WC", "BANHEIRO", "VESTI"], "sanitario"),
-        (&["COZINHA", "COPA"], "cozinha"),
-        (&["REUNI"], "reuniao"),
-        (&["CIRCULA", "CORREDOR", "HALL"], "circulacao"),
-        (&["CPD", "SERVIDOR", "RACK"], "cpd"),
-        (&["AULA"], "sala_aula"),
-        (
-            &[
-                "LAB", "MICRO", "ANÁLISE", "ANALISE", "CLIVAGEM", "PCR", "CULTURA",
-            ],
-            "laboratorio",
-        ),
-    ];
-    regras
-        .iter()
-        .find(|(chaves, _)| chaves.iter().any(|c| n.contains(c)))
-        .map_or("escritorio", |(_, t)| t)
-}
-
 /// Um ambiente a partir da aba dele.
 fn ambiente(id: u64, nome: &str, g: &dyn Grade) -> Result<Ambiente, ErroPlanilha> {
     let a = Aba {
@@ -192,7 +160,7 @@ fn ambiente(id: u64, nome: &str, g: &dyn Grade) -> Result<Ambiente, ErroPlanilha
     Ok(Ambiente {
         id,
         nome: nome.to_string(),
-        tipo_uso: tipo_pelo_nome(nome).into(),
+        tipo_uso: hvac_norms::tipo_pelo_nome(nome).into(),
         classificacao: Classificacao {
             observacao:
                 "Importado da planilha de carga térmica; tipo de uso sugerido pelo nome, confira"
@@ -424,14 +392,6 @@ mod testes {
         assert_eq!(amb.equipamentos[0].potencia_w, 500.0);
         assert_eq!(amb.ar_externo_m3h_pessoa, Some(27.0));
         assert_eq!(amb.fator_seguranca_pct, 10.0);
-    }
-
-    #[test]
-    fn tipo_de_uso_pelo_nome() {
-        assert_eq!(tipo_pelo_nome("Sala de Cirurgia 1"), "sala_cirurgia");
-        assert_eq!(tipo_pelo_nome("ALMOXARIFADO 2"), "almoxarifado");
-        assert_eq!(tipo_pelo_nome("Microbiologia"), "laboratorio");
-        assert_eq!(tipo_pelo_nome("Diretoria"), "escritorio");
     }
 
     #[test]

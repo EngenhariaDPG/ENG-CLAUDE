@@ -46,6 +46,7 @@ members = [
     "hvac/crates/refrig",
     "hvac/crates/io-sheet",
     "hvac/crates/drawing",
+    "hvac/crates/io-ifc",
     "hvac/crates/report",
     "hvac/crates/app-api",
     "hvac/crates/cli",
@@ -85,6 +86,7 @@ hvac-select = { path = "hvac/crates/select" }
 hvac-refrig = { path = "hvac/crates/refrig" }
 hvac-io-sheet = { path = "hvac/crates/io-sheet" }
 hvac-drawing = { path = "hvac/crates/drawing" }
+hvac-io-ifc = { path = "hvac/crates/io-ifc" }
 hvac-report = { path = "hvac/crates/report" }
 hvac-app-api = { path = "hvac/crates/app-api" }
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "macros", "migrate", "chrono", "rust_decimal", "json"] }
