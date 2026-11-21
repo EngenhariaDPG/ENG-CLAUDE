@@ -37,6 +37,8 @@ pub const MODULOS: &[Modulo] = &[
             "sugestao",
             "resultado",
             "auditoria",
+            // a primeira abertura (fase 7, F7-R05): primeira_abertura_ver e _marcar, de `eng-sistema`
+            "primeira",
         ],
     },
     Modulo {
