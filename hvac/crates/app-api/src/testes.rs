@@ -148,3 +148,99 @@ async fn cadastro_grava_em_arquivo() {
         .is_err());
     let _ = std::fs::remove_dir_all(pasta);
 }
+
+#[tokio::test]
+async fn rede_desenhada_liga_os_trechos_e_puxa_a_vazao_do_ambiente() {
+    let (h, pasta) = hvac("rede");
+    chamar(
+        &h,
+        "hvac_criar_ambiente",
+        json!({"nome": "Sala", "contorno": quadrado()}),
+    )
+    .await;
+    let amb = h.painel().projeto.ambientes[0].id;
+    let p = chamar(
+        &h,
+        "hvac_criar_rede",
+        json!({"nome": "Insuflamento 1", "tipo": "insuflamento"}),
+    )
+    .await;
+    let rede = p.projeto.redes[0].id;
+    chamar(
+        &h,
+        "hvac_criar_trecho",
+        json!({"rede": rede, "percurso": [{"x": 0, "y": 0}, {"x": 5, "y": 0}]}),
+    )
+    .await;
+    // começa a 0,2 m do fim do primeiro: liga-se sozinho a ele
+    let p = chamar(
+        &h,
+        "hvac_criar_trecho",
+        json!({"rede": rede, "percurso": [{"x": 5.2, "y": 0}, {"x": 5.2, "y": 3}]}),
+    )
+    .await;
+    let r = &p.projeto.redes[0];
+    assert_eq!(r.trechos[1].pai, Some(r.trechos[0].id));
+    let t2 = r.trechos[1].id;
+    let p = chamar(
+        &h,
+        "hvac_adicionar_terminal",
+        json!({"rede": rede, "trecho": t2, "terminal": {"ambiente": amb}}),
+    )
+    .await;
+    let insu = p.resultado.ambientes[0]
+        .carga
+        .as_ref()
+        .unwrap()
+        .pico
+        .insuflamento_max_m3h;
+    let rr = &p.resultado.redes[0];
+    assert!((rr.trechos[0].vazao_m3h - insu).abs() < 1e-9);
+    assert!((rr.trechos[0].comprimento_m - 5.0).abs() < 1e-9);
+    assert_eq!(rr.caminho_critico.len(), 2);
+    assert_eq!(p.resultado.terminais.len(), 1);
+    // pai que forma círculo é recusado
+    let mut t1 = p.projeto.redes[0].trechos[0].clone();
+    t1.pai = Some(t2);
+    assert!(h
+        .chamar("hvac_alterar_trecho", json!({"rede": rede, "trecho": t1}))
+        .await
+        .is_err());
+    // excluir o primeiro: o segundo passa a sair do equipamento
+    let p = chamar(
+        &h,
+        "hvac_excluir_trecho",
+        json!({"rede": rede, "id": p.projeto.redes[0].trechos[0].id}),
+    )
+    .await;
+    assert_eq!(p.projeto.redes[0].trechos[0].pai, None);
+    let _ = std::fs::remove_dir_all(pasta);
+}
+
+#[tokio::test]
+async fn selecao_pelo_cadastro() {
+    let (h, pasta) = hvac("selecao");
+    chamar(
+        &h,
+        "hvac_criar_ambiente",
+        json!({"nome": "Sala", "contorno": quadrado()}),
+    )
+    .await;
+    for (m, kcal) in [("P", 3024.0), ("G", 9072.0)] {
+        h.chamar("hvac_salvar_item", json!({"item": {"tipo": "evaporadora", "modelo": m, "capacidade_kcal_h": kcal, "tubo_liquido": "1/4\"", "tubo_succao": "1/2\""}})).await.unwrap();
+    }
+    let p = h.painel();
+    let s = p.resultado.ambientes[0].equipamento.as_ref().unwrap();
+    assert!(s.automatica && s.item.is_some() && s.oferecido >= s.necessario);
+    let id = p.projeto.ambientes[0].id;
+    let p = chamar(
+        &h,
+        "hvac_escolher_equipamento",
+        json!({"id": id, "escolha": {"item": 2, "quantidade": 1}}),
+    )
+    .await;
+    let s = p.resultado.ambientes[0].equipamento.as_ref().unwrap();
+    assert!(!s.automatica);
+    assert!(p.resultado.ambientes[0].instalacao.is_some());
+    let _ = std::fs::remove_dir_all(pasta);
+}

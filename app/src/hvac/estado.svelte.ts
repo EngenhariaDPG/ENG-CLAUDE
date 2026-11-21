@@ -8,7 +8,7 @@ import { tratarErro } from '$lib/canal';
 import { toast } from '$lib/toast.svelte';
 
 /** As telas, na ordem do fluxo do projeto. */
-export type Tela = 'projeto' | 'planta' | 'ambientes' | 'resultados' | 'memorial' | 'cadastro';
+export type Tela = 'projeto' | 'planta' | 'ambientes' | 'equipamentos' | 'redes' | 'resultados' | 'memorial' | 'cadastro';
 
 /** Comandos que devolvem o Painel (os que alteram o projeto). */
 export type ComandoPainel = {
@@ -20,10 +20,14 @@ export const estado = $state<{
   tela: Tela;
   /** Id do ambiente selecionado (planta, grade e resultados mostram o mesmo). */
   selecionado: number | null;
+  /** Id da rede selecionada (planta e tela de redes). */
+  rede: number | null;
+  /** Id do trecho selecionado. */
+  trecho: number | null;
   /** A planta de fundo com as linhas (pedida à parte: pode ser grande). */
   planta: Planta | null;
   ocupado: boolean;
-}>({ painel: null, tela: 'projeto', selecionado: null, planta: null, ocupado: false });
+}>({ painel: null, tela: 'projeto', selecionado: null, rede: null, trecho: null, planta: null, ocupado: false });
 
 /** Manda um comando que altera o projeto e guarda o painel novo. Devolve `false` se deu erro. */
 export async function alterar<K extends ComandoPainel>(cmd: K, args: Comandos[K]['entrada'], sucesso?: string): Promise<boolean> {
@@ -34,6 +38,9 @@ export async function alterar<K extends ComandoPainel>(cmd: K, args: Comandos[K]
     if (estado.selecionado !== null && !p.projeto.ambientes.some((a) => a.id === estado.selecionado)) {
       estado.selecionado = null;
     }
+    const rede = p.projeto.redes.find((r) => r.id === estado.rede);
+    if (!rede) estado.rede = null;
+    if (estado.trecho !== null && !rede?.trechos.some((t) => t.id === estado.trecho)) estado.trecho = null;
     // a planta mudou (importou, removeu, desfez a importação): busca as linhas de novo
     if (p.linhas_planta !== antes || (p.projeto.planta === null) !== (estado.planta === null)) {
       await carregarPlanta();
@@ -115,4 +122,13 @@ export async function salvarProjeto(comoNovo = false) {
 export async function importarDxf() {
   const caminho = await escolherArquivo('Importar planta (DXF)', FILTRO_DXF);
   if (caminho) await alterar('hvac_importar_dxf', { caminho }, 'Planta importada');
+}
+
+/** Pede o painel de novo (depois de mudar o cadastro, que não passa pelo desfazer). */
+export async function recarregar() {
+  try {
+    estado.painel = await chamar('hvac_painel');
+  } catch (e) {
+    tratarErro(e);
+  }
 }

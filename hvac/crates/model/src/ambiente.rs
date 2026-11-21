@@ -51,6 +51,47 @@ pub struct Ambiente {
     pub ar_externo_m3h_pessoa: Option<f64>,
     /// Fator de segurança sobre a carga (%).
     pub fator_seguranca_pct: f64,
+    /// Equipamento escolhido pelo usuário (`None` = o programa sugere pelo cadastro).
+    pub equipamento: Option<Escolha>,
+    /// Linha frigorígena e dreno do equipamento do ambiente.
+    pub frigorigena: LinhaFrigorigena,
+}
+
+/// Um modelo do cadastro escolhido e a quantidade.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+pub struct Escolha {
+    /// Id do item no cadastro.
+    pub item: u64,
+    /// Quantidade de unidades.
+    pub quantidade: u32,
+}
+
+/// O que a linha frigorígena e o dreno precisam (o desenho da planta preenche o comprimento).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
+#[serde(default)]
+pub struct LinhaFrigorigena {
+    /// Comprimento equivalente da linha (m), da evaporadora à condensadora.
+    pub comprimento_m: f64,
+    /// Desnível entre as unidades (m), positivo com a condensadora acima.
+    pub desnivel_m: f64,
+    /// Comprimento do dreno até o ponto de descarga (m).
+    pub comprimento_dreno_m: f64,
+    /// Percurso da linha desenhado na planta (m). Com ele, o comprimento sai do desenho.
+    pub percurso: Vec<Ponto>,
+}
+
+impl LinhaFrigorigena {
+    /// Comprimento: o do percurso, se houver; senão, o digitado.
+    pub fn comprimento(&self) -> f64 {
+        if self.percurso.len() >= 2 {
+            self.percurso
+                .windows(2)
+                .map(|w| ((w[1].x - w[0].x).powi(2) + (w[1].y - w[0].y).powi(2)).sqrt())
+                .sum()
+        } else {
+            self.comprimento_m.max(0.0)
+        }
+    }
 }
 
 impl Default for Ambiente {
@@ -73,6 +114,8 @@ impl Default for Ambiente {
             perfil_equipamentos: perfil_constante(1.0),
             ar_externo_m3h_pessoa: None,
             fator_seguranca_pct: 0.0,
+            equipamento: None,
+            frigorigena: LinhaFrigorigena::default(),
         }
     }
 }

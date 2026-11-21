@@ -51,6 +51,18 @@ pub struct ItemCadastro {
     pub pressao_pa: f64,
     /// Observações livres (tensão, gás, classe de filtro…).
     pub observacao: String,
+    /// Tubo de líquido (diâmetro, texto do catálogo: "1/4\"").
+    pub tubo_liquido: String,
+    /// Tubo de sucção ("1/2\"").
+    pub tubo_succao: String,
+    /// Comprimento máximo da linha (m). Zero = não informado.
+    pub comprimento_max_m: f64,
+    /// Desnível máximo entre unidades (m). Zero = não informado.
+    pub desnivel_max_m: f64,
+    /// Comprimento já carregado de fábrica (m).
+    pub comprimento_com_carga_m: f64,
+    /// Carga adicional de fluido por metro além do de fábrica (g/m).
+    pub carga_adicional_g_m: f64,
 }
 
 impl Default for ItemCadastro {
@@ -65,6 +77,12 @@ impl Default for ItemCadastro {
             potencia_w: 0.0,
             pressao_pa: 0.0,
             observacao: String::new(),
+            tubo_liquido: String::new(),
+            tubo_succao: String::new(),
+            comprimento_max_m: 0.0,
+            desnivel_max_m: 0.0,
+            comprimento_com_carga_m: 0.0,
+            carga_adicional_g_m: 0.0,
         }
     }
 }

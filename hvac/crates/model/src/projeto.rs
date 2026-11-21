@@ -1,6 +1,6 @@
 //! O projeto inteiro: dados da obra, clima, materiais, planta de fundo e ambientes.
 
-use crate::{Ambiente, CategoriaUso};
+use crate::{Ambiente, CategoriaUso, Rede};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -37,7 +37,11 @@ pub struct Projeto {
     pub planta: Option<Planta>,
     /// Ambientes, na ordem em que o usuário criou.
     pub ambientes: Vec<Ambiente>,
-    /// Próximo id livre (ambientes e aberturas). Nunca volta para trás.
+    /// Redes de dutos.
+    pub redes: Vec<Rede>,
+    /// Regras de dreno e de frigorígena (editáveis).
+    pub instalacao: RegrasInstalacao,
+    /// Próximo id livre (ambientes, aberturas, redes, trechos, terminais). Nunca volta para trás.
     pub proximo_id: u64,
 }
 
@@ -56,6 +60,8 @@ impl Default for Projeto {
             categorias: Vec::new(),
             planta: None,
             ambientes: Vec::new(),
+            redes: Vec::new(),
+            instalacao: RegrasInstalacao::default(),
             proximo_id: 1,
         }
     }
@@ -77,6 +83,11 @@ impl Projeto {
     /// A categoria de uso com este id.
     pub fn categoria(&self, id: &str) -> Option<&CategoriaUso> {
         self.categorias.iter().find(|c| c.id == id)
+    }
+
+    /// A rede com este id, para alterar.
+    pub fn rede_mut(&mut self, id: u64) -> Option<&mut Rede> {
+        self.redes.iter_mut().find(|r| r.id == id)
     }
 
     /// O ambiente com este id, para alterar.
@@ -220,4 +231,45 @@ pub struct Planta {
     pub camadas: Vec<String>,
     /// Camadas escondidas pelo usuário.
     pub camadas_ocultas: Vec<String>,
+}
+
+/// Uma faixa da regra de dreno: até esta capacidade, este diâmetro.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+pub struct FaixaDreno {
+    /// Capacidade máxima da faixa (TR).
+    pub ate_tr: f64,
+    /// Diâmetro nominal do dreno ("3/4\"", "1\"").
+    pub diametro: String,
+}
+
+/// Regras de dreno e de linha frigorígena que o projeto usa (editáveis e a conferir).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(default)]
+pub struct RegrasInstalacao {
+    /// Faixas de diâmetro do dreno por capacidade, da menor para a maior.
+    pub dreno: Vec<FaixaDreno>,
+    /// Inclinação mínima do dreno (%).
+    pub inclinacao_dreno_pct: f64,
+    /// As regras foram conferidas pelo responsável técnico?
+    pub conferido: bool,
+}
+
+impl Default for RegrasInstalacao {
+    /// Prática usual de instalação (a conferir com o manual do fabricante do equipamento).
+    fn default() -> Self {
+        let f = |ate_tr: f64, d: &str| FaixaDreno {
+            ate_tr,
+            diametro: d.into(),
+        };
+        RegrasInstalacao {
+            dreno: vec![
+                f(5.0, "3/4\""),
+                f(20.0, "1\""),
+                f(50.0, "1 1/4\""),
+                f(1e9, "1 1/2\""),
+            ],
+            inclinacao_dreno_pct: 1.0,
+            conferido: false,
+        }
+    }
 }

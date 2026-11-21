@@ -1,6 +1,6 @@
 [package]
 name = "hvac-calc"
-version = "0.1.0"
+version = "0.2.0"
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
@@ -12,6 +12,9 @@ hvac-geom.workspace = true
 hvac-air.workspace = true
 hvac-loads.workspace = true
 hvac-units.workspace = true
+hvac-ducts.workspace = true
+hvac-select.workspace = true
+hvac-refrig.workspace = true
 serde.workspace = true
 ts-rs.workspace = true
 

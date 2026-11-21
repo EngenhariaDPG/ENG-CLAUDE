@@ -5,7 +5,7 @@
 //! viram alerta no resultado, não bloqueio.
 
 use eng_plataforma::erro::{Erro, Resultado};
-use hvac_model::{Ambiente, Perfil, Projeto};
+use hvac_model::{Ambiente, Perfil, Projeto, Rede};
 
 /// Erro de validação de um campo.
 pub fn invalido(campo: &str, mensagem: impl Into<String>) -> Erro {
@@ -106,7 +106,11 @@ pub fn projeto(p: &Projeto) -> Resultado<()> {
     if ids_amb.windows(2).any(|w| w[0] == w[1]) {
         return Err(invalido("ambiente", "Dois ambientes com o mesmo id"));
     }
-    p.ambientes.iter().try_for_each(ambiente)
+    p.ambientes.iter().try_for_each(ambiente)?;
+    for r in &p.redes {
+        rede(p, r)?;
+    }
+    Ok(())
 }
 
 /// Valida um ambiente.
@@ -186,4 +190,66 @@ pub fn ambiente(a: &Ambiente) -> Resultado<()> {
     perfil("perfil_pessoas", &a.pessoas.perfil)?;
     perfil("perfil_iluminacao", &a.iluminacao.perfil)?;
     perfil("perfil_equipamentos", &a.perfil_equipamentos)
+}
+
+/// Valida uma rede de dutos: parâmetros, ligação dos trechos (sem pai inexistente nem ciclo),
+/// medidas e terminais.
+pub fn rede(p: &Projeto, r: &Rede) -> Resultado<()> {
+    let n = &r.nome;
+    if n.trim().is_empty() {
+        return Err(invalido("nome", "Dê um nome à rede"));
+    }
+    numero("perda_mmca_m", r.perda_mmca_m, 0.001, 5.0)?;
+    numero("velocidade_max_m_s", r.velocidade_max_m_s, 0.5, 40.0)?;
+    numero("margem_pct", r.margem_pct, 0.0, 100.0)?;
+    for t in &r.trechos {
+        if let Some(pai) = t.pai {
+            if !r.trechos.iter().any(|x| x.id == pai) || pai == t.id {
+                return Err(invalido(
+                    "pai",
+                    format!("{n}: o trecho {} sai de um trecho que não existe", t.nome),
+                ));
+            }
+        }
+        // sobe pelos pais: se voltar ao próprio trecho, há ciclo
+        let mut atual = t.pai;
+        let mut passos = 0;
+        while let Some(id) = atual {
+            if id == t.id || passos > r.trechos.len() {
+                return Err(invalido(
+                    "pai",
+                    format!(
+                        "{n}: os trechos formam um círculo (o {} volta nele mesmo)",
+                        t.nome
+                    ),
+                ));
+            }
+            atual = r.trechos.iter().find(|x| x.id == id).and_then(|x| x.pai);
+            passos += 1;
+        }
+        numero("altura_cm", t.altura_cm, 0.0, 500.0)?;
+        numero("comprimento_m", t.comprimento_m, 0.0, 10_000.0)?;
+        if let Some(l) = t.largura_cm {
+            numero("largura_cm", l, 1.0, 500.0)?;
+        }
+        if let Some(v) = t.vazao_m3h {
+            numero("vazao_m3h", v, 0.0, 1e7)?;
+        }
+        for term in &t.terminais {
+            numero("vazao_m3h", term.vazao_m3h, 0.0, 1e7)?;
+            if let Some(a) = term.ambiente {
+                if p.ambiente(a).is_none() {
+                    return Err(invalido(
+                        "ambiente",
+                        format!("{n}: terminal ligado a um ambiente que não existe"),
+                    ));
+                }
+            }
+        }
+        for sg in &t.singularidades {
+            numero("coeficiente", sg.coeficiente, 0.0, 100.0)?;
+            numero("quantidade", sg.quantidade, 0.0, 1000.0)?;
+        }
+    }
+    Ok(())
 }

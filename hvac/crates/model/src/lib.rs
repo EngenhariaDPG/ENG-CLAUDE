@@ -14,11 +14,13 @@
 mod ambiente;
 mod cadastro;
 mod projeto;
+mod rede;
 mod regras;
 
 pub use ambiente::*;
 pub use cadastro::*;
 pub use projeto::*;
+pub use rede::*;
 pub use regras::*;
 
 use serde::{Deserialize, Serialize};

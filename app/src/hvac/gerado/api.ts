@@ -113,7 +113,15 @@ ar_externo_m3h_pessoa: number | null,
 /**
  * Fator de segurança sobre a carga (%).
  */
-fator_seguranca_pct: number, };
+fator_seguranca_pct: number, 
+/**
+ * Equipamento escolhido pelo usuário (`None` = o programa sugere pelo cadastro).
+ */
+equipamento: Escolha | null, 
+/**
+ * Linha frigorígena e dreno do equipamento do ambiente.
+ */
+frigorigena: LinhaFrigorigena, };
 
 export type AreasManuais = { 
 /**
@@ -347,6 +355,16 @@ potencia_w: number,
  */
 quantidade: number, };
 
+export type Escolha = { 
+/**
+ * Id do item no cadastro.
+ */
+item: number, 
+/**
+ * Quantidade de unidades.
+ */
+quantidade: number, };
+
 export type Fachada = { 
 /**
  * Rumo.
@@ -379,6 +397,16 @@ alvenaria_m2: number,
  */
 vidro_m2: number, };
 
+export type FaixaDreno = { 
+/**
+ * Capacidade máxima da faixa (TR).
+ */
+ate_tr: number, 
+/**
+ * Diâmetro nominal do dreno ("3/4\"", "1\"").
+ */
+diametro: string, };
+
 export type FatoresVidro = { 
 /**
  * Proteção (persiana, película…).
@@ -392,6 +420,8 @@ marco: number,
  * Altitude.
  */
 altitude: number, };
+
+export type FormaDuto = "retangular" | "circular";
 
 export type Gravidade = "erro" | "aviso";
 
@@ -411,11 +441,41 @@ id: number,
  */
 abertura: Abertura, };
 
+export type HvacAdicionarTerminal = { 
+/**
+ * Rede.
+ */
+rede: number, 
+/**
+ * Trecho.
+ */
+trecho: number, 
+/**
+ * O terminal (o id mandado é ignorado).
+ */
+terminal: Terminal, };
+
 export type HvacAlterarAmbiente = { 
 /**
  * O ambiente, com o id de um que já existe.
  */
 ambiente: Ambiente, };
+
+export type HvacAlterarRede = { 
+/**
+ * A rede.
+ */
+rede: Rede, };
+
+export type HvacAlterarTrecho = { 
+/**
+ * Rede.
+ */
+rede: number, 
+/**
+ * O trecho.
+ */
+trecho: Trecho, };
 
 export type HvacCadastro = Record<symbol, never>;
 
@@ -439,6 +499,30 @@ contorno?: Array<Ponto> | null,
  */
 tipo_uso?: string | null, };
 
+export type HvacCriarRede = { 
+/**
+ * Nome.
+ */
+nome: string, 
+/**
+ * Tipo (insuflamento, retorno, ar externo, exaustão).
+ */
+tipo: TipoRede, };
+
+export type HvacCriarTrecho = { 
+/**
+ * Rede.
+ */
+rede: number, 
+/**
+ * Trecho de onde vem.
+ */
+pai?: number | null, 
+/**
+ * Percurso desenhado (m).
+ */
+percurso?: Array<Ponto> | null, };
+
 export type HvacDefinirClima = { 
 /**
  * As condições.
@@ -454,6 +538,16 @@ id: number,
  * Cantos em metros.
  */
 contorno: Array<Ponto>, };
+
+export type HvacDefinirFrigorigena = { 
+/**
+ * Ambiente.
+ */
+id: number, 
+/**
+ * Os dados.
+ */
+linha: LinhaFrigorigena, };
 
 export type HvacDefinirMateriais = { 
 /**
@@ -499,6 +593,12 @@ indice: number,
  */
 parede: Parede, };
 
+export type HvacDefinirRegrasInstalacao = { 
+/**
+ * As regras.
+ */
+regras: RegrasInstalacao, };
+
 export type HvacDesfazer = Record<symbol, never>;
 
 export type HvacDuplicarAmbiente = { 
@@ -506,6 +606,16 @@ export type HvacDuplicarAmbiente = {
  * Id do original.
  */
 id: number, };
+
+export type HvacEscolherEquipamento = { 
+/**
+ * Ambiente.
+ */
+id: number, 
+/**
+ * Modelo e quantidade.
+ */
+escolha?: Escolha | null, };
 
 export type HvacExcluirAbertura = { 
 /**
@@ -532,6 +642,36 @@ id: string, };
 export type HvacExcluirItem = { 
 /**
  * Id.
+ */
+id: number, };
+
+export type HvacExcluirRede = { 
+/**
+ * Id.
+ */
+id: number, };
+
+export type HvacExcluirTerminal = { 
+/**
+ * Rede.
+ */
+rede: number, 
+/**
+ * Trecho.
+ */
+trecho: number, 
+/**
+ * Terminal.
+ */
+id: number, };
+
+export type HvacExcluirTrecho = { 
+/**
+ * Rede.
+ */
+rede: number, 
+/**
+ * Trecho.
  */
 id: number, };
 
@@ -639,7 +779,31 @@ pressao_pa: number,
 /**
  * Observações livres (tensão, gás, classe de filtro…).
  */
-observacao: string, };
+observacao: string, 
+/**
+ * Tubo de líquido (diâmetro, texto do catálogo: "1/4\"").
+ */
+tubo_liquido: string, 
+/**
+ * Tubo de sucção ("1/2\"").
+ */
+tubo_succao: string, 
+/**
+ * Comprimento máximo da linha (m). Zero = não informado.
+ */
+comprimento_max_m: number, 
+/**
+ * Desnível máximo entre unidades (m). Zero = não informado.
+ */
+desnivel_max_m: number, 
+/**
+ * Comprimento já carregado de fábrica (m).
+ */
+comprimento_com_carga_m: number, 
+/**
+ * Carga adicional de fluido por metro além do de fábrica (g/m).
+ */
+carga_adicional_g_m: number, };
 
 export type Levantamento = { 
 /**
@@ -683,6 +847,24 @@ portas_m2: number,
  */
 alertas: Array<string>, };
 
+export type LinhaFrigorigena = { 
+/**
+ * Comprimento equivalente da linha (m), da evaporadora à condensadora.
+ */
+comprimento_m: number, 
+/**
+ * Desnível entre as unidades (m), positivo com a condensadora acima.
+ */
+desnivel_m: number, 
+/**
+ * Comprimento do dreno até o ponto de descarga (m).
+ */
+comprimento_dreno_m: number, 
+/**
+ * Percurso da linha desenhado na planta (m). Com ele, o comprimento sai do desenho.
+ */
+percurso: Array<Ponto>, };
+
 export type Materiais = { 
 /**
  * Parede externa (concreto, na planilha).
@@ -713,6 +895,20 @@ u_telhado: number,
  */
 u_porta: number, };
 
+export type Material = { 
+/**
+ * O que é ("Chapa galvanizada #24").
+ */
+nome: string, 
+/**
+ * Quantidade.
+ */
+quantidade: number, 
+/**
+ * Unidade ("kg", "m²").
+ */
+unidade: string, };
+
 export type MetodoCarga = "carrier";
 
 export type Norma = { 
@@ -732,6 +928,8 @@ titulo: string,
  * O que o programa usa dela.
  */
 uso: string, };
+
+export type NormaChapa = "abnt" | "smacna";
 
 export type Painel = { 
 /**
@@ -958,9 +1156,65 @@ planta: Planta | null,
  */
 ambientes: Array<Ambiente>, 
 /**
- * Próximo id livre (ambientes e aberturas). Nunca volta para trás.
+ * Redes de dutos.
+ */
+redes: Array<Rede>, 
+/**
+ * Regras de dreno e de frigorígena (editáveis).
+ */
+instalacao: RegrasInstalacao, 
+/**
+ * Próximo id livre (ambientes, aberturas, redes, trechos, terminais). Nunca volta para trás.
  */
 proximo_id: number, };
+
+export type Rede = { 
+/**
+ * Identificador (único no projeto).
+ */
+id: number, 
+/**
+ * Nome ("Renovação 1", "VT-001/002").
+ */
+nome: string, 
+/**
+ * O que a rede leva.
+ */
+tipo: TipoRede, 
+/**
+ * Perda de carga unitária do método de igual perda (mmca/m): 0,09 na planilha.
+ */
+perda_mmca_m: number, 
+/**
+ * Velocidade máxima admitida (m/s): acima dela o trecho vira alerta.
+ */
+velocidade_max_m_s: number, 
+/**
+ * Tabela de bitolas.
+ */
+norma_chapa: NormaChapa, 
+/**
+ * Margem sobre a perda total (%): a planilha divide por 0,9 (≈ 11 %).
+ */
+margem_pct: number, 
+/**
+ * Trechos (a ordem é a da tabela; a ligação é pelo `pai`).
+ */
+trechos: Array<Trecho>, };
+
+export type RegrasInstalacao = { 
+/**
+ * Faixas de diâmetro do dreno por capacidade, da menor para a maior.
+ */
+dreno: Array<FaixaDreno>, 
+/**
+ * Inclinação mínima do dreno (%).
+ */
+inclinacao_dreno_pct: number, 
+/**
+ * As regras foram conferidas pelo responsável técnico?
+ */
+conferido: boolean, };
 
 export type ResultadoAmbiente = { 
 /**
@@ -986,7 +1240,15 @@ carga: ResultadoCarga | null,
 /**
  * Área por TR (m²/TR), quando há carga.
  */
-m2_por_tr: number | null, };
+m2_por_tr: number | null, 
+/**
+ * Equipamento escolhido ou sugerido no cadastro (só nos climatizados).
+ */
+equipamento: Selecao | null, 
+/**
+ * Linha frigorígena e dreno (quando há equipamento).
+ */
+instalacao: ResultadoInstalacao | null, };
 
 export type ResultadoAr = { 
 /**
@@ -1044,6 +1306,40 @@ ar_externo: Array<number>,
  */
 pico: Pico, };
 
+export type ResultadoInstalacao = { 
+/**
+ * Tubo de líquido.
+ */
+tubo_liquido: string, 
+/**
+ * Tubo de sucção.
+ */
+tubo_succao: string, 
+/**
+ * Comprimento da linha (m).
+ */
+comprimento_m: number, 
+/**
+ * Desnível (m).
+ */
+desnivel_m: number, 
+/**
+ * Carga adicional de fluido (g), todas as unidades.
+ */
+carga_adicional_g: number, 
+/**
+ * Diâmetro do dreno.
+ */
+dreno: string, 
+/**
+ * Queda mínima do dreno (m).
+ */
+queda_dreno_m: number, 
+/**
+ * Avisos.
+ */
+alertas: Array<string>, };
+
 export type ResultadoProjeto = { 
 /**
  * Um por ambiente, na ordem do projeto.
@@ -1074,11 +1370,169 @@ ar_externo_m3h: number,
  */
 exaustao_m3h: number, 
 /**
+ * Redes de dutos calculadas.
+ */
+redes: Array<ResultadoRede>, 
+/**
+ * Difusores, grelhas e venezianas selecionados.
+ */
+terminais: Array<TerminalSelecionado>, 
+/**
+ * Ventiladores, exaustores e venezianas de tomada das redes.
+ */
+ventiladores: Array<VentiladorSelecionado>, 
+/**
  * Alertas.
  */
 alertas: Array<Alerta>, };
 
+export type ResultadoRede = { 
+/**
+ * Id da rede.
+ */
+id: number, 
+/**
+ * Nome.
+ */
+nome: string, 
+/**
+ * Trechos, na ordem da rede.
+ */
+trechos: Array<ResultadoTrecho>, 
+/**
+ * Vazão total na saída do equipamento (m³/h).
+ */
+vazao_total_m3h: number, 
+/**
+ * Perda do caminho crítico (mmca).
+ */
+perda_critica_mmca: number, 
+/**
+ * Pressão do ventilador com a margem (mmca).
+ */
+pressao_mmca: number, 
+/**
+ * A mesma em Pa.
+ */
+pressao_pa: number, 
+/**
+ * Ids do caminho crítico, do equipamento à ponta.
+ */
+caminho_critico: Array<number>, 
+/**
+ * Lista de material.
+ */
+materiais: Array<Material>, 
+/**
+ * Avisos.
+ */
+alertas: Array<string>, };
+
+export type ResultadoTrecho = { 
+/**
+ * Id do trecho.
+ */
+id: number, 
+/**
+ * Nome.
+ */
+nome: string, 
+/**
+ * Vazão (m³/h).
+ */
+vazao_m3h: number, 
+/**
+ * Largura adotada (cm); no circular, o diâmetro.
+ */
+largura_cm: number, 
+/**
+ * Altura adotada (cm); no circular, o diâmetro.
+ */
+altura_cm: number, 
+/**
+ * Largura que o cálculo pediu antes de arredondar (cm).
+ */
+largura_calculada_cm: number, 
+/**
+ * Diâmetro equivalente (cm).
+ */
+diametro_eq_cm: number, 
+/**
+ * Velocidade real na seção (m/s).
+ */
+velocidade_m_s: number, 
+/**
+ * Comprimento (m).
+ */
+comprimento_m: number, 
+/**
+ * Perda unitária (mmca/m).
+ */
+perda_unitaria_mmca_m: number, 
+/**
+ * Perda distribuída (mmca).
+ */
+perda_distribuida_mmca: number, 
+/**
+ * Perdas localizadas (mmca).
+ */
+perda_localizada_mmca: number, 
+/**
+ * Perda do trecho (mmca).
+ */
+perda_mmca: number, 
+/**
+ * Perda acumulada do equipamento até o fim do trecho (mmca).
+ */
+acumulada_mmca: number, 
+/**
+ * Bitola da chapa (`None` = fora da tabela).
+ */
+bitola: number | null, 
+/**
+ * Área de chapa (m²).
+ */
+area_chapa_m2: number, 
+/**
+ * Vazão de cada terminal (m³/h), na ordem dos terminais.
+ */
+vazao_terminais_m3h: Array<number>, 
+/**
+ * Está no caminho crítico?
+ */
+critico: boolean, };
+
 export type Rumo = "SUL" | "SUDESTE" | "LESTE" | "NORDESTE" | "NORTE" | "NOROESTE" | "OESTE" | "SUDOESTE";
+
+export type Selecao = { 
+/**
+ * O modelo (`None` = nada no cadastro serve).
+ */
+item: ItemCadastro | null, 
+/**
+ * Quantidade de unidades.
+ */
+quantidade: number, 
+/**
+ * Necessário (kcal/h ou m³/h, conforme o caso).
+ */
+necessario: number, 
+/**
+ * Oferecido pelas unidades (mesma unidade).
+ */
+oferecido: number, 
+/**
+ * Folga (%).
+ */
+folga_pct: number, 
+/**
+ * Veio da sugestão automática (`false` = escolha do usuário).
+ */
+automatica: boolean, 
+/**
+ * Avisos e erros (o texto diz qual).
+ */
+alertas: Array<string>, };
 
 export type Simultaneo = { 
 /**
@@ -1094,6 +1548,64 @@ kcal_h: number,
  */
 tr: number, };
 
+export type Singularidade = { 
+/**
+ * Nome ("Curva 90° raio longo").
+ */
+nome: string, 
+/**
+ * Coeficiente de perda (Co), multiplica a pressão dinâmica.
+ */
+coeficiente: number, 
+/**
+ * Quantidade.
+ */
+quantidade: number, };
+
+export type Terminal = { 
+/**
+ * Identificador (único no projeto).
+ */
+id: number, 
+/**
+ * Ambiente atendido (`None` = vazão digitada).
+ */
+ambiente: number | null, 
+/**
+ * Vazão digitada (m³/h). Zero com ambiente = a parte do ambiente.
+ */
+vazao_m3h: number, 
+/**
+ * Modelo escolhido do cadastro (`None` = o programa sugere).
+ */
+item: number | null, 
+/**
+ * Posição na planta (opcional).
+ */
+posicao: Ponto | null, };
+
+export type TerminalSelecionado = { 
+/**
+ * Rede.
+ */
+rede: number, 
+/**
+ * Trecho.
+ */
+trecho: number, 
+/**
+ * Terminal.
+ */
+terminal: number, 
+/**
+ * Vazão do terminal (m³/h).
+ */
+vazao_m3h: number, 
+/**
+ * A seleção.
+ */
+selecao: Selecao, };
+
 export type TipoAbertura = "janela" | "porta";
 
 export type TipoCobertura = "condicionado" | "laje_exposta" | "telhado" | "forro_nao_condicionado";
@@ -1101,6 +1613,76 @@ export type TipoCobertura = "condicionado" | "laje_exposta" | "telhado" | "forro
 export type TipoItem = "evaporadora" | "condensadora" | "difusor" | "grelha" | "veneziana" | "filtro" | "ventilador" | "exaustor";
 
 export type TipoParede = "externa" | "interna" | "adiabatica";
+
+export type TipoRede = "insuflamento" | "retorno" | "ar_externo" | "exaustao";
+
+export type Trecho = { 
+/**
+ * Identificador (único no projeto).
+ */
+id: number, 
+/**
+ * Nome ou número na tabela.
+ */
+nome: string, 
+/**
+ * Trecho de onde este vem (`None` = sai do equipamento).
+ */
+pai: number | null, 
+/**
+ * Vazão digitada (m³/h). `None` = soma dos terminais e dos trechos filhos.
+ */
+vazao_m3h: number | null, 
+/**
+ * Terminais na ponta.
+ */
+terminais: Array<Terminal>, 
+/**
+ * Seção.
+ */
+forma: FormaDuto, 
+/**
+ * Altura fixada (cm). Zero = o programa escolhe (quadrado equivalente até a altura máxima).
+ */
+altura_cm: number, 
+/**
+ * Largura digitada (cm). `None` = a do cálculo arredondada para cima ao centímetro.
+ */
+largura_cm: number | null, 
+/**
+ * Comprimento digitado (m); vale quando não há percurso desenhado.
+ */
+comprimento_m: number, 
+/**
+ * Percurso desenhado na planta (m).
+ */
+percurso: Array<Ponto>, 
+/**
+ * Perdas localizadas.
+ */
+singularidades: Array<Singularidade>, 
+/**
+ * Isolamento térmico.
+ */
+isolamento_termico: boolean, 
+/**
+ * Isolamento acústico.
+ */
+isolamento_acustico: boolean, };
+
+export type VentiladorSelecionado = { 
+/**
+ * Rede.
+ */
+rede: number, 
+/**
+ * Tipo procurado no cadastro.
+ */
+tipo: TipoItem, 
+/**
+ * A seleção.
+ */
+selecao: Selecao, };
 
 export type Vizinhos = { 
 /**
@@ -1128,22 +1710,33 @@ piso_troca_calor: boolean, };
 export interface Comandos {
   hvac_abrir: { entrada: HvacAbrir; saida: Painel };
   hvac_adicionar_abertura: { entrada: HvacAdicionarAbertura; saida: Painel };
+  hvac_adicionar_terminal: { entrada: HvacAdicionarTerminal; saida: Painel };
   hvac_alterar_ambiente: { entrada: HvacAlterarAmbiente; saida: Painel };
+  hvac_alterar_rede: { entrada: HvacAlterarRede; saida: Painel };
+  hvac_alterar_trecho: { entrada: HvacAlterarTrecho; saida: Painel };
   hvac_cadastro: { entrada: HvacCadastro; saida: Cadastro };
   hvac_camadas_ocultas: { entrada: HvacCamadasOcultas; saida: Painel };
   hvac_criar_ambiente: { entrada: HvacCriarAmbiente; saida: Painel };
+  hvac_criar_rede: { entrada: HvacCriarRede; saida: Painel };
+  hvac_criar_trecho: { entrada: HvacCriarTrecho; saida: Painel };
   hvac_definir_clima: { entrada: HvacDefinirClima; saida: Painel };
   hvac_definir_contorno: { entrada: HvacDefinirContorno; saida: Painel };
+  hvac_definir_frigorigena: { entrada: HvacDefinirFrigorigena; saida: Painel };
   hvac_definir_materiais: { entrada: HvacDefinirMateriais; saida: Painel };
   hvac_definir_obra: { entrada: HvacDefinirObra; saida: Painel };
   hvac_definir_opcoes: { entrada: HvacDefinirOpcoes; saida: Painel };
   hvac_definir_parede: { entrada: HvacDefinirParede; saida: Painel };
+  hvac_definir_regras_instalacao: { entrada: HvacDefinirRegrasInstalacao; saida: Painel };
   hvac_desfazer: { entrada: HvacDesfazer; saida: Painel };
   hvac_duplicar_ambiente: { entrada: HvacDuplicarAmbiente; saida: Painel };
+  hvac_escolher_equipamento: { entrada: HvacEscolherEquipamento; saida: Painel };
   hvac_excluir_abertura: { entrada: HvacExcluirAbertura; saida: Painel };
   hvac_excluir_ambiente: { entrada: HvacExcluirAmbiente; saida: Painel };
   hvac_excluir_categoria: { entrada: HvacExcluirCategoria; saida: Painel };
   hvac_excluir_item: { entrada: HvacExcluirItem; saida: Cadastro };
+  hvac_excluir_rede: { entrada: HvacExcluirRede; saida: Painel };
+  hvac_excluir_terminal: { entrada: HvacExcluirTerminal; saida: Painel };
+  hvac_excluir_trecho: { entrada: HvacExcluirTrecho; saida: Painel };
   hvac_exportar_csv: { entrada: HvacExportarCsv; saida: string };
   hvac_exportar_memorial: { entrada: HvacExportarMemorial; saida: string };
   hvac_importar_dxf: { entrada: HvacImportarDxf; saida: Painel };

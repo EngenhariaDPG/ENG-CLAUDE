@@ -45,13 +45,22 @@ fn executar(args: &[String]) -> Result<(), String> {
     }
 }
 
+/// O cadastro de `HVAC_CADASTRO` (o `cadastro.json` do programa), ou vazio.
+fn cadastro() -> hvac_model::Cadastro {
+    std::env::var("HVAC_CADASTRO")
+        .ok()
+        .and_then(|c| std::fs::read_to_string(c).ok())
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or_default()
+}
+
 fn abrir(arq: &str) -> Result<hvac_store::Arquivo, String> {
     hvac_store::abrir(Path::new(arq)).map_err(|e| format!("{arq}: {e}"))
 }
 
 fn calcular(arq: &str) -> Result<(), String> {
     let p = abrir(arq)?.projeto;
-    let r = hvac_calc::calcular(&p);
+    let r = hvac_calc::calcular(&p, &cadastro());
     println!(
         "{:<36} {:>10} {:>12} {:>8} {:>6}",
         "Ambiente", "Área m²", "kcal/h", "TR", "Hora"
@@ -84,7 +93,7 @@ fn gravar(
     f: impl Fn(&hvac_model::Projeto, &hvac_calc::ResultadoProjeto) -> String,
 ) -> Result<(), String> {
     let p = abrir(arq)?.projeto;
-    let r = hvac_calc::calcular(&p);
+    let r = hvac_calc::calcular(&p, &cadastro());
     std::fs::write(saida, f(&p, &r)).map_err(|e| format!("{saida}: {e}"))?;
     println!("{saida}");
     Ok(())

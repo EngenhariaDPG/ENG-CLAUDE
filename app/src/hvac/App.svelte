@@ -12,14 +12,18 @@
   import TelaResultados from './telas/Resultados.svelte';
   import TelaMemorial from './telas/Memorial.svelte';
   import TelaCadastro from './telas/Cadastro.svelte';
+  import TelaEquipamentos from './telas/Equipamentos.svelte';
+  import TelaRedes from './telas/Redes.svelte';
 
   const etapas: { id: Tela; nome: string; atalho: string }[] = [
     { id: 'projeto', nome: 'Projeto e normas', atalho: '1' },
     { id: 'planta', nome: 'Planta', atalho: '2' },
     { id: 'ambientes', nome: 'Ambientes', atalho: '3' },
-    { id: 'resultados', nome: 'Resultados', atalho: '4' },
-    { id: 'memorial', nome: 'Memorial', atalho: '5' },
-    { id: 'cadastro', nome: 'Cadastro', atalho: '6' },
+    { id: 'equipamentos', nome: 'Equipamentos', atalho: '4' },
+    { id: 'redes', nome: 'Redes de dutos', atalho: '5' },
+    { id: 'resultados', nome: 'Resultados', atalho: '6' },
+    { id: 'memorial', nome: 'Memorial', atalho: '7' },
+    { id: 'cadastro', nome: 'Cadastro', atalho: '8' },
   ];
 
   let mostrarAlertas = $state(true);
@@ -52,7 +56,7 @@
     } else if (!emCampo && (k === 'y' || (k === 'z' && e.shiftKey))) {
       e.preventDefault();
       if (p?.refazer) alterar('hvac_refazer', {});
-    } else if (/^[1-6]$/.test(k)) {
+    } else if (/^[1-8]$/.test(k)) {
       e.preventDefault();
       estado.tela = etapas[Number(k) - 1].id;
     }
@@ -109,6 +113,10 @@
         <TelaPlanta />
       {:else if estado.tela === 'ambientes'}
         <TelaAmbientes />
+      {:else if estado.tela === 'equipamentos'}
+        <TelaEquipamentos />
+      {:else if estado.tela === 'redes'}
+        <TelaRedes />
       {:else if estado.tela === 'resultados'}
         <TelaResultados />
       {:else if estado.tela === 'memorial'}

@@ -1,7 +1,7 @@
 //! Testes do cálculo do projeto: um ambiente desenhado e um por áreas manuais.
 
 use super::*;
-use hvac_model::{Abertura, Parede, Ponto, TipoParede};
+use hvac_model::{Abertura, Cadastro, Parede, Ponto, TipoParede};
 
 fn projeto() -> Projeto {
     Projeto {
@@ -41,7 +41,7 @@ fn ambiente_desenhado_tem_carga_e_ar_externo() {
     let mut p = projeto();
     let a = sala(&mut p);
     p.ambientes.push(a);
-    let r = calcular(&p);
+    let r = calcular(&p, &Cadastro::default());
     let ra = &r.ambientes[0];
     let c = ra.carga.as_ref().unwrap();
     // norte com vidro: o componente aparece e tem valor
@@ -70,7 +70,7 @@ fn nao_climatizado_nao_tem_carga_e_tipo_inexistente_e_erro() {
     a.classificacao.climatizacao = false;
     a.tipo_uso = "nao_existe".into();
     p.ambientes.push(a);
-    let r = calcular(&p);
+    let r = calcular(&p, &Cadastro::default());
     assert!(r.ambientes[0].carga.is_none());
     assert!(r
         .alertas
@@ -94,6 +94,6 @@ fn simultaneo_nunca_passa_da_soma_dos_picos() {
         a.aberturas[0].parede = i as u32;
         p.ambientes.push(a);
     }
-    let r = calcular(&p);
+    let r = calcular(&p, &Cadastro::default());
     assert!(r.simultaneo.tr <= r.soma_picos_tr + 1e-9);
 }

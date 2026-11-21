@@ -1,7 +1,7 @@
 // Desenho da planta num <canvas>: fundo DXF, ambientes, paredes por tipo, aberturas, rascunho do
 // contorno em andamento e a rosa dos ventos. Só desenha: quem decide o que mostrar é a tela.
 
-import type { Ambiente, Planta, ResultadoAmbiente } from '../gerado/api';
+import type { Ambiente, Planta, Rede, ResultadoAmbiente, ResultadoRede } from '../gerado/api';
 import { centroide, paraTela, pontoNaParede, type Pt, type Vista } from './desenho';
 
 /** O que um quadro precisa para ser desenhado. */
@@ -22,7 +22,16 @@ export interface Cena {
   /** Abertura em desenho: parede e pontos inicial e atual ao longo dela. */
   abertura: { ambiente: Ambiente; parede: number; t0: number; t1: number; tipo: 'janela' | 'porta' } | null;
   norteGraus: number;
+  /** Redes de dutos e os resultados delas. */
+  redes: Rede[];
+  resultadosRedes: ResultadoRede[];
+  /** Rede e trecho selecionados (destacados). */
+  rede: number | null;
+  trecho: number | null;
 }
+
+/** Cor de cada tipo de rede (o mesmo em toda tela). */
+const COR_REDE: Record<string, string> = { insuflamento: '--azul', retorno: '--texto-2', ar_externo: '--ok', exaustao: '--alerta' };
 
 /** As cores do tema atual (variáveis CSS). */
 function cores() {
@@ -204,6 +213,52 @@ function escalaGrafica(ctx: CanvasRenderingContext2D, c: Cena, k: ReturnType<typ
   ctx.fillText(`${m.toLocaleString('pt-BR')} m`, 16, c.altura - 24);
 }
 
+/** Trechos de duto com a seção escrita no meio, terminais e as linhas frigorígenas. */
+function redes(ctx: CanvasRenderingContext2D, c: Cena, k: ReturnType<typeof cores>) {
+  const s = getComputedStyle(document.documentElement);
+  for (const r of c.redes) {
+    const res = c.resultadosRedes.find((x) => x.id === r.id);
+    const cor = s.getPropertyValue(COR_REDE[r.tipo] ?? '--azul').trim() || k.azul;
+    r.trechos.forEach((t, i) => {
+      if (t.percurso.length < 2) return;
+      const sel = t.id === c.trecho;
+      const rt = res?.trechos[i];
+      ctx.strokeStyle = cor;
+      ctx.globalAlpha = r.id === c.rede || c.rede === null ? 1 : 0.45;
+      ctx.lineWidth = sel ? 7 : 4.5;
+      ctx.lineCap = 'round';
+      caminho(ctx, c.vista, t.percurso, false);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      if (rt && c.vista.escala > 10) {
+        const meio = t.percurso[Math.floor((t.percurso.length - 1) / 2)];
+        const prox = t.percurso[Math.floor((t.percurso.length - 1) / 2) + 1];
+        const m = paraTela(c.vista, { x: (meio.x + prox.x) / 2, y: (meio.y + prox.y) / 2 });
+        ctx.fillStyle = k.texto;
+        ctx.font = '500 11px "IBM Plex Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${t.nome}: ${Math.round(rt.largura_cm)}×${Math.round(rt.altura_cm)} · ${Math.round(rt.vazao_m3h)} m³/h`, m.x, m.y - 8);
+      }
+      const fim = paraTela(c.vista, t.percurso[t.percurso.length - 1]);
+      for (const term of t.terminais) {
+        const p = term.posicao ? paraTela(c.vista, term.posicao) : fim;
+        ctx.fillStyle = cor;
+        ctx.fillRect(p.x - 5, p.y - 5, 10, 10);
+      }
+    });
+    ctx.lineCap = 'butt';
+  }
+  ctx.setLineDash([2, 4]);
+  for (const a of c.ambientes) {
+    if (a.frigorigena.percurso.length < 2) continue;
+    ctx.strokeStyle = k.perigo;
+    ctx.lineWidth = 2;
+    caminho(ctx, c.vista, a.frigorigena.percurso, false);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+}
+
 /** Desenha o quadro inteiro. */
 export function desenhar(ctx: CanvasRenderingContext2D, c: Cena) {
   const k = cores();
@@ -213,6 +268,7 @@ export function desenhar(ctx: CanvasRenderingContext2D, c: Cena) {
   // o selecionado por último, por cima dos outros
   const ordem = [...c.ambientes.filter((a) => a.id !== c.selecionado), ...c.ambientes.filter((a) => a.id === c.selecionado)];
   for (const a of ordem) if (a.contorno.length >= 3) ambiente(ctx, c, a, porId.get(a.id), k);
+  redes(ctx, c, k);
   rascunho(ctx, c, k);
   norte(ctx, c, k);
   escalaGrafica(ctx, c, k);

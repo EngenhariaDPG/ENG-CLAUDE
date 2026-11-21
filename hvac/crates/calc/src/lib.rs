@@ -4,7 +4,8 @@
 //! 2. ar externo e exaustão pelas regras da categoria de uso (`hvac-air`);
 //! 3. carga térmica hora a hora (`hvac-loads`), só nos ambientes climatizados;
 //! 4. soma do projeto e pico simultâneo;
-//! 5. alertas: os de cada motor e as verificações entre eles (insuflamento abaixo da vazão total
+//! 5. seleção no cadastro, linha frigorígena e dreno, redes de dutos ([`instalacoes`]);
+//! 6. alertas: os de cada motor e as verificações entre eles (insuflamento abaixo da vazão total
 //!    mínima, categoria inexistente, regras que o responsável ainda não conferiu).
 //!
 //! É uma função pura: recebe o projeto e devolve um [`ResultadoProjeto`] novo. Com dezenas de
@@ -16,9 +17,12 @@ use hvac_loads::{
     carga_carrier, pico_simultaneo, tabelas, Cobertura, EntradaCarga, FachadaCarga, ResultadoCarga,
     SuperficieDt,
 };
-use hvac_model::{Ambiente, CategoriaUso, Projeto, TipoCobertura, HORAS};
+use hvac_model::{Ambiente, Cadastro, CategoriaUso, Projeto, TipoCobertura, HORAS};
 use hvac_units::KCAL_H_POR_TR;
 use serde::Serialize;
+
+mod instalacoes;
+pub use instalacoes::{TerminalSelecionado, VentiladorSelecionado};
 use ts_rs::TS;
 
 /// Gravidade de um alerta.
@@ -57,6 +61,10 @@ pub struct ResultadoAmbiente {
     pub carga: Option<ResultadoCarga>,
     /// Área por TR (m²/TR), quando há carga.
     pub m2_por_tr: Option<f64>,
+    /// Equipamento escolhido ou sugerido no cadastro (só nos climatizados).
+    pub equipamento: Option<hvac_select::Selecao>,
+    /// Linha frigorígena e dreno (quando há equipamento).
+    pub instalacao: Option<hvac_refrig::ResultadoInstalacao>,
 }
 
 /// O pico simultâneo do projeto.
@@ -87,6 +95,12 @@ pub struct ResultadoProjeto {
     pub ar_externo_m3h: f64,
     /// Exaustão total (m³/h).
     pub exaustao_m3h: f64,
+    /// Redes de dutos calculadas.
+    pub redes: Vec<hvac_ducts::ResultadoRede>,
+    /// Difusores, grelhas e venezianas selecionados.
+    pub terminais: Vec<TerminalSelecionado>,
+    /// Ventiladores, exaustores e venezianas de tomada das redes.
+    pub ventiladores: Vec<VentiladorSelecionado>,
     /// Alertas.
     pub alertas: Vec<Alerta>,
 }
@@ -172,6 +186,28 @@ pub fn entrada_carga(
     }
 }
 
+/// As vazões normativas do ambiente medido.
+fn ar_do_ambiente(
+    p: &Projeto,
+    a: &Ambiente,
+    cat: &CategoriaUso,
+    lev: &Levantamento,
+) -> ResultadoAr {
+    vazoes(
+        cat,
+        p.nivel_ar_externo,
+        &DadosAr {
+            nome: &a.nome,
+            pessoas: a.pessoas.quantidade.max(0.0),
+            area_m2: lev.area_piso_m2,
+            volume_m3: lev.volume_m3,
+            digitado_m3h_pessoa: a.ar_externo_m3h_pessoa,
+            renovacao: a.classificacao.renovacao,
+            exaustao: a.classificacao.exaustao,
+        },
+    )
+}
+
 /// Calcula um ambiente e junta os alertas dele em `alertas`.
 fn calcular_ambiente(p: &Projeto, a: &Ambiente, alertas: &mut Vec<Alerta>) -> ResultadoAmbiente {
     let mut avisar = |g, m: String| {
@@ -195,19 +231,7 @@ fn calcular_ambiente(p: &Projeto, a: &Ambiente, alertas: &mut Vec<Alerta>) -> Re
         );
         categoria_vazia(&a.tipo_uso)
     });
-    let ar = vazoes(
-        &cat,
-        p.nivel_ar_externo,
-        &DadosAr {
-            nome: &a.nome,
-            pessoas: a.pessoas.quantidade.max(0.0),
-            area_m2: lev.area_piso_m2,
-            volume_m3: lev.volume_m3,
-            digitado_m3h_pessoa: a.ar_externo_m3h_pessoa,
-            renovacao: a.classificacao.renovacao,
-            exaustao: a.classificacao.exaustao,
-        },
-    );
+    let ar = ar_do_ambiente(p, a, &cat, &lev);
     ar.alertas
         .iter()
         .for_each(|m| avisar(Gravidade::Erro, m.clone()));
@@ -250,6 +274,8 @@ fn calcular_ambiente(p: &Projeto, a: &Ambiente, alertas: &mut Vec<Alerta>) -> Re
         ar,
         carga,
         m2_por_tr,
+        equipamento: None,
+        instalacao: None,
     }
 }
 
@@ -274,14 +300,17 @@ fn regras_nao_conferidas(p: &Projeto) -> Option<Alerta> {
     })
 }
 
-/// Calcula o projeto inteiro.
-pub fn calcular(p: &Projeto) -> ResultadoProjeto {
+/// Calcula o projeto inteiro com o cadastro de equipamentos do usuário.
+pub fn calcular(p: &Projeto, cadastro: &Cadastro) -> ResultadoProjeto {
     let mut alertas = Vec::new();
-    let ambientes: Vec<ResultadoAmbiente> = p
+    let mut ambientes: Vec<ResultadoAmbiente> = p
         .ambientes
         .iter()
         .map(|a| calcular_ambiente(p, a, &mut alertas))
         .collect();
+    instalacoes::selecionar(p, cadastro, &mut ambientes, &mut alertas);
+    let (redes, terminais, ventiladores) =
+        instalacoes::redes(p, cadastro, &ambientes, &mut alertas);
     let cargas: Vec<&ResultadoCarga> = ambientes.iter().filter_map(|r| r.carga.as_ref()).collect();
     let (i, kcal) = pico_simultaneo(cargas.iter().map(|c| c.total.as_slice()));
     let mut total_horario = vec![0.0; 24];
@@ -293,6 +322,9 @@ pub fn calcular(p: &Projeto) -> ResultadoProjeto {
     }
     alertas.extend(regras_nao_conferidas(p));
     ResultadoProjeto {
+        redes,
+        terminais,
+        ventiladores,
         soma_picos_tr: cargas.iter().map(|c| c.pico.tr).sum(),
         simultaneo: Simultaneo {
             hora: HORAS[i],

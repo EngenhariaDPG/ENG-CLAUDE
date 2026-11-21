@@ -5,10 +5,12 @@ externo, exaustão e pressurização, seleção de equipamentos e terminais, red
 venezianas, filtros, ventiladores), memorial, especificação e folhas. É um **terceiro produto** no repositório do
 Eng, ao lado do Eng CRM e do Eng ERP, e usa a mesma base (ADR 0050, `docs/decisoes/`).
 
-**Situação (21/11/2026): versão 0.1.0 em código, sem instalador.** Fundação (fase 0) e o núcleo da carga térmica
+**Situação (21/11/2026): versão 0.2.0 em código, sem instalador.** Fundação (fase 0) e o núcleo da carga térmica
 (fase 1, método Carrier) prontos e testados: arquivo `.enghvac`, desfazer e refazer, planta DXF de fundo, contorno à
 mão com paredes e orientação automáticas, janelas e portas com altura digitada, regras normativas editáveis, ar
-externo, carga hora a hora, pico simultâneo e memorial. Pedido do Denys: **o `.exe` e o instalador saem a cada três
+externo, carga hora a hora, pico simultâneo e memorial; na 0.2.0, seleção de equipamentos e terminais pelo cadastro, linha
+frigorígena e dreno, redes de dutos (tabela ou desenho na planta) com perdas, pressão do ventilador e lista de
+material. Pedido do Denys: **o `.exe` e o instalador saem a cada três
 versões**; até lá, só código (a 0.3.0 é a primeira com instalador).
 
 ## Como rodar e conferir
@@ -25,7 +27,7 @@ cargo run -p hvac-cli -- calcular obra.enghvac                # resumo pela linh
 Tipos das telas: depois de mudar um comando, `ENG_GERAR_TIPOS=1 cargo test -p hvac-app-api tipos_das_telas_em_dia`
 regrava `app/src/hvac/gerado/api.ts`.
 
-## O que está pronto (0.1.0)
+## O que está pronto (0.2.0)
 
 | Crate | O que faz |
 | --- | --- |
@@ -39,12 +41,16 @@ regrava `app/src/hvac/gerado/api.ts`.
 | `hvac-calc` | orquestra geometria → ar → carga → totais e alertas |
 | `hvac-store` | arquivo `.enghvac` (SQLite com `rusqlite`), histórico de desfazer dentro do arquivo |
 | `hvac-io-dxf` | DXF ASCII: linhas, polilinhas (com arcos), arcos, círculos e blocos, convertidos para metro |
+| `hvac-ducts` | redes de dutos: vazões pela árvore de trechos, igual perda (fórmulas da planilha de dutos), caminho crítico, pressão, bitola, material |
+| `hvac-select` | seleção no cadastro: equipamento do ambiente, difusores e grelhas, ventilador, exaustor, veneziana |
+| `hvac-refrig` | linha frigorígena (limites e carga adicional de fluido pelo cadastro) e dreno (faixas editáveis) |
 | `hvac-report` | memorial em HTML (imprime em PDF pela impressão do Windows) e CSV |
 | `hvac-app-api` | comandos tipados `hvac_*`, validação, desfazer e refazer, gravação automática |
 | `hvac-cli` | `enghvac calcular`, `memorial` e `csv` |
 | `apps/desktop` | `EngHVAC.exe` (Tauri): janela, Abrir e Salvar do Windows |
 
-Telas (`app/src/hvac`): Projeto e normas, Planta, Ambientes, Resultados, Memorial e Cadastro, com o painel de
+Telas (`app/src/hvac`): Projeto e normas, Planta (contorno, janela, porta, duto, frigorígena), Ambientes,
+Equipamentos, Redes de dutos, Resultados, Memorial e Cadastro, com o painel de
 alertas sempre à vista.
 
 ## Documentos
@@ -100,4 +106,5 @@ quase 30 MB. Os números delas estão em `testes/referencia/laboratorio-veterina
 extraídos por `ferramentas/extrair_referencia.py`, que também lista os **desvios** de cada aba: fórmulas que fogem
 do método (resumo que soma a linha de outra orientação, iluminação convertida de W para kcal/h duas vezes, número
 digitado por cima da fórmula). O motor segue o método; o teste compara todo o resto componente a componente, hora a
-hora, em até 0,1 %. As tabelas Carrier da planilha estão em `dados/carrier_20S.json`.
+hora, em até 0,1 %. A planilha de dutos está em `testes/referencia/dutos-laboratorio.json` (39 trechos: largura,
+diâmetro equivalente, velocidade, atrito e bitola batem com a planilha). As tabelas Carrier da planilha estão em `dados/carrier_20S.json`.

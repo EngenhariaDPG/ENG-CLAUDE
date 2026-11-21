@@ -14,7 +14,32 @@
 //! Os comandos ficam em [`comandos`]; os tipos das telas saem deles
 //! (`app/src/hvac/gerado/api.ts`, teste `tipos_das_telas_em_dia`).
 
+/// Declara um comando: a struct de entrada e o corpo (síncrono, recebe `s` e `h`).
+#[macro_export]
+macro_rules! comando {
+    ($(#[$m:meta])* $nome:ident, $cmd:literal, $saida:ty, { $($(#[$fm:meta])* $campo:ident: $tipo:ty),* $(,)? }, |$s:ident, $h:ident| $corpo:expr) => {
+        $(#[$m])*
+        #[derive(Debug, ::serde::Deserialize, ::ts_rs::TS)]
+        pub struct $nome {
+            $($(#[$fm])* pub $campo: $tipo,)*
+        }
+
+        impl ::eng_plataforma::comando::Comando<$crate::Hvac> for $nome {
+            const NOME: &'static str = $cmd;
+            type Saida = $saida;
+            async fn executar(self, app: &$crate::Hvac) -> ::eng_plataforma::erro::Resultado<Self::Saida> {
+                #[allow(unused_variables)]
+                let $s = self;
+                #[allow(unused_variables)]
+                let $h = app;
+                $corpo
+            }
+        }
+    };
+}
+
 pub mod comandos;
+mod comandos_redes;
 pub mod validacao;
 
 use eng_plataforma::erro::{Erro, Resultado};
@@ -110,7 +135,7 @@ impl Hvac {
     /// O painel do estado atual.
     pub fn painel(&self) -> Painel {
         let s = self.sessao();
-        montar_painel(&s)
+        montar_painel(&s, &self.cadastro())
     }
 
     /// Aplica uma alteração ao projeto (com validação, desfazer e gravação automática).
@@ -124,7 +149,7 @@ impl Hvac {
         f(&mut novo)?;
         validacao::projeto(&novo)?;
         if novo == s.projeto {
-            return Ok(montar_painel(&s));
+            return Ok(montar_painel(&s, &self.cadastro()));
         }
         let anterior = std::mem::replace(&mut s.projeto, novo);
         s.desfazer.push(Estado {
@@ -137,7 +162,7 @@ impl Hvac {
         s.refazer.clear();
         s.alterado = true;
         self.gravar_automatico(&s);
-        Ok(montar_painel(&s))
+        Ok(montar_painel(&s, &self.cadastro()))
     }
 
     /// Desfaz a última alteração.
@@ -153,7 +178,7 @@ impl Hvac {
         });
         s.alterado = true;
         self.gravar_automatico(&s);
-        Ok(montar_painel(&s))
+        Ok(montar_painel(&s, &self.cadastro()))
     }
 
     /// Refaz o que foi desfeito.
@@ -169,7 +194,7 @@ impl Hvac {
         });
         s.alterado = true;
         self.gravar_automatico(&s);
-        Ok(montar_painel(&s))
+        Ok(montar_painel(&s, &self.cadastro()))
     }
 
     /// Começa um projeto novo (o atual já está gravado: a gravação é automática).
@@ -179,7 +204,7 @@ impl Hvac {
             projeto: projeto_novo(),
             ..Sessao::default()
         };
-        montar_painel(&s)
+        montar_painel(&s, &self.cadastro())
     }
 
     /// Abre um arquivo `.enghvac`.
@@ -193,7 +218,7 @@ impl Hvac {
             refazer: Vec::new(),
             alterado: false,
         };
-        Ok(montar_painel(&s))
+        Ok(montar_painel(&s, &self.cadastro()))
     }
 
     /// Salva no caminho dado (ou no atual).
@@ -212,7 +237,7 @@ impl Hvac {
         hvac_store::salvar(&destino, &s.projeto, &s.desfazer).map_err(erro_io)?;
         s.caminho = Some(destino);
         s.alterado = false;
-        Ok(montar_painel(&s))
+        Ok(montar_painel(&s, &self.cadastro()))
     }
 
     /// Grava sozinho depois de cada alteração. Falha aqui só vai para o log: o usuário ainda
@@ -278,8 +303,8 @@ fn com_extensao(c: &Path) -> PathBuf {
     }
 }
 
-fn montar_painel(s: &Sessao) -> Painel {
-    let resultado = hvac_calc::calcular(&s.projeto);
+fn montar_painel(s: &Sessao, cadastro: &Cadastro) -> Painel {
+    let resultado = hvac_calc::calcular(&s.projeto, cadastro);
     let mut projeto = s.projeto.clone();
     let mut linhas = 0;
     if let Some(pl) = &mut projeto.planta {

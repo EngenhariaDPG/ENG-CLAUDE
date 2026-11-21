@@ -6,18 +6,16 @@
 
 use crate::validacao::invalido;
 use crate::{Hvac, Painel, VERSAO};
-use eng_plataforma::comando::{Comando, Modulo, Registro};
+use eng_plataforma::comando::{Modulo, Registro};
 use eng_plataforma::erro::{Erro, Resultado};
 use hvac_model::{
     Abertura, Ambiente, Cadastro, CategoriaUso, Clima, DadosObra, FatoresVidro, ItemCadastro,
     Materiais, Parede, Planta, Ponto,
 };
 use hvac_norms::Biblioteca;
-use serde::Deserialize;
 use serde_json::Value;
 use std::path::Path;
 use std::sync::LazyLock;
-use ts_rs::TS;
 
 /// O módulo no registro de comandos.
 pub struct ModuloHvac;
@@ -45,29 +43,6 @@ impl Hvac {
             None => Err(Erro::ComandoDesconhecido(cmd.into())),
         }
     }
-}
-
-/// Declara um comando: a struct de entrada e o corpo (síncrono, recebe `s` e `h`).
-macro_rules! comando {
-    ($(#[$m:meta])* $nome:ident, $cmd:literal, $saida:ty, { $($(#[$fm:meta])* $campo:ident: $tipo:ty),* $(,)? }, |$s:ident, $h:ident| $corpo:expr) => {
-        $(#[$m])*
-        #[derive(Debug, Deserialize, TS)]
-        pub struct $nome {
-            $($(#[$fm])* pub $campo: $tipo,)*
-        }
-
-        impl Comando<Hvac> for $nome {
-            const NOME: &'static str = $cmd;
-            type Saida = $saida;
-            async fn executar(self, app: &Hvac) -> Resultado<Self::Saida> {
-                #[allow(unused_variables)]
-                let $s = self;
-                #[allow(unused_variables)]
-                let $h = app;
-                $corpo
-            }
-        }
-    };
 }
 
 impl Modulo<Hvac> for ModuloHvac {
@@ -106,11 +81,12 @@ impl Modulo<Hvac> for ModuloHvac {
             .registrar::<HvacCadastro>(Self::NOME)
             .registrar::<HvacSalvarItem>(Self::NOME)
             .registrar::<HvacExcluirItem>(Self::NOME);
+        crate::comandos_redes::registrar(r, Self::NOME);
     }
 }
 
 /// O ambiente com o id, para alterar (erro claro quando não existe).
-fn amb_mut(p: &mut hvac_model::Projeto, id: u64) -> Resultado<&mut Ambiente> {
+pub(crate) fn amb_mut(p: &mut hvac_model::Projeto, id: u64) -> Resultado<&mut Ambiente> {
     p.ambiente_mut(id)
         .ok_or_else(|| Erro::NaoEncontrado("ambiente".into()))
 }
@@ -409,7 +385,7 @@ comando!(
     /// O memorial de cálculo em HTML.
     HvacMemorial, "hvac_memorial", String, {}, |s, h| {
         let p = h.projeto();
-        Ok(hvac_report::memorial(&p, &hvac_calc::calcular(&p)))
+        Ok(hvac_report::memorial(&p, &hvac_calc::calcular(&p, &h.cadastro())))
     }
 );
 comando!(
@@ -419,7 +395,7 @@ comando!(
         caminho: String,
     }, |s, h| {
         let p = h.projeto();
-        std::fs::write(&s.caminho, hvac_report::memorial(&p, &hvac_calc::calcular(&p))).map_err(|e| Erro::Io(e.to_string()))?;
+        std::fs::write(&s.caminho, hvac_report::memorial(&p, &hvac_calc::calcular(&p, &h.cadastro()))).map_err(|e| Erro::Io(e.to_string()))?;
         Ok(s.caminho)
     }
 );
@@ -431,7 +407,7 @@ comando!(
     }, |s, h| {
         let p = h.projeto();
         // BOM para o Excel reconhecer o UTF-8 dos acentos
-        let csv = format!("\u{feff}{}", hvac_report::resumo_csv(&p, &hvac_calc::calcular(&p)));
+        let csv = format!("\u{feff}{}", hvac_report::resumo_csv(&p, &hvac_calc::calcular(&p, &h.cadastro())));
         std::fs::write(&s.caminho, csv).map_err(|e| Erro::Io(e.to_string()))?;
         Ok(s.caminho)
     }

@@ -1,6 +1,8 @@
 <!-- Tela 2 — Planta: a planta DXF de fundo e os ambientes desenhados à mão por cima.
      Ferramentas: selecionar (e arrastar cantos), contorno (clicar os cantos; Enter ou clique no
      primeiro canto fecha), janela e porta (dois cliques sobre a parede e a altura digitada).
+     Duto: escolha a rede e clique o percurso (Enter termina; começar na ponta de outro trecho liga os
+     dois). Frigorígena: o percurso da linha do ambiente selecionado.
      Roda do mouse = zoom; botão do meio ou direito = arrastar a vista; Shift = ortogonal. -->
 <script lang="ts">
   import { onMount } from 'svelte';
@@ -10,8 +12,9 @@
   import PainelAmbiente from '../planta/PainelAmbiente.svelte';
   import NovaAbertura from '../planta/NovaAbertura.svelte';
   import type { Ambiente } from '../gerado/api';
+  import { toast } from '$lib/toast.svelte';
 
-  type Ferramenta = 'selecionar' | 'contorno' | 'janela' | 'porta';
+  type Ferramenta = 'selecionar' | 'contorno' | 'janela' | 'porta' | 'duto' | 'frigorigena';
   let ferramenta = $state<Ferramenta>('selecionar');
   let canvas: HTMLCanvasElement | undefined = $state();
   let caixa: HTMLDivElement | undefined = $state();
@@ -45,6 +48,8 @@
       });
     }
     for (const a of projeto.ambientes) pts.push(...a.contorno);
+    // pontas dos trechos: um duto novo começa onde outro termina
+    for (const r of projeto.redes) for (const t of r.trechos) pts.push(...t.percurso);
     return new IndicePontos(pts, 0.5);
   });
 
@@ -72,7 +77,7 @@
     canvas.height = tamanho.altura * dpr;
     const ctx = canvas.getContext('2d')!;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    desenhar(ctx, { vista, largura: tamanho.largura, altura: tamanho.altura, planta: estado.planta, ambientes, resultados, selecionado: estado.selecionado, rascunho, cursor, atraido, abertura, norteGraus: projeto.norte_graus });
+    desenhar(ctx, { vista, largura: tamanho.largura, altura: tamanho.altura, planta: estado.planta, ambientes, resultados, selecionado: estado.selecionado, rascunho, cursor, atraido, abertura, norteGraus: projeto.norte_graus, redes: projeto.redes, resultadosRedes: estado.painel!.resultado.redes, rede: estado.rede, trecho: estado.trecho });
   });
 
   function posicao(e: MouseEvent): Pt {
@@ -98,8 +103,8 @@
   }
 
   function clicarContorno(p: Pt) {
-    // clicar no primeiro canto fecha o contorno
-    if (rascunho.length >= 3 && distancia(p, rascunho[0]) < 8 / vista.escala) {
+    // clicar no primeiro canto fecha o contorno (só no contorno: duto e frigorígena são abertos)
+    if (ferramenta === 'contorno' && rascunho.length >= 3 && distancia(p, rascunho[0]) < 8 / vista.escala) {
       fecharContorno();
       return;
     }
@@ -107,6 +112,7 @@
   }
 
   async function fecharContorno() {
+    if (ferramenta === 'duto' || ferramenta === 'frigorigena') return terminarPercurso();
     if (rascunho.length < 3) return;
     const contorno = rascunho;
     rascunho = [];
@@ -116,6 +122,22 @@
       ferramenta = 'selecionar';
     } else {
       nomeNovo = { contorno, nome: `Ambiente ${projeto.ambientes.length + 1}` };
+    }
+  }
+
+  /** Termina o percurso de duto (cria o trecho) ou da linha frigorígena (grava no ambiente). */
+  async function terminarPercurso() {
+    if (rascunho.length < 2) return;
+    const percurso = rascunho;
+    rascunho = [];
+    if (ferramenta === 'duto') {
+      if (estado.rede === null) return;
+      await alterar('hvac_criar_trecho', { rede: estado.rede, pai: null, percurso });
+      estado.trecho = estado.painel!.projeto.redes.find((r) => r.id === estado.rede)?.trechos.slice(-1)[0]?.id ?? null;
+    } else {
+      const a = ambientePorId(estado.selecionado);
+      if (!a) return;
+      await alterar('hvac_definir_frigorigena', { id: a.id, linha: { ...a.frigorigena, percurso } });
     }
   }
 
@@ -170,6 +192,14 @@
     if (e.button !== 0) return;
     const p = pontoDoCursor(e);
     if (ferramenta === 'contorno') return clicarContorno(p);
+    if (ferramenta === 'duto') {
+      if (estado.rede === null) return toastRede();
+      return clicarContorno(p);
+    }
+    if (ferramenta === 'frigorigena') {
+      if (!ambientePorId(estado.selecionado)) return selecionarEm(p);
+      return clicarContorno(p);
+    }
     if (ferramenta === 'janela' || ferramenta === 'porta') return clicarAbertura(p);
     // selecionar: perto de um canto do selecionado começa o arrasto do canto
     const a = selecionadoComContorno();
@@ -233,6 +263,11 @@
     else if (e.key.toLowerCase() === 'p' && !e.ctrlKey) escolher('porta');
     else if (e.key.toLowerCase() === 'v' && !e.ctrlKey) escolher('selecionar');
     else if (e.key.toLowerCase() === 'f' && !e.ctrlKey) enquadrarTudo();
+    else if (e.key.toLowerCase() === 'd' && !e.ctrlKey) escolher('duto');
+  }
+
+  function toastRede() {
+    toast.erro('Escolha a rede na barra (ou crie uma na tela Redes de dutos)');
   }
 
   function escolher(f: Ferramenta) {
@@ -252,7 +287,11 @@
       ? `Clique os cantos${redesenhar !== null ? ' do novo contorno' : ''}. Enter ou clique no primeiro canto fecha; Backspace apaga o último; Shift trava na horizontal/vertical; Esc cancela.`
       : ferramenta === 'selecionar'
         ? 'Clique num ambiente para selecionar; arraste os cantos do selecionado para editar.'
-        : `Selecione o ambiente, clique o início e o fim da ${ferramenta} sobre a parede e digite a altura.`,
+        : ferramenta === 'duto'
+          ? 'Escolha a rede e clique o percurso do trecho; Enter termina. Começar na ponta de outro trecho liga os dois.'
+          : ferramenta === 'frigorigena'
+            ? 'Selecione o ambiente e clique o percurso da linha até a condensadora; Enter termina.'
+            : `Selecione o ambiente, clique o início e o fim da ${ferramenta} sobre a parede e digite a altura.`,
   );
 </script>
 
@@ -261,9 +300,15 @@
 <div class="flex h-full">
   <div class="flex min-w-0 flex-1 flex-col">
     <div class="flex h-10 shrink-0 items-center gap-1 border-b border-borda bg-superficie px-2">
-      {#each [['selecionar', 'Selecionar', 'V'], ['contorno', 'Contorno', 'C'], ['janela', 'Janela', 'J'], ['porta', 'Porta', 'P']] as [f, nome, tecla]}
+      {#each [['selecionar', 'Selecionar', 'V'], ['contorno', 'Contorno', 'C'], ['janela', 'Janela', 'J'], ['porta', 'Porta', 'P'], ['duto', 'Duto', 'D'], ['frigorigena', 'Frigorígena', '—']] as [f, nome, tecla]}
         <button class="btn btn-sm {ferramenta === f ? 'btn-escolhido' : 'btn-fantasma'}" title="Tecla {tecla}" onclick={() => escolher(f as Ferramenta)}>{nome}</button>
       {/each}
+      {#if ferramenta === 'duto'}
+        <select class="input h-7 w-48" value={estado.rede === null ? '' : String(estado.rede)} onchange={(e) => (estado.rede = e.currentTarget.value ? Number(e.currentTarget.value) : null)}>
+          <option value="">Escolha a rede…</option>
+          {#each projeto.redes as r}<option value={String(r.id)}>{r.nome}</option>{/each}
+        </select>
+      {/if}
       <span class="mx-2 h-5 border-l border-borda"></span>
       <button class="btn btn-sm btn-fantasma" onclick={enquadrarTudo} title="Tecla F">Enquadrar</button>
       <button class="btn btn-sm btn-fantasma" onclick={importarDxf}>Importar DXF</button>

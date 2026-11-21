@@ -6,11 +6,12 @@
 //! `.docx` das próximas fases.
 //!
 //! Seções do memorial ([`memorial`]): identificação, normas, condições de projeto, resumo por
-//! ambiente, um capítulo por ambiente (áreas, ar externo, componentes no pico, as 24 horas) e os
+//! ambiente, equipamentos e instalação, redes de dutos com a lista de material, um capítulo por ambiente (áreas, ar externo, componentes no pico, as 24 horas) e os
 //! alertas que ficaram em aberto.
 
 mod formato;
 mod secoes;
+mod secoes_redes;
 
 pub use formato::{br, esc};
 
@@ -53,6 +54,8 @@ pub fn memorial(p: &Projeto, r: &ResultadoProjeto) -> String {
     secoes::normas(&mut h, p);
     secoes::condicoes(&mut h, p);
     secoes::resumo(&mut h, r);
+    secoes_redes::equipamentos(&mut h, p, r);
+    secoes_redes::redes(&mut h, p, r);
     for (a, ra) in p.ambientes.iter().zip(&r.ambientes) {
         secoes::ambiente(&mut h, a, ra);
     }
@@ -113,7 +116,7 @@ mod testes {
         a.pessoas.quantidade = 3.0;
         a.ajustar_paredes();
         p.ambientes.push(a);
-        let r = hvac_calc::calcular(&p);
+        let r = hvac_calc::calcular(&p, &hvac_model::Cadastro::default());
         (p, r)
     }
 
@@ -132,6 +135,32 @@ mod testes {
             assert!(h.contains(s), "falta {s}");
         }
         assert!(!h.contains("<teste>"));
+    }
+
+    #[test]
+    fn memorial_com_rede_tem_trechos_e_material() {
+        let (mut p, _) = exemplo();
+        let id = p.novo_id();
+        let t = p.novo_id();
+        p.redes.push(hvac_model::Rede {
+            id,
+            nome: "Renovação 1".into(),
+            tipo: hvac_model::TipoRede::ArExterno,
+            trechos: vec![hvac_model::Trecho {
+                id: t,
+                nome: "T1".into(),
+                vazao_m3h: Some(500.0),
+                altura_cm: 20.0,
+                comprimento_m: 6.0,
+                ..Default::default()
+            }],
+            ..Default::default()
+        });
+        let r = hvac_calc::calcular(&p, &hvac_model::Cadastro::default());
+        let h = memorial(&p, &r);
+        for s in ["Redes de dutos", "Renovação 1", "T1", "Chapa galvanizada"] {
+            assert!(h.contains(s), "falta {s}");
+        }
     }
 
     #[test]

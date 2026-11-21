@@ -1,5 +1,19 @@
 # Changelog
 
+## Eng HVAC 0.2.0 — 2026-11-21
+
+**Equipamentos e redes** (ADR 0050, `hvac/`). Só código; o instalador sai na 0.3.0.
+
+- Seleção pelo cadastro do usuário: o menor modelo de evaporadora que cobre a carga (ou o maior repetido); a escolha
+  do projetista é conferida (abaixo da carga é erro, folga acima de 30 % é aviso). Difusores e grelhas por vazão;
+  ventilador e exaustor por vazão e pressão; veneziana da tomada de ar externo.
+- Linha frigorígena e dreno: diâmetros, comprimento e desnível máximos e carga adicional de fluido vêm do modelo
+  cadastrado; dreno por faixas de capacidade (editáveis, a conferir) e queda pela inclinação.
+- Redes de dutos (insuflamento, retorno, ar externo, exaustão): trechos em árvore, desenhados na planta ou digitados;
+  a vazão vem dos terminais ligados aos ambientes; igual perda com as fórmulas da planilha de dutos (os 39 trechos dela
+  batem); perdas localizadas; caminho crítico; pressão do ventilador; bitola ABNT ou SMACNA; lista de material.
+- Memorial com os capítulos de equipamentos, instalação e redes.
+
 ## Eng HVAC 0.1.0 — 2026-11-21
 
 **Novo produto no repositório** (ADR 0050, `hvac/`). Só código, sem instalador (o `.exe` sai a cada três versões).

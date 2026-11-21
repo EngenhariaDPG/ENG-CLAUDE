@@ -7,7 +7,7 @@ use hvac_model::{Ambiente, Projeto, HORAS};
 use hvac_units::kcal_h_para_btu_h;
 
 /// Uma linha de tabela com as células já formatadas; `n` marca as colunas numéricas.
-fn linha(h: &mut String, celulas: &[(&str, bool)]) {
+pub(crate) fn linha(h: &mut String, celulas: &[(&str, bool)]) {
     h.push_str("<tr>");
     for (c, n) in celulas {
         h.push_str(if *n { "<td class=\"n\">" } else { "<td>" });
@@ -18,7 +18,7 @@ fn linha(h: &mut String, celulas: &[(&str, bool)]) {
 }
 
 /// Cabeçalho de tabela.
-fn cabecalho(h: &mut String, colunas: &[(&str, bool)]) {
+pub(crate) fn cabecalho(h: &mut String, colunas: &[(&str, bool)]) {
     h.push_str("<table><thead><tr>");
     for (c, n) in colunas {
         h.push_str(if *n { "<th class=\"n\">" } else { "<th>" });
