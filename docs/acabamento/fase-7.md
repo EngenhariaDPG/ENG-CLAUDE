@@ -1,8 +1,9 @@
 # Fase 7 — instaladores e primeira abertura
 
-**Situação da fase:** em andamento
+**Situação da fase:** feita
 **Início:** 1d96a57
-**Versões:** as versões seguintes do Eng CRM, do Eng ERP e do Financeiro
+**Entrega:** 21/11/2026, com `tools/ponta_a_ponta/instaladores.py --wine` (as fotos de cada página) e `fase7.py`
+**Versões:** Eng CRM 2.46.0, Eng ERP 1.8.0 e Financeiro 1.6.0
 
 **Objetivo:** os três instaladores têm a mesma aparência e textos curtos. A primeira abertura tem um assistente.
 
