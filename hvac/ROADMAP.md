@@ -19,6 +19,7 @@ validar, feito.
 | Data | O que mudou |
 | --- | --- |
 | 20/11/2026 | Especificação e documentação técnica trazidas para `hvac/docs`; ADR 0050 proposta |
+| 21/11/2026 | 0.7.0: simulação no EnergyPlus (IDF gerado, execução, comparação zona a zona, memorial) |
 | 21/11/2026 | 0.6.0: entrada por IFC (espaços, pavimentos, paredes) e o segundo instalador |
 | 21/11/2026 | 0.5.0: folhas de desenho com carimbo e camadas editáveis, DXF e impressão |
 | 21/11/2026 | 0.4.0: método RTS (séries geradas, a conferir) à escolha no projeto |
@@ -35,6 +36,6 @@ validar, feito.
 | 0.3.0 | Importar a planilha de carga térmica antiga como projeto; instalador | **sim**: `EngHVAC-0.3.0-setup.exe` |
 | 0.4.0 e 0.5.0 | RTS e folhas com carimbo (folha A1/A3 em DXF e PDF com as redes) | não (só código) |
 | 0.6.0 | IFC (entrada BIM) | **sim** (feito) |
-| 0.7.0 | EnergyPlus (arquivo IDF, execução e leitura dos resultados) | não |
+| 0.7.0 | EnergyPlus (arquivo IDF, execução e leitura dos resultados) | não (feito, só código) |
 | 0.8.0 | Pressurização de escadas (NBR 14880) e exaustão de cozinhas (NBR 14518) | não |
 | 0.9.0 | Revisão geral e instalador | **sim** |

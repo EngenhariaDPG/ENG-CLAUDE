@@ -83,6 +83,7 @@ impl Modulo<Hvac> for ModuloHvac {
             .registrar::<HvacSalvarItem>(Self::NOME)
             .registrar::<HvacExcluirItem>(Self::NOME);
         crate::comandos_redes::registrar(r, Self::NOME);
+        crate::comandos_sim::registrar(r, Self::NOME);
     }
 }
 

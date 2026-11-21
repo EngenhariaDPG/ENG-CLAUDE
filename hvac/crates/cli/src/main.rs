@@ -7,6 +7,7 @@
 //! enghvac importar planilha.xls obra.enghvac  planilha de carga térmica antiga → projeto
 //! enghvac ifc modelo.ifc                  pavimentos e espaços de um modelo IFC
 //! enghvac folha obra.enghvac 1 planta.dxf  folha de desenho (1 planta, 2 detalhes) em .dxf ou .svg
+//! enghvac idf obra.enghvac modelo.idf      modelo do EnergyPlus (para simular à parte)
 //! enghvac --version
 //! ```
 //!
@@ -22,6 +23,7 @@ const AJUDA: &str = "Uso:
   enghvac importar <planilha.xls> <projeto.enghvac>
   enghvac folha <projeto.enghvac> <número> <saida.dxf|saida.svg>
   enghvac ifc <modelo.ifc>
+  enghvac idf <projeto.enghvac> <saida.idf>
   enghvac --version";
 
 fn main() -> ExitCode {
@@ -58,6 +60,14 @@ fn executar(args: &[String]) -> Result<(), String> {
                 }
             })
         }
+        ["idf", arq, saida] => gravar(arq, saida, |p, r| {
+            let ar = r
+                .ambientes
+                .iter()
+                .map(|a| (a.id, a.ar.adotado_m3h))
+                .collect();
+            hvac_sim::idf::gerar(p, &ar, !p.simulacao.epw.trim().is_empty()).texto
+        }),
         ["ifc", arq] => {
             let texto = std::fs::read(arq).map_err(|e| format!("{arq}: {e}"))?;
             let m =

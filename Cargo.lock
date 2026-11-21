@@ -2826,7 +2826,7 @@ checksum = "df3b46402a9d5adb4c86a0cf463f42e19994e3ee891101b1841f30a545cb49a9"
 
 [[package]]
 name = "hvac-air"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "hvac-model",
  "hvac-units",
@@ -2836,8 +2836,9 @@ dependencies = [
 
 [[package]]
 name = "hvac-app-api"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
+ "chrono",
  "eng-plataforma",
  "hvac-calc",
  "hvac-drawing",
@@ -2848,6 +2849,7 @@ dependencies = [
  "hvac-model",
  "hvac-norms",
  "hvac-report",
+ "hvac-sim",
  "hvac-store",
  "serde",
  "serde_json",
@@ -2858,7 +2860,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-calc"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "hvac-air",
  "hvac-ducts",
@@ -2875,7 +2877,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-cli"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "hvac-calc",
  "hvac-drawing",
@@ -2883,13 +2885,14 @@ dependencies = [
  "hvac-io-sheet",
  "hvac-model",
  "hvac-report",
+ "hvac-sim",
  "hvac-store",
  "serde_json",
 ]
 
 [[package]]
 name = "hvac-desktop"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "chrono",
  "dirs 5.0.1",
@@ -2909,7 +2912,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-drawing"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "chrono",
  "hvac-calc",
@@ -2919,7 +2922,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-ducts"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "hvac-model",
  "serde",
@@ -2929,7 +2932,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-geom"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "hvac-model",
  "serde",
@@ -2938,7 +2941,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-io-dxf"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "hvac-model",
  "thiserror 2.0.21",
@@ -2946,7 +2949,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-io-ifc"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "hvac-model",
  "thiserror 2.0.21",
@@ -2954,7 +2957,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-io-sheet"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "calamine",
  "hvac-model",
@@ -2964,7 +2967,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-loads"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "hvac-model",
  "hvac-psy",
@@ -2976,7 +2979,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-model"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -2985,7 +2988,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-norms"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "hvac-model",
  "serde",
@@ -2995,7 +2998,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-psy"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "serde",
  "ts-rs",
@@ -3003,7 +3006,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-refrig"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "hvac-model",
  "serde",
@@ -3012,7 +3015,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-report"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "chrono",
  "hvac-calc",
@@ -3027,7 +3030,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-select"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "hvac-model",
  "serde",
@@ -3035,8 +3038,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "hvac-sim"
+version = "0.7.0"
+dependencies = [
+ "hvac-model",
+ "hvac-psy",
+ "serde",
+ "thiserror 2.0.21",
+ "ts-rs",
+]
+
+[[package]]
 name = "hvac-store"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "chrono",
  "hvac-model",
@@ -3047,7 +3061,7 @@ dependencies = [
 
 [[package]]
 name = "hvac-units"
-version = "0.6.0"
+version = "0.7.0"
 
 [[package]]
 name = "hybrid-array"

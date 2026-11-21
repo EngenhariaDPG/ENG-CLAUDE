@@ -15,6 +15,7 @@
   import TelaEquipamentos from './telas/Equipamentos.svelte';
   import TelaRedes from './telas/Redes.svelte';
   import TelaFolhas from './telas/Folhas.svelte';
+  import TelaSimulacao from './telas/Simulacao.svelte';
   import ImportarIfc from './ui/ImportarIfc.svelte';
   import type { ResumoIfc } from './gerado/api';
   import { chamar, escolherArquivo, FILTRO_IFC } from './api';
@@ -27,9 +28,10 @@
     { id: 'equipamentos', nome: 'Equipamentos', atalho: '4' },
     { id: 'redes', nome: 'Redes de dutos', atalho: '5' },
     { id: 'resultados', nome: 'Resultados', atalho: '6' },
-    { id: 'folhas', nome: 'Folhas', atalho: '7' },
-    { id: 'memorial', nome: 'Memorial', atalho: '8' },
-    { id: 'cadastro', nome: 'Cadastro', atalho: '9' },
+    { id: 'simulacao', nome: 'Simulação', atalho: '7' },
+    { id: 'folhas', nome: 'Folhas', atalho: '8' },
+    { id: 'memorial', nome: 'Memorial', atalho: '9' },
+    { id: 'cadastro', nome: 'Cadastro', atalho: '0' },
   ];
 
   let mostrarAlertas = $state(true);
@@ -74,9 +76,10 @@
     } else if (!emCampo && (k === 'y' || (k === 'z' && e.shiftKey))) {
       e.preventDefault();
       if (p?.refazer) alterar('hvac_refazer', {});
-    } else if (/^[1-9]$/.test(k)) {
+    } else if (/^[0-9]$/.test(k)) {
+      // Ctrl+1 a Ctrl+9 e Ctrl+0 (a décima etapa)
       e.preventDefault();
-      estado.tela = etapas[Number(k) - 1].id;
+      estado.tela = etapas[(Number(k) + 9) % 10].id;
     }
   }
 </script>
@@ -139,6 +142,8 @@
         <TelaRedes />
       {:else if estado.tela === 'resultados'}
         <TelaResultados />
+      {:else if estado.tela === 'simulacao'}
+        <TelaSimulacao />
       {:else if estado.tela === 'folhas'}
         <TelaFolhas />
       {:else if estado.tela === 'memorial'}

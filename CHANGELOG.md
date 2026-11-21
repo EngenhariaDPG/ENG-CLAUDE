@@ -1,5 +1,19 @@
 # Changelog
 
+## Eng HVAC 0.7.0 — 2026-11-21
+
+**Simulação no EnergyPlus** (ADR 0050, `hvac/`). Só código; o próximo instalador é o da 0.9.0.
+
+- Tela Simulação: gera o modelo do EnergyPlus (IDF 24.1) a partir do projeto — uma zona por ambiente, paredes,
+  janelas, piso e cobertura pelos U do projeto, cargas internas com os mesmos perfis, ar externo adotado e sistema
+  ideal — roda o EnergyPlus instalado na máquina (gratuito, energyplus.net; o programa acha em `C:\EnergyPlusV*` ou o
+  usuário aponta o `energyplus.exe`) e compara o pico de cada ambiente com o do cálculo.
+- Com arquivo climático (.epw), também a energia de resfriamento do ano por ambiente.
+- Paredes internas, piso e forro sobre não condicionado entram com o vizinho à temperatura interna + ΔT do ambiente,
+  como no cálculo. Modelo simplificado (sem massa térmica): serve para conferir ordem de grandeza e horário do pico.
+- A última simulação fica no projeto e vira a seção 6 do memorial. "Salvar IDF" e `enghvac idf obra.enghvac
+  modelo.idf` gravam o modelo para abrir à parte.
+
 ## Eng HVAC 0.6.0 — 2026-11-21
 
 **Entrada por IFC e instalador** (ADR 0050, `hvac/`): `EngHVAC-0.6.0-setup.exe` atualiza o 0.3.0 instalado.

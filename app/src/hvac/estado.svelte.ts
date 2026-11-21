@@ -8,7 +8,7 @@ import { tratarErro } from '$lib/canal';
 import { toast } from '$lib/toast.svelte';
 
 /** As telas, na ordem do fluxo do projeto. */
-export type Tela = 'projeto' | 'planta' | 'ambientes' | 'equipamentos' | 'redes' | 'resultados' | 'folhas' | 'memorial' | 'cadastro';
+export type Tela = 'projeto' | 'planta' | 'ambientes' | 'equipamentos' | 'redes' | 'resultados' | 'simulacao' | 'folhas' | 'memorial' | 'cadastro';
 
 /** Comandos que devolvem o Painel (os que alteram o projeto). */
 export type ComandoPainel = {

@@ -40,6 +40,7 @@ macro_rules! comando {
 
 pub mod comandos;
 mod comandos_redes;
+mod comandos_sim;
 pub mod validacao;
 
 use eng_plataforma::erro::{Erro, Resultado};
@@ -125,6 +126,11 @@ impl Hvac {
             cadastro: Mutex::new(cadastro),
             pasta_config,
         }
+    }
+
+    /// A pasta de configuração (cadastro, recuperação, caminho do EnergyPlus).
+    pub fn pasta_config(&self) -> &Path {
+        &self.pasta_config
     }
 
     fn sessao(&self) -> std::sync::MutexGuard<'_, Sessao> {

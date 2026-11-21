@@ -231,3 +231,64 @@ fn terminais(h: &mut String, p: &Projeto, r: &ResultadoProjeto) {
         h.push_str("</tbody></table>");
     }
 }
+
+/// 6. Conferência por simulação no EnergyPlus (só quando o projeto já foi simulado).
+pub fn simulacao(h: &mut String, p: &Projeto) {
+    let s = &p.simulacao;
+    if s.ultima.is_empty() {
+        return;
+    }
+    h.push_str("<h2 class=\"capitulo\">6. Conferência por simulação (EnergyPlus)</h2>");
+    h.push_str(&format!(
+        "<p>Simulação horária do dia de projeto no EnergyPlus (DOE/EUA), feita em {}{}. Modelo \
+         simplificado gerado pelo programa: superfícies pelo coeficiente U (sem massa térmica), \
+         vizinhos não condicionados à temperatura interna mais o ΔT do ambiente, cargas internas com \
+         os mesmos perfis e sistema ideal. A comparação confere a ordem de grandeza e o horário do \
+         pico; o dimensionamento segue o cálculo das seções anteriores. Se o projeto mudou depois \
+         dessa data, simule de novo.</p>",
+        esc(&s.data_ultima),
+        if s.epw.is_empty() { "" } else { ", com arquivo climático para a energia anual" }
+    ));
+    let anual = s.ultima.iter().any(|z| z.anual_kwh.is_some());
+    let mut colunas = vec![
+        ("Ambiente", false),
+        ("Programa (kcal/h)", true),
+        ("EnergyPlus (kcal/h)", true),
+        ("Hora", true),
+        ("Diferença", true),
+    ];
+    if anual {
+        colunas.push(("Ano (kWh térmicos)", true));
+    }
+    cabecalho(h, &colunas);
+    for z in &s.ultima {
+        let nome = p
+            .ambiente(z.ambiente)
+            .map(|a| esc(&a.nome))
+            .unwrap_or_else(|| "(ambiente excluído)".into());
+        let dif = if z.programa_kcal_h > 0.0 {
+            format!(
+                "{}%",
+                br(
+                    (z.pico_kcal_h - z.programa_kcal_h) / z.programa_kcal_h * 100.0,
+                    1
+                )
+            )
+        } else {
+            "—".into()
+        };
+        let mut c = vec![
+            (nome, false),
+            (br(z.programa_kcal_h, 0), true),
+            (br(z.pico_kcal_h, 0), true),
+            (format!("{} h", z.hora), true),
+            (dif, true),
+        ];
+        if anual {
+            c.push((z.anual_kwh.map(|k| br(k, 0)).unwrap_or_default(), true));
+        }
+        let celulas: Vec<(&str, bool)> = c.iter().map(|(t, n)| (t.as_str(), *n)).collect();
+        linha(h, &celulas);
+    }
+    h.push_str("</tbody></table>");
+}

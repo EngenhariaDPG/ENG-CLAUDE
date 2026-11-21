@@ -45,6 +45,8 @@ pub struct Projeto {
     pub instalacao: RegrasInstalacao,
     /// Folhas de desenho: formato, escala, carimbo e camadas.
     pub folhas: ConfigFolhas,
+    /// Simulação no EnergyPlus.
+    pub simulacao: ConfigSimulacao,
     /// Próximo id livre (ambientes, aberturas, redes, trechos, terminais). Nunca volta para trás.
     pub proximo_id: u64,
 }
@@ -68,6 +70,7 @@ impl Default for Projeto {
             redes: Vec::new(),
             instalacao: RegrasInstalacao::default(),
             folhas: ConfigFolhas::default(),
+            simulacao: ConfigSimulacao::default(),
             proximo_id: 1,
         }
     }
@@ -278,6 +281,54 @@ impl Default for RegrasInstalacao {
             ],
             inclinacao_dreno_pct: 1.0,
             conferido: false,
+        }
+    }
+}
+
+/// O que a simulação no EnergyPlus precisa além do resto do projeto.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(default)]
+pub struct ConfigSimulacao {
+    /// Arquivo climático (.epw) para a simulação anual. Vazio = só o dia de projeto.
+    pub epw: String,
+    /// Longitude (graus; oeste negativo).
+    pub longitude_graus: f64,
+    /// Fuso horário (horas em relação ao UTC).
+    pub fuso_h: f64,
+    /// Altitude do local (m).
+    pub altitude_m: f64,
+    /// A última simulação feita (vai para o memorial); vazia = nunca simulado.
+    pub ultima: Vec<PicoSimulado>,
+    /// Quando foi a última simulação (dd/mm/aaaa hh:mm).
+    pub data_ultima: String,
+}
+
+/// O pico de uma zona na última simulação no EnergyPlus.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize, TS)]
+#[serde(default)]
+pub struct PicoSimulado {
+    /// Id do ambiente.
+    pub ambiente: u64,
+    /// Pico de resfriamento no dia de projeto (kcal/h).
+    pub pico_kcal_h: f64,
+    /// Hora do pico.
+    pub hora: u32,
+    /// Pico do programa na mesma ocasião (kcal/h), para a comparação.
+    pub programa_kcal_h: f64,
+    /// Energia de resfriamento no ano (kWh), quando houve arquivo climático.
+    pub anual_kwh: Option<f64>,
+}
+
+impl Default for ConfigSimulacao {
+    /// Juiz de Fora (MG): a base do escritório.
+    fn default() -> Self {
+        ConfigSimulacao {
+            epw: String::new(),
+            longitude_graus: -43.35,
+            fuso_h: -3.0,
+            altitude_m: 678.0,
+            ultima: Vec::new(),
+            data_ultima: String::new(),
         }
     }
 }

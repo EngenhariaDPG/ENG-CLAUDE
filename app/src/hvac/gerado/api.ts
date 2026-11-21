@@ -326,6 +326,24 @@ tipo: TipoCobertura,
  */
 fracao_sol: number, };
 
+export type Comparacao = { 
+/**
+ * O que o EnergyPlus deu.
+ */
+zona: ZonaSimulada, 
+/**
+ * Pico do programa (kcal/h).
+ */
+programa_kcal_h: number, 
+/**
+ * Hora do pico do programa.
+ */
+programa_hora: number, 
+/**
+ * (EnergyPlus − programa) / programa, em %.
+ */
+diferenca_pct: number, };
+
 export type Componente = { 
 /**
  * Nome ("NORTE (VIDROS)", "PESSOAS"…), o mesmo da planilha.
@@ -365,6 +383,32 @@ notas: Array<string>,
  * Mostrar o quadro de cargas na folha da planta.
  */
 quadro_de_cargas: boolean, };
+
+export type ConfigSimulacao = { 
+/**
+ * Arquivo climático (.epw) para a simulação anual. Vazio = só o dia de projeto.
+ */
+epw: string, 
+/**
+ * Longitude (graus; oeste negativo).
+ */
+longitude_graus: number, 
+/**
+ * Fuso horário (horas em relação ao UTC).
+ */
+fuso_h: number, 
+/**
+ * Altitude do local (m).
+ */
+altitude_m: number, 
+/**
+ * A última simulação feita (vai para o memorial); vazia = nunca simulado.
+ */
+ultima: Array<PicoSimulado>, 
+/**
+ * Quando foi a última simulação (dd/mm/aaaa hh:mm).
+ */
+data_ultima: string, };
 
 export type DadosObra = { 
 /**
@@ -622,6 +666,12 @@ id: number,
  */
 contorno: Array<Ponto>, };
 
+export type HvacDefinirEnergyplus = { 
+/**
+ * Caminho do executável.
+ */
+caminho: string, };
+
 export type HvacDefinirFolhas = { 
 /**
  * A configuração.
@@ -698,6 +748,12 @@ export type HvacDefinirRegrasInstalacao = {
  */
 regras: RegrasInstalacao, };
 
+export type HvacDefinirSimulacao = { 
+/**
+ * A configuração.
+ */
+config: ConfigSimulacao, };
+
 export type HvacDesfazer = Record<symbol, never>;
 
 export type HvacDuplicarAmbiente = { 
@@ -705,6 +761,8 @@ export type HvacDuplicarAmbiente = {
  * Id do original.
  */
 id: number, };
+
+export type HvacEnergyplus = Record<symbol, never>;
 
 export type HvacEscolherEquipamento = { 
 /**
@@ -802,6 +860,12 @@ export type HvacFolha = {
  */
 numero: number, };
 
+export type HvacGerarIdf = { 
+/**
+ * Caminho do .idf.
+ */
+caminho: string, };
+
 export type HvacImportarDxf = { 
 /**
  * Caminho do DXF.
@@ -863,6 +927,8 @@ export type HvacSalvarItem = {
  * O item.
  */
 item: ItemCadastro, };
+
+export type HvacSimular = Record<symbol, never>;
 
 export type HvacVersao = Record<symbol, never>;
 
@@ -1297,6 +1363,28 @@ insuflamento_max_m3h: number,
  */
 ar_externo_max_m3h: number, };
 
+export type PicoSimulado = { 
+/**
+ * Id do ambiente.
+ */
+ambiente: number, 
+/**
+ * Pico de resfriamento no dia de projeto (kcal/h).
+ */
+pico_kcal_h: number, 
+/**
+ * Hora do pico.
+ */
+hora: number, 
+/**
+ * Pico do programa na mesma ocasião (kcal/h), para a comparação.
+ */
+programa_kcal_h: number, 
+/**
+ * Energia de resfriamento no ano (kWh), quando houve arquivo climático.
+ */
+anual_kwh: number | null, };
+
 export type Planta = { 
 /**
  * Nome do arquivo de origem (só para mostrar).
@@ -1393,6 +1481,10 @@ instalacao: RegrasInstalacao,
  * Folhas de desenho: formato, escala, carimbo e camadas.
  */
 folhas: ConfigFolhas, 
+/**
+ * Simulação no EnergyPlus.
+ */
+simulacao: ConfigSimulacao, 
 /**
  * Próximo id livre (ambientes, aberturas, redes, trechos, terminais). Nunca volta para trás.
  */
@@ -1658,6 +1750,28 @@ materiais: Array<Material>,
  */
 alertas: Array<string>, };
 
+export type ResultadoSimulacao = { 
+/**
+ * Uma por zona.
+ */
+zonas: Array<ZonaSimulada>, 
+/**
+ * Pasta com os arquivos do EnergyPlus (relatório HTML incluso).
+ */
+pasta: string, 
+/**
+ * Avisos graves (Severe) do EnergyPlus.
+ */
+severos: Array<string>, 
+/**
+ * Quantidade de avisos (Warning) do EnergyPlus.
+ */
+avisos: number, 
+/**
+ * Simplificações do modelo gerado.
+ */
+simplificacoes: Array<string>, };
+
 export type ResultadoTrecho = { 
 /**
  * Id do trecho.
@@ -1777,6 +1891,16 @@ automatica: boolean,
  * Avisos e erros (o texto diz qual).
  */
 alertas: Array<string>, };
+
+export type SimulacaoComparada = { 
+/**
+ * O que veio do EnergyPlus.
+ */
+resultado: ResultadoSimulacao, 
+/**
+ * Zona a zona.
+ */
+comparacao: Array<Comparacao>, };
 
 export type Simultaneo = { 
 /**
@@ -1950,6 +2074,32 @@ dt_forro: number,
  */
 piso_troca_calor: boolean, };
 
+export type ZonaSimulada = { 
+/**
+ * Id do ambiente.
+ */
+ambiente: number, 
+/**
+ * Nome da zona.
+ */
+zona: string, 
+/**
+ * Pico de resfriamento no dia de projeto (W).
+ */
+pico_w: number, 
+/**
+ * O mesmo em kcal/h.
+ */
+pico_kcal_h: number, 
+/**
+ * Hora do pico (1 a 24).
+ */
+hora: number, 
+/**
+ * Energia de resfriamento no ano (kWh), quando há arquivo climático.
+ */
+anual_kwh: number | null, };
+
 /** Cada comando tipado: o que a tela manda e o que volta. */
 export interface Comandos {
   hvac_abrir: { entrada: HvacAbrir; saida: Painel };
@@ -1965,6 +2115,7 @@ export interface Comandos {
   hvac_criar_trecho: { entrada: HvacCriarTrecho; saida: Painel };
   hvac_definir_clima: { entrada: HvacDefinirClima; saida: Painel };
   hvac_definir_contorno: { entrada: HvacDefinirContorno; saida: Painel };
+  hvac_definir_energyplus: { entrada: HvacDefinirEnergyplus; saida: string };
   hvac_definir_folhas: { entrada: HvacDefinirFolhas; saida: Painel };
   hvac_definir_frigorigena: { entrada: HvacDefinirFrigorigena; saida: Painel };
   hvac_definir_materiais: { entrada: HvacDefinirMateriais; saida: Painel };
@@ -1973,8 +2124,10 @@ export interface Comandos {
   hvac_definir_opcoes: { entrada: HvacDefinirOpcoes; saida: Painel };
   hvac_definir_parede: { entrada: HvacDefinirParede; saida: Painel };
   hvac_definir_regras_instalacao: { entrada: HvacDefinirRegrasInstalacao; saida: Painel };
+  hvac_definir_simulacao: { entrada: HvacDefinirSimulacao; saida: Painel };
   hvac_desfazer: { entrada: HvacDesfazer; saida: Painel };
   hvac_duplicar_ambiente: { entrada: HvacDuplicarAmbiente; saida: Painel };
+  hvac_energyplus: { entrada: HvacEnergyplus; saida: string | null };
   hvac_escolher_equipamento: { entrada: HvacEscolherEquipamento; saida: Painel };
   hvac_excluir_abertura: { entrada: HvacExcluirAbertura; saida: Painel };
   hvac_excluir_ambiente: { entrada: HvacExcluirAmbiente; saida: Painel };
@@ -1987,6 +2140,7 @@ export interface Comandos {
   hvac_exportar_folha: { entrada: HvacExportarFolha; saida: string };
   hvac_exportar_memorial: { entrada: HvacExportarMemorial; saida: string };
   hvac_folha: { entrada: HvacFolha; saida: FolhaDesenhada };
+  hvac_gerar_idf: { entrada: HvacGerarIdf; saida: string };
   hvac_importar_dxf: { entrada: HvacImportarDxf; saida: Painel };
   hvac_importar_ifc: { entrada: HvacImportarIfc; saida: Painel };
   hvac_importar_planilha: { entrada: HvacImportarPlanilha; saida: Painel };
@@ -2002,5 +2156,6 @@ export interface Comandos {
   hvac_salvar: { entrada: HvacSalvar; saida: Painel };
   hvac_salvar_categoria: { entrada: HvacSalvarCategoria; saida: Painel };
   hvac_salvar_item: { entrada: HvacSalvarItem; saida: Cadastro };
+  hvac_simular: { entrada: HvacSimular; saida: SimulacaoComparada };
   hvac_versao: { entrada: HvacVersao; saida: string };
 }

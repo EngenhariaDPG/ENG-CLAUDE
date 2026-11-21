@@ -274,3 +274,40 @@ async fn importa_ifc_com_paredes_externas_sugeridas() {
     assert!(p.projeto.ambientes.is_empty());
     let _ = std::fs::remove_dir_all(pasta);
 }
+
+/// Com o EnergyPlus instalado, a simulação roda pelo comando e compara com o programa.
+#[tokio::test]
+async fn simula_no_energyplus() {
+    let (h, pasta) = hvac("simular");
+    if h.chamar("hvac_energyplus", json!({}))
+        .await
+        .unwrap()
+        .is_null()
+    {
+        eprintln!("EnergyPlus não instalado: teste pulado");
+        return;
+    }
+    chamar(
+        &h,
+        "hvac_criar_ambiente",
+        json!({"nome": "Sala 1", "contorno": quadrado(), "tipo_uso": "escritorio"}),
+    )
+    .await;
+    let mut a = h.painel().projeto.ambientes[0].clone();
+    a.paredes[0].tipo = hvac_model::TipoParede::Externa;
+    chamar(&h, "hvac_alterar_ambiente", json!({"ambiente": a})).await;
+    let idf = pasta.join("teste.idf");
+    h.chamar("hvac_gerar_idf", json!({"caminho": idf}))
+        .await
+        .unwrap();
+    assert!(std::fs::read_to_string(&idf).unwrap().contains("Zone,"));
+    let v = h
+        .chamar("hvac_simular", json!({}))
+        .await
+        .unwrap_or_else(|e| panic!("{e}"));
+    let c = &v["comparacao"][0];
+    eprintln!("EnergyPlus × programa: {c}");
+    assert!(c["zona"]["pico_w"].as_f64().unwrap() > 0.0, "{v}");
+    assert!(c["programa_kcal_h"].as_f64().unwrap() > 0.0);
+    let _ = std::fs::remove_dir_all(pasta);
+}

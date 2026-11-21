@@ -21,7 +21,10 @@ PRIMEIROS PASSOS
 4. Ambientes, Equipamentos, Redes de dutos: o que falta digitar; tudo recalcula na hora.
 5. Folhas: planta de climatização e detalhes típicos, com o carimbo e as camadas editáveis;
    "Salvar DXF" para o AutoCAD e "Imprimir / salvar PDF".
-6. Memorial: Imprimir / salvar PDF.
+6. Simulação (opcional): com o EnergyPlus instalado (gratuito, energyplus.net), "Simular" compara
+   o pico de cada ambiente com o do EnergyPlus; com um arquivo climático .epw, também a energia do
+   ano. A última simulação entra no memorial.
+7. Memorial: Imprimir / salvar PDF.
 
 MÉTODO DE CARGA
 
@@ -43,9 +46,10 @@ LINHA DE COMANDO
   cli\enghvac.exe importar planilha.xls obra.enghvac
   cli\enghvac.exe folha obra.enghvac 1 planta.dxf
   cli\enghvac.exe ifc modelo.ifc
+  cli\enghvac.exe idf obra.enghvac modelo.idf
 
 ATALHOS
 
   Ctrl+N novo · Ctrl+O abrir · Ctrl+S salvar · Ctrl+Z desfazer · Ctrl+Y refazer
-  Ctrl+1 a Ctrl+9: as telas
+  Ctrl+1 a Ctrl+9 e Ctrl+0: as telas
   Na planta: V selecionar · C contorno · J janela · P porta · D duto · F enquadrar · Esc cancelar

@@ -56,6 +56,7 @@ pub fn memorial(p: &Projeto, r: &ResultadoProjeto) -> String {
     secoes::resumo(&mut h, r);
     secoes_redes::equipamentos(&mut h, p, r);
     secoes_redes::redes(&mut h, p, r);
+    secoes_redes::simulacao(&mut h, p);
     for (a, ra) in p.ambientes.iter().zip(&r.ambientes) {
         secoes::ambiente(&mut h, a, ra);
     }
@@ -159,6 +160,30 @@ mod testes {
         let r = hvac_calc::calcular(&p, &hvac_model::Cadastro::default());
         let h = memorial(&p, &r);
         for s in ["Redes de dutos", "Renovação 1", "T1", "Chapa galvanizada"] {
+            assert!(h.contains(s), "falta {s}");
+        }
+    }
+
+    #[test]
+    fn memorial_com_simulacao() {
+        let (mut p, r) = exemplo();
+        assert!(!memorial(&p, &r).contains("EnergyPlus"));
+        let id = p.ambientes[0].id;
+        p.simulacao.data_ultima = "21/11/2026 10:00".into();
+        p.simulacao.ultima.push(hvac_model::PicoSimulado {
+            ambiente: id,
+            pico_kcal_h: 900.0,
+            hora: 15,
+            programa_kcal_h: 1000.0,
+            anual_kwh: None,
+        });
+        let h = memorial(&p, &r);
+        for s in [
+            "Conferência por simulação",
+            "21/11/2026",
+            "-10,0%",
+            "Sala; 1",
+        ] {
             assert!(h.contains(s), "falta {s}");
         }
     }
