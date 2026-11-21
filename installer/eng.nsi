@@ -56,9 +56,11 @@ Var Auto            ; 1 = chamado pelo Eng (atualização automática)
 !define MUI_HEADERIMAGE_BITMAP "imagens\cabecalho.bmp"
 !define MUI_HEADERIMAGE_UNBITMAP "imagens\cabecalho.bmp"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\Eng.exe"
-!define MUI_FINISHPAGE_RUN_TEXT "Abrir o Eng agora"
+; F7-R04 (fase 7): "Abrir o Eng CRM" vem marcado (é o padrão do MUI; não definir MUI_FINISHPAGE_RUN_NOTCHECKED)
+!define MUI_FINISHPAGE_RUN_TEXT "Abrir o Eng CRM"
 
-!define MUI_WELCOMEPAGE_TEXT "Este assistente instala o Eng (clientes, vendas e prospecção) e o Eng Servidor, que guarda os dados neste computador.$\r$\n$\r$\nDurante a instalação são baixadas as versões mais novas do banco de dados (PostgreSQL), do motor de IA (llama.cpp) e dos componentes do Windows que faltarem. É preciso estar conectado à internet.$\r$\n$\r$\nO modelo de IA (Llama) é escolhido depois, dentro do Eng, em Configurações → IA local.$\r$\n$\r$\nSeus dados ficam em %LOCALAPPDATA%\Eng e não são apagados se você desinstalar."
+; F7-R03 (fase 7): a boas-vindas tem no máximo três linhas; o resto fica no LEIA-ME e nas Configurações
+!define MUI_WELCOMEPAGE_TEXT "Instala o Eng CRM e o banco de dados dele.$\r$\nPrecisa de internet: baixa o banco e a IA.$\r$\nSeus dados ficam guardados ao desinstalar."
 !define MUI_PAGE_CUSTOMFUNCTION_PRE PreBoasVindas
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW MostrarBoasVindas
 !insertmacro MUI_PAGE_WELCOME
@@ -67,15 +69,34 @@ Var Auto            ; 1 = chamado pelo Eng (atualização automática)
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_PAGE_CUSTOMFUNCTION_PRE PreFim
 !insertmacro MUI_PAGE_FINISH
+; F7-R04 (fase 7): a desinstalação começa dizendo o que acontece com os dados e onde eles ficam
+!define MUI_WELCOMEPAGE_TITLE "Desinstalar o Eng CRM"
+!define MUI_WELCOMEPAGE_TEXT "O programa sai deste computador. Os dados ficam:$\r$\n$\r$\n• banco e IA local: %LOCALAPPDATA%\Eng$\r$\n• arquivos e backups: Documentos\Eng$\r$\n• configuração: %APPDATA%\eng$\r$\n$\r$\nAo instalar de novo, tudo volta como estava. Para apagar os dados, apague essas pastas depois."
+!insertmacro MUI_UNPAGE_WELCOME
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "PortugueseBR"
 
 VIProductVersion "${VERSAO}.0"
 VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "ProductName" "Eng CRM"
-VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "FileDescription" "Instalador do Eng"
+VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "FileDescription" "Instalador do Eng CRM"
 VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "FileVersion" "${VERSAO}"
 VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "LegalCopyright" "Eng. Denys Pinto Gonçalves"
+
+; F7-R03 (fase 7): cada etapa aparece acima da barra como "Baixando o banco de dados e a IA, 4 de 5";
+; os detalhes de cada etapa (arquivo por arquivo) vão só para a lista de detalhes
+!define ETAPAS 5
+!macro Etapa NUMERO TEXTO
+  SetDetailsPrint both
+  DetailPrint "${TEXTO}, ${NUMERO} de ${ETAPAS}"
+  SetDetailsPrint listonly
+!macroend
+; um detalhe da etapa: só na lista de detalhes, para a etapa continuar acima da barra (as chamadas a
+; plugins, como o nsExec, voltam o modo de antes; por isso o modo é posto de novo a cada detalhe)
+!macro Detalhe TEXTO
+  SetDetailsPrint listonly
+  DetailPrint "${TEXTO}"
+!macroend
 
 ; ------------------------------------------------------------------ páginas
 
@@ -87,14 +108,14 @@ FunctionEnd
 
 Function MostrarBoasVindas
   ${If} $Modo == "atualizar"
-    SendMessage $mui.WelcomePage.Title ${WM_SETTEXT} 0 "STR:Atualizar o Eng"
-    SendMessage $mui.WelcomePage.Text ${WM_SETTEXT} 0 "STR:O Eng $VersaoAnterior está instalado em:$\r$\n$INSTDIR$\r$\n$\r$\nEste assistente vai atualizá-lo para a versão ${VERSAO}.$\r$\n$\r$\nSeus dados, configurações e a IA local continuam como estão. O banco de dados e o motor de IA são atualizados para as versões mais novas (precisa de internet). Se o Eng estiver aberto, ele será fechado antes da atualização e você poderá abri-lo de novo no fim.$\r$\n$\r$\nClique em Avançar para atualizar."
+    SendMessage $mui.WelcomePage.Title ${WM_SETTEXT} 0 "STR:Atualizar o Eng CRM"
+    SendMessage $mui.WelcomePage.Text ${WM_SETTEXT} 0 "STR:Atualiza o Eng CRM $VersaoAnterior para a ${VERSAO}.$\r$\nSeus dados e a IA local continuam como estão.$\r$\nSe o Eng CRM estiver aberto, ele é fechado antes."
   ${ElseIf} $Modo == "reinstalar"
-    SendMessage $mui.WelcomePage.Title ${WM_SETTEXT} 0 "STR:Reinstalar o Eng ${VERSAO}"
-    SendMessage $mui.WelcomePage.Text ${WM_SETTEXT} 0 "STR:Os arquivos do programa em $INSTDIR serão trocados por cópias novas da mesma versão.$\r$\n$\r$\nSeus dados, configurações e a IA local não são tocados.$\r$\n$\r$\nClique em Avançar para reinstalar."
+    SendMessage $mui.WelcomePage.Title ${WM_SETTEXT} 0 "STR:Reinstalar o Eng CRM ${VERSAO}"
+    SendMessage $mui.WelcomePage.Text ${WM_SETTEXT} 0 "STR:Troca os arquivos do programa por cópias novas.$\r$\nSeus dados e a IA local não são tocados.$\r$\nClique em Avançar para reinstalar."
   ${ElseIf} $Modo == "voltar"
-    SendMessage $mui.WelcomePage.Title ${WM_SETTEXT} 0 "STR:Voltar o Eng para a ${VERSAO}"
-    SendMessage $mui.WelcomePage.Text ${WM_SETTEXT} 0 "STR:Instalada: $VersaoAnterior. Esta: ${VERSAO}.$\r$\n$\r$\nFaça um backup antes (Configurações → Backup). Clique em Avançar para continuar."
+    SendMessage $mui.WelcomePage.Title ${WM_SETTEXT} 0 "STR:Voltar o Eng CRM para a ${VERSAO}"
+    SendMessage $mui.WelcomePage.Text ${WM_SETTEXT} 0 "STR:Instalada: $VersaoAnterior. Esta: ${VERSAO}.$\r$\nFaça um backup antes, em Configurações, Backup.$\r$\nClique em Avançar para continuar."
   ${EndIf}
 FunctionEnd
 
@@ -175,7 +196,7 @@ FunctionEnd
 ; instalação antiga pode estar com eles abertos)
 Function FecharEng
   ${If} ${FileExists} "$INSTDIR\EngServidor.exe"
-    DetailPrint "Desligando o Eng Servidor…"
+    !insertmacro Detalhe "Desligando o servidor do Eng CRM…"
     nsExec::Exec '"$INSTDIR\EngServidor.exe" --parar'
   ${EndIf}
   ; os da 2.1 a 2.21 (saem na 2.22, ADR 0025)
@@ -217,10 +238,10 @@ Function FecharProcesso
   ${If} $0 == 1
     ${IfNot} ${Silent}
     ${AndIf} $Auto != "1"
-      MessageBox MB_ICONINFORMATION|MB_OKCANCEL "O Eng está aberto e vai ser fechado para a atualização.$\r$\nSalve o que estiver fazendo e clique em OK." IDOK +2
-      Abort "Atualização cancelada: o Eng continua aberto."
+      MessageBox MB_ICONINFORMATION|MB_OKCANCEL "O Eng CRM está aberto e vai ser fechado para a atualização.$\r$\nSalve o que estiver fazendo e clique em OK." IDOK +2
+      Abort "Atualização cancelada: o Eng CRM continua aberto."
     ${EndIf}
-    DetailPrint "Fechando $R9…"
+    !insertmacro Detalhe "Fechando $R9…"
     ; pede para fechar (o Eng desliga o banco com calma)…
     nsExec::Exec 'taskkill /IM $R9'
     StrCpy $6 0
@@ -256,12 +277,12 @@ Function GarantirVCRedist
   ${OrIf} $Auto == "1"
     Return ; na atualização automática não interrompe; o Eng avisa se o banco não ligar
   ${EndIf}
-  MessageBox MB_ICONQUESTION|MB_YESNO "O banco de dados do Eng precisa do Microsoft Visual C++ Redistributable (x64), que não está instalado ou está desatualizado.$\r$\n$\r$\nBaixar e instalar agora? (precisa de internet e vai pedir permissão de administrador)" IDNO pular
-  DetailPrint "Baixando Visual C++ Redistributable…"
+  MessageBox MB_ICONQUESTION|MB_YESNO "O banco de dados do Eng CRM precisa do Microsoft Visual C++ Redistributable (x64), que não está instalado ou está desatualizado.$\r$\n$\r$\nBaixar e instalar agora? (precisa de internet e vai pedir permissão de administrador)" IDNO pular
+  !insertmacro Detalhe "Baixando Visual C++ Redistributable…"
   nsExec::ExecToLog 'powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri ${VCREDIST_URL} -OutFile $\"$TEMP\vc_redist.x64.exe$\""'
   Pop $2
   IfFileExists "$TEMP\vc_redist.x64.exe" 0 falhou
-  DetailPrint "Instalando Visual C++ Redistributable…"
+  !insertmacro Detalhe "Instalando Visual C++ Redistributable…"
   ExecShellWait "runas" "$TEMP\vc_redist.x64.exe" "/install /passive /norestart"
   Delete "$TEMP\vc_redist.x64.exe"
   Return
@@ -285,34 +306,37 @@ Function GarantirWebView2
   ${AndIf} $0 != "0.0.0.0"
     Return
   ${EndIf}
-  DetailPrint "Baixando o Microsoft Edge WebView2…"
+  !insertmacro Detalhe "Baixando o Microsoft Edge WebView2…"
   nsExec::ExecToLog 'powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri ${WEBVIEW2_URL} -OutFile $\"$TEMP\MicrosoftEdgeWebview2Setup.exe$\""'
   Pop $1
   IfFileExists "$TEMP\MicrosoftEdgeWebview2Setup.exe" 0 falhou
-  DetailPrint "Instalando o Microsoft Edge WebView2…"
+  !insertmacro Detalhe "Instalando o Microsoft Edge WebView2…"
   ExecWait '"$TEMP\MicrosoftEdgeWebview2Setup.exe" /silent /install' $1
   Delete "$TEMP\MicrosoftEdgeWebview2Setup.exe"
   Return
   falhou:
     ${IfNot} ${Silent}
-      MessageBox MB_ICONEXCLAMATION|MB_OK "Não consegui baixar o Microsoft Edge WebView2.$\r$\nSe a janela do Eng não abrir, instale em: https://developer.microsoft.com/microsoft-edge/webview2/"
+      MessageBox MB_ICONEXCLAMATION|MB_OK "Não consegui baixar o Microsoft Edge WebView2.$\r$\nSe a janela do Eng CRM não abrir, instale em: https://developer.microsoft.com/microsoft-edge/webview2/"
     ${EndIf}
 FunctionEnd
 
 ; ------------------------------------------------------------------ seções
 
-Section "Eng (programa, servidor e banco de dados)" SecPrincipal
+
+Section "Eng CRM (programa, servidor e banco de dados)" SecPrincipal
   SectionIn RO
   ${If} $Modo != "instalar"
-    DetailPrint "Atualizando o Eng $VersaoAnterior para ${VERSAO} em $INSTDIR"
+    !insertmacro Detalhe "Atualizando o Eng CRM $VersaoAnterior para ${VERSAO} em $INSTDIR"
   ${EndIf}
+  !insertmacro Etapa 1 "Fechando o Eng CRM"
   Call FecharEng
   ; desliga o banco embutido que estiver rodando antes de trocar os arquivos
   ${If} ${FileExists} "$INSTDIR\cli\eng.exe"
-    DetailPrint "Desligando o banco de dados…"
+    !insertmacro Detalhe "Desligando o banco de dados…"
     nsExec::Exec '"$INSTDIR\cli\eng.exe" db parar'
     Sleep 1500
   ${EndIf}
+  !insertmacro Etapa 2 "Copiando os arquivos"
   SetOutPath "$INSTDIR"
   File "${ORIGEM}\Eng.exe"
   File "${ORIGEM}\EngServidor.exe"
@@ -328,23 +352,26 @@ Section "Eng (programa, servidor e banco de dados)" SecPrincipal
   ; deixado na pasta do Eng saem; dados em %LOCALAPPDATA%\Eng não são tocados.
   RMDir /r "$INSTDIR\mysql"
   SetOutPath "$INSTDIR"
+  !insertmacro Etapa 3 "Conferindo o Windows"
   Call GarantirVCRedist
   Call GarantirWebView2
 
   ; PostgreSQL e motor de IA: versões mais novas, baixadas agora
-  DetailPrint "Baixando o banco de dados (PostgreSQL) e o motor de IA (llama.cpp) — pode levar alguns minutos…"
+  !insertmacro Etapa 4 "Baixando o banco de dados e a IA"
+  !insertmacro Detalhe "PostgreSQL e llama.cpp, as versões mais novas: pode levar alguns minutos…"
   nsExec::ExecToLog '"$INSTDIR\cli\eng.exe" componentes instalar'
   Pop $0
   ${If} $0 != "0"
-    DetailPrint "Algum componente não foi baixado (código $0)."
+    !insertmacro Detalhe "Algum componente não foi baixado (código $0)."
     ${IfNot} ${Silent}
     ${AndIf} $Auto != "1"
-      MessageBox MB_ICONEXCLAMATION|MB_OK "Não consegui baixar todos os componentes (veja os detalhes da instalação).$\r$\n$\r$\nO Eng tenta baixar o banco de dados de novo quando abrir, e o motor de IA pode ser instalado em Configurações → IA local."
+      MessageBox MB_ICONEXCLAMATION|MB_OK "Não consegui baixar todos os componentes (veja os detalhes da instalação).$\r$\n$\r$\nO Eng CRM tenta baixar o banco de dados de novo quando abrir, e o motor de IA pode ser instalado em Configurações, IA local."
     ${EndIf}
   ${EndIf}
 
   ; 2.5.1: os atalhos são apagados e refeitos com o ícone apontado no .exe, e o cache de ícones do
   ; Windows é renovado no fim (sem isso o Explorer continua mostrando os ícones antigos)
+  !insertmacro Etapa 5 "Criando os atalhos"
   CreateDirectory "$SMPROGRAMS\Eng"
   Delete "$SMPROGRAMS\Eng\Eng.lnk"
   Delete "$SMPROGRAMS\Eng\Desinstalar Eng.lnk"
@@ -379,7 +406,7 @@ Section "Eng (programa, servidor e banco de dados)" SecPrincipal
   IntFmt $0 "0x%08X" $0
   WriteRegDWORD HKCU "${CHAVE}" "EstimatedSize" "$0"
   ; renova o cache de ícones do Windows (atalhos e programas com o ícone novo sem reiniciar)
-  DetailPrint "Atualizando os ícones do Windows…"
+  !insertmacro Detalhe "Atualizando os ícones do Windows…"
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0x1000, p 0, p 0)'
   ${If} ${RunningX64}
     ${DisableX64FSRedirection}
@@ -391,6 +418,8 @@ Section "Eng (programa, servidor e banco de dados)" SecPrincipal
   ${If} ${RunningX64}
     ${EnableX64FSRedirection}
   ${EndIf}
+  SetDetailsPrint both
+  DetailPrint "Pronto: o Eng CRM ${VERSAO} está instalado."
 SectionEnd
 
 
@@ -431,7 +460,7 @@ Function .onInit
   ${If} $Modo == "reinstalar"
     ${IfNot} ${Silent}
     ${AndIf} $Auto != "1"
-      MessageBox MB_ICONQUESTION|MB_YESNO "O Eng ${VERSAO} já está instalado neste computador.$\r$\n$\r$\nReinstalar mesmo assim? (serve para reparar a instalação; seus dados não são tocados)" IDYES +2
+      MessageBox MB_ICONQUESTION|MB_YESNO "O Eng CRM ${VERSAO} já está instalado neste computador.$\r$\n$\r$\nReinstalar mesmo assim? (serve para reparar a instalação; seus dados não são tocados)" IDYES +2
       Quit
     ${EndIf}
   ${ElseIf} $Modo == "voltar"
@@ -439,7 +468,7 @@ Function .onInit
     ${OrIf} $Auto == "1"
       Quit ; nunca volta versão sem alguém confirmar
     ${EndIf}
-    MessageBox MB_ICONEXCLAMATION|MB_YESNO "Está instalada uma versão MAIS NOVA do Eng ($VersaoAnterior) do que esta (${VERSAO}).$\r$\n$\r$\nVoltar para a ${VERSAO} pode não funcionar com o banco de dados atual. Continuar mesmo assim?" IDYES +2
+    MessageBox MB_ICONEXCLAMATION|MB_YESNO "Está instalada uma versão MAIS NOVA do Eng CRM ($VersaoAnterior) do que esta (${VERSAO}).$\r$\n$\r$\nVoltar para a ${VERSAO} pode não funcionar com o banco de dados atual. Continuar mesmo assim?" IDYES +2
     Quit
   ${EndIf}
 

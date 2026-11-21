@@ -12,6 +12,7 @@
   import Paleta from './lib/ui/Paleta.svelte';
   import Toasts from './lib/ui/Toasts.svelte';
   import Abertura from './lib/ui/Abertura.svelte';
+  import { etapaDaAbertura } from './lib/abertura';
   import Prumo from './lib/prumo/Prumo.svelte';
   import BotaoPrumo from './lib/prumo/BotaoPrumo.svelte';
   import Sininho from './lib/ui/Sininho.svelte';
@@ -124,9 +125,9 @@
     </div>
   </div>
 {:else if !status}
-  <Abertura etapa="Falando com o Eng Servidor…" />
+  <Abertura programa="crm" etapa={etapaDaAbertura('crm', null)} />
 {:else if status.iniciando}
-  <Abertura etapa={status.etapa ?? 'Iniciando…'} versao={status.versao} detalhe="O banco de dados roda neste computador e liga junto com o Eng." />
+  <Abertura programa="crm" etapa={etapaDaAbertura('crm', status)} versao={status.versao} />
 {:else if !status.conectado}
   <Setup {status} onconectado={carregarStatus} />
 {:else}

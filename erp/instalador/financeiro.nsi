@@ -32,20 +32,32 @@ RequestExecutionLevel user
 SetCompressor /SOLID lzma
 BrandingText "Eng ERP Financeiro"
 
+; a pasta do Eng ERP instalado (o "Abrir o Eng ERP" do fim usa)
+Var ERP
+
 !define MUI_ICON "..\apps\desktop\icons\icon.ico"
 !define MUI_UNICON "..\apps\desktop\icons\icon.ico"
 !define MUI_ABORTWARNING
-!define MUI_WELCOMEFINISHPAGE_BITMAP "imagens\boas-vindas.bmp"
-!define MUI_UNWELCOMEFINISHPAGE_BITMAP "imagens\boas-vindas.bmp"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "imagens-financeiro\boas-vindas.bmp"
+!define MUI_UNWELCOMEFINISHPAGE_BITMAP "imagens-financeiro\boas-vindas.bmp"
 !define MUI_HEADERIMAGE
 !define MUI_HEADERIMAGE_RIGHT
-!define MUI_HEADERIMAGE_BITMAP "imagens\cabecalho.bmp"
-!define MUI_HEADERIMAGE_UNBITMAP "imagens\cabecalho.bmp"
+!define MUI_HEADERIMAGE_BITMAP "imagens-financeiro\cabecalho.bmp"
+!define MUI_HEADERIMAGE_UNBITMAP "imagens-financeiro\cabecalho.bmp"
 
-!define MUI_WELCOMEPAGE_TEXT "Este assistente instala o complemento Financeiro do Eng ERP: contas a receber e a pagar, baixas, contas bancárias e caixa, despesas fixas e fluxo de caixa.$\r$\n$\r$\nAs telas aparecem dentro do Eng ERP, no menu Financeiro. O que cobrar (as parcelas dos contratos e as OS a faturar) chega sozinho do ERP.$\r$\n$\r$\nDepois de instalar, abra o Eng ERP de novo (ou, no menu Financeiro, clique em $\"Procurar de novo$\")."
+; F7-R03 (fase 7): a boas-vindas tem no máximo três linhas
+!define MUI_WELCOMEPAGE_TEXT "Instala o Eng ERP Financeiro dentro do Eng ERP.$\r$\nContas a receber e a pagar, caixa e relatórios.$\r$\nAs telas ficam no menu Financeiro do Eng ERP."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
+; F7-R04 (fase 7): no fim, "Abrir o Eng ERP" vem marcado (o ERP já aberto só vem para a frente; nele, o menu
+; Financeiro tem "Procurar de novo")
+!define MUI_FINISHPAGE_RUN "$ERP\EngERP.exe"
+!define MUI_FINISHPAGE_RUN_TEXT "Abrir o Eng ERP"
 !insertmacro MUI_PAGE_FINISH
+; F7-R04 (fase 7): a desinstalação diz o que acontece com os dados e onde eles ficam
+!define MUI_WELCOMEPAGE_TITLE "Desinstalar o Eng ERP Financeiro"
+!define MUI_WELCOMEPAGE_TEXT "O Financeiro sai do Eng ERP. Os dados ficam:$\r$\n$\r$\n• contas, baixas e caixa: no banco do Eng ERP, em %LOCALAPPDATA%\Eng ERP$\r$\n$\r$\nAo instalar o Financeiro de novo, tudo volta como estava. O Eng ERP continua instalado."
+!insertmacro MUI_UNPAGE_WELCOME
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "PortugueseBR"
@@ -56,9 +68,24 @@ VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "FileDescription" "Instalador do comp
 VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "FileVersion" "${VERSAO}"
 VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "LegalCopyright" "Eng. Denys Pinto Gonçalves"
 
+; F7-R03 (fase 7): cada etapa aparece acima da barra como "Copiando os arquivos, 2 de 2"
+!define ETAPAS 2
+!macro Etapa NUMERO TEXTO
+  SetDetailsPrint both
+  DetailPrint "${TEXTO}, ${NUMERO} de ${ETAPAS}"
+  SetDetailsPrint listonly
+!macroend
+; um detalhe da etapa: só na lista de detalhes, para a etapa continuar acima da barra (as chamadas a
+; plugins, como o nsExec, voltam o modo de antes; por isso o modo é posto de novo a cada detalhe)
+!macro Detalhe TEXTO
+  SetDetailsPrint listonly
+  DetailPrint "${TEXTO}"
+!macroend
+
 ; O complemento vai dentro do Eng ERP instalado; sem ele, não instala.
 Function .onInit
   ReadRegStr $0 HKCU "${REGISTRO_ERP}" "InstallDir"
+  StrCpy $ERP $0
   ${If} $0 == ""
     MessageBox MB_ICONSTOP "Instale o Eng ERP antes: o Financeiro é um complemento dele." /SD IDOK
     Abort
@@ -66,13 +93,16 @@ Function .onInit
   StrCpy $INSTDIR "$0\complementos\financeiro"
 FunctionEnd
 
-Section "Financeiro" SecPrincipal
+
+Section "Eng ERP Financeiro" SecPrincipal
   SectionIn RO
+  !insertmacro Etapa 1 "Fechando o Financeiro"
   ; o ERP aberto usa o programa do complemento: fecha só ele (o ERP mostra "Procurar de novo")
   nsExec::Exec 'taskkill /F /IM eng-erp-financeiro.exe'
   Sleep 800
   ; o pacote vai inteiro como foi assinado: o que sobrou de uma versão anterior sai
   RMDir /r "$INSTDIR\telas"
+  !insertmacro Etapa 2 "Copiando os arquivos"
   SetOutPath "$INSTDIR"
   File "${ORIGEM}\eng-erp-financeiro.exe"
   File "${ORIGEM}\manifesto.json"
@@ -94,6 +124,8 @@ Section "Financeiro" SecPrincipal
   ${GetSize} "$INSTDIR" "/S=0K" $0 $1 $2
   IntFmt $0 "0x%08X" $0
   WriteRegDWORD HKCU "${CHAVE}" "EstimatedSize" "$0"
+  SetDetailsPrint both
+  DetailPrint "Pronto: o Eng ERP Financeiro ${VERSAO} está instalado."
 SectionEnd
 
 ; Desinstalar tira o programa e as telas; os dados (schema financeiro no banco do ERP) ficam.

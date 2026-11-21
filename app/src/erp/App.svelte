@@ -9,6 +9,7 @@
   import { rota, ir } from '$lib/rota.svelte';
   import { abasDoConjunto, casar } from '$lib/roteador';
   import Abertura from '$lib/ui/Abertura.svelte';
+  import { etapaDaAbertura } from '$lib/abertura';
   import MenuSuperior from '$lib/ui/MenuSuperior.svelte';
   import Toasts from '$lib/ui/Toasts.svelte';
   import Paleta from '$lib/ui/Paleta.svelte';
@@ -23,8 +24,6 @@
   import BotaoPrumo from '$lib/prumo/BotaoPrumo.svelte';
   import { ROTAS, menuPorGrupo } from './rotas';
 
-  /** A cor do acento do ERP na abertura (a abertura é sempre escura). */
-  const COR = '#8b98ff';
 
   // O Prumo no ERP (0.8, ADR 0044): o mesmo painel do Eng CRM, com o que ele sabe fazer aqui.
   const PRUMO = {
@@ -142,9 +141,7 @@
     </div>
   </div>
 {:else if !status || status.iniciando}
-  <Abertura nome="Eng ERP" subtitulo="Orçamentos · Contratos · Ordens de serviço" icone="/icone-erp.svg" cor={COR}
-    etapa={status?.etapa ?? 'Ligando o Eng ERP…'} versao={status?.versao ?? ''}
-    detalhe="O banco de dados roda neste computador e liga junto com o programa." />
+  <Abertura programa="erp" etapa={etapaDaAbertura('erp', status)} versao={status?.versao ?? ''} />
 {:else if !status.conectado}
   <div class="flex h-full items-center justify-center p-8">
     <div class="card max-w-lg p-6">

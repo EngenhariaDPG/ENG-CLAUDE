@@ -54,17 +54,24 @@ Var VersaoAnterior
 !define MUI_HEADERIMAGE_BITMAP "imagens\cabecalho.bmp"
 !define MUI_HEADERIMAGE_UNBITMAP "imagens\cabecalho.bmp"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\EngERP.exe"
-!define MUI_FINISHPAGE_RUN_TEXT "Abrir o Eng ERP agora"
-; a nota de como ligar ao Eng CRM aparece na instalação e em toda atualização (pedido do Denys, 0.8.1)
-!define MUI_FINISHPAGE_TEXT "O Eng ERP ${VERSAO} está instalado.$\r$\n$\r$\nPara trazer os clientes, os serviços e as vendas do Eng CRM:$\r$\n1. No Eng CRM: Configurações → Integração com o Eng ERP → abrir a porta.$\r$\n2. No Eng ERP: Orçamentos e contratos → Do Eng CRM → cole o endereço e a chave que o Eng CRM mostra e clique em Ligar.$\r$\n$\r$\nSe já está ligado, não precisa fazer de novo. O passo a passo também está no LEIA-ME, na pasta do programa."
+; F7-R04 (fase 7): "Abrir o Eng ERP" vem marcado (é o padrão do MUI; não definir MUI_FINISHPAGE_RUN_NOTCHECKED)
+!define MUI_FINISHPAGE_RUN_TEXT "Abrir o Eng ERP"
+; a nota de como ligar ao Eng CRM aparece na instalação e em toda atualização (pedido do Denys, 0.8.1),
+; curta desde a fase 7: o caminho de cada lado; o passo a passo fica no LEIA-ME
+!define MUI_FINISHPAGE_TEXT "O Eng ERP ${VERSAO} está instalado.$\r$\n$\r$\nPara ligar ao Eng CRM, abra Integração nas Configurações dos dois programas (passo a passo no LEIA-ME)."
 
-!define MUI_WELCOMEPAGE_TEXT "Este assistente instala o Eng ERP: orçamentos, contratos, ordens de serviço e financeiro da sua empresa de engenharia.$\r$\n$\r$\nDurante a instalação é baixada a versão mais nova do banco de dados (PostgreSQL) e os componentes do Windows que faltarem. É preciso estar conectado à internet.$\r$\n$\r$\nSe o Eng CRM (antigo Eng Comercial) estiver instalado, ele não é tocado: os dois programas têm pastas e bancos separados e podem usar o mesmo modelo de IA.$\r$\n$\r$\nSeus dados ficam em %LOCALAPPDATA%\Eng ERP e não são apagados se você desinstalar."
+; F7-R03 (fase 7): a boas-vindas tem no máximo três linhas
+!define MUI_WELCOMEPAGE_TEXT "Instala o Eng ERP e o banco de dados dele.$\r$\nPrecisa de internet: baixa o banco de dados.$\r$\nO Eng CRM, se instalado, não é tocado."
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW MostrarBoasVindas
 !insertmacro MUI_PAGE_WELCOME
 !define MUI_PAGE_CUSTOMFUNCTION_PRE PularNaAtualizacao
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
+; F7-R04 (fase 7): a desinstalação começa dizendo o que acontece com os dados e onde eles ficam
+!define MUI_WELCOMEPAGE_TITLE "Desinstalar o Eng ERP"
+!define MUI_WELCOMEPAGE_TEXT "O programa sai deste computador. Os dados ficam:$\r$\n$\r$\n• banco e IA local: %LOCALAPPDATA%\Eng ERP$\r$\n• arquivos e backups: Documentos\Eng ERP$\r$\n• configuração: %APPDATA%\eng-erp$\r$\n$\r$\nO Financeiro fica no mesmo banco. Ao instalar de novo, tudo volta como estava. Para apagar os dados, apague essas pastas depois."
+!insertmacro MUI_UNPAGE_WELCOME
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "PortugueseBR"
@@ -75,18 +82,33 @@ VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "FileDescription" "Instalador do Eng 
 VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "FileVersion" "${VERSAO}"
 VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "LegalCopyright" "Eng. Denys Pinto Gonçalves"
 
+; F7-R03 (fase 7): cada etapa aparece acima da barra como "Baixando o banco de dados, 4 de 5"; os
+; detalhes de cada etapa (arquivo por arquivo) vão só para a lista de detalhes
+!define ETAPAS 5
+!macro Etapa NUMERO TEXTO
+  SetDetailsPrint both
+  DetailPrint "${TEXTO}, ${NUMERO} de ${ETAPAS}"
+  SetDetailsPrint listonly
+!macroend
+; um detalhe da etapa: só na lista de detalhes, para a etapa continuar acima da barra (as chamadas a
+; plugins, como o nsExec, voltam o modo de antes; por isso o modo é posto de novo a cada detalhe)
+!macro Detalhe TEXTO
+  SetDetailsPrint listonly
+  DetailPrint "${TEXTO}"
+!macroend
+
 ; ------------------------------------------------------------------ páginas
 
 Function MostrarBoasVindas
   ${If} $Modo == "atualizar"
     SendMessage $mui.WelcomePage.Title ${WM_SETTEXT} 0 "STR:Atualizar o Eng ERP"
-    SendMessage $mui.WelcomePage.Text ${WM_SETTEXT} 0 "STR:O Eng ERP $VersaoAnterior está instalado em:$\r$\n$INSTDIR$\r$\n$\r$\nEste assistente vai atualizá-lo para a versão ${VERSAO}. Seus dados e configurações continuam como estão. Se o Eng ERP estiver aberto, ele será fechado antes.$\r$\n$\r$\nClique em Avançar para atualizar."
+    SendMessage $mui.WelcomePage.Text ${WM_SETTEXT} 0 "STR:Atualiza o Eng ERP $VersaoAnterior para a ${VERSAO}.$\r$\nSeus dados e configurações continuam como estão.$\r$\nSe o Eng ERP estiver aberto, ele é fechado antes."
   ${ElseIf} $Modo == "reinstalar"
     SendMessage $mui.WelcomePage.Title ${WM_SETTEXT} 0 "STR:Reinstalar o Eng ERP ${VERSAO}"
-    SendMessage $mui.WelcomePage.Text ${WM_SETTEXT} 0 "STR:Os arquivos do programa em $INSTDIR serão trocados por cópias novas da mesma versão. Seus dados não são tocados.$\r$\n$\r$\nClique em Avançar para reinstalar."
+    SendMessage $mui.WelcomePage.Text ${WM_SETTEXT} 0 "STR:Troca os arquivos do programa por cópias novas.$\r$\nSeus dados não são tocados.$\r$\nClique em Avançar para reinstalar."
   ${ElseIf} $Modo == "voltar"
     SendMessage $mui.WelcomePage.Title ${WM_SETTEXT} 0 "STR:Voltar o Eng ERP para a ${VERSAO}"
-    SendMessage $mui.WelcomePage.Text ${WM_SETTEXT} 0 "STR:Instalada: $VersaoAnterior. Esta: ${VERSAO}.$\r$\n$\r$\nFaça um backup antes (Configurações → Backup). Clique em Avançar para continuar."
+    SendMessage $mui.WelcomePage.Text ${WM_SETTEXT} 0 "STR:Instalada: $VersaoAnterior. Esta: ${VERSAO}.$\r$\nFaça um backup antes, em Configurações, Backup.$\r$\nClique em Avançar para continuar."
   ${EndIf}
 FunctionEnd
 
@@ -126,7 +148,7 @@ Function FecharErp
       MessageBox MB_ICONINFORMATION|MB_OKCANCEL "O Eng ERP está aberto e vai ser fechado para a atualização.$\r$\nSalve o que estiver fazendo e clique em OK." IDOK +2
       Abort "Atualização cancelada: o Eng ERP continua aberto."
     ${EndIf}
-    DetailPrint "Fechando o Eng ERP…"
+    !insertmacro Detalhe "Fechando o Eng ERP…"
     nsExec::Exec 'taskkill /IM EngERP.exe'
     StrCpy $6 0
     espera:
@@ -164,7 +186,7 @@ Function GarantirVCRedist
     Return
   ${EndIf}
   MessageBox MB_ICONQUESTION|MB_YESNO "O banco de dados do Eng ERP precisa do Microsoft Visual C++ Redistributable (x64), que não está instalado ou está desatualizado.$\r$\n$\r$\nBaixar e instalar agora? (precisa de internet e vai pedir permissão de administrador)" IDNO pular
-  DetailPrint "Baixando Visual C++ Redistributable…"
+  !insertmacro Detalhe "Baixando Visual C++ Redistributable…"
   nsExec::ExecToLog 'powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri ${VCREDIST_URL} -OutFile $\"$TEMP\vc_redist.x64.exe$\""'
   Pop $2
   IfFileExists "$TEMP\vc_redist.x64.exe" 0 falhou
@@ -188,7 +210,7 @@ Function GarantirWebView2
   ${AndIf} $0 != "0.0.0.0"
     Return
   ${EndIf}
-  DetailPrint "Baixando o Microsoft Edge WebView2…"
+  !insertmacro Detalhe "Baixando o Microsoft Edge WebView2…"
   nsExec::ExecToLog 'powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri ${WEBVIEW2_URL} -OutFile $\"$TEMP\MicrosoftEdgeWebview2Setup.exe$\""'
   Pop $1
   IfFileExists "$TEMP\MicrosoftEdgeWebview2Setup.exe" 0 falhou
@@ -203,12 +225,15 @@ FunctionEnd
 
 ; ------------------------------------------------------------------ seção
 
+
 Section "Eng ERP (programa e banco de dados)" SecPrincipal
   SectionIn RO
   ${If} $Modo != "instalar"
-    DetailPrint "Atualizando o Eng ERP $VersaoAnterior para ${VERSAO} em $INSTDIR"
+    !insertmacro Detalhe "Atualizando o Eng ERP $VersaoAnterior para ${VERSAO} em $INSTDIR"
   ${EndIf}
+  !insertmacro Etapa 1 "Fechando o Eng ERP"
   Call FecharErp
+  !insertmacro Etapa 2 "Copiando os arquivos"
   SetOutPath "$INSTDIR"
   File "${ORIGEM}\EngERP.exe"
   File "${ORIGEM}\WebView2Loader.dll"
@@ -216,16 +241,19 @@ Section "Eng ERP (programa e banco de dados)" SecPrincipal
   SetOutPath "$INSTDIR\cli"
   File "${ORIGEM}\cli\eng-erp.exe"
   SetOutPath "$INSTDIR"
+  !insertmacro Etapa 3 "Conferindo o Windows"
   Call GarantirVCRedist
   Call GarantirWebView2
 
-  DetailPrint "Baixando o banco de dados (PostgreSQL) — pode levar alguns minutos…"
+  !insertmacro Etapa 4 "Baixando o banco de dados"
+  !insertmacro Detalhe "PostgreSQL, a versão mais nova: pode levar alguns minutos…"
   nsExec::ExecToLog '"$INSTDIR\cli\eng-erp.exe" componentes instalar'
   Pop $0
   ${If} $0 != "0"
-    DetailPrint "O PostgreSQL não foi baixado (código $0): o Eng ERP tenta de novo quando abrir."
+    !insertmacro Detalhe "O PostgreSQL não foi baixado (código $0): o Eng ERP tenta de novo quando abrir."
   ${EndIf}
 
+  !insertmacro Etapa 5 "Criando os atalhos"
   CreateDirectory "$SMPROGRAMS\Eng ERP"
   Delete "$SMPROGRAMS\Eng ERP\Eng ERP.lnk"
   Delete "$SMPROGRAMS\Eng ERP\Desinstalar Eng ERP.lnk"
@@ -253,6 +281,8 @@ Section "Eng ERP (programa e banco de dados)" SecPrincipal
   IntFmt $0 "0x%08X" $0
   WriteRegDWORD HKCU "${CHAVE}" "EstimatedSize" "$0"
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0x1000, p 0, p 0)'
+  SetDetailsPrint both
+  DetailPrint "Pronto: o Eng ERP ${VERSAO} está instalado."
 SectionEnd
 
 ; ------------------------------------------------------------------ detecção
@@ -304,7 +334,7 @@ Section "Uninstall"
   Delete "$INSTDIR\LEIA-ME.txt"
   Delete "$INSTDIR\cli\eng-erp.exe"
   RMDir "$INSTDIR\cli"
-  ; a IA baixada pelo ERP pode estar sendo usada pelo Eng Comercial (ADR 0040): por isso pergunta
+  ; a IA baixada pelo ERP pode estar sendo usada pelo Eng CRM (ADR 0040): por isso pergunta
   IfFileExists "$LOCALAPPDATA\Eng ERP\ia\*.*" 0 +3
     MessageBox MB_ICONQUESTION|MB_YESNO "Apagar também a IA local baixada pelo Eng ERP (modelo e motor)?$\r$\nSe o Eng CRM estiver usando o mesmo modelo, responda Não." IDNO +2
     RMDir /r "$LOCALAPPDATA\Eng ERP\ia"

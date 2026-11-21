@@ -1,15 +1,12 @@
 <script lang="ts">
-  // Tela de abertura (2.5): enquanto o Eng Servidor liga o banco e prepara tudo. O Eng ERP usa a
-  // mesma tela com o nome, o subtítulo, o ícone e a cor dele (ADR 0040).
-  let {
-    etapa = 'Ligando o Eng…',
-    versao = '',
-    detalhe = '',
-    nome = 'Eng CRM',
-    subtitulo = 'Clientes · Propostas · Prospecção',
-    icone = '/icone.svg',
-    cor = '#2fa4d9',
-  }: { etapa?: string; versao?: string; detalhe?: string; nome?: string; subtitulo?: string; icone?: string; cor?: string } = $props();
+  // Tela de abertura (2.5): enquanto o servidor liga o banco e prepara tudo. Desde a fase 7 (F7-R07),
+  // a mesma nos dois programas: o nome, a marca e a cor vêm de `$lib/abertura.ts` pelo `programa`, e a
+  // etapa tem o mesmo texto nos dois (`etapaDaAbertura`).
+  import { ABERTURA, DETALHE_DA_ABERTURA, type Programa } from '../abertura';
+
+  let { programa, etapa, versao = '' }: { programa: Programa; etapa: string; versao?: string } = $props();
+  const { nome, subtitulo, icone, cor } = $derived(ABERTURA[programa]);
+  const detalhe = DETALHE_DA_ABERTURA;
 </script>
 
 <div class="flex h-full items-center justify-center bg-fundo p-6">
