@@ -1202,6 +1202,12 @@ na_rede: boolean,
  */
 chave: string, };
 
+export type ConfigPrimeiraAbertura = { 
+/**
+ * O assistente foi feito ou pulado.
+ */
+feita: boolean, };
+
 export type ConfigReceita = { 
 /**
  * Espaço máximo que a base local pode ocupar no banco (GB).
@@ -7587,6 +7593,14 @@ estimado: boolean, };
 
 export type Previsao = Record<symbol, never>;
 
+export type PrimeiraAberturaMarcar = { 
+/**
+ * `true` = feito ou pulado; `false` = abrir de novo.
+ */
+feita: boolean, };
+
+export type PrimeiraAberturaVer = Record<symbol, never>;
+
 export type Progresso = { 
 /**
  * `true` enquanto o trabalho está rodando
@@ -10380,6 +10394,8 @@ export interface Comandos {
   piloto_decidir: { entrada: PilotoDecidir; saida: ResultadoDecisao };
   piloto_ver: { entrada: PilotoVer; saida: Piloto };
   previsao: { entrada: Previsao; saida: Array<JanelaPrevisao> };
+  primeira_abertura_marcar: { entrada: PrimeiraAberturaMarcar; saida: ConfigPrimeiraAbertura };
+  primeira_abertura_ver: { entrada: PrimeiraAberturaVer; saida: ConfigPrimeiraAbertura };
   proposta_aceitar: { entrada: PropostaAceitar; saida: PropostaCompleta };
   proposta_aplicar_modelo: { entrada: PropostaAplicarModelo; saida: PropostaCompleta };
   proposta_composicao: { entrada: PropostaComposicao; saida: PropostaCompleta };

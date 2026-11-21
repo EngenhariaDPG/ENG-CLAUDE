@@ -13,6 +13,8 @@
   import Toasts from './lib/ui/Toasts.svelte';
   import Abertura from './lib/ui/Abertura.svelte';
   import { etapaDaAbertura } from './lib/abertura';
+  import AssistenteCrm from './modulos/sistema/assistente/AssistenteCrm.svelte';
+  import { assistente, conferirPrimeiraAbertura } from './modulos/sistema/assistente.svelte';
   import Prumo from './lib/prumo/Prumo.svelte';
   import BotaoPrumo from './lib/prumo/BotaoPrumo.svelte';
   import Sininho from './lib/ui/Sininho.svelte';
@@ -29,8 +31,11 @@
   async function carregarStatus() {
     clearTimeout(espera);
     try {
+      const antes = status;
       status = await chamar('sistema_status');
       falhaInicial = null;
+      // F7-R06: na primeira vez que o banco fica pronto, confere se é a primeira abertura
+      if (status.conectado && !status.iniciando && !(antes?.conectado && !antes.iniciando)) conferirPrimeiraAbertura().catch(() => {});
       // banco ainda ligando (PostgreSQL embutido): consulta de novo em 1 s; depois, a cada 15 s
       // (o vigia do banco e o espaço em disco aparecem na faixa de aviso)
       const religando = status.banco?.situacao === 'religando' || status.banco?.situacao === 'falhou';
@@ -193,6 +198,8 @@
     </footer>
   </div>
   <Paleta bind:aberto={paleta} atalhos={atalhosDaPaleta()} />
+  <!-- F7-R06: o assistente da primeira abertura (abre sozinho uma vez; depois, pela engrenagem) -->
+  {#if assistente.aberto}<AssistenteCrm />{/if}
 {/if}
 {#if !falhaInicial && status?.conectado && !status.iniciando}<Prumo />{/if}
 <Toasts />

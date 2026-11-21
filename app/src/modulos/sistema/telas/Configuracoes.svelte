@@ -4,6 +4,7 @@
   // tabela de obrigações (que antes ficavam no menu "Cadastros") moram aqui também, cada um no seu
   // caminho (`/config/servicos`, `/config/obrigacoes`). Os links antigos `#/config?secao=<id>` continuam
   // valendo: o `id` escolhe a página (e `backup`/`atualizacao` abrem a do Sistema, já na seção certa).
+  import { abrirAssistente } from '../assistente.svelte';
   import { tick } from 'svelte';
   import { rota } from '$lib/rota.svelte';
   import type { StatusSistema } from '$lib/tipos';
@@ -73,6 +74,7 @@
         { id: 'ligado', rotulo: 'O que está ligado' },
         { id: 'sistema', rotulo: 'Sistema, backup e atualização' },
         { id: 'banco', rotulo: 'Banco de dados' },
+        { id: 'primeira', rotulo: 'Primeira abertura' },
       ],
     },
   ];
@@ -131,6 +133,15 @@
         {:else if atual === 'integracao'}<ConfigIntegracao />
         {:else if atual === 'sistema'}<ConfigSistema />
         {:else if atual === 'banco'}<ConfigBanco {status} {onalterado} />
+        {:else if atual === 'primeira'}
+          <!-- F7-R06: refazer o assistente da primeira abertura -->
+          <section class="card" id="primeira">
+            <div class="card-titulo">Primeira abertura</div>
+            <div class="space-y-3 p-4 t-texto">
+              <p class="t-legenda text-texto-2">O assistente pede o escritório, o catálogo, o e-mail e a IA local. Abrir de novo não apaga nada: cada passo mostra o que já existe.</p>
+              <button class="btn" onclick={abrirAssistente}>Abrir o assistente</button>
+            </div>
+          </section>
         {:else}<QuadroLigado />
         {/if}
       </div>

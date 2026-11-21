@@ -169,6 +169,20 @@ pub struct Config {
     /// Integração com o Eng ERP (ADR 0039).
     #[serde(default)]
     pub integracao: ConfigIntegracao,
+    /// A primeira abertura (fase 7, F7-R05 e F7-R06): o assistente foi feito ou pulado.
+    #[serde(default)]
+    pub primeira_abertura: ConfigPrimeiraAbertura,
+}
+
+/// O assistente da primeira abertura (fase 7 do acabamento, `docs/acabamento/fase-7.md`). Ele abre
+/// enquanto `feita` é falso; terminar ou pular marca como feita. A engrenagem pode abrir de novo.
+/// Uma configuração antiga, sem o campo, lê como "não feita": quem decide se mostra é a tela, que
+/// também olha se o programa já está preparado (aí só marca, sem abrir o assistente).
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, TS)]
+#[serde(default)]
+pub struct ConfigPrimeiraAbertura {
+    /// O assistente foi feito ou pulado.
+    pub feita: bool,
 }
 
 /// Integração com o Eng ERP: a porta por onde o ERP conversa com o Comercial (ADR 0039).

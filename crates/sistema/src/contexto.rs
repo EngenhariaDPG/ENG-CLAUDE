@@ -18,6 +18,8 @@ pub trait Contexto: Sync + Send + 'static {
     fn db(&self) -> impl Future<Output = Resultado<Db>> + Send;
     /// A configuração atual (uma cópia).
     fn config(&self) -> impl Future<Output = Config> + Send;
+    /// Troca a configuração e grava no disco (a primeira abertura, fase 7, por exemplo).
+    fn mudar_config<F: FnOnce(&mut Config) + Send>(&self, mudar: F) -> impl Future<Output = Resultado<Config>> + Send;
     /// A IA local (liga sozinha quando alguém pede uma resposta).
     fn ia(&self) -> Arc<Ia>;
 }

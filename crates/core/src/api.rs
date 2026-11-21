@@ -469,6 +469,13 @@ impl eng_sistema::contexto::Contexto for App {
         App::config(self).await
     }
 
+    async fn mudar_config<F: FnOnce(&mut Config) + Send>(&self, mudar: F) -> Resultado<Config> {
+        let mut c = self.config.write().await;
+        mudar(&mut c);
+        c.salvar()?;
+        Ok(c.clone())
+    }
+
     fn ia(&self) -> Arc<Ia> {
         App::ia(self)
     }

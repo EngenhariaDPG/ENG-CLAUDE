@@ -331,6 +331,9 @@ impl eng_sistema::contexto::Contexto for App {
     async fn config(&self) -> Config {
         App::config(self).await
     }
+    async fn mudar_config<F: FnOnce(&mut Config) + Send>(&self, mudar: F) -> Resultado<Config> {
+        App::mudar_config(self, mudar).await
+    }
     fn ia(&self) -> Arc<Ia> {
         self.ia.clone()
     }

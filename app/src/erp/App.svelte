@@ -14,6 +14,8 @@
   import Toasts from '$lib/ui/Toasts.svelte';
   import Paleta from '$lib/ui/Paleta.svelte';
   import Criar from './ui/criar/Criar.svelte';
+  import AssistenteErp from './ui/assistente/AssistenteErp.svelte';
+  import { assistente, conferirPrimeiraAbertura } from './assistente.svelte';
   import AbasDaSecao from '$lib/ui/AbasDaSecao.svelte';
   import Sininho from '$lib/ui/Sininho.svelte';
   import { carregarHoje, pendencias } from './hoje';
@@ -47,8 +49,11 @@
   async function carregarStatus() {
     clearTimeout(espera);
     try {
+      const antes = status;
       status = await chamar('sistema_status');
       falha = null;
+      // F7-R05: na primeira vez que o banco fica pronto, confere se é a primeira abertura
+      if (status.conectado && !status.iniciando && !(antes?.conectado && !antes.iniciando)) conferirPrimeiraAbertura().catch(() => {});
       // banco ligando: pergunta de novo em 1 s; depois, a cada 20 s (o rodapé mostra a situação)
       espera = setTimeout(carregarStatus, status.iniciando ? 1000 : 20000);
     } catch (e) {
@@ -201,6 +206,8 @@
   <Prumo {...PRUMO} />
   <!-- F6-R04: a janela curta de criar (cliente, projeto, orçamento, contrato, OS) -->
   <Criar />
+  <!-- F7-R05: o assistente da primeira abertura (abre sozinho uma vez; depois, pela engrenagem) -->
+  {#if assistente.aberto}<AssistenteErp />{/if}
   <Paleta bind:aberto={paleta} atalhos={atalhosDaPaleta} buscador={buscarNoErp} placeholder="Buscar cliente, projeto, orçamento, contrato, OS, documento… ou um comando" />
 {/if}
 <Toasts />

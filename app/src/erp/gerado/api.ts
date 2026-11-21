@@ -408,6 +408,12 @@ modelos_hf: Array<ModeloHf>,
  */
 aproveitar_outros: boolean, };
 
+export type ConfigPrimeiraAbertura = { 
+/**
+ * O assistente foi feito ou pulado.
+ */
+feita: boolean, };
+
 export type ConsultaCnpj = { 
 /**
  * O que a Receita respondeu.
@@ -3102,6 +3108,14 @@ contratos: number,
  */
 titulos: number, };
 
+export type PrimeiraAberturaMarcar = { 
+/**
+ * `true` = feito ou pulado; `false` = abrir de novo.
+ */
+feita: boolean, };
+
+export type PrimeiraAberturaVer = Record<symbol, never>;
+
 export type Progresso = { 
 /**
  * `true` enquanto o trabalho está rodando
@@ -4535,6 +4549,8 @@ export interface Comandos {
   parceiro_parecidos: { entrada: ParceiroParecidos; saida: Array<Parecido> };
   parceiro_salvar: { entrada: ParceiroSalvar; saida: Parceiro };
   parceiro_ver: { entrada: ParceiroVer; saida: Parceiro };
+  primeira_abertura_marcar: { entrada: PrimeiraAberturaMarcar; saida: ConfigPrimeiraAbertura };
+  primeira_abertura_ver: { entrada: PrimeiraAberturaVer; saida: ConfigPrimeiraAbertura };
   projeto_arquivar: { entrada: ProjetoArquivar; saida: ProjetoCompleto };
   projeto_calcular: { entrada: ProjetoCalcular; saida: Calculo };
   projeto_cronograma: { entrada: ProjetoCronograma; saida: ProjetoCompleto };

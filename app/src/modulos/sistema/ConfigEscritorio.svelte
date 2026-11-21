@@ -10,6 +10,9 @@
   import CampoValor from '$lib/ui/CampoValor.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
 
+  // no assistente da primeira abertura (F7-R06), o "Próximo" grava (pelo `salvar` exportado) e o botão
+  // daqui some
+  let { noAssistente = false }: { noAssistente?: boolean } = $props();
   let esc = $state<Escritorio | null>(null);
   let erro = $state<string | undefined>();
 
@@ -44,14 +47,17 @@
     }
   }
 
-  async function salvar() {
-    if (!esc) return;
+  /** Grava os dados do escritório; devolve se gravou (o assistente só segue se gravou). */
+  export async function salvar(): Promise<boolean> {
+    if (!esc) return false;
     try {
       await chamar('escritorio_salvar', { dados: esc });
       erro = undefined;
-      toast.ok('Dados do escritório salvos');
+      if (!noAssistente) toast.ok('Dados do escritório salvos');
+      return true;
     } catch (e) {
       erro = tratarErro(e);
+      return false;
     }
   }
 </script>
@@ -86,7 +92,7 @@
       <Campo rotulo="Texto padrão das propostas" dica="Aparece logo após o objeto, em toda proposta" classe="inteiro">
         <textarea class="input" rows="3" bind:value={esc.texto_padrao_proposta}></textarea>
       </Campo>
-      <div class="inteiro flex justify-end"><button class="btn btn-primario">Salvar dados do escritório</button></div>
+      {#if !noAssistente}<div class="inteiro flex justify-end"><button class="btn btn-primario">Salvar dados do escritório</button></div>{/if}
     </form>
   {/if}
 </section>

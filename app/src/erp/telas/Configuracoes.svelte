@@ -4,6 +4,7 @@
   // dados da empresa, catálogo de serviços, custo da hora, a integração com o Eng CRM, a IA local, o
   // backup e a tela inicial. Cada página que tinha caminho próprio continua nele (`/empresa`,
   // `/catalogo`, `/custo-hora`, `/crm`); as outras abrem com `/config?secao=<id>`.
+  import { abrirAssistente } from '../assistente.svelte';
   import { onMount } from 'svelte';
   import { chamar, executar, tratarErro } from '../api';
   import type { Backups } from '../gerado/api';
@@ -40,6 +41,7 @@
         { id: 'crm', rotulo: 'Integração com o Eng CRM', caminho: '/crm' },
         { id: 'ia', rotulo: 'IA local' },
         { id: 'backup', rotulo: 'Backup' },
+        { id: 'primeira', rotulo: 'Primeira abertura' },
       ],
     },
   ];
@@ -122,6 +124,15 @@
           </section>
         {:else if atual === 'ia'}
           <IaLocal />
+        {:else if atual === 'primeira'}
+          <!-- F7-R05: refazer o assistente da primeira abertura -->
+          <section class="card" id="primeira">
+            <div class="card-titulo">Primeira abertura</div>
+            <div class="space-y-3 p-4 t-texto">
+              <p class="t-legenda text-texto-2">O assistente pede a empresa, o custo da hora, o catálogo, os clientes e a tela inicial. Abrir de novo não apaga nada: cada passo mostra o que já existe.</p>
+              <button class="btn" onclick={abrirAssistente}>Abrir o assistente</button>
+            </div>
+          </section>
         {:else}
           <section class="card" id="backup">
             <div class="card-titulo">Backup</div>

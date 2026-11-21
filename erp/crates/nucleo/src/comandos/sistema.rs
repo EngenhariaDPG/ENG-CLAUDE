@@ -51,6 +51,9 @@ impl Modulo<App> for Plataforma {
         r.registrar::<super::resultado::ContratoResultado>(Self::NOME);
         r.registrar::<super::resultado_projeto::ProjetoResultado>(Self::NOME);
         r.registrar::<super::historico::AuditoriaDe>(Self::NOME);
+        // a primeira abertura (fase 7, F7-R05): os mesmos comandos do Eng CRM, de `eng-sistema`
+        r.registrar::<eng_sistema::comandos::sistema::PrimeiraAberturaVer>(Self::NOME);
+        r.registrar::<eng_sistema::comandos::sistema::PrimeiraAberturaMarcar>(Self::NOME);
     }
 }
 
