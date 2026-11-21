@@ -19,6 +19,7 @@ validar, feito.
 | Data | O que mudou |
 | --- | --- |
 | 20/11/2026 | Especificação e documentação técnica trazidas para `hvac/docs`; ADR 0050 proposta |
+| 21/11/2026 | 0.5.0: folhas de desenho com carimbo e camadas editáveis, DXF e impressão |
 | 21/11/2026 | 0.4.0: método RTS (séries geradas, a conferir) à escolha no projeto |
 | 21/11/2026 | 0.3.0: importação da planilha antiga (a do Laboratório Veterinário abre com os 26 ambientes) e o primeiro instalador |
 | 21/11/2026 | 0.2.0: seleção pelo cadastro, frigorígena e dreno, redes de dutos com o teste da planilha de dutos (39 trechos iguais) |

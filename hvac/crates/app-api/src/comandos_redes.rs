@@ -6,9 +6,11 @@ use crate::{Hvac, Painel};
 use eng_plataforma::comando::Registro;
 use eng_plataforma::erro::{Erro, Resultado};
 use hvac_model::{
-    Escolha, LinhaFrigorigena, MetodoCarga, ParametrosRts, Ponto, Projeto, Rede, RegrasInstalacao,
-    Terminal, TipoRede, Trecho,
+    ConfigFolhas, Escolha, LinhaFrigorigena, MetodoCarga, ParametrosRts, Ponto, Projeto, Rede,
+    RegrasInstalacao, Terminal, TipoRede, Trecho,
 };
+use serde::Serialize;
+use ts_rs::TS;
 
 /// Registra os comandos deste arquivo no módulo `hvac`.
 pub fn registrar(r: &mut Registro<Hvac>, modulo: &'static str) {
@@ -23,7 +25,10 @@ pub fn registrar(r: &mut Registro<Hvac>, modulo: &'static str) {
         .registrar::<HvacEscolherEquipamento>(modulo)
         .registrar::<HvacDefinirFrigorigena>(modulo)
         .registrar::<HvacDefinirRegrasInstalacao>(modulo)
-        .registrar::<HvacDefinirMetodo>(modulo);
+        .registrar::<HvacDefinirMetodo>(modulo)
+        .registrar::<HvacDefinirFolhas>(modulo)
+        .registrar::<HvacFolha>(modulo)
+        .registrar::<HvacExportarFolha>(modulo);
 }
 
 fn rede_mut(p: &mut Projeto, id: u64) -> Resultado<&mut Rede> {
@@ -248,4 +253,56 @@ comando!(
         p.rts = s.rts;
         Ok(())
     })
+);
+
+/// Uma folha desenhada, para a prévia.
+#[derive(Debug, Clone, Serialize, TS)]
+pub struct FolhaDesenhada {
+    /// O SVG da folha (tamanho do papel em mm).
+    pub svg: String,
+    /// Avisos do desenho.
+    pub alertas: Vec<String>,
+    /// Largura do papel (mm).
+    pub largura_mm: f64,
+    /// Altura do papel (mm).
+    pub altura_mm: f64,
+}
+
+comando!(
+    /// Formato, escala, carimbo, camadas e notas das folhas.
+    HvacDefinirFolhas, "hvac_definir_folhas", Painel, {
+        /// A configuração.
+        config: ConfigFolhas,
+    }, |s, h| h.alterar("Alterar folhas", |p| {
+        p.folhas = s.config;
+        Ok(())
+    })
+);
+comando!(
+    /// Desenha a folha (1 = planta de climatização, 2 = detalhes) para a prévia.
+    HvacFolha, "hvac_folha", FolhaDesenhada, {
+        /// Número da folha.
+        numero: u32,
+    }, |s, h| {
+        let p = h.projeto();
+        let r = hvac_calc::calcular(&p, &h.cadastro());
+        let d = hvac_drawing::folha(&p, &r, s.numero);
+        Ok(FolhaDesenhada { svg: hvac_drawing::svg(&d, &p.folhas), alertas: d.alertas.clone(), largura_mm: d.largura, altura_mm: d.altura })
+    }
+);
+comando!(
+    /// Grava a folha em DXF (AutoCAD) ou SVG, pela extensão do caminho.
+    HvacExportarFolha, "hvac_exportar_folha", String, {
+        /// Número da folha.
+        numero: u32,
+        /// Caminho (.dxf ou .svg).
+        caminho: String,
+    }, |s, h| {
+        let p = h.projeto();
+        let r = hvac_calc::calcular(&p, &h.cadastro());
+        let d = hvac_drawing::folha(&p, &r, s.numero);
+        let texto = if s.caminho.to_lowercase().ends_with(".svg") { hvac_drawing::svg(&d, &p.folhas) } else { hvac_drawing::dxf(&d, &p.folhas) };
+        std::fs::write(&s.caminho, texto).map_err(|e| Erro::Io(e.to_string()))?;
+        Ok(s.caminho)
+    }
 );

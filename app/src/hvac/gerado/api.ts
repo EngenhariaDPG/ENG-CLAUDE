@@ -165,6 +165,39 @@ itens: Array<ItemCadastro>,
  */
 proximo_id: number, };
 
+export type Camada = { 
+/**
+ * Identificador interno (fixo: o programa sabe o que vai em cada uma).
+ */
+id: string, 
+/**
+ * Nome da camada no DXF (editável).
+ */
+nome: string, 
+/**
+ * Cor do AutoCAD (índice ACI, 1 a 255).
+ */
+cor: number, 
+/**
+ * Aparece na folha?
+ */
+visivel: boolean, };
+
+export type CampoCarimbo = { 
+/**
+ * Rótulo ("Obra", "Responsável técnico").
+ */
+rotulo: string, 
+/**
+ * Texto fixo. Vazio = o dado do projeto indicado em `chave`.
+ */
+valor: string, 
+/**
+ * De onde vem o dado quando `valor` está vazio: `obra`, `cliente`, `endereco`, `responsavel`,
+ * `crea`, `art`, `revisao`, `data`, `escala`, `folha`, `titulo`.
+ */
+chave: string, };
+
 export type CategoriaUso = { 
 /**
  * Identificador ("escritorio").
@@ -303,6 +336,36 @@ nome: string,
  */
 kcal_h: Array<number>, };
 
+export type ConfigFolhas = { 
+/**
+ * Formato.
+ */
+formato: FormatoFolha, 
+/**
+ * Escala da planta (1:N). Zero = a menor escala usual que cabe.
+ */
+escala: number, 
+/**
+ * Nome da empresa ou do escritório (cabeça do carimbo).
+ */
+empresa: string, 
+/**
+ * Campos do carimbo, de cima para baixo.
+ */
+carimbo: Array<CampoCarimbo>, 
+/**
+ * Camadas.
+ */
+camadas: Array<Camada>, 
+/**
+ * Notas gerais (uma por linha) na folha da planta.
+ */
+notas: Array<string>, 
+/**
+ * Mostrar o quadro de cargas na folha da planta.
+ */
+quadro_de_cargas: boolean, };
+
 export type DadosObra = { 
 /**
  * Nome da obra.
@@ -421,7 +484,27 @@ marco: number,
  */
 altitude: number, };
 
+export type FolhaDesenhada = { 
+/**
+ * O SVG da folha (tamanho do papel em mm).
+ */
+svg: string, 
+/**
+ * Avisos do desenho.
+ */
+alertas: Array<string>, 
+/**
+ * Largura do papel (mm).
+ */
+largura_mm: number, 
+/**
+ * Altura do papel (mm).
+ */
+altura_mm: number, };
+
 export type FormaDuto = "retangular" | "circular";
+
+export type FormatoFolha = "a0" | "a1" | "a2" | "a3";
 
 export type Gravidade = "erro" | "aviso";
 
@@ -538,6 +621,12 @@ id: number,
  * Cantos em metros.
  */
 contorno: Array<Ponto>, };
+
+export type HvacDefinirFolhas = { 
+/**
+ * A configuração.
+ */
+config: ConfigFolhas, };
 
 export type HvacDefinirFrigorigena = { 
 /**
@@ -691,11 +780,27 @@ export type HvacExportarCsv = {
  */
 caminho: string, };
 
+export type HvacExportarFolha = { 
+/**
+ * Número da folha.
+ */
+numero: number, 
+/**
+ * Caminho (.dxf ou .svg).
+ */
+caminho: string, };
+
 export type HvacExportarMemorial = { 
 /**
  * Caminho do arquivo.
  */
 caminho: string, };
+
+export type HvacFolha = { 
+/**
+ * Número da folha.
+ */
+numero: number, };
 
 export type HvacImportarDxf = { 
 /**
@@ -1269,6 +1374,10 @@ redes: Array<Rede>,
  */
 instalacao: RegrasInstalacao, 
 /**
+ * Folhas de desenho: formato, escala, carimbo e camadas.
+ */
+folhas: ConfigFolhas, 
+/**
  * Próximo id livre (ambientes, aberturas, redes, trechos, terminais). Nunca volta para trás.
  */
 proximo_id: number, };
@@ -1826,6 +1935,7 @@ export interface Comandos {
   hvac_criar_trecho: { entrada: HvacCriarTrecho; saida: Painel };
   hvac_definir_clima: { entrada: HvacDefinirClima; saida: Painel };
   hvac_definir_contorno: { entrada: HvacDefinirContorno; saida: Painel };
+  hvac_definir_folhas: { entrada: HvacDefinirFolhas; saida: Painel };
   hvac_definir_frigorigena: { entrada: HvacDefinirFrigorigena; saida: Painel };
   hvac_definir_materiais: { entrada: HvacDefinirMateriais; saida: Painel };
   hvac_definir_metodo: { entrada: HvacDefinirMetodo; saida: Painel };
@@ -1844,7 +1954,9 @@ export interface Comandos {
   hvac_excluir_terminal: { entrada: HvacExcluirTerminal; saida: Painel };
   hvac_excluir_trecho: { entrada: HvacExcluirTrecho; saida: Painel };
   hvac_exportar_csv: { entrada: HvacExportarCsv; saida: string };
+  hvac_exportar_folha: { entrada: HvacExportarFolha; saida: string };
   hvac_exportar_memorial: { entrada: HvacExportarMemorial; saida: string };
+  hvac_folha: { entrada: HvacFolha; saida: FolhaDesenhada };
   hvac_importar_dxf: { entrada: HvacImportarDxf; saida: Painel };
   hvac_importar_planilha: { entrada: HvacImportarPlanilha; saida: Painel };
   hvac_memorial: { entrada: HvacMemorial; saida: string };

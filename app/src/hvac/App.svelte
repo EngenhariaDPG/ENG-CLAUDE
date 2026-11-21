@@ -14,6 +14,7 @@
   import TelaCadastro from './telas/Cadastro.svelte';
   import TelaEquipamentos from './telas/Equipamentos.svelte';
   import TelaRedes from './telas/Redes.svelte';
+  import TelaFolhas from './telas/Folhas.svelte';
 
   const etapas: { id: Tela; nome: string; atalho: string }[] = [
     { id: 'projeto', nome: 'Projeto e normas', atalho: '1' },
@@ -22,8 +23,9 @@
     { id: 'equipamentos', nome: 'Equipamentos', atalho: '4' },
     { id: 'redes', nome: 'Redes de dutos', atalho: '5' },
     { id: 'resultados', nome: 'Resultados', atalho: '6' },
-    { id: 'memorial', nome: 'Memorial', atalho: '7' },
-    { id: 'cadastro', nome: 'Cadastro', atalho: '8' },
+    { id: 'folhas', nome: 'Folhas', atalho: '7' },
+    { id: 'memorial', nome: 'Memorial', atalho: '8' },
+    { id: 'cadastro', nome: 'Cadastro', atalho: '9' },
   ];
 
   let mostrarAlertas = $state(true);
@@ -56,7 +58,7 @@
     } else if (!emCampo && (k === 'y' || (k === 'z' && e.shiftKey))) {
       e.preventDefault();
       if (p?.refazer) alterar('hvac_refazer', {});
-    } else if (/^[1-8]$/.test(k)) {
+    } else if (/^[1-9]$/.test(k)) {
       e.preventDefault();
       estado.tela = etapas[Number(k) - 1].id;
     }
@@ -120,6 +122,8 @@
         <TelaRedes />
       {:else if estado.tela === 'resultados'}
         <TelaResultados />
+      {:else if estado.tela === 'folhas'}
+        <TelaFolhas />
       {:else if estado.tela === 'memorial'}
         <TelaMemorial />
       {:else}

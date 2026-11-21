@@ -5,6 +5,7 @@
 //! enghvac memorial obra.enghvac saida.html memorial de cálculo em HTML
 //! enghvac csv obra.enghvac saida.csv       resumo em CSV (Excel)
 //! enghvac importar planilha.xls obra.enghvac  planilha de carga térmica antiga → projeto
+//! enghvac folha obra.enghvac 1 planta.dxf  folha de desenho (1 planta, 2 detalhes) em .dxf ou .svg
 //! enghvac --version
 //! ```
 //!
@@ -18,6 +19,7 @@ const AJUDA: &str = "Uso:
   enghvac memorial <projeto.enghvac> <saida.html>
   enghvac csv <projeto.enghvac> <saida.csv>
   enghvac importar <planilha.xls> <projeto.enghvac>
+  enghvac folha <projeto.enghvac> <número> <saida.dxf|saida.svg>
   enghvac --version";
 
 fn main() -> ExitCode {
@@ -43,6 +45,17 @@ fn executar(args: &[String]) -> Result<(), String> {
         ["csv", arq, saida] => gravar(arq, saida, |p, r| {
             format!("\u{feff}{}", hvac_report::resumo_csv(p, r))
         }),
+        ["folha", arq, numero, saida] => {
+            let n: u32 = numero.parse().map_err(|_| AJUDA.to_string())?;
+            gravar(arq, saida, |p, r| {
+                let d = hvac_drawing::folha(p, r, n);
+                if saida.to_lowercase().ends_with(".svg") {
+                    hvac_drawing::svg(&d, &p.folhas)
+                } else {
+                    hvac_drawing::dxf(&d, &p.folhas)
+                }
+            })
+        }
         ["importar", planilha, saida] => {
             let p = hvac_io_sheet::importar(Path::new(planilha)).map_err(|e| e.to_string())?;
             hvac_store::salvar(Path::new(saida), &p, &[]).map_err(|e| e.to_string())?;

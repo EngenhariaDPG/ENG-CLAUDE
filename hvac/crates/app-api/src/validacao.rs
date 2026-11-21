@@ -88,6 +88,7 @@ pub fn projeto(p: &Projeto) -> Resultado<()> {
     }
     numero("norte_graus", p.norte_graus, -360.0, 360.0)?;
     rts(&p.rts)?;
+    folhas(&p.folhas)?;
     let mut ids: Vec<&str> = p.categorias.iter().map(|c| c.id.as_str()).collect();
     if ids.iter().any(|i| i.trim().is_empty()) {
         return Err(invalido(
@@ -296,6 +297,21 @@ pub fn rts(r: &hvac_model::ParametrosRts) -> Resultado<()> {
                 ),
             ));
         }
+    }
+    Ok(())
+}
+
+/// Valida a configuração das folhas.
+pub fn folhas(f: &hvac_model::ConfigFolhas) -> Resultado<()> {
+    numero("escala", f.escala, 0.0, 10_000.0)?;
+    if f.camadas
+        .iter()
+        .any(|c| c.nome.trim().is_empty() || c.cor == 0)
+    {
+        return Err(invalido(
+            "camadas",
+            "Toda camada precisa de nome e de cor (1 a 255)",
+        ));
     }
     Ok(())
 }

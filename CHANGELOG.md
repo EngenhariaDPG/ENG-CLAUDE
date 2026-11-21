@@ -1,5 +1,17 @@
 # Changelog
 
+## Eng HVAC 0.5.0 — 2026-11-21
+
+**Folhas de desenho** (ADR 0050, `hvac/`). Só código; o próximo instalador é o da 0.6.0.
+
+- Tela Folhas: folha 1, planta de climatização (arquitetura de fundo, ambientes com nome, área e carga, dutos em linha
+  dupla na largura real com seção e vazão, terminais, linhas frigorígenas, quadro de cargas, notas e norte); folha 2,
+  detalhes típicos (suporte de duto, dreno com sifão, instalação de split).
+- O modelo é nosso e editável: formato A0 a A3, escala (ou automática), campos do carimbo (texto fixo ou dado do
+  projeto), nomes e cores das camadas, camadas desligadas, notas gerais.
+- "Salvar DXF" grava a folha em DXF R12 (abre em qualquer AutoCAD, com as camadas); "Imprimir / salvar PDF" imprime no
+  tamanho do papel. Também pela linha de comando: `enghvac folha obra.enghvac 1 planta.dxf`.
+
 ## Eng HVAC 0.4.0 — 2026-11-21
 
 **Método RTS** (ADR 0050, `hvac/`). Só código; o próximo instalador é o da 0.6.0.

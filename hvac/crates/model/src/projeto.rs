@@ -1,6 +1,6 @@
 //! O projeto inteiro: dados da obra, clima, materiais, planta de fundo e ambientes.
 
-use crate::{Ambiente, CategoriaUso, ParametrosRts, Rede};
+use crate::{Ambiente, CategoriaUso, ConfigFolhas, ParametrosRts, Rede};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -43,6 +43,8 @@ pub struct Projeto {
     pub redes: Vec<Rede>,
     /// Regras de dreno e de frigorígena (editáveis).
     pub instalacao: RegrasInstalacao,
+    /// Folhas de desenho: formato, escala, carimbo e camadas.
+    pub folhas: ConfigFolhas,
     /// Próximo id livre (ambientes, aberturas, redes, trechos, terminais). Nunca volta para trás.
     pub proximo_id: u64,
 }
@@ -65,6 +67,7 @@ impl Default for Projeto {
             ambientes: Vec::new(),
             redes: Vec::new(),
             instalacao: RegrasInstalacao::default(),
+            folhas: ConfigFolhas::default(),
             proximo_id: 1,
         }
     }

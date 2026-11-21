@@ -13,6 +13,7 @@
 
 mod ambiente;
 mod cadastro;
+mod folhas;
 mod projeto;
 mod rede;
 mod regras;
@@ -20,6 +21,7 @@ mod rts;
 
 pub use ambiente::*;
 pub use cadastro::*;
+pub use folhas::*;
 pub use projeto::*;
 pub use rede::*;
 pub use regras::*;
