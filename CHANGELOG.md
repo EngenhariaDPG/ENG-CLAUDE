@@ -1,5 +1,15 @@
 # Changelog
 
+## Eng HVAC 0.9.0 — 2026-11-21
+
+**Revisão geral e instalador** (ADR 0050, `hvac/`): `EngHVAC-0.9.0-setup.exe` atualiza o 0.3.0 ou o 0.6.0
+instalado e traz as versões 0.7.0 (EnergyPlus) e 0.8.0 (escadas e cozinhas).
+
+- Projetos gravados nas versões anteriores abrem sem perda (os campos novos entram com os valores de fábrica).
+- Telas: Ctrl+1 a Ctrl+9 e Ctrl+0; "Exaustão e pressurização" no menu de etapas.
+- O que continua a conferir pelo engenheiro, com aviso no programa até marcar: regras normativas por tipo de uso,
+  séries do RTS, parâmetros das escadas (NBR 14880 e IT do estado) e das coifas (NBR 14518).
+
 ## Eng HVAC 0.8.0 — 2026-11-21
 
 **Exaustão e pressurização** (ADR 0050, `hvac/`). Só código; o próximo instalador é o da 0.9.0.

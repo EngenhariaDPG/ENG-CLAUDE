@@ -172,6 +172,19 @@ pub fn perfil_constante(v: f64) -> Perfil {
 mod testes {
     use super::*;
 
+    /// Um projeto gravado pela 0.1.0 (sem método, folhas, simulação, escadas nem coifas) abre com
+    /// os valores de fábrica no que falta.
+    #[test]
+    fn projeto_antigo_abre_com_os_campos_novos_de_fabrica() {
+        let antigo = r#"{"versao_formato":1,"obra":{"obra":"Antiga"},"ambientes":[{"id":1,"nome":"Sala"}],"proximo_id":2}"#;
+        let p: Projeto = serde_json::from_str(antigo).unwrap();
+        assert_eq!(p.obra.obra, "Antiga");
+        assert_eq!(p.metodo, MetodoCarga::Carrier);
+        assert!(p.escadas.is_empty() && p.coifas.is_empty() && p.simulacao.ultima.is_empty());
+        assert_eq!(p.folhas, ConfigFolhas::default());
+        assert_eq!(p.ambientes[0].nome, "Sala");
+    }
+
     #[test]
     fn rumo_do_azimute_cobre_os_setores() {
         assert_eq!(Rumo::do_azimute(0.0), Rumo::Norte);

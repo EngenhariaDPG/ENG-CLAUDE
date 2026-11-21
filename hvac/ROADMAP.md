@@ -19,6 +19,7 @@ validar, feito.
 | Data | O que mudou |
 | --- | --- |
 | 20/11/2026 | Especificação e documentação técnica trazidas para `hvac/docs`; ADR 0050 proposta |
+| 21/11/2026 | 0.9.0: revisão geral e o terceiro instalador (`EngHVAC-0.9.0-setup.exe`) |
 | 21/11/2026 | 0.8.0: pressurização de escadas (NBR 14880) e exaustão de cozinhas (NBR 14518), parâmetros editáveis a conferir |
 | 21/11/2026 | 0.7.0: simulação no EnergyPlus (IDF gerado, execução, comparação zona a zona, memorial) |
 | 21/11/2026 | 0.6.0: entrada por IFC (espaços, pavimentos, paredes) e o segundo instalador |
@@ -39,4 +40,4 @@ validar, feito.
 | 0.6.0 | IFC (entrada BIM) | **sim** (feito) |
 | 0.7.0 | EnergyPlus (arquivo IDF, execução e leitura dos resultados) | não (feito, só código) |
 | 0.8.0 | Pressurização de escadas (NBR 14880) e exaustão de cozinhas (NBR 14518) | não (feito, só código) |
-| 0.9.0 | Revisão geral e instalador | **sim** |
+| 0.9.0 | Revisão geral e instalador | **sim** (feito) |

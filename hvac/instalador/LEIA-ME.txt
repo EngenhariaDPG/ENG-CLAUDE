@@ -1,9 +1,10 @@
 ENG HVAC
 ========
 
-Projeto de climatização: carga térmica (método Carrier), ar externo e exaustão pelas normas,
-seleção de equipamentos e terminais pelo seu cadastro, linha frigorígena e dreno, redes de dutos
-e memorial de cálculo.
+Projeto de climatização: carga térmica (Carrier ou RTS), ar externo e exaustão pelas normas,
+seleção de equipamentos e terminais pelo seu cadastro, linha frigorígena e dreno, redes de dutos,
+pressurização de escadas, coifas de cozinha, folhas de desenho (DXF e PDF), conferência no
+EnergyPlus e memorial de cálculo. Entrada por DXF, IFC (BIM) ou a planilha antiga.
 
 PRIMEIROS PASSOS
 
