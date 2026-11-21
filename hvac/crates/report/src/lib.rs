@@ -11,6 +11,7 @@
 
 mod formato;
 mod secoes;
+mod secoes_especiais;
 mod secoes_redes;
 
 pub use formato::{br, esc};
@@ -56,6 +57,8 @@ pub fn memorial(p: &Projeto, r: &ResultadoProjeto) -> String {
     secoes::resumo(&mut h, r);
     secoes_redes::equipamentos(&mut h, p, r);
     secoes_redes::redes(&mut h, p, r);
+    secoes_especiais::escadas(&mut h, p, r);
+    secoes_especiais::coifas(&mut h, p, r);
     secoes_redes::simulacao(&mut h, p);
     for (a, ra) in p.ambientes.iter().zip(&r.ambientes) {
         secoes::ambiente(&mut h, a, ra);
@@ -183,6 +186,31 @@ mod testes {
             "21/11/2026",
             "-10,0%",
             "Sala; 1",
+        ] {
+            assert!(h.contains(s), "falta {s}");
+        }
+    }
+
+    #[test]
+    fn memorial_com_escada_e_coifa() {
+        let (mut p, _) = exemplo();
+        p.escadas.push(hvac_model::Escada {
+            id: 50,
+            ..Default::default()
+        });
+        p.coifas.push(hvac_model::Coifa {
+            id: 51,
+            ambiente: Some(p.ambientes[0].id),
+            ..Default::default()
+        });
+        let r = hvac_calc::calcular(&p, &hvac_model::Cadastro::default());
+        let h = memorial(&p, &r);
+        for s in [
+            "6. Pressurização",
+            "NBR 14880",
+            "7. Exaustão de cozinhas",
+            "parede, médio",
+            "Q = 0,827 × 0,050",
         ] {
             assert!(h.contains(s), "falta {s}");
         }

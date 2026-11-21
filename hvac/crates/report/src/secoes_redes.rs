@@ -232,13 +232,13 @@ fn terminais(h: &mut String, p: &Projeto, r: &ResultadoProjeto) {
     }
 }
 
-/// 6. Conferência por simulação no EnergyPlus (só quando o projeto já foi simulado).
+/// 8. Conferência por simulação no EnergyPlus (só quando o projeto já foi simulado).
 pub fn simulacao(h: &mut String, p: &Projeto) {
     let s = &p.simulacao;
     if s.ultima.is_empty() {
         return;
     }
-    h.push_str("<h2 class=\"capitulo\">6. Conferência por simulação (EnergyPlus)</h2>");
+    h.push_str("<h2 class=\"capitulo\">8. Conferência por simulação (EnergyPlus)</h2>");
     h.push_str(&format!(
         "<p>Simulação horária do dia de projeto no EnergyPlus (DOE/EUA), feita em {}{}. Modelo \
          simplificado gerado pelo programa: superfícies pelo coeficiente U (sem massa térmica), \

@@ -16,6 +16,7 @@
   import TelaRedes from './telas/Redes.svelte';
   import TelaFolhas from './telas/Folhas.svelte';
   import TelaSimulacao from './telas/Simulacao.svelte';
+  import TelaEspeciais from './telas/Especiais.svelte';
   import ImportarIfc from './ui/ImportarIfc.svelte';
   import type { ResumoIfc } from './gerado/api';
   import { chamar, escolherArquivo, FILTRO_IFC } from './api';
@@ -27,6 +28,7 @@
     { id: 'ambientes', nome: 'Ambientes', atalho: '3' },
     { id: 'equipamentos', nome: 'Equipamentos', atalho: '4' },
     { id: 'redes', nome: 'Redes de dutos', atalho: '5' },
+    { id: 'especiais', nome: 'Exaustão e pressurização', atalho: '' },
     { id: 'resultados', nome: 'Resultados', atalho: '6' },
     { id: 'simulacao', nome: 'Simulação', atalho: '7' },
     { id: 'folhas', nome: 'Folhas', atalho: '8' },
@@ -79,7 +81,7 @@
     } else if (/^[0-9]$/.test(k)) {
       // Ctrl+1 a Ctrl+9 e Ctrl+0 (a décima etapa)
       e.preventDefault();
-      estado.tela = etapas[(Number(k) + 9) % 10].id;
+      estado.tela = etapas.filter((et) => et.atalho)[(Number(k) + 9) % 10].id;
     }
   }
 </script>
@@ -122,7 +124,7 @@
           class="flex items-center justify-between rounded-[2px] px-3 py-2 text-left t-texto {estado.tela === et.id ? 'bg-acento-suave font-medium text-acento' : 'text-texto-2 hover:bg-superficie-2'}"
           onclick={() => (estado.tela = et.id)}
         >
-          <span>{et.nome}</span><span class="kbd">Ctrl {et.atalho}</span>
+          <span>{et.nome}</span>{#if et.atalho}<span class="kbd">Ctrl {et.atalho}</span>{/if}
         </button>
       {/each}
     </nav>
@@ -142,6 +144,8 @@
         <TelaRedes />
       {:else if estado.tela === 'resultados'}
         <TelaResultados />
+      {:else if estado.tela === 'especiais'}
+        <TelaEspeciais />
       {:else if estado.tela === 'simulacao'}
         <TelaSimulacao />
       {:else if estado.tela === 'folhas'}

@@ -1,6 +1,6 @@
 //! O projeto inteiro: dados da obra, clima, materiais, planta de fundo e ambientes.
 
-use crate::{Ambiente, CategoriaUso, ConfigFolhas, ParametrosRts, Rede};
+use crate::{Ambiente, CategoriaUso, Coifa, ConfigFolhas, Escada, ParametrosRts, Rede};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -41,6 +41,10 @@ pub struct Projeto {
     pub ambientes: Vec<Ambiente>,
     /// Redes de dutos.
     pub redes: Vec<Rede>,
+    /// Escadas de segurança pressurizadas.
+    pub escadas: Vec<Escada>,
+    /// Coifas de cozinha profissional.
+    pub coifas: Vec<Coifa>,
     /// Regras de dreno e de frigorígena (editáveis).
     pub instalacao: RegrasInstalacao,
     /// Folhas de desenho: formato, escala, carimbo e camadas.
@@ -68,6 +72,8 @@ impl Default for Projeto {
             planta: None,
             ambientes: Vec::new(),
             redes: Vec::new(),
+            escadas: Vec::new(),
+            coifas: Vec::new(),
             instalacao: RegrasInstalacao::default(),
             folhas: ConfigFolhas::default(),
             simulacao: ConfigSimulacao::default(),

@@ -19,6 +19,8 @@ PRIMEIROS PASSOS
    Modelo BIM: "Importar IFC" (no Revit, exporte IFC com os ambientes): os espaços entram com
    contorno e pé-direito, e as paredes externas vêm sugeridas para conferir.
 4. Ambientes, Equipamentos, Redes de dutos: o que falta digitar; tudo recalcula na hora.
+   Exaustão e pressurização: escadas de segurança (NBR 14880) e coifas de cozinha (NBR 14518).
+   Os parâmetros de fábrica são os usuais da literatura: confira com a norma e marque como conferido.
 5. Folhas: planta de climatização e detalhes típicos, com o carimbo e as camadas editáveis;
    "Salvar DXF" para o AutoCAD e "Imprimir / salvar PDF".
 6. Simulação (opcional): com o EnergyPlus instalado (gratuito, energyplus.net), "Simular" compara

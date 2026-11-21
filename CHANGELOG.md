@@ -1,5 +1,19 @@
 # Changelog
 
+## Eng HVAC 0.8.0 — 2026-11-21
+
+**Exaustão e pressurização** (ADR 0050, `hvac/`). Só código; o próximo instalador é o da 0.9.0.
+
+- Escadas de segurança pressurizadas (NBR 14880, IT 10 do CBMMG): vazão pelas frestas com as portas fechadas
+  (Q = 0,827·A·√ΔP) e pelas portas abertas com a velocidade mínima, fator de segurança, pressão do ventilador, área
+  de alívio e força para abrir a porta (aviso acima do limite).
+- Coifas de cozinha profissional (NBR 14518): exaustão pelo comprimento, tipo (parede, ilha simples, ilha dupla) e
+  regime dos equipamentos (tabela da ASHRAE 154, ou a vazão por metro digitada), ar de reposição e duto de gordura
+  pela velocidade.
+- Tela "Exaustão e pressurização", seções 6 e 7 do memorial (a simulação passa a ser a 8) e as linhas no
+  `enghvac calcular`. Os valores de fábrica são os da literatura, não o texto das normas: cada escada e cada coifa
+  avisa até ser marcada como conferida.
+
 ## Eng HVAC 0.7.0 — 2026-11-21
 
 **Simulação no EnergyPlus** (ADR 0050, `hvac/`). Só código; o próximo instalador é o da 0.9.0.

@@ -39,6 +39,7 @@ macro_rules! comando {
 }
 
 pub mod comandos;
+mod comandos_especiais;
 mod comandos_redes;
 mod comandos_sim;
 pub mod validacao;

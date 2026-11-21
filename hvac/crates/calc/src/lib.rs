@@ -101,6 +101,10 @@ pub struct ResultadoProjeto {
     pub terminais: Vec<TerminalSelecionado>,
     /// Ventiladores, exaustores e venezianas de tomada das redes.
     pub ventiladores: Vec<VentiladorSelecionado>,
+    /// Escadas pressurizadas (NBR 14880).
+    pub escadas: Vec<hvac_air::ResultadoEscada>,
+    /// Coifas de cozinha (NBR 14518).
+    pub coifas: Vec<hvac_air::ResultadoCoifa>,
     /// Alertas.
     pub alertas: Vec<Alerta>,
 }
@@ -325,6 +329,9 @@ pub fn calcular(p: &Projeto, cadastro: &Cadastro) -> ResultadoProjeto {
             .zip(&c.total)
             .for_each(|(s, v)| *s += v);
     }
+    let escadas: Vec<_> = p.escadas.iter().map(hvac_air::pressurizar).collect();
+    let coifas: Vec<_> = p.coifas.iter().map(hvac_air::exaurir).collect();
+    alertas.extend(especiais(p, &escadas, &coifas));
     alertas.extend(regras_nao_conferidas(p));
     if p.metodo == MetodoCarga::Rts && !p.rts.conferido {
         alertas.push(Alerta {
@@ -334,6 +341,8 @@ pub fn calcular(p: &Projeto, cadastro: &Cadastro) -> ResultadoProjeto {
         });
     }
     ResultadoProjeto {
+        escadas,
+        coifas,
         redes,
         terminais,
         ventiladores,
@@ -354,6 +363,27 @@ pub fn calcular(p: &Projeto, cadastro: &Cadastro) -> ResultadoProjeto {
         ambientes,
         alertas,
     }
+}
+
+/// Os avisos das escadas e das coifas (a coifa avisa no ambiente onde fica).
+fn especiais(
+    p: &Projeto,
+    escadas: &[hvac_air::ResultadoEscada],
+    coifas: &[hvac_air::ResultadoCoifa],
+) -> Vec<Alerta> {
+    let aviso = |ambiente: Option<u64>, mensagem: &String| Alerta {
+        gravidade: Gravidade::Aviso,
+        ambiente,
+        mensagem: mensagem.clone(),
+    };
+    let mut v: Vec<Alerta> = escadas
+        .iter()
+        .flat_map(|e| e.alertas.iter().map(move |m| aviso(None, m)))
+        .collect();
+    for (c, r) in p.coifas.iter().zip(coifas) {
+        v.extend(r.alertas.iter().map(|m| aviso(c.ambiente, m)));
+    }
+    v
 }
 
 #[cfg(test)]

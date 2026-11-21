@@ -311,3 +311,45 @@ async fn simula_no_energyplus() {
     assert!(c["programa_kcal_h"].as_f64().unwrap() > 0.0);
     let _ = std::fs::remove_dir_all(pasta);
 }
+
+/// Escada e coifa pelos comandos: criar, alterar, desfazer.
+#[tokio::test]
+async fn escada_e_coifa() {
+    let (h, pasta) = hvac("especiais");
+    let p = chamar(
+        &h,
+        "hvac_salvar_escada",
+        json!({"escada": hvac_model::Escada::default()}),
+    )
+    .await;
+    let e = p.projeto.escadas[0].clone();
+    assert!(e.id > 0);
+    assert!(p.resultado.escadas[0].projeto_m3h > 10000.0);
+    let mut e2 = e.clone();
+    e2.pavimentos = 10;
+    let p = chamar(&h, "hvac_salvar_escada", json!({"escada": e2})).await;
+    assert_eq!(p.projeto.escadas.len(), 1);
+    assert_eq!(p.resultado.escadas[0].portas, 10);
+    // pressão absurda é recusada
+    let mut ruim = e.clone();
+    ruim.dp_fechadas_pa = 500.0;
+    assert!(h
+        .chamar("hvac_salvar_escada", json!({"escada": ruim}))
+        .await
+        .is_err());
+    let p = chamar(
+        &h,
+        "hvac_salvar_coifa",
+        json!({"coifa": hvac_model::Coifa::default()}),
+    )
+    .await;
+    assert!(p.resultado.coifas[0].exaustao_m3h > 3000.0);
+    assert!(p
+        .resultado
+        .alertas
+        .iter()
+        .any(|a| a.mensagem.contains("NBR 14518")));
+    let p = chamar(&h, "hvac_desfazer", json!({})).await;
+    assert!(p.projeto.coifas.is_empty());
+    let _ = std::fs::remove_dir_all(pasta);
+}

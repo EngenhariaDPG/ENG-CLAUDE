@@ -8,6 +8,14 @@
 //!
 //! Se o usuário digitou o ar externo por pessoa do ambiente, vale o dele, com um alerta quando
 //! fica abaixo da norma (com 1 % de tolerância de arredondamento). A exaustão é o maior entre a vazão por área e as renovações por hora.
+//!
+//! Sistemas especiais: [`escada`] (pressurização, NBR 14880) e [`coifa`] (cozinhas, NBR 14518).
+
+pub mod coifa;
+pub mod escada;
+
+pub use coifa::{exaurir, ResultadoCoifa};
+pub use escada::{pressurizar, ResultadoEscada};
 
 use hvac_model::CategoriaUso;
 use hvac_units::l_s_para_m3_h;
@@ -60,6 +68,22 @@ pub struct DadosAr<'a> {
 }
 
 /// Formata um número com vírgula decimal e até duas casas.
+/// Troca o ponto decimal (entre dois algarismos) pela vírgula, para o texto do memorial.
+pub(crate) fn virgula(s: &str) -> String {
+    let c: Vec<char> = s.chars().collect();
+    (0..c.len())
+        .map(|i| {
+            let entre =
+                i > 0 && i + 1 < c.len() && c[i - 1].is_ascii_digit() && c[i + 1].is_ascii_digit();
+            if c[i] == '.' && entre {
+                ','
+            } else {
+                c[i]
+            }
+        })
+        .collect()
+}
+
 fn br(v: f64) -> String {
     let s = format!("{v:.2}");
     let s = s.trim_end_matches('0').trim_end_matches('.');

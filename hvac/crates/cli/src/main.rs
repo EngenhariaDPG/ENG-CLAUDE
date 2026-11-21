@@ -144,6 +144,18 @@ fn calcular(arq: &str) -> Result<(), String> {
         "\nSoma dos picos: {:.3} TR   Simultâneo: {:.3} TR às {} h",
         r.soma_picos_tr, r.simultaneo.tr, r.simultaneo.hora
     );
+    for (e, re) in p.escadas.iter().zip(&r.escadas) {
+        println!(
+            "Escada {}: ventilador {:.0} m³/h a {:.0} Pa, alívio {:.3} m²",
+            e.nome, re.projeto_m3h, re.pressao_ventilador_pa, re.alivio_area_m2
+        );
+    }
+    for (c, rc) in p.coifas.iter().zip(&r.coifas) {
+        println!(
+            "Coifa {}: exaustão {:.0} m³/h, reposição {:.0} m³/h, duto Ø {:.0} mm",
+            c.nome, rc.exaustao_m3h, rc.reposicao_m3h, rc.duto_diametro_mm
+        );
+    }
     for a in &r.alertas {
         println!("! {}", a.mensagem);
     }

@@ -326,6 +326,52 @@ tipo: TipoCobertura,
  */
 fracao_sol: number, };
 
+export type Coifa = { 
+/**
+ * Id (0 = nova, o programa numera).
+ */
+id: number, 
+/**
+ * Nome ("Coifa do fogão").
+ */
+nome: string, 
+/**
+ * Ambiente onde fica (para o memorial e o balanço da cozinha).
+ */
+ambiente: number | null, 
+/**
+ * Tipo.
+ */
+tipo: TipoCoifa, 
+/**
+ * Regime dos equipamentos.
+ */
+servico: ServicoCoifa, 
+/**
+ * Comprimento da coifa (m).
+ */
+comprimento_m: number, 
+/**
+ * Profundidade da coifa (m).
+ */
+profundidade_m: number, 
+/**
+ * Vazão por metro digitada (m³/h·m); `None` = a da tabela pelo tipo e regime.
+ */
+vazao_m3h_por_m: number | null, 
+/**
+ * Ar de reposição (% da exaustão).
+ */
+reposicao_pct: number, 
+/**
+ * Velocidade no duto de gordura (m/s).
+ */
+velocidade_duto_ms: number, 
+/**
+ * O engenheiro conferiu os parâmetros com a NBR 14518?
+ */
+conferido: boolean, };
+
 export type Comparacao = { 
 /**
  * O que o EnergyPlus deu.
@@ -461,6 +507,76 @@ potencia_w: number,
  * Quantidade.
  */
 quantidade: number, };
+
+export type Escada = { 
+/**
+ * Id (0 = nova, o programa numera).
+ */
+id: number, 
+/**
+ * Nome ("Escada 1").
+ */
+nome: string, 
+/**
+ * Pavimentos atendidos (uma porta de acesso por pavimento, contando a descarga).
+ */
+pavimentos: number, 
+/**
+ * Portas de acesso à escada por pavimento.
+ */
+portas_por_pavimento: number, 
+/**
+ * Largura da folha da porta (m).
+ */
+porta_largura_m: number, 
+/**
+ * Altura da porta (m).
+ */
+porta_altura_m: number, 
+/**
+ * Área de vazamento de uma porta fechada (m²): frestas em volta da folha.
+ */
+fresta_porta_m2: number, 
+/**
+ * Outras frestas da caixa da escada (paredes, janelas fixas, shafts), em m².
+ */
+outras_frestas_m2: number, 
+/**
+ * Diferença de pressão com todas as portas fechadas (Pa).
+ */
+dp_fechadas_pa: number, 
+/**
+ * Diferença de pressão que fica nas portas fechadas quando há porta aberta (Pa).
+ */
+dp_com_aberta_pa: number, 
+/**
+ * Portas abertas ao mesmo tempo (a da descarga e a do pavimento do incêndio, em geral).
+ */
+portas_abertas: number, 
+/**
+ * Velocidade mínima do ar pela porta aberta (m/s).
+ */
+velocidade_porta_ms: number, 
+/**
+ * Fator de segurança sobre a vazão (vazamentos não previstos).
+ */
+fator_seguranca: number, 
+/**
+ * Força da mola do fecha-porta (N).
+ */
+forca_mola_n: number, 
+/**
+ * Força máxima para abrir a porta (N).
+ */
+forca_max_n: number, 
+/**
+ * Perda de pressão da tomada, dutos e grelhas até a escada (Pa), para o ventilador.
+ */
+perdas_pa: number, 
+/**
+ * O engenheiro conferiu os parâmetros com a NBR 14880 e a IT do estado?
+ */
+conferido: boolean, };
 
 export type Escolha = { 
 /**
@@ -796,6 +912,18 @@ export type HvacExcluirCategoria = {
  */
 id: string, };
 
+export type HvacExcluirCoifa = { 
+/**
+ * Id.
+ */
+id: number, };
+
+export type HvacExcluirEscada = { 
+/**
+ * Id.
+ */
+id: number, };
+
 export type HvacExcluirItem = { 
 /**
  * Id.
@@ -921,6 +1049,18 @@ export type HvacSalvarCategoria = {
  * A regra.
  */
 categoria: CategoriaUso, };
+
+export type HvacSalvarCoifa = { 
+/**
+ * A coifa.
+ */
+coifa: Coifa, };
+
+export type HvacSalvarEscada = { 
+/**
+ * A escada.
+ */
+escada: Escada, };
 
 export type HvacSalvarItem = { 
 /**
@@ -1474,6 +1614,14 @@ ambientes: Array<Ambiente>,
  */
 redes: Array<Rede>, 
 /**
+ * Escadas de segurança pressurizadas.
+ */
+escadas: Array<Escada>, 
+/**
+ * Coifas de cozinha profissional.
+ */
+coifas: Array<Coifa>, 
+/**
  * Regras de dreno e de frigorígena (editáveis).
  */
 instalacao: RegrasInstalacao, 
@@ -1628,6 +1776,86 @@ ar_externo: Array<number>,
  */
 pico: Pico, };
 
+export type ResultadoCoifa = { 
+/**
+ * Id da coifa.
+ */
+id: number, 
+/**
+ * Vazão por metro usada (m³/h·m).
+ */
+vazao_m3h_por_m: number, 
+/**
+ * Exaustão (m³/h).
+ */
+exaustao_m3h: number, 
+/**
+ * Ar de reposição (m³/h).
+ */
+reposicao_m3h: number, 
+/**
+ * Área do duto de gordura (m²).
+ */
+duto_area_m2: number, 
+/**
+ * Diâmetro equivalente do duto (mm).
+ */
+duto_diametro_mm: number, 
+/**
+ * Contas para o memorial.
+ */
+contas: Array<string>, 
+/**
+ * Avisos.
+ */
+alertas: Array<string>, };
+
+export type ResultadoEscada = { 
+/**
+ * Id da escada.
+ */
+id: number, 
+/**
+ * Portas no total.
+ */
+portas: number, 
+/**
+ * Vazão com todas as portas fechadas (m³/h).
+ */
+fechadas_m3h: number, 
+/**
+ * Vazão com as portas abertas (m³/h).
+ */
+abertas_m3h: number, 
+/**
+ * Vazão de projeto do ventilador (m³/h), com o fator de segurança.
+ */
+projeto_m3h: number, 
+/**
+ * Pressão estática do ventilador (Pa): a da escada mais as perdas.
+ */
+pressao_ventilador_pa: number, 
+/**
+ * Vazão a aliviar com as portas fechadas (m³/h).
+ */
+alivio_m3h: number, 
+/**
+ * Área livre do alívio (m²).
+ */
+alivio_area_m2: number, 
+/**
+ * Força para abrir uma porta com as portas fechadas (N).
+ */
+forca_porta_n: number, 
+/**
+ * Contas, uma por linha, para o memorial.
+ */
+contas: Array<string>, 
+/**
+ * Avisos.
+ */
+alertas: Array<string>, };
+
 export type ResultadoInstalacao = { 
 /**
  * Tubo de líquido.
@@ -1703,6 +1931,14 @@ terminais: Array<TerminalSelecionado>,
  * Ventiladores, exaustores e venezianas de tomada das redes.
  */
 ventiladores: Array<VentiladorSelecionado>, 
+/**
+ * Escadas pressurizadas (NBR 14880).
+ */
+escadas: Array<ResultadoEscada>, 
+/**
+ * Coifas de cozinha (NBR 14518).
+ */
+coifas: Array<ResultadoCoifa>, 
 /**
  * Alertas.
  */
@@ -1892,6 +2128,8 @@ automatica: boolean,
  */
 alertas: Array<string>, };
 
+export type ServicoCoifa = "leve" | "medio" | "pesado" | "extra_pesado";
+
 export type SimulacaoComparada = { 
 /**
  * O que veio do EnergyPlus.
@@ -1977,6 +2215,8 @@ selecao: Selecao, };
 export type TipoAbertura = "janela" | "porta";
 
 export type TipoCobertura = "condicionado" | "laje_exposta" | "telhado" | "forro_nao_condicionado";
+
+export type TipoCoifa = "parede" | "ilha_simples" | "ilha_dupla";
 
 export type TipoItem = "evaporadora" | "condensadora" | "difusor" | "grelha" | "veneziana" | "filtro" | "ventilador" | "exaustor";
 
@@ -2132,6 +2372,8 @@ export interface Comandos {
   hvac_excluir_abertura: { entrada: HvacExcluirAbertura; saida: Painel };
   hvac_excluir_ambiente: { entrada: HvacExcluirAmbiente; saida: Painel };
   hvac_excluir_categoria: { entrada: HvacExcluirCategoria; saida: Painel };
+  hvac_excluir_coifa: { entrada: HvacExcluirCoifa; saida: Painel };
+  hvac_excluir_escada: { entrada: HvacExcluirEscada; saida: Painel };
   hvac_excluir_item: { entrada: HvacExcluirItem; saida: Cadastro };
   hvac_excluir_rede: { entrada: HvacExcluirRede; saida: Painel };
   hvac_excluir_terminal: { entrada: HvacExcluirTerminal; saida: Painel };
@@ -2155,6 +2397,8 @@ export interface Comandos {
   hvac_restaurar_categorias: { entrada: HvacRestaurarCategorias; saida: Painel };
   hvac_salvar: { entrada: HvacSalvar; saida: Painel };
   hvac_salvar_categoria: { entrada: HvacSalvarCategoria; saida: Painel };
+  hvac_salvar_coifa: { entrada: HvacSalvarCoifa; saida: Painel };
+  hvac_salvar_escada: { entrada: HvacSalvarEscada; saida: Painel };
   hvac_salvar_item: { entrada: HvacSalvarItem; saida: Cadastro };
   hvac_simular: { entrada: HvacSimular; saida: SimulacaoComparada };
   hvac_versao: { entrada: HvacVersao; saida: string };

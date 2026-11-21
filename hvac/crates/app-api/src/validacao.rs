@@ -89,6 +89,7 @@ pub fn projeto(p: &Projeto) -> Resultado<()> {
     numero("norte_graus", p.norte_graus, -360.0, 360.0)?;
     rts(&p.rts)?;
     folhas(&p.folhas)?;
+    especiais(p)?;
     let mut ids: Vec<&str> = p.categorias.iter().map(|c| c.id.as_str()).collect();
     if ids.iter().any(|i| i.trim().is_empty()) {
         return Err(invalido(
@@ -312,6 +313,45 @@ pub fn folhas(f: &hvac_model::ConfigFolhas) -> Resultado<()> {
             "camadas",
             "Toda camada precisa de nome e de cor (1 a 255)",
         ));
+    }
+    Ok(())
+}
+
+/// Escadas pressurizadas e coifas: medidas positivas e faixas que fazem sentido.
+pub fn especiais(p: &Projeto) -> Resultado<()> {
+    for e in &p.escadas {
+        if e.pavimentos == 0 {
+            return Err(invalido(
+                "pavimentos",
+                format!("{}: a escada precisa de ao menos um pavimento", e.nome),
+            ));
+        }
+        numero("porta_largura_m", e.porta_largura_m, 0.5, 3.0)?;
+        numero("porta_altura_m", e.porta_altura_m, 1.5, 4.0)?;
+        numero("fresta_porta_m2", e.fresta_porta_m2, 0.0, 0.5)?;
+        numero("outras_frestas_m2", e.outras_frestas_m2, 0.0, 10.0)?;
+        numero("dp_fechadas_pa", e.dp_fechadas_pa, 10.0, 150.0)?;
+        numero("dp_com_aberta_pa", e.dp_com_aberta_pa, 0.0, 150.0)?;
+        numero("velocidade_porta_ms", e.velocidade_porta_ms, 0.1, 5.0)?;
+        numero("fator_seguranca", e.fator_seguranca, 1.0, 3.0)?;
+        numero("forca_mola_n", e.forca_mola_n, 0.0, 200.0)?;
+        numero("forca_max_n", e.forca_max_n, 10.0, 300.0)?;
+        numero("perdas_pa", e.perdas_pa, 0.0, 2000.0)?;
+    }
+    for c in &p.coifas {
+        numero("comprimento_m", c.comprimento_m, 0.1, 50.0)?;
+        numero("profundidade_m", c.profundidade_m, 0.1, 10.0)?;
+        numero("reposicao_pct", c.reposicao_pct, 0.0, 100.0)?;
+        numero("velocidade_duto_ms", c.velocidade_duto_ms, 1.0, 25.0)?;
+        if let Some(q) = c.vazao_m3h_por_m {
+            numero("vazao_m3h_por_m", q, 1.0, 20000.0)?;
+        }
+        if c.ambiente.is_some_and(|id| p.ambiente(id).is_none()) {
+            return Err(invalido(
+                "ambiente",
+                format!("{}: o ambiente da coifa não existe", c.nome),
+            ));
+        }
     }
     Ok(())
 }
