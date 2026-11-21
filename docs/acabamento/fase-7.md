@@ -1,6 +1,7 @@
 # Fase 7 — instaladores e primeira abertura
 
-**Situação da fase:** a fazer
+**Situação da fase:** em andamento
+**Início:** 1d96a57
 **Versões:** as versões seguintes do Eng CRM, do Eng ERP e do Financeiro
 
 **Objetivo:** os três instaladores têm a mesma aparência e textos curtos. A primeira abertura tem um assistente.
