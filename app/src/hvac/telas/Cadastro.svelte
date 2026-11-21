@@ -1,0 +1,93 @@
+<!-- Tela 6 — Cadastro: os equipamentos e terminais que o usuário mesmo preenche (nenhuma marca vem
+     de fábrica). Vale para todos os projetos. A seleção automática usa este cadastro (fase 2). -->
+<script lang="ts">
+  import type { Cadastro, ItemCadastro, TipoItem } from '../gerado/api';
+  import { chamar } from '../api';
+  import { br } from '../formato';
+  import { tratarErro } from '$lib/canal';
+  import { toast } from '$lib/toast.svelte';
+  import CampoNumero from '../ui/CampoNumero.svelte';
+
+  const TIPOS: [TipoItem, string][] = [
+    ['evaporadora', 'Evaporadora'], ['condensadora', 'Condensadora'], ['difusor', 'Difusor'], ['grelha', 'Grelha'],
+    ['veneziana', 'Veneziana'], ['filtro', 'Filtro'], ['ventilador', 'Ventilador'], ['exaustor', 'Exaustor'],
+  ];
+  const vazio = (): ItemCadastro => ({ id: 0, tipo: 'evaporadora', fabricante: '', modelo: '', capacidade_kcal_h: 0, vazao_m3_h: 0, potencia_w: 0, pressao_pa: 0, observacao: '' });
+
+  let cadastro = $state<Cadastro>({ itens: [], proximo_id: 1 });
+  let item = $state<ItemCadastro>(vazio());
+  let filtro = $state<TipoItem | ''>('');
+
+  $effect(() => {
+    chamar('hvac_cadastro').then((c) => (cadastro = c)).catch(tratarErro);
+  });
+
+  const lista = $derived(cadastro.itens.filter((i) => !filtro || i.tipo === filtro));
+
+  async function salvar() {
+    try {
+      cadastro = await chamar('hvac_salvar_item', { item });
+      toast.ok(item.id ? 'Item alterado' : 'Item cadastrado');
+      item = vazio();
+    } catch (e) {
+      tratarErro(e);
+    }
+  }
+
+  async function excluir(id: number) {
+    if (!confirm('Excluir este item do cadastro?')) return;
+    try {
+      cadastro = await chamar('hvac_excluir_item', { id });
+      if (item.id === id) item = vazio();
+    } catch (e) {
+      tratarErro(e);
+    }
+  }
+</script>
+
+<div class="grid h-full grid-cols-3 gap-4 overflow-hidden p-5">
+  <section class="card col-span-2 flex min-h-0 flex-col">
+    <div class="card-titulo">
+      <span>Cadastro de equipamentos e terminais</span>
+      <select class="input h-7 w-48" bind:value={filtro}>
+        <option value="">Todos os tipos</option>
+        {#each TIPOS as [v, n]}<option value={v}>{n}</option>{/each}
+      </select>
+    </div>
+    <div class="min-h-0 flex-1 overflow-y-auto">
+      <table class="tabela">
+        <thead><tr><th>Tipo</th><th>Fabricante</th><th>Modelo</th><th class="num">kcal/h</th><th class="num">TR</th><th class="num">m³/h</th><th class="num">W</th><th class="num">Pa</th><th></th></tr></thead>
+        <tbody>
+          {#each lista as i (i.id)}
+            <tr class="clicavel {i.id === item.id ? 'selecionada' : ''}" onclick={() => (item = JSON.parse(JSON.stringify(i)))}>
+              <td>{TIPOS.find(([v]) => v === i.tipo)?.[1]}</td><td>{i.fabricante}</td><td>{i.modelo}</td>
+              <td class="num">{br(i.capacidade_kcal_h)}</td><td class="num">{br(i.capacidade_kcal_h / 3024, 2)}</td>
+              <td class="num">{br(i.vazao_m3_h)}</td><td class="num">{br(i.potencia_w)}</td><td class="num">{br(i.pressao_pa)}</td>
+              <td><button class="btn btn-sm btn-fantasma" onclick={(e) => { e.stopPropagation(); excluir(i.id); }}>✕</button></td>
+            </tr>
+          {:else}
+            <tr><td colspan="9" class="p-6 text-center text-texto-3">Nada cadastrado. Preencha ao lado com os dados do catálogo do fabricante.</td></tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card flex flex-col">
+    <div class="card-titulo">{item.id ? 'Alterar item' : 'Novo item'}</div>
+    <form class="grid grid-cols-2 gap-3 p-4" onsubmit={(e) => { e.preventDefault(); salvar(); }}>
+      <label class="col-span-2"><span class="rotulo">Tipo</span><select class="input" bind:value={item.tipo}>{#each TIPOS as [v, n]}<option value={v}>{n}</option>{/each}</select></label>
+      <label><span class="rotulo">Fabricante</span><input class="input" bind:value={item.fabricante} /></label>
+      <label><span class="rotulo">Modelo</span><input class="input" bind:value={item.modelo} /></label>
+      <label><span class="rotulo">Capacidade (kcal/h)</span><CampoNumero valor={item.capacidade_kcal_h} casas={0} min={0} aoMudar={(v) => (item.capacidade_kcal_h = v ?? 0)} /></label>
+      <label><span class="rotulo">Vazão (m³/h)</span><CampoNumero valor={item.vazao_m3_h} casas={0} min={0} aoMudar={(v) => (item.vazao_m3_h = v ?? 0)} /></label>
+      <label><span class="rotulo">Potência (W)</span><CampoNumero valor={item.potencia_w} casas={0} min={0} aoMudar={(v) => (item.potencia_w = v ?? 0)} /></label>
+      <label><span class="rotulo">Pressão (Pa)</span><CampoNumero valor={item.pressao_pa} casas={0} min={0} aoMudar={(v) => (item.pressao_pa = v ?? 0)} /></label>
+      <label class="col-span-2"><span class="rotulo">Observação (tensão, gás, classe do filtro…)</span><input class="input" bind:value={item.observacao} /></label>
+      <div class="col-span-2 flex justify-end gap-2">
+        {#if item.id}<button type="button" class="btn" onclick={() => (item = vazio())}>Novo</button>{/if}
+        <button class="btn btn-primario">{item.id ? 'Salvar alteração' : 'Cadastrar'}</button>
+      </div>
+    </form>
+  </section>
+</div>

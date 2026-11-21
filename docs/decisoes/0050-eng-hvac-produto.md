@@ -1,13 +1,13 @@
 # ADR 0050 — O Eng HVAC: terceiro produto na mesma base
 
-**Estado:** proposta (20/11/2026), espera o aceite do Denys. Pedido dele: um software de dimensionamento de
+**Estado:** aceita (21/11/2026: "pode desenvolver o software em rust pra Windows com instalador com base no que definimos"); `.exe` a cada três versões (pedido de 21/11/2026). Pedido dele: um software de dimensionamento de
 ar-condicionado que cubra o projeto inteiro (normas, carga térmica, vazões, seleção, redes, memorial, especificação,
 folhas, BIM e simulação), com a documentação "num repositório, como uma pasta à parte", para dar continuidade; "se
 não conseguir criar um repositório, pode usar o mesmo do Eng". Esta sessão não pôde criar um repositório novo no
 GitHub, então a proposta é a mesma solução do Eng ERP (ADR 0040). "O código sempre deve ser comentado e facilitado
 pra manutenção."
 
-**Decisão proposta.**
+**Decisão.**
 
 1. **Mesmo repositório, outro produto.** O Eng HVAC fica em `hvac/` (crates `hvac-*`, programa em
    `hvac/apps/desktop`, bibliotecas iniciais em `hvac/dados`, testes de referência em `hvac/testes`, instalador em
@@ -36,3 +36,13 @@ pra manutenção."
 - A fase 0 (fundação) só começa depois do aceite. Ela acrescenta os crates `hvac-*` ao workspace da raiz e uma
   identidade nova em `eng-protocolo`.
 - Ainda não decidido: a cor própria do produto nas telas e se a leitura do Eng CRM entra já na fase 1.
+
+## Ajustes na implementação (21/11/2026)
+
+- O arquivo `.enghvac` usa **rusqlite** (SQLite embutido), não o sqlx: o sqlx do workspace é só PostgreSQL e ligar
+  o SQLite nele mudaria a compilação de todos os crates do Eng.
+- O projeto fica em JSON numa tabela do SQLite (o formato acompanha os tipos de `hvac-model`; a versão do formato
+  fica na tabela `meta`).
+- A planta 2D da 0.1.0 é desenhada com Canvas 2D; o PixiJS entra quando a planta tiver as redes.
+- O Eng HVAC não precisa de servidor nem de PostgreSQL, então não usa a `Identidade` do `eng-protocolo`: as pastas
+  dele são `%APPDATA%\eng-hvac` (configuração, cadastro, recuperação, logs).

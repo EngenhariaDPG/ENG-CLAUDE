@@ -7,8 +7,8 @@ validar, feito.
 | Fase | O que entrega | Portão | Situação |
 | --- | --- | --- | --- |
 | D | Especificação e documentação técnica no repositório | Aceite da ADR 0050 pelo Denys | feito (só documentos) |
-| 0. Fundação | Workspace `hvac-*`, unidades, modelo, arquivo `.enghvac`, API de comandos, `hvac-cli`, janela vazia que abre e salva projeto, desfazer e refazer | Projeto abre, salva, desfaz e refaz; CI rodando | planejado |
-| 1. Núcleo | Todas as normas de climatização, exaustão, renovação e pressurização; contorno manual na planta DXF; carga térmica RTS e Carrier; vazões; memorial de carga em PDF | Reproduz o Laboratório Veterinário em até 1% e bate com o HAP em até 10% | planejado |
+| 0. Fundação | Workspace `hvac-*`, unidades, modelo, arquivo `.enghvac`, API de comandos, `hvac-cli`, janela vazia que abre e salva projeto, desfazer e refazer | Projeto abre, salva, desfaz e refaz; CI rodando | feito sem validar (0.1.0) |
+| 1. Núcleo | Todas as normas de climatização, exaustão, renovação e pressurização; contorno manual na planta DXF; carga térmica RTS e Carrier; vazões; memorial de carga em PDF | Reproduz o Laboratório Veterinário em até 1% e bate com o HAP em até 10% | em andamento: Carrier, ar externo, contorno e memorial prontos; RTS, PDF próprio e a conferência com o HAP faltam |
 | 2. Seleção | Cadastro de equipamentos e terminais pelo usuário (formulário e planilha); seleção com folga e tags | Usado num projeto real com ART | planejado |
 | 3. Redes em 2D | Traçado manual ou semiautomático editável; dutos, frigorígena, dreno, venezianas, filtros, ventiladores; lista de materiais | Rede conferida à mão em um projeto | planejado |
 | 4. Folha | Padrão de folha editável (carimbo, layers, quadros, detalhes); folhas DXF; especificação; memorial completo | Folhas aprovadas num projeto entregue | planejado |
@@ -19,3 +19,12 @@ validar, feito.
 | Data | O que mudou |
 | --- | --- |
 | 20/11/2026 | Especificação e documentação técnica trazidas para `hvac/docs`; ADR 0050 proposta |
+| 21/11/2026 | 0.1.0 em código: crates `hvac-*`, `EngHVAC.exe` (compila para Windows), seis telas. Teste de referência: o motor bate com a planilha do Laboratório Veterinário componente a componente (fora os desvios da planilha). Sem instalador: o Denys pediu `.exe` a cada três versões |
+
+## Entregas
+
+| Versão | O que tem | `.exe` e instalador |
+| --- | --- | --- |
+| 0.1.0 | Fundação e carga Carrier | não (só código) |
+| 0.2.0 | Seleção pelo cadastro, RTS | não (só código) |
+| 0.3.0 | Redes em 2D (primeiros dutos) | **sim**: `EngHVAC-0.3.0-setup.exe` |

@@ -38,6 +38,8 @@ CRATES_LIMPAS = [
     "apps/",
     # Eng ERP (ADR 0040): o mesmo padrão desde o começo
     "erp/",
+    # Eng HVAC (ADR 0050): idem
+    "hvac/",
 ]
 
 # Utilitários que só a plataforma define (nome da função → onde mora).
@@ -63,7 +65,7 @@ ESCOPO_UNICOS = ["crates/core", "crates/servidor", "crates/cli", "crates/shell",
                             "equipamentos", "campo", "prospeccao", "automacao", "assistente"]
 ]
 
-PASTAS = ["crates", "apps", "erp"]
+PASTAS = ["crates", "apps", "erp", "hvac"]
 IGNORAR = {"target", "gen", "node_modules"}
 
 
@@ -219,8 +221,9 @@ def medir_front():
     """Etapa 6: telas por módulo, roteador por tabela e kit de formulários (`app/src`)."""
     src = os.path.join(RAIZ, "app", "src")
     # `erp/` é a árvore das telas do Eng ERP (ADR 0040): outro produto, com o seu App e as suas telas;
-    # `complementos/` são as telas dos complementos do ERP, construídas à parte (ADR 0041)
-    comuns = ("modulos/", "lib/ui/", "lib/kit/", "lib/prumo/", "erp/", "complementos/")
+    # `complementos/` são as telas dos complementos do ERP, construídas à parte (ADR 0041);
+    # `hvac/` é a árvore das telas do Eng HVAC (ADR 0050), outro produto como o ERP
+    comuns = ("modulos/", "lib/ui/", "lib/kit/", "lib/prumo/", "erp/", "complementos/", "hvac/")
     fora, rodapes = [], []
     for raiz, _, arquivos in os.walk(src):
         for n in arquivos:

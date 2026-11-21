@@ -14,3 +14,4 @@ __pycache__/
 # saídas de build do app Android antigo (Eng Campo, descontinuado — ADR 0025)
 android/app/build/
 android/.gradle/
+/app/dist-hvac

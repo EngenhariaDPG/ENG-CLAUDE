@@ -9,7 +9,8 @@
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
     "build:erp": "vite build --mode erp",
-    "build:financeiro": "vite build --mode financeiro"
+    "build:financeiro": "vite build --mode financeiro",
+    "build:hvac": "vite build --mode hvac"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^5.1.1",

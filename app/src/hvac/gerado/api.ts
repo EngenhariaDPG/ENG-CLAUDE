@@ -1,0 +1,1162 @@
+// Gerado de `hvac-app-api` (comandos tipados, ADR 0022). NÃO EDITE À MÃO:
+// ENG_GERAR_TIPOS=1 cargo test -p hvac-app-api tipos_das_telas_em_dia
+
+export type Abertura = { 
+/**
+ * Identificador (único no projeto).
+ */
+id: number, 
+/**
+ * Índice da parede no ambiente.
+ */
+parede: number, 
+/**
+ * Janela ou porta.
+ */
+tipo: TipoAbertura, 
+/**
+ * Distância do início da parede até o começo da abertura (m).
+ */
+posicao_m: number, 
+/**
+ * Largura (m).
+ */
+largura_m: number, 
+/**
+ * Altura digitada pelo usuário (m).
+ */
+altura_m: number, 
+/**
+ * Peitoril (m). Só para conferir se a abertura cabe no pé-direito.
+ */
+peitoril_m: number, };
+
+export type Alerta = { 
+/**
+ * Gravidade.
+ */
+gravidade: Gravidade, 
+/**
+ * Ambiente a que se refere (`None` = projeto).
+ */
+ambiente: number | null, 
+/**
+ * Texto para o engenheiro.
+ */
+mensagem: string, };
+
+export type Ambiente = { 
+/**
+ * Identificador (único no projeto, dado pelo programa).
+ */
+id: number, 
+/**
+ * Nome ("Sala de cirurgia 1").
+ */
+nome: string, 
+/**
+ * Tipo de uso: id da categoria em `hvac-norms` ("escritorio", "laboratorio"…).
+ */
+tipo_uso: string, 
+/**
+ * O que o ambiente precisa (climatização, renovação, exaustão).
+ */
+classificacao: Classificacao, 
+/**
+ * Contorno em metros, na ordem dos cliques (o último liga no primeiro). Vazio = áreas manuais.
+ */
+contorno: Array<Ponto>, 
+/**
+ * Uma parede por lado do contorno: a parede `i` vai do ponto `i` ao ponto `i + 1`.
+ */
+paredes: Array<Parede>, 
+/**
+ * Janelas e portas desenhadas sobre as paredes.
+ */
+aberturas: Array<Abertura>, 
+/**
+ * Áreas digitadas quando não há contorno.
+ */
+areas_manuais: AreasManuais, 
+/**
+ * Pé-direito (m).
+ */
+pe_direito_m: number, 
+/**
+ * Diferenças de temperatura com os vizinhos não condicionados.
+ */
+vizinhos: Vizinhos, 
+/**
+ * O que há em cima do ambiente.
+ */
+cobertura: Cobertura, 
+/**
+ * Ocupação.
+ */
+pessoas: Pessoas, 
+/**
+ * Iluminação.
+ */
+iluminacao: Iluminacao, 
+/**
+ * Equipamentos que dissipam calor no ambiente.
+ */
+equipamentos: Array<EquipamentoInterno>, 
+/**
+ * Perfil de uso dos equipamentos.
+ */
+perfil_equipamentos: Array<number>, 
+/**
+ * Ar externo por pessoa (m³/h) digitado pelo usuário. `None` = o da norma (`hvac-air`).
+ */
+ar_externo_m3h_pessoa: number | null, 
+/**
+ * Fator de segurança sobre a carga (%).
+ */
+fator_seguranca_pct: number, };
+
+export type AreasManuais = { 
+/**
+ * Área de piso (m²).
+ */
+area_piso_m2: number, 
+/**
+ * Fachadas: alvenaria e vidro por rumo.
+ */
+fachadas: Array<FachadaManual>, 
+/**
+ * Alvenaria de paredes internas com vizinho não condicionado (m²).
+ */
+parede_interna_m2: number, 
+/**
+ * Vidro em paredes internas (m²).
+ */
+vidro_interno_m2: number, 
+/**
+ * Portas (m²).
+ */
+portas_m2: number, };
+
+export type Biblioteca = { 
+/**
+ * Quadro de normas.
+ */
+normas: Array<Norma>, 
+/**
+ * Exigências por tipo de uso.
+ */
+categorias: Array<CategoriaUso>, };
+
+export type Cadastro = { 
+/**
+ * Itens, na ordem em que foram cadastrados.
+ */
+itens: Array<ItemCadastro>, 
+/**
+ * Próximo id livre.
+ */
+proximo_id: number, };
+
+export type CategoriaUso = { 
+/**
+ * Identificador ("escritorio").
+ */
+id: string, 
+/**
+ * Nome para mostrar.
+ */
+nome: string, 
+/**
+ * Grupo (Comercial, Saúde, Educação, Indústria, Apoio…).
+ */
+grupo: string, 
+/**
+ * Vazão por pessoa da NBR 16401-3 (L/s·pessoa) nos níveis 1, 2 e 3. Vazio = sem valor.
+ */
+fp_l_s_pessoa: Array<number>, 
+/**
+ * Vazão por área da NBR 16401-3 (L/s·m²) nos níveis 1, 2 e 3. Vazio = sem valor.
+ */
+fa_l_s_m2: Array<number>, 
+/**
+ * Ar externo mínimo por pessoa (m³/h), quando outra regra pede (ANVISA RE 9: 27).
+ */
+ar_minimo_m3h_pessoa: number | null, 
+/**
+ * Ar externo mínimo por área (m³/h·m²), quando a norma dá por área (NBR 7256).
+ */
+ar_externo_m3h_m2: number | null, 
+/**
+ * Vazão de ar total mínima (m³/h·m²), quando a norma exige (NBR 7256).
+ */
+ar_total_m3h_m2: number | null, 
+/**
+ * Exaustão mínima por área (m³/h·m²).
+ */
+exaustao_m3h_m2: number | null, 
+/**
+ * Exaustão mínima em renovações por hora do volume.
+ */
+exaustao_renovacoes_h: number | null, 
+/**
+ * Pressão relativa exigida.
+ */
+pressao: Pressao, 
+/**
+ * Filtragem mínima exigida (texto da norma: "G4", "G3 + F8 + A3"…).
+ */
+filtragem: string, 
+/**
+ * Área por pessoa sugerida para estimar a ocupação (m²/pessoa). Zero = sem sugestão.
+ */
+m2_por_pessoa: number, 
+/**
+ * Iluminação sugerida (W/m²). Zero = sem sugestão.
+ */
+iluminacao_w_m2: number, 
+/**
+ * De onde vêm os números (norma, edição, tabela).
+ */
+fonte: string, 
+/**
+ * O valor foi conferido com o texto da norma pelo responsável técnico?
+ */
+conferido: boolean, 
+/**
+ * Observação.
+ */
+observacao: string, };
+
+export type Classificacao = { 
+/**
+ * Precisa de climatização (carga térmica e equipamento).
+ */
+climatizacao: boolean, 
+/**
+ * Precisa de renovação de ar (ar externo).
+ */
+renovacao: boolean, 
+/**
+ * Precisa de exaustão.
+ */
+exaustao: boolean, 
+/**
+ * Observação livre ("considerar a exaustão da capela na renovação").
+ */
+observacao: string, };
+
+export type Clima = { 
+/**
+ * Latitude das tabelas Carrier usadas (hoje só há "20S").
+ */
+latitude: string, 
+/**
+ * Temperatura de bulbo seco externa (°C).
+ */
+tbs_ext: number, 
+/**
+ * Umidade relativa externa (%).
+ */
+ur_ext: number, 
+/**
+ * Temperatura de bulbo seco interna (°C).
+ */
+tbs_int: number, 
+/**
+ * Umidade relativa interna (%).
+ */
+ur_int: number, 
+/**
+ * Temperatura do ar insuflado (°C).
+ */
+tbs_insuflamento: number, 
+/**
+ * Umidade relativa do ar insuflado (%).
+ */
+ur_insuflamento: number, };
+
+export type Cobertura = { 
+/**
+ * Tipo.
+ */
+tipo: TipoCobertura, 
+/**
+ * Fração da cobertura ao sol (0 a 1); o resto está na sombra.
+ */
+fracao_sol: number, };
+
+export type Componente = { 
+/**
+ * Nome ("NORTE (VIDROS)", "PESSOAS"…), o mesmo da planilha.
+ */
+nome: string, 
+/**
+ * Carga em cada hora (kcal/h), na ordem de [`HORAS`].
+ */
+kcal_h: Array<number>, };
+
+export type DadosObra = { 
+/**
+ * Nome da obra.
+ */
+obra: string, 
+/**
+ * Cliente.
+ */
+cliente: string, 
+/**
+ * Endereço.
+ */
+endereco: string, 
+/**
+ * Cidade.
+ */
+cidade: string, 
+/**
+ * UF.
+ */
+uf: string, 
+/**
+ * Responsável técnico.
+ */
+responsavel: string, 
+/**
+ * Registro no CREA.
+ */
+crea: string, 
+/**
+ * Número da ART.
+ */
+art: string, 
+/**
+ * Revisão atual ("R00", "R01"…).
+ */
+revisao: string, };
+
+export type EquipamentoInterno = { 
+/**
+ * Nome ("Computador", "Centrífuga").
+ */
+nome: string, 
+/**
+ * Potência dissipada por unidade (W).
+ */
+potencia_w: number, 
+/**
+ * Quantidade.
+ */
+quantidade: number, };
+
+export type Fachada = { 
+/**
+ * Rumo.
+ */
+rumo: Rumo, 
+/**
+ * Alvenaria (m²).
+ */
+alvenaria_m2: number, 
+/**
+ * U médio da alvenaria, ponderado pela área.
+ */
+u_alvenaria: number, 
+/**
+ * Vidro (m²).
+ */
+vidro_m2: number, };
+
+export type FachadaManual = { 
+/**
+ * Para onde a fachada olha.
+ */
+rumo: Rumo, 
+/**
+ * Alvenaria (m², já sem o vidro).
+ */
+alvenaria_m2: number, 
+/**
+ * Vidro (m²).
+ */
+vidro_m2: number, };
+
+export type FatoresVidro = { 
+/**
+ * Proteção (persiana, película…).
+ */
+persiana: number, 
+/**
+ * Marco (caixilho metálico).
+ */
+marco: number, 
+/**
+ * Altitude.
+ */
+altitude: number, };
+
+export type Gravidade = "erro" | "aviso";
+
+export type HvacAbrir = { 
+/**
+ * Caminho do arquivo.
+ */
+caminho: string, };
+
+export type HvacAdicionarAbertura = { 
+/**
+ * Id do ambiente.
+ */
+id: number, 
+/**
+ * A abertura (o id mandado é ignorado).
+ */
+abertura: Abertura, };
+
+export type HvacAlterarAmbiente = { 
+/**
+ * O ambiente, com o id de um que já existe.
+ */
+ambiente: Ambiente, };
+
+export type HvacCadastro = Record<symbol, never>;
+
+export type HvacCamadasOcultas = { 
+/**
+ * Camadas escondidas.
+ */
+camadas: Array<string>, };
+
+export type HvacCriarAmbiente = { 
+/**
+ * Nome.
+ */
+nome: string, 
+/**
+ * Contorno em metros (vazio = áreas manuais).
+ */
+contorno?: Array<Ponto> | null, 
+/**
+ * Tipo de uso (id da regra); vazio = o primeiro da lista.
+ */
+tipo_uso?: string | null, };
+
+export type HvacDefinirClima = { 
+/**
+ * As condições.
+ */
+clima: Clima, };
+
+export type HvacDefinirContorno = { 
+/**
+ * Id do ambiente.
+ */
+id: number, 
+/**
+ * Cantos em metros.
+ */
+contorno: Array<Ponto>, };
+
+export type HvacDefinirMateriais = { 
+/**
+ * Transmitâncias padrão.
+ */
+materiais: Materiais, 
+/**
+ * Fatores do vidro.
+ */
+vidro: FatoresVidro, };
+
+export type HvacDefinirObra = { 
+/**
+ * Os dados.
+ */
+obra: DadosObra, };
+
+export type HvacDefinirOpcoes = { 
+/**
+ * Ângulo do norte (graus a partir do +Y da planta, sentido horário).
+ */
+norte_graus: number, 
+/**
+ * Nível de ar externo da NBR 16401-3 (1 a 3).
+ */
+nivel_ar_externo: number, 
+/**
+ * Perfil normativo.
+ */
+perfil_normativo: string, };
+
+export type HvacDefinirParede = { 
+/**
+ * Id do ambiente.
+ */
+id: number, 
+/**
+ * Índice da parede.
+ */
+indice: number, 
+/**
+ * A parede.
+ */
+parede: Parede, };
+
+export type HvacDesfazer = Record<symbol, never>;
+
+export type HvacDuplicarAmbiente = { 
+/**
+ * Id do original.
+ */
+id: number, };
+
+export type HvacExcluirAbertura = { 
+/**
+ * Id do ambiente.
+ */
+id: number, 
+/**
+ * Id da abertura.
+ */
+abertura: number, };
+
+export type HvacExcluirAmbiente = { 
+/**
+ * Id.
+ */
+id: number, };
+
+export type HvacExcluirCategoria = { 
+/**
+ * Id da regra.
+ */
+id: string, };
+
+export type HvacExcluirItem = { 
+/**
+ * Id.
+ */
+id: number, };
+
+export type HvacExportarCsv = { 
+/**
+ * Caminho do arquivo.
+ */
+caminho: string, };
+
+export type HvacExportarMemorial = { 
+/**
+ * Caminho do arquivo.
+ */
+caminho: string, };
+
+export type HvacImportarDxf = { 
+/**
+ * Caminho do DXF.
+ */
+caminho: string, };
+
+export type HvacMemorial = Record<symbol, never>;
+
+export type HvacNormas = Record<symbol, never>;
+
+export type HvacNovo = Record<symbol, never>;
+
+export type HvacPainel = Record<symbol, never>;
+
+export type HvacPlanta = Record<symbol, never>;
+
+export type HvacRefazer = Record<symbol, never>;
+
+export type HvacRemoverPlanta = Record<symbol, never>;
+
+export type HvacRestaurarCategorias = Record<symbol, never>;
+
+export type HvacSalvar = { 
+/**
+ * Caminho do arquivo ("Salvar como").
+ */
+caminho?: string | null, };
+
+export type HvacSalvarCategoria = { 
+/**
+ * A regra.
+ */
+categoria: CategoriaUso, };
+
+export type HvacSalvarItem = { 
+/**
+ * O item.
+ */
+item: ItemCadastro, };
+
+export type HvacVersao = Record<symbol, never>;
+
+export type Iluminacao = { 
+/**
+ * Densidade (W/m²).
+ */
+w_m2: number, 
+/**
+ * Fator do reator (1,25 para fluorescente; 1,0 para LED com driver incluso).
+ */
+fator_reator: number, 
+/**
+ * Perfil de uso.
+ */
+perfil: Array<number>, };
+
+export type ItemCadastro = { 
+/**
+ * Identificador (dado pelo programa).
+ */
+id: number, 
+/**
+ * Tipo.
+ */
+tipo: TipoItem, 
+/**
+ * Fabricante (digitado pelo usuário).
+ */
+fabricante: string, 
+/**
+ * Modelo ou código de catálogo.
+ */
+modelo: string, 
+/**
+ * Capacidade de refrigeração (kcal/h). Zero quando não se aplica.
+ */
+capacidade_kcal_h: number, 
+/**
+ * Vazão nominal (m³/h). Zero quando não se aplica.
+ */
+vazao_m3_h: number, 
+/**
+ * Potência elétrica (W). Zero quando não se aplica.
+ */
+potencia_w: number, 
+/**
+ * Pressão estática disponível ou perda (Pa). Zero quando não se aplica.
+ */
+pressao_pa: number, 
+/**
+ * Observações livres (tensão, gás, classe de filtro…).
+ */
+observacao: string, };
+
+export type Levantamento = { 
+/**
+ * Área de piso (m²).
+ */
+area_piso_m2: number, 
+/**
+ * Perímetro (m).
+ */
+perimetro_m: number, 
+/**
+ * Volume (m³).
+ */
+volume_m3: number, 
+/**
+ * As paredes, uma a uma (vazio quando o ambiente usa áreas manuais).
+ */
+paredes: Array<ParedeLevantada>, 
+/**
+ * As oito fachadas, na ordem das tabelas (as sem área também aparecem, com zero).
+ */
+fachadas: Array<Fachada>, 
+/**
+ * Alvenaria das paredes internas com troca de calor (m²).
+ */
+interna_alvenaria_m2: number, 
+/**
+ * U médio dessas paredes.
+ */
+u_interna: number, 
+/**
+ * Vidro em paredes internas (m²).
+ */
+interna_vidro_m2: number, 
+/**
+ * Portas (m²), externas e internas.
+ */
+portas_m2: number, 
+/**
+ * Avisos do levantamento (o cálculo continua).
+ */
+alertas: Array<string>, };
+
+export type Materiais = { 
+/**
+ * Parede externa (concreto, na planilha).
+ */
+u_parede_externa: number, 
+/**
+ * Parede interna (tijolo, na planilha).
+ */
+u_parede_interna: number, 
+/**
+ * Vidro.
+ */
+u_vidro: number, 
+/**
+ * Piso (tijolo, na planilha).
+ */
+u_piso: number, 
+/**
+ * Teto (laje).
+ */
+u_teto: number, 
+/**
+ * Telhado.
+ */
+u_telhado: number, 
+/**
+ * Porta.
+ */
+u_porta: number, };
+
+export type MetodoCarga = "carrier";
+
+export type Norma = { 
+/**
+ * Identificador ("nbr16401-3").
+ */
+id: string, 
+/**
+ * Código ("ABNT NBR 16401-3").
+ */
+codigo: string, 
+/**
+ * Título.
+ */
+titulo: string, 
+/**
+ * O que o programa usa dela.
+ */
+uso: string, };
+
+export type Painel = { 
+/**
+ * O projeto (a planta vai sem as linhas; elas vêm de `hvac_planta`).
+ */
+projeto: Projeto, 
+/**
+ * O cálculo do projeto.
+ */
+resultado: ResultadoProjeto, 
+/**
+ * Onde o projeto está gravado (`None` = ainda sem nome).
+ */
+caminho: string | null, 
+/**
+ * Alterado desde o último "Salvar".
+ */
+alterado: boolean, 
+/**
+ * O que o "Desfazer" vai desfazer.
+ */
+desfazer: string | null, 
+/**
+ * O que o "Refazer" vai refazer.
+ */
+refazer: string | null, 
+/**
+ * Quantos segmentos a planta de fundo tem.
+ */
+linhas_planta: number, };
+
+export type ParcelaAr = { 
+/**
+ * O que é ("NBR 16401-3, nível 1: 6 × 2,5 + 20 × 0,3 L/s").
+ */
+descricao: string, 
+/**
+ * Vazão (m³/h).
+ */
+m3h: number, };
+
+export type Parede = { 
+/**
+ * Externa, interna ou sem troca de calor.
+ */
+tipo: TipoParede, 
+/**
+ * U próprio desta parede (kcal/h·m²·°C). `None` = o padrão do projeto.
+ */
+u: number | null, };
+
+export type ParedeLevantada = { 
+/**
+ * Índice da parede no ambiente.
+ */
+indice: number, 
+/**
+ * Externa, interna ou sem troca de calor.
+ */
+tipo: TipoParede, 
+/**
+ * Comprimento (m).
+ */
+comprimento_m: number, 
+/**
+ * Rumo da fachada (só para externas).
+ */
+rumo: Rumo | null, 
+/**
+ * Azimute da normal externa (graus a partir do norte).
+ */
+azimute: number, 
+/**
+ * Área bruta: comprimento × pé-direito (m²).
+ */
+area_bruta_m2: number, 
+/**
+ * Janelas (m²).
+ */
+area_vidro_m2: number, 
+/**
+ * Portas (m²).
+ */
+area_porta_m2: number, 
+/**
+ * Alvenaria que sobra (m²).
+ */
+area_alvenaria_m2: number, 
+/**
+ * U usado na alvenaria.
+ */
+u: number, };
+
+export type Pessoas = { 
+/**
+ * Número de pessoas no pico.
+ */
+quantidade: number, 
+/**
+ * Calor total por pessoa (kcal/h): 120 na planilha (atividade leve sentada).
+ */
+calor_total_kcal_h: number, 
+/**
+ * Perfil de ocupação.
+ */
+perfil: Array<number>, };
+
+export type Pico = { 
+/**
+ * Índice da hora do pico (0 = 6 h).
+ */
+indice: number, 
+/**
+ * Hora do pico (6 a 24, 1 a 5).
+ */
+hora: number, 
+/**
+ * Carga total no pico (kcal/h).
+ */
+total_kcal_h: number, 
+/**
+ * Em TR.
+ */
+tr: number, 
+/**
+ * Maior sensível do dia (kcal/h).
+ */
+sensivel_max_kcal_h: number, 
+/**
+ * Maior latente do dia (kcal/h).
+ */
+latente_max_kcal_h: number, 
+/**
+ * Fator de calor sensível: sensível máximo / (sensível máximo + latente máximo).
+ */
+fcs: number, 
+/**
+ * Maior vazão de insuflamento do dia (m³/h).
+ */
+insuflamento_max_m3h: number, 
+/**
+ * Maior vazão de ar externo do dia (m³/h).
+ */
+ar_externo_max_m3h: number, };
+
+export type Planta = { 
+/**
+ * Nome do arquivo de origem (só para mostrar).
+ */
+arquivo: string, 
+/**
+ * Segmentos `[x1, y1, x2, y2]` em metros.
+ */
+linhas: Array<[number, number, number, number]>, 
+/**
+ * Nome da camada (layer) de cada segmento, na mesma ordem de `linhas`.
+ */
+camadas: Array<string>, 
+/**
+ * Camadas escondidas pelo usuário.
+ */
+camadas_ocultas: Array<string>, };
+
+export type Ponto = { 
+/**
+ * Coordenada horizontal (m).
+ */
+x: number, 
+/**
+ * Coordenada vertical (m).
+ */
+y: number, };
+
+export type Pressao = "indiferente" | "positiva" | "negativa";
+
+export type Projeto = { 
+/**
+ * Versão do formato em que foi gravado ([`VERSAO_FORMATO`]).
+ */
+versao_formato: number, 
+/**
+ * Dados da obra e do responsável técnico.
+ */
+obra: DadosObra, 
+/**
+ * Condições de projeto (externas, internas e de insuflamento).
+ */
+clima: Clima, 
+/**
+ * Método de cálculo da carga térmica.
+ */
+metodo: MetodoCarga, 
+/**
+ * Transmitâncias (U) padrão das construções.
+ */
+materiais: Materiais, 
+/**
+ * Fatores de correção da insolação nos vidros.
+ */
+vidro: FatoresVidro, 
+/**
+ * Ângulo do norte na planta, em graus, medido a partir do eixo +Y da planta no sentido
+ * horário (0 = norte para cima da folha).
+ */
+norte_graus: number, 
+/**
+ * Perfil normativo do projeto (id de `hvac-norms`, ex.: `comercial`, `saude`).
+ */
+perfil_normativo: string, 
+/**
+ * Nível de qualidade do ar externo da NBR 16401-3 (1, 2 ou 3).
+ */
+nivel_ar_externo: number, 
+/**
+ * Regras por tipo de uso, copiadas da biblioteca ao criar o projeto (editáveis).
+ */
+categorias: Array<CategoriaUso>, 
+/**
+ * Planta de fundo (DXF importado), se houver.
+ */
+planta: Planta | null, 
+/**
+ * Ambientes, na ordem em que o usuário criou.
+ */
+ambientes: Array<Ambiente>, 
+/**
+ * Próximo id livre (ambientes e aberturas). Nunca volta para trás.
+ */
+proximo_id: number, };
+
+export type ResultadoAmbiente = { 
+/**
+ * Id do ambiente.
+ */
+id: number, 
+/**
+ * Nome.
+ */
+nome: string, 
+/**
+ * Geometria.
+ */
+levantamento: Levantamento, 
+/**
+ * Vazões normativas.
+ */
+ar: ResultadoAr, 
+/**
+ * Carga térmica (só nos climatizados).
+ */
+carga: ResultadoCarga | null, 
+/**
+ * Área por TR (m²/TR), quando há carga.
+ */
+m2_por_tr: number | null, };
+
+export type ResultadoAr = { 
+/**
+ * Cada regra que tinha valor.
+ */
+parcelas: Array<ParcelaAr>, 
+/**
+ * Maior exigência normativa de ar externo (m³/h).
+ */
+exigido_m3h: number, 
+/**
+ * Ar externo adotado no cálculo (m³/h): o exigido, ou o digitado pelo usuário.
+ */
+adotado_m3h: number, 
+/**
+ * Exaustão mínima (m³/h); zero = sem exigência com valor.
+ */
+exaustao_m3h: number, 
+/**
+ * Vazão de ar total mínima (m³/h); zero = sem exigência.
+ */
+ar_total_min_m3h: number, 
+/**
+ * Avisos.
+ */
+alertas: Array<string>, };
+
+export type ResultadoCarga = { 
+/**
+ * Componentes (já com o fator de segurança).
+ */
+componentes: Array<Componente>, 
+/**
+ * Total por hora (kcal/h).
+ */
+total: Array<number>, 
+/**
+ * Sensível por hora (kcal/h).
+ */
+sensivel: Array<number>, 
+/**
+ * Latente por hora (kcal/h).
+ */
+latente: Array<number>, 
+/**
+ * Insuflamento por hora (m³/h).
+ */
+insuflamento: Array<number>, 
+/**
+ * Ar externo por hora (m³/h).
+ */
+ar_externo: Array<number>, 
+/**
+ * O pico.
+ */
+pico: Pico, };
+
+export type ResultadoProjeto = { 
+/**
+ * Um por ambiente, na ordem do projeto.
+ */
+ambientes: Array<ResultadoAmbiente>, 
+/**
+ * Soma dos picos de cada ambiente (TR).
+ */
+soma_picos_tr: number, 
+/**
+ * Pico simultâneo.
+ */
+simultaneo: Simultaneo, 
+/**
+ * Soma hora a hora dos ambientes (kcal/h).
+ */
+total_horario: Array<number>, 
+/**
+ * Área climatizada (m²).
+ */
+area_climatizada_m2: number, 
+/**
+ * Ar externo total (m³/h).
+ */
+ar_externo_m3h: number, 
+/**
+ * Exaustão total (m³/h).
+ */
+exaustao_m3h: number, 
+/**
+ * Alertas.
+ */
+alertas: Array<Alerta>, };
+
+export type Rumo = "SUL" | "SUDESTE" | "LESTE" | "NORDESTE" | "NORTE" | "NOROESTE" | "OESTE" | "SUDOESTE";
+
+export type Simultaneo = { 
+/**
+ * Hora do pico.
+ */
+hora: number, 
+/**
+ * Carga (kcal/h).
+ */
+kcal_h: number, 
+/**
+ * Em TR.
+ */
+tr: number, };
+
+export type TipoAbertura = "janela" | "porta";
+
+export type TipoCobertura = "condicionado" | "laje_exposta" | "telhado" | "forro_nao_condicionado";
+
+export type TipoItem = "evaporadora" | "condensadora" | "difusor" | "grelha" | "veneziana" | "filtro" | "ventilador" | "exaustor";
+
+export type TipoParede = "externa" | "interna" | "adiabatica";
+
+export type Vizinhos = { 
+/**
+ * Paredes internas e vidros internos.
+ */
+dt_parede_interna: number, 
+/**
+ * Piso.
+ */
+dt_piso: number, 
+/**
+ * Portas.
+ */
+dt_porta: number, 
+/**
+ * Forro sob ambiente não condicionado.
+ */
+dt_forro: number, 
+/**
+ * O piso troca calor (está sobre ambiente não condicionado ou sobre o solo)?
+ */
+piso_troca_calor: boolean, };
+
+/** Cada comando tipado: o que a tela manda e o que volta. */
+export interface Comandos {
+  hvac_abrir: { entrada: HvacAbrir; saida: Painel };
+  hvac_adicionar_abertura: { entrada: HvacAdicionarAbertura; saida: Painel };
+  hvac_alterar_ambiente: { entrada: HvacAlterarAmbiente; saida: Painel };
+  hvac_cadastro: { entrada: HvacCadastro; saida: Cadastro };
+  hvac_camadas_ocultas: { entrada: HvacCamadasOcultas; saida: Painel };
+  hvac_criar_ambiente: { entrada: HvacCriarAmbiente; saida: Painel };
+  hvac_definir_clima: { entrada: HvacDefinirClima; saida: Painel };
+  hvac_definir_contorno: { entrada: HvacDefinirContorno; saida: Painel };
+  hvac_definir_materiais: { entrada: HvacDefinirMateriais; saida: Painel };
+  hvac_definir_obra: { entrada: HvacDefinirObra; saida: Painel };
+  hvac_definir_opcoes: { entrada: HvacDefinirOpcoes; saida: Painel };
+  hvac_definir_parede: { entrada: HvacDefinirParede; saida: Painel };
+  hvac_desfazer: { entrada: HvacDesfazer; saida: Painel };
+  hvac_duplicar_ambiente: { entrada: HvacDuplicarAmbiente; saida: Painel };
+  hvac_excluir_abertura: { entrada: HvacExcluirAbertura; saida: Painel };
+  hvac_excluir_ambiente: { entrada: HvacExcluirAmbiente; saida: Painel };
+  hvac_excluir_categoria: { entrada: HvacExcluirCategoria; saida: Painel };
+  hvac_excluir_item: { entrada: HvacExcluirItem; saida: Cadastro };
+  hvac_exportar_csv: { entrada: HvacExportarCsv; saida: string };
+  hvac_exportar_memorial: { entrada: HvacExportarMemorial; saida: string };
+  hvac_importar_dxf: { entrada: HvacImportarDxf; saida: Painel };
+  hvac_memorial: { entrada: HvacMemorial; saida: string };
+  hvac_normas: { entrada: HvacNormas; saida: Biblioteca };
+  hvac_novo: { entrada: HvacNovo; saida: Painel };
+  hvac_painel: { entrada: HvacPainel; saida: Painel };
+  hvac_planta: { entrada: HvacPlanta; saida: Planta | null };
+  hvac_refazer: { entrada: HvacRefazer; saida: Painel };
+  hvac_remover_planta: { entrada: HvacRemoverPlanta; saida: Painel };
+  hvac_restaurar_categorias: { entrada: HvacRestaurarCategorias; saida: Painel };
+  hvac_salvar: { entrada: HvacSalvar; saida: Painel };
+  hvac_salvar_categoria: { entrada: HvacSalvarCategoria; saida: Painel };
+  hvac_salvar_item: { entrada: HvacSalvarItem; saida: Cadastro };
+  hvac_versao: { entrada: HvacVersao; saida: string };
+}

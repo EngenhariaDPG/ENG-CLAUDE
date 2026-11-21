@@ -30,6 +30,21 @@ members = [
     "erp/crates/nucleo",
     "erp/crates/servidor",
     "erp/apps/desktop",
+    # Eng HVAC (ADR 0050): outro produto, no mesmo repositório para usar a mesma base
+    "hvac/crates/units",
+    "hvac/crates/model",
+    "hvac/crates/geom",
+    "hvac/crates/psy",
+    "hvac/crates/norms",
+    "hvac/crates/loads",
+    "hvac/crates/air",
+    "hvac/crates/calc",
+    "hvac/crates/store",
+    "hvac/crates/io-dxf",
+    "hvac/crates/report",
+    "hvac/crates/app-api",
+    "hvac/crates/cli",
+    "hvac/apps/desktop",
 ]
 
 [workspace.package]
@@ -50,6 +65,18 @@ eng-prospeccao = { path = "crates/prospeccao" }
 eng-assistente = { path = "crates/assistente" }
 eng-servidor = { path = "crates/servidor" }
 eng-shell = { path = "crates/shell" }
+hvac-units = { path = "hvac/crates/units" }
+hvac-model = { path = "hvac/crates/model" }
+hvac-geom = { path = "hvac/crates/geom" }
+hvac-psy = { path = "hvac/crates/psy" }
+hvac-norms = { path = "hvac/crates/norms" }
+hvac-loads = { path = "hvac/crates/loads" }
+hvac-air = { path = "hvac/crates/air" }
+hvac-calc = { path = "hvac/crates/calc" }
+hvac-store = { path = "hvac/crates/store" }
+hvac-io-dxf = { path = "hvac/crates/io-dxf" }
+hvac-report = { path = "hvac/crates/report" }
+hvac-app-api = { path = "hvac/crates/app-api" }
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "macros", "migrate", "chrono", "rust_decimal", "json"] }
 base64 = "0.22"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "process", "fs", "net", "time"] }
@@ -61,6 +88,8 @@ rust_decimal = { version = "1", features = ["serde", "maths"] }
 rust_decimal_macros = "1"
 thiserror = "2"
 anyhow = "1"
+# Eng HVAC: o arquivo .enghvac é um SQLite (bundled: compila o SQLite junto, sem DLL)
+rusqlite = { version = "0.32", features = ["bundled"] }
 toml = "0.8"
 dirs = "5"
 tracing = "0.1"

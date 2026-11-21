@@ -3,10 +3,49 @@
 Projeto de climatização completo, da planta civil à folha: enquadramento normativo, carga térmica, vazões de ar
 externo, exaustão e pressurização, seleção de equipamentos e terminais, redes (dutos, frigorígena, dreno,
 venezianas, filtros, ventiladores), memorial, especificação e folhas. É um **terceiro produto** no repositório do
-Eng, ao lado do Eng CRM e do Eng ERP, e usa a mesma base (proposta na ADR 0050, `docs/decisoes/`).
+Eng, ao lado do Eng CRM e do Eng ERP, e usa a mesma base (ADR 0050, `docs/decisoes/`).
 
-**Situação (20/11/2026): só documentação.** Nenhum código ainda. A fase 0 começa depois que o Denys aceitar a
-ADR 0050.
+**Situação (21/11/2026): versão 0.1.0 em código, sem instalador.** Fundação (fase 0) e o núcleo da carga térmica
+(fase 1, método Carrier) prontos e testados: arquivo `.enghvac`, desfazer e refazer, planta DXF de fundo, contorno à
+mão com paredes e orientação automáticas, janelas e portas com altura digitada, regras normativas editáveis, ar
+externo, carga hora a hora, pico simultâneo e memorial. Pedido do Denys: **o `.exe` e o instalador saem a cada três
+versões**; até lá, só código (a 0.3.0 é a primeira com instalador).
+
+## Como rodar e conferir
+
+```sh
+cargo test -p hvac-loads --test referencia      # motor × planilha do Laboratório Veterinário (26 ambientes)
+cargo test -p hvac-units -p hvac-model -p hvac-geom -p hvac-psy -p hvac-norms -p hvac-loads \
+  -p hvac-air -p hvac-calc -p hvac-store -p hvac-io-dxf -p hvac-report -p hvac-app-api -p hvac-cli
+cargo check --target x86_64-pc-windows-gnu -p hvac-desktop   # a janela (só compila no alvo Windows)
+cd app && pnpm check && pnpm test && pnpm build:hvac          # telas em dist-hvac
+cargo run -p hvac-cli -- calcular obra.enghvac                # resumo pela linha de comando
+```
+
+Tipos das telas: depois de mudar um comando, `ENG_GERAR_TIPOS=1 cargo test -p hvac-app-api tipos_das_telas_em_dia`
+regrava `app/src/hvac/gerado/api.ts`.
+
+## O que está pronto (0.1.0)
+
+| Crate | O que faz |
+| --- | --- |
+| `hvac-units` | kcal/h, W, BTU/h, TR (3024 kcal/h), m³/h, L/s |
+| `hvac-model` | projeto, clima, materiais, ambientes, paredes, aberturas, cargas internas, regras por tipo de uso, cadastro |
+| `hvac-geom` | área do contorno, normal externa e rumo de cada parede pelo norte, áreas líquidas por direção, alertas |
+| `hvac-psy` | psicrometria com as fórmulas da planilha (confere célula a célula) |
+| `hvac-norms` | quadro de normas e regras por tipo de uso (`dados/normas.json`, tudo com `conferido = false`) |
+| `hvac-loads` | carga Carrier hora a hora por componente, sensível, latente, insuflamento, pico e simultaneidade |
+| `hvac-air` | ar externo (NBR 16401-3, mínimo por pessoa, mínimo por área), exaustão, vazão total mínima |
+| `hvac-calc` | orquestra geometria → ar → carga → totais e alertas |
+| `hvac-store` | arquivo `.enghvac` (SQLite com `rusqlite`), histórico de desfazer dentro do arquivo |
+| `hvac-io-dxf` | DXF ASCII: linhas, polilinhas (com arcos), arcos, círculos e blocos, convertidos para metro |
+| `hvac-report` | memorial em HTML (imprime em PDF pela impressão do Windows) e CSV |
+| `hvac-app-api` | comandos tipados `hvac_*`, validação, desfazer e refazer, gravação automática |
+| `hvac-cli` | `enghvac calcular`, `memorial` e `csv` |
+| `apps/desktop` | `EngHVAC.exe` (Tauri): janela, Abrir e Salvar do Windows |
+
+Telas (`app/src/hvac`): Projeto e normas, Planta, Ambientes, Resultados, Memorial e Cadastro, com o painel de
+alertas sempre à vista.
 
 ## Documentos
 
@@ -15,7 +54,7 @@ ADR 0050.
 | [docs/especificacao.md](docs/especificacao.md) | O que o software faz: escopo, normas, processo do projeto (2D e BIM), módulos e como calculam, bibliotecas, interface, validação, fases |
 | [docs/documentacao-tecnica.md](docs/documentacao-tecnica.md) | Como será feito: tecnologia, divisão front-end × back-end, crates, modelo de dados, motores, API interna, janelas e ações, integrações, bibliotecas, qualidade, instalação, plano |
 | [ROADMAP.md](ROADMAP.md) | Fases e situação de cada uma |
-| [../docs/decisoes/0050-eng-hvac-produto.md](../docs/decisoes/0050-eng-hvac-produto.md) | A decisão de criar o produto neste repositório (proposta) |
+| [../docs/decisoes/0050-eng-hvac-produto.md](../docs/decisoes/0050-eng-hvac-produto.md) | A decisão de criar o produto neste repositório (aceita) |
 
 Os dois documentos têm uma versão viva, editável e com comentários:
 
@@ -57,5 +96,8 @@ As mesmas do repositório (`../AGENTS.md`) e do ERP (`../erp/LEIA-ME.md`), mais 
 
 As planilhas do Laboratório Veterinário (classificação dos ambientes, carga térmica pelo método Carrier, dutos de
 renovação) mostram o fluxo que o Eng HVAC substitui. Elas não estão no repositório, porque têm dados de cliente e
-quase 30 MB. Na fase 1, os números delas viram o teste de referência em `testes/referencia/`, só com os dados de
-entrada e os resultados esperados.
+quase 30 MB. Os números delas estão em `testes/referencia/laboratorio-veterinario.json` (só entradas e resultados),
+extraídos por `ferramentas/extrair_referencia.py`, que também lista os **desvios** de cada aba: fórmulas que fogem
+do método (resumo que soma a linha de outra orientação, iluminação convertida de W para kcal/h duas vezes, número
+digitado por cima da fórmula). O motor segue o método; o teste compara todo o resto componente a componente, hora a
+hora, em até 0,1 %. As tabelas Carrier da planilha estão em `dados/carrier_20S.json`.

@@ -1,0 +1,189 @@
+//! Validação do projeto antes de aceitar uma alteração (nível "bloqueio" da documentação técnica).
+//!
+//! Só recusa o que deixaria o cálculo sem sentido (número que não é número, contorno com menos de
+//! três cantos, janela mais alta que o pé-direito). Coisas que dá para calcular mas parecem erradas
+//! viram alerta no resultado, não bloqueio.
+
+use eng_plataforma::erro::{Erro, Resultado};
+use hvac_model::{Ambiente, Perfil, Projeto};
+
+/// Erro de validação de um campo.
+pub fn invalido(campo: &str, mensagem: impl Into<String>) -> Erro {
+    Erro::Validacao {
+        campo: campo.into(),
+        mensagem: mensagem.into(),
+    }
+}
+
+fn numero(campo: &str, v: f64, min: f64, max: f64) -> Resultado<()> {
+    if v.is_finite() && v >= min && v <= max {
+        Ok(())
+    } else {
+        Err(invalido(
+            campo,
+            format!("{campo}: valor fora da faixa ({min} a {max})"),
+        ))
+    }
+}
+
+fn perfil(campo: &str, p: &Perfil) -> Resultado<()> {
+    if p.len() != 24 {
+        return Err(invalido(
+            campo,
+            format!("{campo}: o perfil precisa de 24 valores"),
+        ));
+    }
+    if p.iter().any(|v| !v.is_finite() || *v < 0.0 || *v > 2.0) {
+        return Err(invalido(
+            campo,
+            format!("{campo}: cada hora vai de 0 a 2 (1 = 100 %)"),
+        ));
+    }
+    Ok(())
+}
+
+/// Valida o projeto inteiro.
+pub fn projeto(p: &Projeto) -> Resultado<()> {
+    if !(1..=3).contains(&p.nivel_ar_externo) {
+        return Err(invalido(
+            "nivel_ar_externo",
+            "O nível de ar externo é 1, 2 ou 3",
+        ));
+    }
+    let c = &p.clima;
+    numero("tbs_ext", c.tbs_ext, -30.0, 60.0)?;
+    numero("tbs_int", c.tbs_int, 0.0, 40.0)?;
+    numero("tbs_insuflamento", c.tbs_insuflamento, 0.0, 40.0)?;
+    for (k, v) in [
+        ("ur_ext", c.ur_ext),
+        ("ur_int", c.ur_int),
+        ("ur_insuflamento", c.ur_insuflamento),
+    ] {
+        numero(k, v, 0.0, 100.0)?;
+    }
+    if c.tbs_insuflamento >= c.tbs_int {
+        return Err(invalido(
+            "tbs_insuflamento",
+            "O ar insuflado precisa estar mais frio que o ambiente",
+        ));
+    }
+    let m = &p.materiais;
+    for (k, v) in [
+        ("u_parede_externa", m.u_parede_externa),
+        ("u_parede_interna", m.u_parede_interna),
+        ("u_vidro", m.u_vidro),
+        ("u_piso", m.u_piso),
+        ("u_teto", m.u_teto),
+        ("u_telhado", m.u_telhado),
+        ("u_porta", m.u_porta),
+    ] {
+        numero(k, v, 0.0, 20.0)?;
+    }
+    for (k, v) in [
+        ("persiana", p.vidro.persiana),
+        ("marco", p.vidro.marco),
+        ("altitude", p.vidro.altitude),
+    ] {
+        numero(k, v, 0.0, 3.0)?;
+    }
+    numero("norte_graus", p.norte_graus, -360.0, 360.0)?;
+    let mut ids: Vec<&str> = p.categorias.iter().map(|c| c.id.as_str()).collect();
+    if ids.iter().any(|i| i.trim().is_empty()) {
+        return Err(invalido(
+            "categoria",
+            "Toda regra precisa de um identificador",
+        ));
+    }
+    ids.sort();
+    if ids.windows(2).any(|w| w[0] == w[1]) {
+        return Err(invalido(
+            "categoria",
+            "Há duas regras com o mesmo identificador",
+        ));
+    }
+    let mut ids_amb: Vec<u64> = p.ambientes.iter().map(|a| a.id).collect();
+    ids_amb.sort();
+    if ids_amb.windows(2).any(|w| w[0] == w[1]) {
+        return Err(invalido("ambiente", "Dois ambientes com o mesmo id"));
+    }
+    p.ambientes.iter().try_for_each(ambiente)
+}
+
+/// Valida um ambiente.
+pub fn ambiente(a: &Ambiente) -> Resultado<()> {
+    if a.nome.trim().is_empty() {
+        return Err(invalido("nome", "Dê um nome ao ambiente"));
+    }
+    let n = &a.nome;
+    numero("pe_direito_m", a.pe_direito_m, 0.5, 30.0)
+        .map_err(|_| invalido("pe_direito_m", format!("{n}: pé-direito entre 0,5 e 30 m")))?;
+    if !a.contorno.is_empty() && a.contorno.len() < 3 {
+        return Err(invalido(
+            "contorno",
+            format!("{n}: o contorno precisa de pelo menos 3 cantos"),
+        ));
+    }
+    if a.contorno
+        .iter()
+        .any(|p| !p.x.is_finite() || !p.y.is_finite())
+    {
+        return Err(invalido(
+            "contorno",
+            format!("{n}: canto com coordenada inválida"),
+        ));
+    }
+    if a.tem_contorno() && a.paredes.len() != a.contorno.len() {
+        return Err(invalido(
+            "paredes",
+            format!("{n}: o número de paredes não bate com o contorno"),
+        ));
+    }
+    for ab in &a.aberturas {
+        if ab.parede as usize >= a.paredes.len() {
+            return Err(invalido(
+                "abertura",
+                format!("{n}: abertura numa parede que não existe"),
+            ));
+        }
+        if !(ab.largura_m > 0.0
+            && ab.altura_m > 0.0
+            && ab.largura_m.is_finite()
+            && ab.altura_m.is_finite())
+        {
+            return Err(invalido(
+                "abertura",
+                format!("{n}: largura e altura da abertura precisam ser maiores que zero"),
+            ));
+        }
+        if ab.altura_m > a.pe_direito_m + 1e-9 {
+            return Err(invalido(
+                "altura_m",
+                format!(
+                    "{n}: a abertura é mais alta que o pé-direito ({} m)",
+                    a.pe_direito_m
+                ),
+            ));
+        }
+    }
+    numero("pessoas", a.pessoas.quantidade, 0.0, 10_000.0)?;
+    numero(
+        "calor_total_kcal_h",
+        a.pessoas.calor_total_kcal_h,
+        0.0,
+        1_000.0,
+    )?;
+    numero("w_m2", a.iluminacao.w_m2, 0.0, 500.0)?;
+    numero("fator_reator", a.iluminacao.fator_reator, 0.0, 3.0)?;
+    numero("fator_seguranca_pct", a.fator_seguranca_pct, 0.0, 100.0)?;
+    numero("fracao_sol", a.cobertura.fracao_sol, 0.0, 1.0)?;
+    if let Some(v) = a.ar_externo_m3h_pessoa {
+        numero("ar_externo_m3h_pessoa", v, 0.0, 10_000.0)?;
+    }
+    for e in &a.equipamentos {
+        numero("potencia_w", e.potencia_w, 0.0, 1e7)?;
+        numero("quantidade", e.quantidade, 0.0, 1e5)?;
+    }
+    perfil("perfil_pessoas", &a.pessoas.perfil)?;
+    perfil("perfil_iluminacao", &a.iluminacao.perfil)?;
+    perfil("perfil_equipamentos", &a.perfil_equipamentos)
+}

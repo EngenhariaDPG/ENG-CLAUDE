@@ -1,5 +1,19 @@
 # Changelog
 
+## Eng HVAC 0.1.0 — 2026-11-21
+
+**Novo produto no repositório** (ADR 0050, `hvac/`). Só código, sem instalador (o `.exe` sai a cada três versões).
+Nada muda no Eng CRM nem no Eng ERP, além da métrica do repositório passar a olhar `hvac/` também.
+
+- Carga térmica pelo método Carrier, hora a hora e por componente, igual à planilha do Laboratório Veterinário (26
+  ambientes conferidos no teste de referência; os desvios da planilha ficam listados).
+- Planta DXF de fundo, contorno dos ambientes à mão, paredes externas, internas ou sem troca de calor com a orientação
+  automática pelo norte, janelas e portas desenhadas sobre a parede com a altura digitada.
+- Regras normativas por tipo de uso editáveis (NBR 16401-3, ANVISA RE 9, NBR 7256…), todas a conferir; ar externo,
+  exaustão e vazão total mínima por ambiente.
+- Arquivo `.enghvac` com desfazer e refazer guardados dentro dele e gravação automática.
+- Memorial de cálculo em HTML (imprime em PDF) e tabela CSV; linha de comando `enghvac`.
+
 ## 2.46.0 — 2026-11-21
 
 **Banho de loja, fase 7: instalador e primeira abertura** (ADR 0049, `docs/acabamento/fase-7.md`). Nenhum dado muda.

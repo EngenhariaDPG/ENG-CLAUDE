@@ -17,7 +17,7 @@ O Eng HVAC segue o mesmo padrão do Eng CRM e do Eng ERP: programa Tauri 2 para 
 | Telas                             | Svelte 5 + TypeScript + Tailwind, com os componentes \$lib/ui e \$lib/kit do Eng | Mesmo visual, mesmos formulários e grades dos outros programas                    |
 | Desenho 2D (planta, redes, folha) | PixiJS 8 (WebGL)                                                                 | Milhares de entidades de DXF com zoom e pan fluidos, seleção e atração a vértices |
 | Vista 3D (fase 5)                 | three.js                                                                         | Padrão de 3D em WebGL, licença MIT                                                |
-| Arquivo do projeto                | Um arquivo .enghvac por obra, que é um banco SQLite acessado pelo sqlx           | Portátil, guarda junto da ART; o sqlx é o mesmo acesso a banco do Eng             |
+| Arquivo do projeto                | Um arquivo .enghvac por obra, que é um banco SQLite acessado pelo rusqlite      | Portátil, guarda junto da ART; SQLite embutido, sem mudar o sqlx do Eng             |
 | Bibliotecas e cadastro            | SQLite na pasta do usuário, exportável e importável                              | Atualiza normas e cadastro sem mexer nos projetos                                 |
 | Unidades                          | Tipos próprios em SI por dentro; kcal/h, BTU/h, TR, m³/h e mmCA na tela          | Impossível somar BTU/h com W por engano                                           |
 | Memorial e especificação          | Geração de .tex compilado pelo Eng LaTeX (PDF) e .docx direto                    | Aproveita o Eng LaTeX; DOCX para quem quiser editar                               |
@@ -267,7 +267,7 @@ Todas são de código aberto e foram conferidas no crates.io e no npm em 20/11/2
 | three                                  | 0.187           | Vista 3D do modelo IFC e das redes (fase 5)                               | Front-end |
 | vitest                                 | 3               | Testes das telas                                                          | Front-end |
 | eng-plataforma, eng-protocolo (do Eng) | —               | Utilitários comuns, identidade do produto, conversa com o Eng Servidor    | Back-end  |
-| sqlx (com SQLite)                      | 0.8             | Arquivo do projeto e bibliotecas                                          | Back-end  |
+| rusqlite (bundled)                     | 0.32            | Arquivo do projeto (ADR 0050, ajuste de 21/11/2026)                       | Back-end  |
 | dxf                                    | 0.6             | Ler e escrever DXF                                                        | Back-end  |
 | geo, i_overlay                         | 0.33, 9.2       | Polígonos, áreas e paredes compartilhadas                                 | Back-end  |
 | rstar                                  | 0.14            | Índice espacial para seleção e atração a vértices (enviado pronto à tela) | Back-end  |
