@@ -1,8 +1,9 @@
 # Fase 6 — o visual dos dois programas
 
-**Situação da fase:** em andamento
+**Situação da fase:** feita
 **Início:** c0f0226
-**Versões:** as versões seguintes do Eng CRM e do Eng ERP
+**Entrega:** 21/11/2026, com a revisão `tools/ponta_a_ponta/revisao.py` sem nada a apontar e o ponta a ponta `fase6.py`
+**Versões:** Eng CRM 2.45.0, Eng ERP 1.7.0 e Financeiro 1.5.0
 
 **Objetivo:** quem aprendeu uma tela sabe usar todas. Regras escritas uma vez e conferidas por uma ferramenta.
 
