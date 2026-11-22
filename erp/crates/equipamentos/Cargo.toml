@@ -1,0 +1,20 @@
+[package]
+name = "eng-erp-equipamentos"
+version = "1.8.0"
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Eng ERP — equipamentos em obra (fase 8): o equipamento do cliente, a obra, a estadia com a liberação inicial e a periodicidade das inspeções, os tipos personalizáveis"
+
+[dependencies]
+eng-plataforma.workspace = true
+eng-sistema.workspace = true
+sqlx.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+ts-rs.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,391 @@
+//! Comandos dos equipamentos em obra (fase 8): genéricos no contexto do servidor
+//! ([`eng_sistema::contexto::Contexto`]); o núcleo do ERP os registra (`eng-erp-nucleo`). Os nomes
+//! começam por `equipamento_` (o equipamento, o tipo e os ajustes) ou por `obra_`.
+
+use crate::modelo::{Ajustes, DadosEquipamento, DadosObra, DadosTipo, IdaParaObra, ItemChecklist};
+use crate::obras::{self, ObraCompleta, ResumoObra};
+use crate::periodicidade::Periodicidade;
+use crate::repositorio::Filtro;
+use crate::servico::{self, EquipamentoCompleto, ResumoEquipamento};
+use crate::tipos::{self, TipoEquipamento};
+use chrono::NaiveDate;
+use eng_plataforma::comando::{Comando, Modulo, Registro};
+use eng_plataforma::erro::Resultado;
+use eng_sistema::contexto::Contexto;
+use serde::Deserialize;
+use ts_rs::TS;
+
+/// O módulo Equipamentos no registro de comandos.
+pub struct ModuloEquipamentos;
+
+impl<C: Contexto> Modulo<C> for ModuloEquipamentos {
+    const NOME: &'static str = "equipamento";
+    fn comandos(r: &mut Registro<C>) {
+        let nome = <Self as Modulo<C>>::NOME;
+        r.registrar::<EquipamentoListar>(nome);
+        r.registrar::<EquipamentoVer>(nome);
+        r.registrar::<EquipamentoSalvar>(nome);
+        r.registrar::<EquipamentoArquivar>(nome);
+        r.registrar::<EquipamentoLevar>(nome);
+        r.registrar::<EquipamentoRetirar>(nome);
+        r.registrar::<EquipamentoCorrigirObra>(nome);
+        r.registrar::<EquipamentoChecklistSalvar>(nome);
+        r.registrar::<EquipamentoChecklistParaTipo>(nome);
+        r.registrar::<EquipamentoTipoListar>(nome);
+        r.registrar::<EquipamentoTipoSalvar>(nome);
+        r.registrar::<EquipamentoTipoArquivar>(nome);
+        r.registrar::<EquipamentoAjustesVer>(nome);
+        r.registrar::<EquipamentoAjustesSalvar>(nome);
+        r.registrar::<ObraListar>(nome);
+        r.registrar::<ObraVer>(nome);
+        r.registrar::<ObraSalvar>(nome);
+        r.registrar::<ObraArquivar>(nome);
+    }
+}
+
+/// Texto vazio vira nada.
+fn cheio(s: &Option<String>) -> Option<&str> {
+    s.as_deref().map(str::trim).filter(|s| !s.is_empty())
+}
+
+// ------------------------------------------------------------------ equipamento
+
+/// A lista de equipamentos, com a obra atual e o prazo da próxima inspeção.
+#[derive(Debug, Deserialize, TS)]
+pub struct EquipamentoListar {
+    /// Parte da identificação, do código, do número de série, do cliente ou da obra.
+    #[ts(optional = nullable)]
+    pub busca: Option<String>,
+    /// Um cliente (a ficha do cliente mostra os equipamentos dele).
+    #[ts(optional = nullable)]
+    pub parceiro_id: Option<i64>,
+    /// Uma obra (os que estão nela agora).
+    #[ts(optional = nullable)]
+    pub obra_id: Option<i64>,
+    /// Um tipo.
+    #[ts(optional = nullable)]
+    pub tipo_id: Option<i64>,
+    /// Só os arquivados.
+    #[ts(optional = nullable)]
+    pub arquivados: Option<bool>,
+}
+
+impl<C: Contexto> Comando<C> for EquipamentoListar {
+    const NOME: &'static str = "equipamento_listar";
+    type Saida = Vec<ResumoEquipamento>;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        let f = Filtro {
+            busca: cheio(&self.busca),
+            parceiro_id: self.parceiro_id,
+            obra_id: self.obra_id,
+            tipo_id: self.tipo_id,
+            arquivados: self.arquivados.unwrap_or(false),
+        };
+        servico::listar(&app.db().await?, &f).await
+    }
+}
+
+/// A ficha do equipamento, com o checklist e o histórico das obras.
+#[derive(Debug, Deserialize, TS)]
+pub struct EquipamentoVer {
+    /// Id.
+    pub id: i64,
+}
+
+impl<C: Contexto> Comando<C> for EquipamentoVer {
+    const NOME: &'static str = "equipamento_ver";
+    type Saida = EquipamentoCompleto;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        servico::ver(&app.db().await?, self.id).await
+    }
+}
+
+/// Grava a ficha do equipamento (sem `id`, cria).
+#[derive(Debug, Deserialize, TS)]
+pub struct EquipamentoSalvar {
+    /// Id; vazio = novo.
+    #[ts(optional = nullable)]
+    pub id: Option<i64>,
+    /// A ficha.
+    pub dados: DadosEquipamento,
+}
+
+impl<C: Contexto> Comando<C> for EquipamentoSalvar {
+    const NOME: &'static str = "equipamento_salvar";
+    type Saida = EquipamentoCompleto;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        servico::salvar(&app.db().await?, self.id, self.dados).await
+    }
+}
+
+/// Arquiva ou desarquiva o equipamento.
+#[derive(Debug, Deserialize, TS)]
+pub struct EquipamentoArquivar {
+    /// Id.
+    pub id: i64,
+    /// `true` arquiva.
+    pub arquivar: bool,
+}
+
+impl<C: Contexto> Comando<C> for EquipamentoArquivar {
+    const NOME: &'static str = "equipamento_arquivar";
+    type Saida = EquipamentoCompleto;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        servico::arquivar(&app.db().await?, self.id, self.arquivar).await
+    }
+}
+
+/// Leva o equipamento a uma obra, com a liberação inicial (fecha a obra anterior).
+#[derive(Debug, Deserialize, TS)]
+pub struct EquipamentoLevar {
+    /// O equipamento.
+    pub id: i64,
+    /// A obra, a entrada, a liberação inicial e a periodicidade.
+    pub ida: IdaParaObra,
+    /// A saída da obra anterior (vazia = a entrada na nova).
+    #[ts(optional = nullable)]
+    pub saida_anterior: Option<NaiveDate>,
+}
+
+impl<C: Contexto> Comando<C> for EquipamentoLevar {
+    const NOME: &'static str = "equipamento_levar";
+    type Saida = EquipamentoCompleto;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        servico::levar(&app.db().await?, self.id, self.ida, self.saida_anterior).await
+    }
+}
+
+/// Tira o equipamento da obra atual (as inspeções param).
+#[derive(Debug, Deserialize, TS)]
+pub struct EquipamentoRetirar {
+    /// O equipamento.
+    pub id: i64,
+    /// A data da saída.
+    pub saida: NaiveDate,
+}
+
+impl<C: Contexto> Comando<C> for EquipamentoRetirar {
+    const NOME: &'static str = "equipamento_retirar";
+    type Saida = EquipamentoCompleto;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        servico::retirar(&app.db().await?, self.id, self.saida).await
+    }
+}
+
+/// Corrige a entrada, a liberação inicial e a periodicidade de uma passagem por obra.
+#[derive(Debug, Deserialize, TS)]
+pub struct EquipamentoCorrigirObra {
+    /// A passagem por obra (a estadia).
+    pub estadia_id: i64,
+    /// A entrada (vazia = a liberação inicial).
+    #[ts(optional = nullable)]
+    pub entrada: Option<NaiveDate>,
+    /// A liberação inicial.
+    pub liberacao_inicial: NaiveDate,
+    /// A periodicidade.
+    pub periodicidade: Periodicidade,
+}
+
+impl<C: Contexto> Comando<C> for EquipamentoCorrigirObra {
+    const NOME: &'static str = "equipamento_corrigir_obra";
+    type Saida = EquipamentoCompleto;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        let db = app.db().await?;
+        servico::corrigir_estadia(
+            &db,
+            self.estadia_id,
+            self.entrada,
+            self.liberacao_inicial,
+            self.periodicidade,
+        )
+        .await
+    }
+}
+
+/// Grava o checklist do equipamento: a próxima inspeção começa por ele.
+#[derive(Debug, Deserialize, TS)]
+pub struct EquipamentoChecklistSalvar {
+    /// O equipamento.
+    pub id: i64,
+    /// Os itens, na ordem.
+    pub itens: Vec<ItemChecklist>,
+}
+
+impl<C: Contexto> Comando<C> for EquipamentoChecklistSalvar {
+    const NOME: &'static str = "equipamento_checklist_salvar";
+    type Saida = EquipamentoCompleto;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        servico::salvar_checklist(&app.db().await?, self.id, self.itens).await
+    }
+}
+
+/// Guarda o checklist do equipamento como o modelo do tipo dele.
+#[derive(Debug, Deserialize, TS)]
+pub struct EquipamentoChecklistParaTipo {
+    /// O equipamento.
+    pub id: i64,
+}
+
+impl<C: Contexto> Comando<C> for EquipamentoChecklistParaTipo {
+    const NOME: &'static str = "equipamento_checklist_para_tipo";
+    type Saida = TipoEquipamento;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        servico::checklist_para_o_tipo(&app.db().await?, self.id).await
+    }
+}
+
+// ------------------------------------------------------------------ tipos e ajustes
+
+/// Os tipos de equipamento.
+#[derive(Debug, Deserialize, TS)]
+pub struct EquipamentoTipoListar {
+    /// Só os arquivados.
+    #[ts(optional = nullable)]
+    pub arquivados: Option<bool>,
+}
+
+impl<C: Contexto> Comando<C> for EquipamentoTipoListar {
+    const NOME: &'static str = "equipamento_tipo_listar";
+    type Saida = Vec<TipoEquipamento>;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        tipos::listar(&app.db().await?, self.arquivados.unwrap_or(false)).await
+    }
+}
+
+/// Grava o tipo de equipamento (sem `id`, cria).
+#[derive(Debug, Deserialize, TS)]
+pub struct EquipamentoTipoSalvar {
+    /// Id; vazio = novo.
+    #[ts(optional = nullable)]
+    pub id: Option<i64>,
+    /// A ficha.
+    pub dados: DadosTipo,
+}
+
+impl<C: Contexto> Comando<C> for EquipamentoTipoSalvar {
+    const NOME: &'static str = "equipamento_tipo_salvar";
+    type Saida = TipoEquipamento;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        tipos::salvar(&app.db().await?, self.id, self.dados).await
+    }
+}
+
+/// Arquiva ou desarquiva o tipo de equipamento.
+#[derive(Debug, Deserialize, TS)]
+pub struct EquipamentoTipoArquivar {
+    /// Id.
+    pub id: i64,
+    /// `true` arquiva.
+    pub arquivar: bool,
+}
+
+impl<C: Contexto> Comando<C> for EquipamentoTipoArquivar {
+    const NOME: &'static str = "equipamento_tipo_arquivar";
+    type Saida = TipoEquipamento;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        tipos::arquivar(&app.db().await?, self.id, self.arquivar).await
+    }
+}
+
+/// Os ajustes das inspeções (o aviso e o relatório).
+#[derive(Debug, Deserialize, TS)]
+pub struct EquipamentoAjustesVer {}
+
+impl<C: Contexto> Comando<C> for EquipamentoAjustesVer {
+    const NOME: &'static str = "equipamento_ajustes_ver";
+    type Saida = Ajustes;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        tipos::ajustes(&app.db().await?).await
+    }
+}
+
+/// Grava os ajustes das inspeções.
+#[derive(Debug, Deserialize, TS)]
+pub struct EquipamentoAjustesSalvar {
+    /// Os ajustes.
+    pub dados: Ajustes,
+}
+
+impl<C: Contexto> Comando<C> for EquipamentoAjustesSalvar {
+    const NOME: &'static str = "equipamento_ajustes_salvar";
+    type Saida = Ajustes;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        tipos::salvar_ajustes(&app.db().await?, self.dados).await
+    }
+}
+
+// ------------------------------------------------------------------ obra
+
+/// As obras.
+#[derive(Debug, Deserialize, TS)]
+pub struct ObraListar {
+    /// Parte do nome, da construtora, do endereço ou da cidade.
+    #[ts(optional = nullable)]
+    pub busca: Option<String>,
+    /// Só as arquivadas.
+    #[ts(optional = nullable)]
+    pub arquivadas: Option<bool>,
+}
+
+impl<C: Contexto> Comando<C> for ObraListar {
+    const NOME: &'static str = "obra_listar";
+    type Saida = Vec<ResumoObra>;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        obras::listar(
+            &app.db().await?,
+            cheio(&self.busca),
+            self.arquivadas.unwrap_or(false),
+        )
+        .await
+    }
+}
+
+/// A ficha da obra, com os equipamentos.
+#[derive(Debug, Deserialize, TS)]
+pub struct ObraVer {
+    /// Id.
+    pub id: i64,
+}
+
+impl<C: Contexto> Comando<C> for ObraVer {
+    const NOME: &'static str = "obra_ver";
+    type Saida = ObraCompleta;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        obras::ver(&app.db().await?, self.id).await
+    }
+}
+
+/// Grava a ficha da obra (sem `id`, cria).
+#[derive(Debug, Deserialize, TS)]
+pub struct ObraSalvar {
+    /// Id; vazio = nova.
+    #[ts(optional = nullable)]
+    pub id: Option<i64>,
+    /// A ficha.
+    pub dados: DadosObra,
+}
+
+impl<C: Contexto> Comando<C> for ObraSalvar {
+    const NOME: &'static str = "obra_salvar";
+    type Saida = ObraCompleta;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        obras::salvar(&app.db().await?, self.id, self.dados).await
+    }
+}
+
+/// Arquiva ou desarquiva a obra.
+#[derive(Debug, Deserialize, TS)]
+pub struct ObraArquivar {
+    /// Id.
+    pub id: i64,
+    /// `true` arquiva.
+    pub arquivar: bool,
+}
+
+impl<C: Contexto> Comando<C> for ObraArquivar {
+    const NOME: &'static str = "obra_arquivar";
+    type Saida = ObraCompleta;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        obras::arquivar(&app.db().await?, self.id, self.arquivar).await
+    }
+}

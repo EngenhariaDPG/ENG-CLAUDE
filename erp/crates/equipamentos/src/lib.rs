@@ -1,0 +1,23 @@
+//! Eng ERP — equipamentos em obra (fase 8 do acabamento, `docs/acabamento/fase-8.md`).
+//!
+//! O exemplo que define o módulo: o RT de uma locadora de elevadores cremalheira inspeciona cada
+//! elevador na obra da construtora que alugou, na periodicidade combinada, a partir da liberação
+//! inicial. O equipamento é do cliente (a locadora) e passa por uma obra de cada vez.
+//!
+//! | Módulo | O que tem |
+//! | --- | --- |
+//! | [`periodicidade`] | "A cada N dias, semanas ou meses", a próxima inspeção e a situação do prazo (sem banco) |
+//! | [`modelo`] | As fichas (tipo, equipamento, obra, ida para a obra, ajustes) e as conferências (sem banco) |
+//! | [`repositorio`] | Todo o SQL do schema `equipamento` |
+//! | [`servico`] | O equipamento: lista, ficha, obras, checklist |
+//! | [`obras`] | A obra: lista, ficha com os equipamentos |
+//! | [`tipos`] | A personalização: os tipos e os ajustes |
+//! | [`comandos`] | Os comandos `equipamento_*` e `obra_*` que as telas chamam |
+
+pub mod comandos;
+pub mod modelo;
+pub mod obras;
+pub mod periodicidade;
+pub mod repositorio;
+pub mod servico;
+pub mod tipos;

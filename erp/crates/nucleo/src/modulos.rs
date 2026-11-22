@@ -19,7 +19,7 @@ pub struct Modulo {
 }
 
 /// Os módulos do Eng ERP (1.2: Plataforma, Cadastro, Catálogo, Orçamento, Contrato, Ordens de serviço,
-/// Integração com o Eng CRM, Documentos, Projetos).
+/// Integração com o Eng CRM, Documentos, Projetos; a fase 8 do acabamento traz os Equipamentos em obra).
 pub const MODULOS: &[Modulo] = &[
     Modulo {
         id: "plataforma",
@@ -96,6 +96,14 @@ pub const MODULOS: &[Modulo] = &[
         schema: "projeto",
         tabelas: &["projeto", "ligacao"],
         comandos: &["projeto"],
+    },
+    // fase 8 do acabamento: equipamentos em obra (F8-R01, F8-R02, F8-R09)
+    Modulo {
+        id: "equipamento",
+        nome: "Equipamentos em obra",
+        schema: "equipamento",
+        tabelas: &["tipo", "equipamento", "obra", "estadia", "ajuste"],
+        comandos: &["equipamento", "obra"],
     },
 ];
 

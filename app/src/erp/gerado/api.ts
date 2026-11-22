@@ -75,6 +75,24 @@ novo_fim: string | null,
  */
 itens: Array<ItemContrato> | null, };
 
+export type Ajustes = { 
+/**
+ * Quantos dias antes o Hoje e o sininho avisam (7 por padrão).
+ */
+aviso_dias: number, 
+/**
+ * O título do relatório.
+ */
+relatorio_titulo: string, 
+/**
+ * O texto do rodapé do relatório.
+ */
+relatorio_rodape: string | null, 
+/**
+ * O logotipo do relatório no cofre de arquivos.
+ */
+relatorio_logo: string | null, };
+
 export type AlteracaoGravada = { 
 /**
  * Id.
@@ -262,6 +280,24 @@ atrasadas: number,
 desvio: number | null, };
 
 export type Calendario = "uteis" | "corridos";
+
+export type CampoTipo = { 
+/**
+ * Identificador do campo dentro do tipo (os valores do equipamento usam ele).
+ */
+id: string, 
+/**
+ * O nome na tela.
+ */
+rotulo: string, 
+/**
+ * Texto, número, data ou escolha.
+ */
+tipo: TipoCampo, 
+/**
+ * As opções (só na escolha).
+ */
+opcoes: Array<string>, };
 
 export type CanalAceite = "assinatura" | "whatsapp" | "email" | "verbal" | "pedido_compra" | "outro";
 
@@ -900,6 +936,44 @@ alvo_id: number | null,
  */
 observacoes: string | null, };
 
+export type DadosEquipamento = { 
+/**
+ * O dono: o cliente (a locadora).
+ */
+parceiro_id: number, 
+/**
+ * O tipo.
+ */
+tipo_id: number, 
+/**
+ * Como o RT chama o equipamento ("Elevador 3").
+ */
+identificacao: string, 
+/**
+ * Fabricante.
+ */
+fabricante: string | null, 
+/**
+ * Modelo.
+ */
+modelo: string | null, 
+/**
+ * Número de série.
+ */
+numero_serie: string | null, 
+/**
+ * Capacidade ("1.500 kg", "20 pessoas").
+ */
+capacidade: string | null, 
+/**
+ * Os valores dos campos do tipo (id do campo → valor em texto).
+ */
+campos: { [key in string]: string }, 
+/**
+ * Observações.
+ */
+observacoes: string | null, };
+
 export type DadosNota = { 
 /**
  * Quem emitiu (razão social).
@@ -933,6 +1007,40 @@ descricao: string | null,
  * De onde veio: `xml` ou `pdf`.
  */
 origem: string, };
+
+export type DadosObra = { 
+/**
+ * O nome ("Residencial Exemplo, torre B").
+ */
+nome: string, 
+/**
+ * Rua e número.
+ */
+endereco: string | null, 
+/**
+ * Cidade.
+ */
+cidade: string | null, 
+/**
+ * UF.
+ */
+uf: string | null, 
+/**
+ * A construtora que alugou o equipamento.
+ */
+construtora: string | null, 
+/**
+ * O contato no canteiro.
+ */
+contato_nome: string | null, 
+/**
+ * O telefone do contato.
+ */
+contato_telefone: string | null, 
+/**
+ * Observações.
+ */
+observacoes: string | null, };
 
 export type DadosOrcamento = { 
 /**
@@ -1294,6 +1402,24 @@ documentos: Array<DocumentoServico>,
  */
 composicao: Array<ItemComposicao>, };
 
+export type DadosTipo = { 
+/**
+ * O nome ("Elevador cremalheira", "Balancim", "Grua").
+ */
+nome: string, 
+/**
+ * Os campos próprios.
+ */
+campos: Array<CampoTipo>, 
+/**
+ * O checklist modelo: a primeira inspeção de um equipamento começa por ele.
+ */
+checklist: Array<ItemChecklistEquipamento>, 
+/**
+ * A periodicidade padrão dos equipamentos deste tipo.
+ */
+periodicidade: Periodicidade, };
+
 export type Dependencia = { 
 /**
  * O id da etapa de que depende.
@@ -1617,6 +1743,172 @@ telefone: string | null,
  */
 email: string | null, };
 
+export type EquipamentoAjustesSalvar = { 
+/**
+ * Os ajustes.
+ */
+dados: Ajustes, };
+
+export type EquipamentoAjustesVer = Record<symbol, never>;
+
+export type EquipamentoArquivar = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * `true` arquiva.
+ */
+arquivar: boolean, };
+
+export type EquipamentoChecklistParaTipo = { 
+/**
+ * O equipamento.
+ */
+id: number, };
+
+export type EquipamentoChecklistSalvar = { 
+/**
+ * O equipamento.
+ */
+id: number, 
+/**
+ * Os itens, na ordem.
+ */
+itens: Array<ItemChecklistEquipamento>, };
+
+export type EquipamentoCompleto = { 
+/**
+ * O resumo (com a obra atual e o prazo).
+ */
+resumo: ResumoEquipamento, 
+/**
+ * A ficha.
+ */
+dados: DadosEquipamento, 
+/**
+ * O tipo, com os campos próprios.
+ */
+tipo: TipoEquipamento, 
+/**
+ * O checklist da próxima inspeção.
+ */
+checklist: Array<ItemChecklistEquipamento>, 
+/**
+ * O checklist ainda é o modelo do tipo (o RT não montou o dele).
+ */
+checklist_do_tipo: boolean, 
+/**
+ * As obras, da atual para a mais antiga.
+ */
+obras: Array<Estadia>, };
+
+export type EquipamentoCorrigirObra = { 
+/**
+ * A passagem por obra (a estadia).
+ */
+estadia_id: number, 
+/**
+ * A entrada (vazia = a liberação inicial).
+ */
+entrada?: string | null, 
+/**
+ * A liberação inicial.
+ */
+liberacao_inicial: string, 
+/**
+ * A periodicidade.
+ */
+periodicidade: Periodicidade, };
+
+export type EquipamentoLevar = { 
+/**
+ * O equipamento.
+ */
+id: number, 
+/**
+ * A obra, a entrada, a liberação inicial e a periodicidade.
+ */
+ida: IdaParaObra, 
+/**
+ * A saída da obra anterior (vazia = a entrada na nova).
+ */
+saida_anterior?: string | null, };
+
+export type EquipamentoListar = { 
+/**
+ * Parte da identificação, do código, do número de série, do cliente ou da obra.
+ */
+busca?: string | null, 
+/**
+ * Um cliente (a ficha do cliente mostra os equipamentos dele).
+ */
+parceiro_id?: number | null, 
+/**
+ * Uma obra (os que estão nela agora).
+ */
+obra_id?: number | null, 
+/**
+ * Um tipo.
+ */
+tipo_id?: number | null, 
+/**
+ * Só os arquivados.
+ */
+arquivados?: boolean | null, };
+
+export type EquipamentoRetirar = { 
+/**
+ * O equipamento.
+ */
+id: number, 
+/**
+ * A data da saída.
+ */
+saida: string, };
+
+export type EquipamentoSalvar = { 
+/**
+ * Id; vazio = novo.
+ */
+id?: number | null, 
+/**
+ * A ficha.
+ */
+dados: DadosEquipamento, };
+
+export type EquipamentoTipoArquivar = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * `true` arquiva.
+ */
+arquivar: boolean, };
+
+export type EquipamentoTipoListar = { 
+/**
+ * Só os arquivados.
+ */
+arquivados?: boolean | null, };
+
+export type EquipamentoTipoSalvar = { 
+/**
+ * Id; vazio = novo.
+ */
+id?: number | null, 
+/**
+ * A ficha.
+ */
+dados: DadosTipo, };
+
+export type EquipamentoVer = { 
+/**
+ * Id.
+ */
+id: number, };
+
 export type EscritorioV1 = { 
 /**
  * Razão social.
@@ -1662,6 +1954,52 @@ uf: string | null,
  * Dados para pagamento (banco, PIX), que no ERP vão para o rodapé dos documentos.
  */
 dados_bancarios: string | null, };
+
+export type Estadia = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * O equipamento.
+ */
+equipamento_id: number, 
+/**
+ * O código do equipamento.
+ */
+equipamento_codigo: string, 
+/**
+ * Como o equipamento se chama.
+ */
+equipamento_nome: string, 
+/**
+ * A obra.
+ */
+obra_id: number, 
+/**
+ * O nome da obra.
+ */
+obra_nome: string, 
+/**
+ * A construtora.
+ */
+construtora: string | null, 
+/**
+ * A entrada na obra.
+ */
+entrada: string, 
+/**
+ * A liberação inicial: a periodicidade conta daqui.
+ */
+liberacao_inicial: string, 
+/**
+ * A periodicidade.
+ */
+periodicidade: Periodicidade, 
+/**
+ * A saída (vazia = está lá).
+ */
+saida: string | null, };
 
 export type Etapa = { 
 /**
@@ -1951,6 +2289,24 @@ export type IaUsarDeOutro = {
  */
 modelo: string, };
 
+export type IdaParaObra = { 
+/**
+ * A obra.
+ */
+obra_id: number, 
+/**
+ * Quando o equipamento chegou (vazio = a liberação inicial).
+ */
+entrada?: string | null, 
+/**
+ * Quando o RT liberou o equipamento na obra: a periodicidade conta daqui.
+ */
+liberacao_inicial: string, 
+/**
+ * A periodicidade (vazio = a padrão do tipo).
+ */
+periodicidade?: Periodicidade | null, };
+
 export type IndiceReajuste = "ipca" | "igpm" | "incc" | "inpc" | "nenhum";
 
 export type Instalacao = { 
@@ -2050,6 +2406,16 @@ texto: string,
  * Não dá para concluir a OS sem marcar (a partir da 0.5).
  */
 obrigatorio: boolean, };
+
+export type ItemChecklistEquipamento = { 
+/**
+ * Identificador do item (as respostas da inspeção usam ele).
+ */
+id: string, 
+/**
+ * O que verificar.
+ */
+texto: string, };
 
 export type ItemComposicao = { 
 /**
@@ -2454,6 +2820,56 @@ vencimento: string | null,
  * Valor.
  */
 valor: string, };
+
+export type ObraArquivar = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * `true` arquiva.
+ */
+arquivar: boolean, };
+
+export type ObraCompleta = { 
+/**
+ * O resumo.
+ */
+resumo: ResumoObra, 
+/**
+ * Os equipamentos que estão nela agora, com o prazo da próxima inspeção.
+ */
+equipamentos: Array<ResumoEquipamento>, 
+/**
+ * Os que já passaram por ela, do que saiu por último para o mais antigo.
+ */
+anteriores: Array<Estadia>, };
+
+export type ObraListar = { 
+/**
+ * Parte do nome, da construtora, do endereço ou da cidade.
+ */
+busca?: string | null, 
+/**
+ * Só as arquivadas.
+ */
+arquivadas?: boolean | null, };
+
+export type ObraSalvar = { 
+/**
+ * Id; vazio = nova.
+ */
+id?: number | null, 
+/**
+ * A ficha.
+ */
+dados: DadosObra, };
+
+export type ObraVer = { 
+/**
+ * Id.
+ */
+id: number, };
 
 export type OpcaoOrcamento = { 
 /**
@@ -3086,6 +3502,16 @@ perigo: Perigo, };
 
 export type Perigo = "consulta" | "grava" | "arquiva";
 
+export type Periodicidade = { 
+/**
+ * O N (de 1 a 999).
+ */
+numero: number, 
+/**
+ * Dias, semanas ou meses.
+ */
+unidade: Unidade, };
+
 export type Precisao = "endereco" | "cidade";
 
 export type Previa = { 
@@ -3579,6 +4005,76 @@ arquivo: string | null,
  */
 arquivado: boolean, };
 
+export type ResumoEquipamento = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * Código (EQP-2026-0001).
+ */
+codigo: string, 
+/**
+ * Como o RT chama o equipamento.
+ */
+identificacao: string, 
+/**
+ * O tipo.
+ */
+tipo_id: number, 
+/**
+ * O nome do tipo.
+ */
+tipo_nome: string, 
+/**
+ * O cliente (a locadora).
+ */
+parceiro_id: number, 
+/**
+ * O nome do cliente.
+ */
+parceiro_nome: string, 
+/**
+ * O número de série.
+ */
+numero_serie: string | null, 
+/**
+ * A obra atual (vazia = fora de obra).
+ */
+obra_id: number | null, 
+/**
+ * O nome da obra atual.
+ */
+obra_nome: string | null, 
+/**
+ * A construtora da obra atual.
+ */
+construtora: string | null, 
+/**
+ * A liberação inicial na obra atual.
+ */
+liberacao_inicial: string | null, 
+/**
+ * A periodicidade na obra atual.
+ */
+periodicidade: Periodicidade | null, 
+/**
+ * A última inspeção feita na obra atual.
+ */
+ultima_inspecao: string | null, 
+/**
+ * A próxima inspeção (vazia = fora de obra).
+ */
+proxima: string | null, 
+/**
+ * A situação do prazo: atrasada, próxima (dentro do aviso) ou depois.
+ */
+situacao: Situacao | null, 
+/**
+ * Arquivado.
+ */
+arquivado: boolean, };
+
 export type ResumoLegado = { 
 /**
  * Clientes cadastrados ou atualizados.
@@ -3604,6 +4100,24 @@ titulos_fora: number,
  * Já importados antes (não repetem).
  */
 repetidos: number, };
+
+export type ResumoObra = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * A ficha.
+ */
+dados: DadosObra, 
+/**
+ * Quantos equipamentos estão nela agora.
+ */
+equipamentos: number, 
+/**
+ * Arquivada.
+ */
+arquivada: boolean, };
 
 export type ResumoOrcamento = { 
 /**
@@ -4043,6 +4557,8 @@ caminho: string, };
 
 export type SistemaStatus = Record<symbol, never>;
 
+export type Situacao = "atrasada" | "proxima" | "depois" | "feita";
+
 export type SituacaoComplemento = { 
 /**
  * A pasta dele existe.
@@ -4274,6 +4790,8 @@ pendentes: number,
  */
 saidas: Array<Saida>, };
 
+export type TipoCampo = "texto" | "numero" | "data" | "escolha";
+
 export type TipoContrato = "avulso" | "recorrente";
 
 export type TipoCustoHora = "proprio" | "terceiro";
@@ -4281,6 +4799,24 @@ export type TipoCustoHora = "proprio" | "terceiro";
 export type TipoDependencia = "ti" | "ii" | "tt";
 
 export type TipoDocumento = "gera" | "exige";
+
+export type TipoEquipamento = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * A ficha.
+ */
+dados: DadosTipo, 
+/**
+ * Quantos equipamentos em uso são deste tipo.
+ */
+equipamentos: number, 
+/**
+ * Arquivado.
+ */
+arquivado: boolean, };
 
 export type TipoItemCusto = "hora" | "deslocamento" | "material" | "equipamento" | "terceiro" | "art" | "outro";
 
@@ -4428,6 +4964,8 @@ horas: string,
  */
 avisos: Array<string>, };
 
+export type Unidade = "dias" | "semanas" | "meses";
+
 export type UnidadeServico = "servico" | "mes" | "visita" | "hora" | "metro" | "metro_quadrado" | "ponto" | "unidade";
 
 export type Verificacao = { 
@@ -4495,6 +5033,20 @@ export interface Comandos {
   documento_ver: { entrada: DocumentoVer; saida: DocumentoCompleto };
   empresa_salvar: { entrada: EmpresaSalvar; saida: Empresa };
   empresa_ver: { entrada: EmpresaVer; saida: Empresa };
+  equipamento_ajustes_salvar: { entrada: EquipamentoAjustesSalvar; saida: Ajustes };
+  equipamento_ajustes_ver: { entrada: EquipamentoAjustesVer; saida: Ajustes };
+  equipamento_arquivar: { entrada: EquipamentoArquivar; saida: EquipamentoCompleto };
+  equipamento_checklist_para_tipo: { entrada: EquipamentoChecklistParaTipo; saida: TipoEquipamento };
+  equipamento_checklist_salvar: { entrada: EquipamentoChecklistSalvar; saida: EquipamentoCompleto };
+  equipamento_corrigir_obra: { entrada: EquipamentoCorrigirObra; saida: EquipamentoCompleto };
+  equipamento_levar: { entrada: EquipamentoLevar; saida: EquipamentoCompleto };
+  equipamento_listar: { entrada: EquipamentoListar; saida: Array<ResumoEquipamento> };
+  equipamento_retirar: { entrada: EquipamentoRetirar; saida: EquipamentoCompleto };
+  equipamento_salvar: { entrada: EquipamentoSalvar; saida: EquipamentoCompleto };
+  equipamento_tipo_arquivar: { entrada: EquipamentoTipoArquivar; saida: TipoEquipamento };
+  equipamento_tipo_listar: { entrada: EquipamentoTipoListar; saida: Array<TipoEquipamento> };
+  equipamento_tipo_salvar: { entrada: EquipamentoTipoSalvar; saida: TipoEquipamento };
+  equipamento_ver: { entrada: EquipamentoVer; saida: EquipamentoCompleto };
   financeiro_a_faturar: { entrada: FinanceiroAFaturar; saida: Array<Origem> };
   financeiro_sincronizar: { entrada: FinanceiroSincronizar; saida: ResultadoSincronizacao };
   financeiro_situacao: { entrada: FinanceiroSituacao; saida: Array<SituacaoOrigem> };
@@ -4515,6 +5067,10 @@ export interface Comandos {
   integracao_ver: { entrada: IntegracaoVer; saida: TelaIntegracao };
   mapa_clientes: { entrada: MapaClientes; saida: Mapa };
   mapa_localizar: { entrada: MapaLocalizar; saida: Localizados };
+  obra_arquivar: { entrada: ObraArquivar; saida: ObraCompleta };
+  obra_listar: { entrada: ObraListar; saida: Array<ResumoObra> };
+  obra_salvar: { entrada: ObraSalvar; saida: ObraCompleta };
+  obra_ver: { entrada: ObraVer; saida: ObraCompleta };
   orcamento_aceitar: { entrada: OrcamentoAceitar; saida: OrcamentoCompleto };
   orcamento_arquivar: { entrada: OrcamentoArquivar; saida: null };
   orcamento_calcular: { entrada: OrcamentoCalcular; saida: Array<TotaisOpcao> };

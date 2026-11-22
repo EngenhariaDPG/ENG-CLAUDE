@@ -1626,6 +1626,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "eng-erp-equipamentos"
+version = "1.8.0"
+dependencies = [
+ "chrono",
+ "eng-plataforma",
+ "eng-sistema",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "tokio",
+ "ts-rs",
+]
+
+[[package]]
 name = "eng-erp-financeiro"
 version = "1.6.0"
 dependencies = [
@@ -1687,6 +1701,7 @@ dependencies = [
  "eng-erp-complemento",
  "eng-erp-contrato",
  "eng-erp-documentos",
+ "eng-erp-equipamentos",
  "eng-erp-financeiro",
  "eng-erp-integracao",
  "eng-erp-orcamento",
