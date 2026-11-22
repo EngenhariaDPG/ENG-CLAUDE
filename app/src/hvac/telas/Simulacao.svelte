@@ -1,4 +1,4 @@
-<!-- Tela Simulação: roda o projeto no EnergyPlus (programa à parte, gratuito) e compara, zona a zona,
+<!-- Tela Simulação: roda o projeto no EnergyPlus (vem com o instalador) e compara, zona a zona,
      o pico de resfriamento dele com o do cálculo do programa. À esquerda, o local e o arquivo
      climático; à direita, a tabela da comparação. -->
 <script lang="ts">
@@ -15,7 +15,7 @@
   let rodando = $state(false);
   let res = $state<SimulacaoComparada | null>(null);
 
-  // onde está o EnergyPlus desta máquina (configurado ou achado em C:\EnergyPlusV*)
+  // onde está o EnergyPlus: o escolhido pelo usuário ou o que veio com o instalador
   chamar('hvac_energyplus').then((c) => (energyplus = c)).catch(tratarErro);
 
   function mudar(f: (c: ConfigSimulacao) => void) {
@@ -70,8 +70,8 @@
   <aside class="flex w-96 shrink-0 flex-col gap-4 overflow-y-auto border-r border-borda bg-superficie p-4">
     <div>
       <span class="rotulo">EnergyPlus desta máquina</span>
-      <p class="t-legenda break-all {energyplus ? 'text-texto-2' : 'text-alerta'}">{energyplus ?? 'Não achado. Instale de energyplus.net (gratuito) ou aponte o energyplus.exe.'}</p>
-      <button class="btn btn-sm mt-1" onclick={escolherEnergyplus}>Apontar energyplus.exe</button>
+      <p class="t-legenda break-all {energyplus ? 'text-texto-2' : 'text-alerta'}">{energyplus ?? 'Não achado. Ele vem com o instalador do Eng HVAC: reinstale, ou aponte outro energyplus.exe.'}</p>
+      <button class="btn btn-sm mt-1" onclick={escolherEnergyplus}>Usar outro energyplus.exe</button>
     </div>
     <div class="grid grid-cols-3 gap-3">
       <label><span class="rotulo">Longitude (°)</span><CampoNumero valor={cfg.longitude_graus} casas={2} aoMudar={(v) => v !== null && mudar((c) => (c.longitude_graus = v))} /></label>

@@ -24,8 +24,8 @@ PRIMEIROS PASSOS
    Os parâmetros de fábrica são os usuais da literatura: confira com a norma e marque como conferido.
 5. Folhas: planta de climatização e detalhes típicos, com o carimbo e as camadas editáveis;
    "Salvar DXF" para o AutoCAD e "Imprimir / salvar PDF".
-6. Simulação (opcional): com o EnergyPlus instalado (gratuito, energyplus.net), "Simular" compara
-   o pico de cada ambiente com o do EnergyPlus; com um arquivo climático .epw, também a energia do
+6. Simulação (opcional): o EnergyPlus 24.1 vem instalado junto (pasta energyplus). "Simular"
+   compara o pico de cada ambiente com o do EnergyPlus; com um arquivo climático .epw, também a energia do
    ano. A última simulação entra no memorial.
 7. Memorial: Imprimir / salvar PDF.
 
@@ -41,6 +41,9 @@ ARQUIVOS
 - Projeto ainda sem nome: fica em %APPDATA%\eng-hvac\recuperacao.enghvac.
 - Cadastro de equipamentos: %APPDATA%\eng-hvac\cadastro.json (vale para todos os projetos).
 - Registro de erros: %APPDATA%\eng-hvac\logs.
+- EnergyPlus: pasta energyplus da instalação (programa do Departamento de Energia dos EUA, licença
+  em energyplus\LICENSE.txt). O instalador também traz o Microsoft Edge WebView2, usado pela janela,
+  e só o instala se o Windows não tiver: nada é baixado da internet.
 
 LINHA DE COMANDO
 

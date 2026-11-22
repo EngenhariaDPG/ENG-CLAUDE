@@ -1,5 +1,6 @@
 ; Instalador do Eng HVAC (NSIS). Gera EngHVAC-<versao>-setup.exe.
-; Uso: makensis -DVERSAO=0.3.0 -DORIGEM=<pasta com EngHVAC.exe, WebView2Loader.dll, LEIA-ME.txt, cli\enghvac.exe> hvac.nsi
+; Uso: makensis -DVERSAO=0.9.1 -DORIGEM=<pasta com EngHVAC.exe, WebView2Loader.dll, LEIA-ME.txt, cli\enghvac.exe e
+; energyplus\; o instalador do WebView2 fica na pasta de cima> hvac.nsi
 ;
 ; O Eng HVAC é OUTRO produto, ao lado do Eng CRM e do Eng ERP (ADR 0050), com identidade própria que
 ; nunca muda: chave HKCU\Software\Eng HVAC, chave de desinstalação "Eng HVAC", pasta
@@ -22,7 +23,6 @@ Unicode true
 !ifndef ORIGEM
   !define ORIGEM "..\..\dist-windows-hvac\EngHVAC"
 !endif
-!define WEBVIEW2_URL "https://go.microsoft.com/fwlink/p/?LinkId=2124703"
 !define REGISTRO "Software\Eng HVAC"
 !define CHAVE "Software\Microsoft\Windows\CurrentVersion\Uninstall\Eng HVAC"
 !define TIPO_ARQUIVO "EngHVAC.Projeto"
@@ -51,7 +51,7 @@ Var VersaoAnterior
 !define MUI_FINISHPAGE_RUN_TEXT "Abrir o Eng HVAC"
 !define MUI_FINISHPAGE_TEXT "O Eng HVAC ${VERSAO} está instalado.$\r$\n$\r$\nComece pelo Cadastro (os modelos dos fabricantes que você usa) e pelas regras em Projeto e normas."
 
-!define MUI_WELCOMEPAGE_TEXT "Instala o Eng HVAC: carga térmica, ar externo, equipamentos e dutos.$\r$\nNão precisa de internet (só se faltar o WebView2 do Windows).$\r$\nO Eng CRM e o Eng ERP, se instalados, não são tocados."
+!define MUI_WELCOMEPAGE_TEXT "Instala o Eng HVAC: carga térmica, ar externo, equipamentos e dutos.$\r$\nNão precisa de internet: o EnergyPlus e o WebView2 vão junto.$\r$\nO Eng CRM e o Eng ERP, se instalados, não são tocados."
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW MostrarBoasVindas
 !insertmacro MUI_PAGE_WELCOME
 !define MUI_PAGE_CUSTOMFUNCTION_PRE PularNaAtualizacao
@@ -133,7 +133,8 @@ Function FecharHvac
   ${EndIf}
 FunctionEnd
 
-; A janela usa o Microsoft Edge WebView2 (já vem no Windows 10/11 atualizado)
+; A janela usa o Microsoft Edge WebView2 (já vem no Windows 10/11 atualizado). Quando falta, o
+; instalador completo da Microsoft vai dentro deste instalador: não precisa de internet.
 Function GarantirWebView2
   ReadRegStr $0 HKLM "SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" "pv"
   ${If} $0 == ""
@@ -143,17 +144,15 @@ Function GarantirWebView2
   ${AndIf} $0 != "0.0.0.0"
     Return
   ${EndIf}
-  !insertmacro Detalhe "Baixando o Microsoft Edge WebView2…"
-  nsExec::ExecToLog 'powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri ${WEBVIEW2_URL} -OutFile $\"$TEMP\MicrosoftEdgeWebview2Setup.exe$\""'
-  Pop $1
-  IfFileExists "$TEMP\MicrosoftEdgeWebview2Setup.exe" 0 falhou
-  ExecWait '"$TEMP\MicrosoftEdgeWebview2Setup.exe" /silent /install' $1
-  Delete "$TEMP\MicrosoftEdgeWebview2Setup.exe"
-  Return
-  falhou:
-    ${IfNot} ${Silent}
-      MessageBox MB_ICONEXCLAMATION|MB_OK "Não consegui baixar o Microsoft Edge WebView2.$\r$\nSe a janela do Eng HVAC não abrir, instale em: https://developer.microsoft.com/microsoft-edge/webview2/"
-    ${EndIf}
+  !insertmacro Detalhe "Instalando o Microsoft Edge WebView2…"
+  InitPluginsDir
+  File "/oname=$PLUGINSDIR\WebView2.exe" "${ORIGEM}\..\MicrosoftEdgeWebView2RuntimeInstallerX64.exe"
+  ExecWait '"$PLUGINSDIR\WebView2.exe" /silent /install' $1
+  Delete "$PLUGINSDIR\WebView2.exe"
+  ${If} $1 != 0
+  ${AndIfNot} ${Silent}
+    MessageBox MB_ICONEXCLAMATION|MB_OK "O Microsoft Edge WebView2 não instalou (código $1).$\r$\nSe a janela do Eng HVAC não abrir, instale em: https://developer.microsoft.com/microsoft-edge/webview2/"
+  ${EndIf}
 FunctionEnd
 
 ; ------------------------------------------------------------------ seção
@@ -172,6 +171,10 @@ Section "Eng HVAC" SecPrincipal
   File "${ORIGEM}\LEIA-ME.txt"
   SetOutPath "$INSTDIR\cli"
   File "${ORIGEM}\cli\enghvac.exe"
+  ; o EnergyPlus (DOE/NREL, licença BSD em energyplus\LICENSE.txt) para a tela Simulação
+  RMDir /r "$INSTDIR\energyplus"
+  SetOutPath "$INSTDIR\energyplus"
+  File /r "${ORIGEM}\energyplus\*.*"
   SetOutPath "$INSTDIR"
   !insertmacro Etapa 3 "Conferindo o Windows"
   Call GarantirWebView2
@@ -258,6 +261,7 @@ Section "Uninstall"
   Delete "$INSTDIR\LEIA-ME.txt"
   Delete "$INSTDIR\cli\enghvac.exe"
   RMDir "$INSTDIR\cli"
+  RMDir /r "$INSTDIR\energyplus"
   Delete "$INSTDIR\Desinstalar.exe"
   RMDir "$INSTDIR"
   Delete "$SMPROGRAMS\Eng HVAC\Eng HVAC.lnk"

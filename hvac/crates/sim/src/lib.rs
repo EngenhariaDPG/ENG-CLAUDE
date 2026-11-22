@@ -1,7 +1,8 @@
 //! Simulação no EnergyPlus.
 //!
-//! O Eng HVAC não traz o EnergyPlus (é um programa à parte, gratuito, do Departamento de Energia dos
-//! EUA): o usuário instala e o programa acha o `energyplus.exe` ([`achar_energyplus`]). Então:
+//! O EnergyPlus (programa gratuito do Departamento de Energia dos EUA, licença BSD) vem com o
+//! instalador do Eng HVAC, na pasta `energyplus\` ao lado do `EngHVAC.exe`; o usuário pode apontar
+//! outra instalação ([`achar_energyplus`]). Então:
 //! 1. [`idf::gerar`] escreve o IDF do projeto;
 //! 2. [`simular`] roda `energyplus -x -r` numa pasta de trabalho (só o dia de projeto, ou o dia de
 //!    projeto e o ano inteiro quando há arquivo climático .epw);
@@ -65,17 +66,32 @@ pub struct ResultadoSimulacao {
     pub simplificacoes: Vec<String>,
 }
 
-/// Acha o EnergyPlus: o caminho dado, a variável `ENERGYPLUS` ou as pastas de instalação comuns.
+/// O EnergyPlus que vem com o instalador: `energyplus\` ao lado do `EngHVAC.exe` (ou uma pasta
+/// acima, para o `cli\enghvac.exe`).
+pub fn energyplus_do_instalador() -> Option<PathBuf> {
+    let exe = if cfg!(windows) {
+        "energyplus.exe"
+    } else {
+        "energyplus"
+    };
+    let atual = std::env::current_exe().ok()?;
+    atual
+        .ancestors()
+        .skip(1)
+        .take(2)
+        .map(|d| d.join("energyplus").join(exe))
+        .find(|c| c.is_file())
+}
+
+/// Acha o EnergyPlus, nesta ordem: o caminho escolhido pelo usuário, o que vem com o instalador, a
+/// variável `ENERGYPLUS` e as pastas de instalação comuns (`C:\EnergyPlusV*`).
 pub fn achar_energyplus(dado: &str) -> Option<PathBuf> {
-    let candidatos: Vec<PathBuf> = [
-        dado.to_string(),
-        std::env::var("ENERGYPLUS").unwrap_or_default(),
-    ]
-    .into_iter()
-    .filter(|s| !s.is_empty())
-    .map(PathBuf::from)
-    .collect();
-    if let Some(c) = candidatos.into_iter().find(|c| c.is_file()) {
+    let escolhido = Some(PathBuf::from(dado)).filter(|c| !dado.is_empty() && c.is_file());
+    let variavel = std::env::var("ENERGYPLUS")
+        .ok()
+        .map(PathBuf::from)
+        .filter(|c| c.is_file());
+    if let Some(c) = escolhido.or_else(energyplus_do_instalador).or(variavel) {
         return Some(c);
     }
     let raizes = if cfg!(windows) {

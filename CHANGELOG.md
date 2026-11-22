@@ -1,5 +1,16 @@
 # Changelog
 
+## Eng HVAC 0.9.1 — 2026-11-21
+
+**Tudo no instalador** (ADR 0050, `hvac/`): pedido do Denys, o que o programa usa vai junto em
+`EngHVAC-0.9.1-setup.exe`, sem baixar nada.
+
+- EnergyPlus 24.1 para Windows na pasta `energyplus` da instalação (o programa, as DLLs, o dicionário de objetos, o
+  ExpandObjects e o ReadVarsESO; licença BSD junto). A tela Simulação usa este; "Usar outro energyplus.exe" continua
+  para quem quiser outra versão.
+- O instalador completo do Microsoft Edge WebView2 (a janela) vai dentro e só roda se o Windows não tiver; antes ele
+  era baixado da internet.
+
 ## Eng HVAC 0.9.0 — 2026-11-21
 
 **Revisão geral e instalador** (ADR 0050, `hvac/`): `EngHVAC-0.9.0-setup.exe` atualiza o 0.3.0 ou o 0.6.0

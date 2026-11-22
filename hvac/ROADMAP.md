@@ -19,6 +19,7 @@ validar, feito.
 | Data | O que mudou |
 | --- | --- |
 | 20/11/2026 | Especificação e documentação técnica trazidas para `hvac/docs`; ADR 0050 proposta |
+| 21/11/2026 | 0.9.1: EnergyPlus e WebView2 dentro do instalador (nada baixado na instalação) |
 | 21/11/2026 | 0.9.0: revisão geral e o terceiro instalador (`EngHVAC-0.9.0-setup.exe`) |
 | 21/11/2026 | 0.8.0: pressurização de escadas (NBR 14880) e exaustão de cozinhas (NBR 14518), parâmetros editáveis a conferir |
 | 21/11/2026 | 0.7.0: simulação no EnergyPlus (IDF gerado, execução, comparação zona a zona, memorial) |
