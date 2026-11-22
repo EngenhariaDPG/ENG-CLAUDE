@@ -1,6 +1,7 @@
 # Fase 8 — inspeção de equipamentos em obra, pelo celular
 
-**Situação da fase:** a fazer
+**Situação da fase:** em andamento
+**Início:** 0966608
 **Versões:** as versões seguintes do Eng ERP, com o Eng Campo (o aplicativo de celular, para Android)
 
 **Objetivo:** o RT de uma locadora inspeciona os equipamentos alugados nas obras pelo celular, sem internet, e
@@ -36,7 +37,7 @@ padrão é 7 dias antes. O Denys pediu tudo o mais personalizável possível (F8
 
 ### F8-R01 — Equipamento e obra
 
-**Situação:** proposto
+**Situação:** aceito
 
 **Requisito:** o ERP tem o cadastro do equipamento e da obra. O equipamento pertence a um cliente (a locadora) e
 está numa obra de cada vez, com o histórico das obras anteriores.
@@ -52,7 +53,7 @@ está numa obra de cada vez, com o histórico das obras anteriores.
 
 ### F8-R02 — Periodicidade a partir da liberação inicial
 
-**Situação:** proposto
+**Situação:** aceito
 
 **Requisito:** cada equipamento numa obra tem uma periodicidade de inspeção livre: "a cada N dias, semanas ou
 meses". O RT escolhe a periodicidade e a data da liberação inicial. O ERP calcula a data da próxima inspeção.
@@ -66,7 +67,7 @@ meses". O RT escolhe a periodicidade e a data da liberação inicial. O ERP calc
 
 ### F8-R03 — Calendário das inspeções
 
-**Situação:** proposto
+**Situação:** aceito
 
 **Requisito:** o ERP tem um calendário do mês com as inspeções. O Hoje e o sininho avisam as inspeções que vencem.
 
@@ -80,7 +81,7 @@ meses". O RT escolhe a periodicidade e a data da liberação inicial. O ERP calc
 
 ### F8-R04 — Checklist montado no celular
 
-**Situação:** proposto
+**Situação:** aceito
 
 **Requisito:** o RT monta o checklist no celular, durante a inspeção. Cada equipamento guarda o checklist dele. A
 inspeção seguinte começa com os mesmos itens.
@@ -95,7 +96,7 @@ inspeção seguinte começa com os mesmos itens.
 
 ### F8-R05 — Pendências até a correção
 
-**Situação:** proposto
+**Situação:** aceito
 
 **Requisito:** um item não conforme vira uma pendência do equipamento. A pendência volta em cada inspeção até o RT
 marcar a correção.
@@ -110,7 +111,7 @@ marcar a correção.
 
 ### F8-R06 — Relatório em PDF no celular, um por equipamento
 
-**Situação:** proposto
+**Situação:** aceito
 
 **Requisito:** no fim da inspeção, o celular gera um PDF do equipamento, sem internet. O RT manda o PDF à locadora
 pelo próprio celular.
@@ -125,7 +126,7 @@ pelo próprio celular.
 
 ### F8-R07 — Celular sem internet, com sincronia no Wi-Fi
 
-**Situação:** proposto
+**Situação:** aceito
 
 **Requisito:** o Eng Campo funciona na obra sem internet. No Wi-Fi do escritório, ele troca os dados com o ERP do
 computador.
@@ -142,7 +143,7 @@ computador.
 
 ### F8-R08 — A inspeção no ERP
 
-**Situação:** proposto
+**Situação:** aceito
 
 **Requisito:** a inspeção sincronizada aparece na ficha do equipamento. O PDF fica nos documentos do cliente.
 
@@ -155,7 +156,7 @@ computador.
 
 ### F8-R09 — Personalização
 
-**Situação:** proposto
+**Situação:** aceito
 
 **Requisito:** o RT muda nas Configurações o que cada empresa faz de um jeito diferente. O ERP não fixa os tipos de
 equipamento, os campos, os checklists, o aviso nem o relatório.
