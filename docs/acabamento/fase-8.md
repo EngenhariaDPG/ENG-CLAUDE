@@ -1,7 +1,7 @@
 # Fase 8 — inspeção de equipamentos em obra, pelo celular
 
 **Situação da fase:** a fazer
-**Versões:** as versões seguintes do Eng ERP, com o aplicativo de celular
+**Versões:** as versões seguintes do Eng ERP, com o Eng Campo (o aplicativo de celular, para Android)
 
 **Objetivo:** o RT de uma locadora inspeciona os equipamentos alugados nas obras pelo celular, sem internet, e
 manda o relatório em PDF para a locadora. O calendário mostra o prazo de cada inspeção.
@@ -17,6 +17,10 @@ fim, o celular gera um PDF por elevador para a locadora.
 2. Ninguém assina o relatório nesta versão.
 3. O relatório vai só para a locadora (o cliente), não para a construtora.
 4. Os dados ficam no computador e no celular do Denys, sem servidor na nuvem.
+5. O Eng Campo é só para Android nesta versão (o celular do Denys).
+
+**Decisões do Denys (22/11):** o celular é Android; o aplicativo se chama Eng Campo; a periodicidade é livre; o aviso
+padrão é 7 dias antes. O Denys pediu tudo o mais personalizável possível (F8-R09).
 
 **Termos desta fase:**
 
@@ -28,7 +32,7 @@ fim, o celular gera um PDF por elevador para a locadora.
 | inspeção | A visita periódica do RT a um equipamento, com checklist e fotos. | vistoria, visita técnica |
 | liberação inicial | A data em que o RT libera o equipamento na obra. A periodicidade conta a partir dela. | instalação (para o prazo) |
 | pendência | Um item não conforme que espera a correção. | problema, ocorrência |
-| aplicativo de celular | O programa do Eng ERP no celular do RT. | app de campo, PWA |
+| Eng Campo | O aplicativo do Eng ERP no celular Android do RT. | app de campo, PWA |
 
 ### F8-R01 — Equipamento e obra
 
@@ -50,15 +54,15 @@ está numa obra de cada vez, com o histórico das obras anteriores.
 
 **Situação:** proposto
 
-**Requisito:** cada equipamento numa obra tem uma periodicidade de inspeção. O RT escolhe a periodicidade e a data
-da liberação inicial. O ERP calcula a data da próxima inspeção.
+**Requisito:** cada equipamento numa obra tem uma periodicidade de inspeção livre: "a cada N dias, semanas ou
+meses". O RT escolhe a periodicidade e a data da liberação inicial. O ERP calcula a data da próxima inspeção.
 
 **Como fazer:**
-1. Dê a escolha da periodicidade por equipamento: semanal, quinzenal ou mensal. O padrão é mensal.
+1. Dê a periodicidade por equipamento como um número e uma unidade: dias, semanas ou meses. O padrão é 1 mês.
 2. Calcule a próxima inspeção a partir da liberação inicial e da última inspeção feita.
 3. Pare o cálculo quando o equipamento sai da obra.
 
-**Como conferir:** teste do ERP `[F8-R02]` com as três periodicidades e a troca de obra.
+**Como conferir:** teste do ERP `[F8-R02]` com 7 dias, 2 semanas, 1 mês e a troca de obra.
 
 ### F8-R03 — Calendário das inspeções
 
@@ -69,7 +73,7 @@ da liberação inicial. O ERP calcula a data da próxima inspeção.
 **Como fazer:**
 1. Crie a tela do calendário com as inspeções de cada dia, agrupadas por obra.
 2. Use as cinco cores de situação: vermelho para atrasada, amarelo para a semana, azul para depois, verde para feita.
-3. Ponha no Hoje as inspeções atrasadas e as que vencem em 7 dias.
+3. Ponha no Hoje as inspeções atrasadas e as que vencem nos próximos 7 dias (o número muda no F8-R09).
 4. Abra a ficha do equipamento com um clique na inspeção do calendário.
 
 **Como conferir:** ponta a ponta `fase8.py` com o código `[F8-R03]`.
@@ -123,15 +127,16 @@ pelo próprio celular.
 
 **Situação:** proposto
 
-**Requisito:** o aplicativo de celular funciona na obra sem internet. No Wi-Fi do escritório, ele troca os dados com
-o ERP do computador.
+**Requisito:** o Eng Campo funciona na obra sem internet. No Wi-Fi do escritório, ele troca os dados com o ERP do
+computador.
 
 **Como fazer:**
-1. Ligue o celular ao ERP uma vez, com um código QR que o ERP mostra.
-2. Leve ao celular os equipamentos, as obras, os checklists e as pendências abertas.
-3. Guarde no celular as inspeções, as fotos e os PDFs feitos sem internet.
-4. Mande ao ERP as inspeções, as fotos e os PDFs quando o celular volta ao Wi-Fi.
-5. Grave cada inspeção recebida no ERP com a auditoria, na mesma transação.
+1. Instale o Eng Campo no celular Android pelo arquivo APK, sem loja de aplicativos.
+2. Ligue o celular ao ERP uma vez, com um código QR que o ERP mostra.
+3. Leve ao celular os equipamentos, as obras, os checklists e as pendências abertas.
+4. Guarde no celular as inspeções, as fotos e os PDFs feitos sem internet.
+5. Mande ao ERP as inspeções, as fotos e os PDFs quando o celular volta ao Wi-Fi.
+6. Grave cada inspeção recebida no ERP com a auditoria, na mesma transação.
 
 **Como conferir:** teste do ERP `[F8-R07]` da sincronia e ponta a ponta `fase8.py` com o celular sem rede.
 
@@ -148,9 +153,27 @@ o ERP do computador.
 
 **Como conferir:** ponta a ponta `fase8.py` com o código `[F8-R08]`.
 
-## Perguntas abertas (antes de aceitar os requisitos)
+### F8-R09 — Personalização
 
-1. O celular do Denys é Android ou iPhone? A resposta muda o jeito de fazer o aplicativo de celular.
-2. A periodicidade é semanal ou mensal? O F8-R02 deixa as duas (e a quinzenal) à escolha.
-3. O aviso de 7 dias antes da inspeção serve (F8-R03)?
-4. O nome do aplicativo de celular: "Eng ERP Campo"?
+**Situação:** proposto
+
+**Requisito:** o RT muda nas Configurações o que cada empresa faz de um jeito diferente. O ERP não fixa os tipos de
+equipamento, os campos, os checklists, o aviso nem o relatório.
+
+**Como fazer:**
+1. Dê os tipos de equipamento como uma lista que o RT edita (elevador cremalheira, balancim, grua).
+2. Dê a cada tipo os campos próprios que o RT cria (texto, número, data ou escolha).
+3. Dê a cada tipo um checklist modelo; a primeira inspeção de um equipamento começa por ele.
+4. Guarde o checklist montado no celular como modelo do tipo, quando o RT pede.
+5. Dê o número de dias do aviso, com 7 como padrão, e a periodicidade padrão de cada tipo.
+6. Dê o logotipo, o título e o texto de rodapé do relatório.
+
+**Como conferir:** teste do ERP `[F8-R09]` e ponta a ponta `fase8.py` com o código `[F8-R09]`.
+
+## Como o Eng Campo é feito (para quem implementa)
+
+O Eng Campo usa o mesmo código das telas (Svelte) e o Tauri 2 para Android. O Tauri 2 gera um APK com o banco no
+próprio celular. A sincronia usa a rede do escritório, com a chave do código QR.
+
+A compilação para Android precisa do Android SDK e do NDK no ambiente de build. A chave de assinatura do APK fica
+fora do repositório, como a chave dos complementos.
