@@ -28,6 +28,8 @@ export const ICONES: Record<string, string> = {
   documentos: 'M8 3h8l4 4v12H8zM16 3v4h4M11 11h6M11 14.5h6M5 6.5V21h11',
   financeiro: 'M12 3v18M17 7H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',
   catalogo: 'M5 4h14v16H5zM9 8h6M9 12h6M9 16h3',
+  // fase 8: a obra (um prédio em andaime); o equipamento usa o "equipamento" que já existe (o guindaste)
+  obra: 'M4 21V9l6-4v16M10 21V5h6l4 4v12M3 21h18M13 9h4m-4 4h4m-4 4h4',
   lista: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
   raiox: 'M4 4h16v16H4zM8 8h8M8 12h8M8 16h5',
   campanha: 'M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15.5 8.5a5 5 0 0 1 0 7M18.4 5.6a9 9 0 0 1 0 12.8',

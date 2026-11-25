@@ -7,7 +7,7 @@
   import { criar, type Criavel } from '../criar.svelte';
 
   let { tipo, projeto = null }: { tipo: Criavel; projeto?: number | null } = $props();
-  const LISTA: Record<Criavel, string> = { cliente: '/clientes', projeto: '/projetos', orcamento: '/orcamentos', contrato: '/contratos', os: '/os' };
+  const LISTA: Record<Criavel, string> = { cliente: '/clientes', projeto: '/projetos', orcamento: '/orcamentos', contrato: '/contratos', os: '/os', equipamento: '/equipamentos', obra: '/obras' };
 
   // troca o endereço e só depois abre a janela (ela fecha quando a tela muda)
   // (os valores são guardados antes: depois da troca, as props desta tela já são as da lista)

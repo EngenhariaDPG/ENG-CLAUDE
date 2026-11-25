@@ -23,6 +23,8 @@ import Projetos from './telas/Projetos.svelte';
 import MapaClientes from './telas/MapaClientes.svelte';
 import Projeto from './telas/Projeto.svelte';
 import MapaProjetos from './telas/MapaProjetos.svelte';
+import Equipamentos from './telas/Equipamentos.svelte';
+import Equipamento from './telas/Equipamento.svelte';
 
 /**
  * Os grupos do menu do topo do ERP, na ordem. 1.4 (ADR 0049, o "banho de loja"): o menu segue o
@@ -36,6 +38,8 @@ export const GRUPOS = [
   ['clientes', 'Clientes'],
   ['vender', 'Orçamentos e contratos'],
   ['executar', 'Ordens de serviço'],
+  // fase 8: os equipamentos das locadoras nas obras e as inspeções
+  ['equipamentos', 'Equipamentos'],
   ['documentos', 'Documentos'],
   ['financeiro', 'Financeiro'],
 ] as const;
@@ -89,6 +93,13 @@ export const ROTAS: RotaErp[] = [
   { padrao: '/os/do-contrato/:contrato', tela: OrdemServico, props: (p) => ({ contrato: Number(p.contrato) }) },
   { padrao: '/os/do-orcamento/:orcamento', tela: OrdemServico, props: (p) => ({ orcamento: Number(p.orcamento) }) },
   { padrao: '/os/:id', tela: OrdemServico },
+  // fase 8 do acabamento: equipamentos em obra (as telas de obra, calendário e inspeção vêm na etapa D)
+  {
+    padrao: '/equipamentos', tela: Equipamentos, menu: { grupo: 'equipamentos', rotulo: 'Equipamentos', icone: 'equipamento', ordem: 155 },
+    aba: { grupo: '/equipamentos', rotulo: 'Lista', ordem: 1 },
+  },
+  { padrao: '/equipamentos/novo', tela: CriarPelaRota, props: () => ({ tipo: 'equipamento' }) },
+  { padrao: '/equipamentos/:id', tela: Equipamento },
   { padrao: '/documentos', tela: Documentos, menu: { grupo: 'documentos', rotulo: 'Documentos', icone: 'documentos', tecla: '0', ordem: 160 } },
   { padrao: '/documentos/:id', tela: Documento },
   { padrao: '/financeiro', tela: Financeiro, menu: { grupo: 'financeiro', rotulo: 'Financeiro', icone: 'financeiro', tecla: '7', ordem: 170 } },

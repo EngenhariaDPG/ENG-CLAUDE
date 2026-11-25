@@ -178,3 +178,18 @@ próprio celular. A sincronia usa a rede do escritório, com a chave do código 
 
 A compilação para Android precisa do Android SDK e do NDK no ambiente de build. A chave de assinatura do APK fica
 fora do repositório, como a chave dos complementos.
+
+### F8-R10 — Calendário no estilo do Mitra (adição posterior)
+
+**Situação:** proposto
+
+**Requisito:** o calendário das inspeções ganha as vistas e o jeito de usar do Mitra (github.com/a11delavar/mitra).
+O Denys pediu isso em 25/11, para depois do calendário do F8-R03.
+
+**Como fazer:**
+1. Use o Mitra como referência das vistas: semana, mês, ano e tabela.
+2. Ponha as inspeções e as tarefas na mesma vista, como o Mitra faz.
+3. Não copie o código do Mitra: a licença dele é AGPL-3.0 e obriga a abrir o código do ERP.
+4. Dê ao ERP um endereço de calendário (iCalendar) com as inspeções, para o Mitra e outros calendários lerem.
+
+**Como conferir:** ponta a ponta com o código `[F8-R10]`, depois que o Denys aceitar.

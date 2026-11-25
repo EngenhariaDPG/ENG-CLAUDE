@@ -93,7 +93,17 @@ Ordem: A → B → C → D → E → F. A etapa D pode começar depois da B (o c
 
 Feito (backend): `agenda.rs` com `inspecao_agenda {de, ate}` (até 62 dias: as feitas em verde; a atrasada no dia de
 hoje, com o prazo que passou; as outras no prazo e nos ciclos seguintes do período, por `datas_no_periodo`) e
-`inspecao_painel` (atrasadas e as que vencem dentro do aviso, para o Hoje e o sininho). Falta o front:
+`inspecao_painel` (atrasadas e as que vencem dentro do aviso, para o Hoje e o sininho).
+
+Feito (front, parte 1): `erp/hoje.ts` com as inspeções no Hoje e no sininho; `telas/Equipamentos.svelte` (lista com
+abas por situação); `telas/Equipamento.svelte` (abas Resumo, Dados, Inspeções, Checklist) com
+`telas/equipamentos/{comum.ts,FichaDados,ObraAtual,VerInspecao}.svelte`; janelas curtas `NovoEquipamento` e
+`NovaObra` (`criar('equipamento' | 'obra')`); grupo "Equipamentos" no menu; ícone `obra`; as cores de situação da
+inspeção no `situacao.test.ts`.
+
+Falta (front, parte 2): telas de obra (`/obras`, `/obras/:id`), calendário (`/equipamentos/calendario`), a tela da
+inspeção `/equipamentos/:id/inspecao` (componente que o Eng Campo vai usar), Configurações → Inspeções, o bloco
+na ficha do cliente e o `fase8.py`. Itens do plano original:
 
 
 - Menu "Equipamentos" com lista no `MoldeLista` (filtros: cliente, obra, tipo, situação do prazo) e ficha no molde de ficha (`CabecalhoFicha`): dados, campos próprios, obra atual com liberação e periodicidade ("Levar a uma obra", "Marcar a saída", "Corrigir"), histórico das obras, checklist, pendências abertas com a data, inspeções com o PDF e as fotos.
@@ -104,6 +114,15 @@ hoje, com o prazo que passou; as outras no prazo e nos ciclos seguintes do perí
 - Configurações → "Inspeções": tipos (campos, checklist modelo, periodicidade padrão) e ajustes (aviso, título, rodapé, logo).
 - A janela curta de criar (`erp/criar.svelte.ts`) para equipamento e obra.
 - `tools/ponta_a_ponta/fase8.py` com `[F8-R03]`, `[F8-R05]`, `[F8-R08]`, `[F8-R09]`; incluir as rotas novas no `revisao.py`.
+
+## Pedido do Denys para depois: calendário no estilo do Mitra (F8-R10, proposto)
+
+Em 25/11 o Denys pediu, como adição posterior, usar o Mitra (github.com/a11delavar/mitra) para o calendário. O Mitra
+é um app de calendário e tarefas auto-hospedado (TypeScript, Docker) com vistas de semana, mês, ano, linha do tempo e
+tabela, e sincronia CalDAV/Google/Apple. **A licença é AGPL-3.0:** copiar o código dele para o ERP obrigaria a abrir o
+código do ERP (que o Denys vai vender). Por isso o F8-R10 propõe: usar o Mitra como referência das vistas e do jeito
+de usar (sem copiar código) e dar ao ERP um endereço iCalendar com as inspeções, que o Mitra (ou o Google Agenda) lê.
+O calendário simples do F8-R03 continua nesta fase; o F8-R10 espera o aceite do Denys.
 
 ## Etapa E — Eng Campo, Android (a fazer, por último)
 

@@ -1,12 +1,13 @@
 // "Precisa de você" (ERP 1.4, ADR 0049): o que pede uma ação hoje, juntado dos painéis que já
-// existem (projetos, documentos, OS, contratos, o Eng CRM e, com o complemento, o Financeiro). A tela
+// existem (projetos, documentos, OS, contratos, inspeções dos equipamentos, o Eng CRM e, com o
+// complemento, o Financeiro). A tela
 // Hoje mostra a lista inteira; o sininho da barra do topo, a contagem e as primeiras.
 // Só leitura: cada linha leva à tela onde a coisa se resolve.
 
 import { chamar } from './api';
 import { chamarCru } from '$lib/canal';
 import { data as dataBr, moeda } from '$lib/formato';
-import type { Painel, PainelDocumentos, PainelOs, PainelProjetos } from './gerado/api';
+import type { Painel, PainelDocumentos, PainelInspecoes, PainelOs, PainelProjetos } from './gerado/api';
 import { ordenar, plural, type Pendencia } from '$lib/pendencias';
 
 // o formato da pendência e a ordem são comuns aos dois programas (2.43)
@@ -25,6 +26,8 @@ export interface DadosHoje {
   os: PainelOs;
   documentos: PainelDocumentos;
   projetos: PainelProjetos;
+  /** As inspeções dos equipamentos em obra (fase 8, F8-R03): atrasadas e as que vencem dentro do aviso. */
+  inspecoes: PainelInspecoes;
   /** O que o Eng CRM mandou e espera alguém (null: integração desligada). */
   doCrm: number | null;
   /** O resumo do Financeiro (null: complemento desligado). */
@@ -33,11 +36,12 @@ export interface DadosHoje {
 
 /** Carrega os painéis (o do CRM e o do Financeiro, só se estiverem ligados). */
 export async function carregarHoje(): Promise<DadosHoje> {
-  const [contratos, os, documentos, projetos, crm, comp] = await Promise.all([
+  const [contratos, os, documentos, projetos, inspecoes, crm, comp] = await Promise.all([
     chamar('contrato_painel'),
     chamar('os_painel'),
     chamar('documento_painel'),
     chamar('projeto_painel'),
+    chamar('inspecao_painel'),
     chamar('integracao_ver'),
     chamar('complemento_status'),
   ]);
@@ -50,7 +54,7 @@ export async function carregarHoje(): Promise<DadosHoje> {
       financeiro = null;
     }
   }
-  return { contratos, os, documentos, projetos, doCrm: crm.conexao.ligada ? crm.pendentes : null, financeiro };
+  return { contratos, os, documentos, projetos, inspecoes, doCrm: crm.conexao.ligada ? crm.pendentes : null, financeiro };
 }
 
 /** As pendências na ordem: passou do prazo, vence logo, para saber. */
@@ -67,6 +71,14 @@ export function pendencias(d: DadosHoje): Pendencia[] {
       titulo: `${e.atrasada ? 'Etapa atrasada' : 'Etapa termina'}: ${e.etapa}`,
       detalhe: `${e.codigo} · ${e.cliente}${e.responsavel ? ` · ${e.responsavel}` : ''} · ${e.atrasada ? 'desde' : 'até'} ${dataBr(e.fim)}`,
       acao: 'Cronograma', caminho: `/projetos/${e.projeto_id}` });
+  }
+  // F8-R03: a inspeção atrasada é perigo; a que vence dentro do aviso (7 dias por padrão), alerta
+  for (const e of [...d.inspecoes.atrasadas, ...d.inspecoes.proximas]) {
+    const atrasada = e.situacao === 'atrasada';
+    add({ chave: `insp-${e.id}`, gravidade: atrasada ? 'perigo' : 'alerta',
+      titulo: `${atrasada ? 'Inspeção atrasada' : 'Inspeção vence'}: ${e.identificacao}`,
+      detalhe: `${e.obra_nome ?? ''}${e.construtora ? ` · ${e.construtora}` : ''} · ${e.parceiro_nome}${e.proxima ? ` · ${atrasada ? 'desde' : 'até'} ${dataBr(e.proxima)}` : ''}`,
+      acao: 'Abrir', caminho: `/equipamentos/${e.id}` });
   }
   if (d.os.atrasadas) add({ chave: 'os-atrasadas', gravidade: 'perigo', titulo: `${plural(d.os.atrasadas, 'OS atrasada', 'OS atrasadas')}`, detalhe: 'pendentes com a data passada', acao: 'Ver', caminho: '/os' });
   for (const doc of d.documentos.lista) {

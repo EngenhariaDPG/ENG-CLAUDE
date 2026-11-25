@@ -6,8 +6,10 @@
   import { rota } from '$lib/rota.svelte';
   import { criacao } from '../../criar.svelte';
   import NovaOs from './NovaOs.svelte';
+  import NovaObra from './NovaObra.svelte';
   import NovoCliente from './NovoCliente.svelte';
   import NovoContrato from './NovoContrato.svelte';
+  import NovoEquipamento from './NovoEquipamento.svelte';
   import NovoOrcamento from './NovoOrcamento.svelte';
   import NovoProjeto from './NovoProjeto.svelte';
 
@@ -33,4 +35,6 @@
 {:else if criacao.tipo === 'orcamento'}<NovoOrcamento bind:aberto cliente={criacao.cliente} projeto={criacao.projeto} />
 {:else if criacao.tipo === 'contrato'}<NovoContrato bind:aberto cliente={criacao.cliente} />
 {:else if criacao.tipo === 'os'}<NovaOs bind:aberto cliente={criacao.cliente} projeto={criacao.projeto} />
+{:else if criacao.tipo === 'equipamento'}<NovoEquipamento bind:aberto cliente={criacao.cliente} />
+{:else if criacao.tipo === 'obra'}<NovaObra bind:aberto />
 {/if}

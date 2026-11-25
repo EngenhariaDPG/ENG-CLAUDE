@@ -11,7 +11,7 @@
 // (`telas/CriarPelaRota.svelte`).
 
 /** O que dá para criar pela janela curta. */
-export type Criavel = 'cliente' | 'projeto' | 'orcamento' | 'contrato' | 'os';
+export type Criavel = 'cliente' | 'projeto' | 'orcamento' | 'contrato' | 'os' | 'equipamento' | 'obra';
 
 /** A janela de criar aberta agora (`tipo` nulo = nenhuma). */
 export const criacao = $state<{ tipo: Criavel | null; cliente: number | null; projeto: number | null }>({

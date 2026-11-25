@@ -7,6 +7,7 @@ import { SITUACAO as DOCUMENTO } from '../erp/telas/documentos/comum';
 import { STATUS as ORCAMENTO } from '../erp/telas/orcamento/comum';
 import { STATUS as OS } from '../erp/telas/os/comum';
 import { STATUS as PROJETO } from '../erp/telas/projetos/comum';
+import { RESPOSTA as INSPECAO_RESPOSTA, SITUACAO as INSPECAO } from '../erp/telas/equipamentos/comum';
 import { STATUS as FINANCEIRO } from '../complementos/financeiro/comum';
 import { COR_GRAVIDADE } from './pendencias';
 
@@ -18,6 +19,8 @@ const LISTAS: Record<string, Record<string, string>> = {
   'ERP orçamento': Object.fromEntries(Object.entries(ORCAMENTO).map(([k, [, c]]) => [k, c])),
   'ERP OS': Object.fromEntries(Object.entries(OS).map(([k, [, c]]) => [k, c])),
   'ERP projeto': Object.fromEntries(Object.entries(PROJETO).map(([k, [, c]]) => [k, c])),
+  'ERP inspeção (F8-R03)': Object.fromEntries(Object.entries(INSPECAO).map(([k, [, c]]) => [k, c])),
+  'ERP resposta do checklist': Object.fromEntries(Object.entries(INSPECAO_RESPOSTA).map(([k, [, c]]) => [k, c])),
   'Financeiro': Object.fromEntries(Object.entries(FINANCEIRO).map(([k, [, c]]) => [k, c])),
 };
 
