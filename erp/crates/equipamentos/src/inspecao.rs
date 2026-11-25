@@ -1,0 +1,223 @@
+//! A inspeção e as pendências, sem banco (F8-R04 e F8-R05): o que o celular manda, as conferências e o
+//! plano das pendências (quais abrem, quais continuam, quais fecham). O serviço (`inspecoes.rs`) grava o
+//! plano numa transação; o Eng Campo usa as mesmas regras no celular.
+
+use crate::modelo::ItemChecklist;
+use chrono::NaiveDate;
+use eng_plataforma::enum_texto;
+use eng_plataforma::erro::{Erro, Resultado};
+use serde::{Deserialize, Serialize};
+use std::collections::{HashMap, HashSet};
+use ts_rs::TS;
+
+enum_texto! {
+    /// A resposta de um item do checklist.
+    Resposta {
+        /// Está certo.
+        Conforme => "conforme",
+        /// Está errado: abre uma pendência.
+        NaoConforme => "nao_conforme",
+        /// Não vale para este equipamento ou nesta visita.
+        NaoSeAplica => "nao_se_aplica",
+    }
+}
+
+/// Uma foto no cofre de arquivos (pelo conteúdo).
+#[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq, Eq)]
+#[ts(rename = "FotoInspecao")]
+pub struct Foto {
+    /// O SHA-256 do arquivo no cofre.
+    pub sha256: String,
+    /// A extensão (jpg, png, webp).
+    pub extensao: String,
+}
+
+/// Um item do checklist com a resposta.
+#[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq)]
+pub struct ItemRespondido {
+    /// O id do item (o mesmo do checklist do equipamento; vazio = item novo).
+    pub id: String,
+    /// O que verificar.
+    pub texto: String,
+    /// A resposta.
+    pub resposta: Resposta,
+    /// A observação.
+    #[serde(default)]
+    pub observacao: Option<String>,
+    /// As fotos.
+    #[serde(default)]
+    pub fotos: Vec<Foto>,
+}
+
+/// O que o RT respondeu sobre uma pendência aberta.
+#[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq)]
+pub struct RespostaPendencia {
+    /// A pendência.
+    pub pendencia_id: i64,
+    /// `true` = corrigido; `false` = ainda pendente.
+    pub corrigida: bool,
+    /// A observação.
+    #[serde(default)]
+    pub observacao: Option<String>,
+    /// As fotos novas.
+    #[serde(default)]
+    pub fotos: Vec<Foto>,
+}
+
+/// A inspeção como o celular (ou a tela do ERP) manda.
+#[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq)]
+pub struct NovaInspecao {
+    /// O identificador que o celular deu (a mesma inspeção entra uma vez só).
+    pub uuid: String,
+    /// O equipamento.
+    pub equipamento_id: i64,
+    /// O dia da inspeção.
+    pub data: NaiveDate,
+    /// Os itens respondidos, na ordem: viram o checklist do equipamento.
+    pub itens: Vec<ItemRespondido>,
+    /// As respostas às pendências abertas (a que não tem resposta continua).
+    #[serde(default)]
+    pub pendencias: Vec<RespostaPendencia>,
+    /// Observações gerais.
+    #[serde(default)]
+    pub observacoes: Option<String>,
+}
+
+/// Uma pendência aberta, como o plano precisa.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Aberta {
+    /// Id.
+    pub id: i64,
+    /// O item do checklist que a abriu.
+    pub item_id: String,
+}
+
+/// O que acontece com as pendências nesta inspeção.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct PlanoPendencias {
+    /// Os itens não conformes que abrem pendência nova (índices em `itens`).
+    pub novas: Vec<usize>,
+    /// As pendências que fecham, com a resposta.
+    pub corrigidas: Vec<RespostaPendencia>,
+    /// As pendências que continuam, com a resposta (montada do item quando o RT não respondeu).
+    pub continuam: Vec<RespostaPendencia>,
+}
+
+/// Texto aparado e cortado; vazio vira nada.
+fn limpo(t: &Option<String>, max: usize) -> Option<String> {
+    t.as_deref()
+        .map(str::trim)
+        .filter(|x| !x.is_empty())
+        .map(|x| x.chars().take(max).collect())
+}
+
+/// Só fotos com o SHA-256 de verdade (protege o caminho no cofre) e extensão de imagem.
+fn conferir_fotos(fotos: &[Foto]) -> Resultado<()> {
+    let ok = |f: &Foto| {
+        f.sha256.len() == 64
+            && f.sha256.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            && matches!(f.extensao.as_str(), "jpg" | "jpeg" | "png" | "webp")
+    };
+    if fotos.iter().all(ok) {
+        Ok(())
+    } else {
+        Err(Erro::validacao("fotos", "Foto inválida: mande de novo"))
+    }
+}
+
+/// Confere a inspeção: o `uuid`, a data (até amanhã, pelo fuso do celular), os itens (todos respondidos,
+/// texto obrigatório, ids únicos; o item sem id ganha um) e as fotos.
+pub fn conferir(mut n: NovaInspecao, hoje: NaiveDate) -> Resultado<NovaInspecao> {
+    n.uuid = n.uuid.trim().to_string();
+    if n.uuid.is_empty() || n.uuid.len() > 64 {
+        return Err(Erro::validacao("uuid", "Inspeção sem identificador"));
+    }
+    if n.data > hoje.succ_opt().unwrap_or(hoje) {
+        return Err(Erro::validacao("data", "A data da inspeção está no futuro"));
+    }
+    if n.itens.is_empty() {
+        return Err(Erro::validacao("itens", "O checklist está vazio"));
+    }
+    let mut usados = HashSet::new();
+    let mut livre = 1;
+    for i in &mut n.itens {
+        i.texto = i.texto.trim().chars().take(300).collect();
+        if i.texto.is_empty() {
+            return Err(Erro::validacao("itens", "Há um item sem texto"));
+        }
+        i.id = i.id.trim().chars().take(40).collect();
+        while i.id.is_empty() || usados.contains(&i.id) {
+            i.id = format!("c{livre}");
+            livre += 1;
+        }
+        usados.insert(i.id.clone());
+        i.observacao = limpo(&i.observacao, 2000);
+        conferir_fotos(&i.fotos)?;
+    }
+    for p in &mut n.pendencias {
+        p.observacao = limpo(&p.observacao, 2000);
+        conferir_fotos(&p.fotos)?;
+    }
+    n.observacoes = limpo(&n.observacoes, 5000);
+    Ok(n)
+}
+
+/// O checklist que fica no equipamento depois da inspeção: os itens na ordem, sem as respostas.
+pub fn checklist_de(itens: &[ItemRespondido]) -> Vec<ItemChecklist> {
+    itens
+        .iter()
+        .map(|i| ItemChecklist {
+            id: i.id.clone(),
+            texto: i.texto.clone(),
+        })
+        .collect()
+}
+
+/// O plano das pendências (F8-R05), com as `abertas` do equipamento:
+/// - "corrigido" fecha; "ainda pendente" continua; resposta a pendência que não está aberta é recusada;
+/// - item não conforme sem pendência aberta do mesmo item abre uma nova;
+/// - item não conforme com pendência aberta que não fechou agora continua (sem duplicar);
+/// - pendência aberta sem resposta continua (com a observação e as fotos do item, se ele veio).
+pub fn planejar(n: &NovaInspecao, abertas: &[Aberta]) -> Resultado<PlanoPendencias> {
+    let mut plano = PlanoPendencias::default();
+    let por_id: HashMap<i64, &Aberta> = abertas.iter().map(|a| (a.id, a)).collect();
+    let mut respondidas = HashSet::new();
+    for r in &n.pendencias {
+        if !por_id.contains_key(&r.pendencia_id) || !respondidas.insert(r.pendencia_id) {
+            return Err(Erro::validacao("pendencias", "Uma pendência respondida não está aberta"));
+        }
+        if r.corrigida {
+            plano.corrigidas.push(r.clone());
+        } else {
+            plano.continuam.push(r.clone());
+        }
+    }
+    let item = |id: &str| n.itens.iter().find(|i| i.id == id);
+    for a in abertas.iter().filter(|a| !respondidas.contains(&a.id)) {
+        let i = item(&a.item_id).filter(|i| i.resposta == Resposta::NaoConforme);
+        plano.continuam.push(RespostaPendencia {
+            pendencia_id: a.id,
+            corrigida: false,
+            observacao: i.and_then(|i| i.observacao.clone()),
+            fotos: i.map(|i| i.fotos.clone()).unwrap_or_default(),
+        });
+    }
+    // os itens que já têm pendência aberta que continua não abrem outra
+    let continua: HashSet<&str> = plano
+        .continuam
+        .iter()
+        .filter_map(|r| por_id.get(&r.pendencia_id).map(|a| a.item_id.as_str()))
+        .collect();
+    plano.novas = n
+        .itens
+        .iter()
+        .enumerate()
+        .filter(|(_, i)| i.resposta == Resposta::NaoConforme && !continua.contains(i.id.as_str()))
+        .map(|(k, _)| k)
+        .collect();
+    Ok(plano)
+}
+
+#[cfg(test)]
+#[path = "inspecao_testes.rs"]
+mod testes;

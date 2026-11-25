@@ -12,7 +12,7 @@ etapas a cada commit da fase.
 | Etapa | O que entrega | Requisitos | Situação | Commit |
 | --- | --- | --- | --- | --- |
 | A | Crate `eng-erp-equipamentos`: tipos, equipamentos, obras, estadias, periodicidade, ajustes (migração 0010) | F8-R01, F8-R02, F8-R09 | **feita** | 60372ea |
-| B | Inspeções e pendências no ERP: migração 0011, registrar inspeção (idempotente pelo `uuid`), pendências, fotos no cofre, checklist guardado no equipamento | F8-R04 (guardar), F8-R05, F8-R07.6 | em andamento (só a migração 0011) | — |
+| B | Inspeções e pendências no ERP: migração 0011, registrar inspeção (idempotente pelo `uuid`), pendências, fotos no cofre, checklist guardado no equipamento | F8-R04 (guardar), F8-R05, F8-R07.6 | em andamento: migração 0011 e `inspecao.rs` feitos | 5d4b99b, este |
 | C | Gerador de PDF em Rust puro (lopdf + Helvetica WinAnsi + JPEG direto), o mesmo no ERP e no celular; PDF nos documentos do cliente | F8-R06 (conteúdo), F8-R08 | a fazer | — |
 | D | Telas do ERP: lista e ficha de equipamento e obra, calendário do mês, Hoje e sininho, Configurações (tipos e ajustes), inspeções na ficha; `fase8.py` | F8-R01, F8-R03, F8-R05.4, F8-R08, F8-R09 | a fazer | — |
 | E | Eng Campo (Tauri 2 Android): APK, banco no celular, pareamento por QR, sincronia no Wi-Fi, checklist e fotos na tela de celular, PDF e compartilhar | F8-R04, F8-R06, F8-R07 | a fazer (último: precisa do Android SDK/NDK e de disco) | — |
@@ -49,12 +49,12 @@ Ordem: A → B → C → D → E → F. A etapa D pode começar depois da B (o c
 
 ## Etapa B — inspeções e pendências (em andamento)
 
-Feito: `erp/migrations/0011_inspecoes.sql` (ainda sem código), com:
+Feito: `erp/migrations/0011_inspecoes.sql`, com:
 - `inspecao` (código INS-…, `uuid` único vindo do celular, equipamento, estadia, data, `itens` JSONB, observações, RT e CREA do dia, origem celular|erp, `documento_id`, `pdf_sha256`, `arquivado_em`);
 - `pendencia` (equipamento, inspeção que abriu, `item_id`, texto, aberta_em, status aberta|corrigida, corrigida_em, inspeção que corrigiu, `historico` JSONB).
 
-A fazer:
-1. `inspecao.rs` (sem banco): `Resposta {conforme, nao_conforme, nao_se_aplica}`, `FotoInspecao {sha256, extensao}`, `ItemRespondido {id, texto, resposta, observacao, fotos}`, `RespostaPendencia {pendencia_id, corrigida, observacao, fotos}`, `NovaInspecao {uuid, equipamento_id, data, itens, pendencias, observacoes}`; `conferir()` (todo item respondido, ids únicos, data até amanhã) e `planejar_pendencias()`:
+Passo 1 feito (`inspecao.rs` + `inspecao_testes.rs`, 5 testes [F8-R04] [F8-R05]). A fazer, a partir do 2:
+1. ✔ `inspecao.rs` (sem banco): `Resposta {conforme, nao_conforme, nao_se_aplica}`, `FotoInspecao {sha256, extensao}`, `ItemRespondido {id, texto, resposta, observacao, fotos}`, `RespostaPendencia {pendencia_id, corrigida, observacao, fotos}`, `NovaInspecao {uuid, equipamento_id, data, itens, pendencias, observacoes}`; `conferir()` (todo item respondido, ids únicos, data até amanhã) e `planejar_pendencias()`:
    - item não conforme sem pendência aberta do mesmo item → pendência nova;
    - item não conforme com pendência aberta não corrigida agora → continua (entra no histórico, sem duplicar);
    - resposta "corrigido" → fecha (corrigida_em = data da inspeção); "ainda pendente" ou sem resposta → continua;

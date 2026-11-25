@@ -7,6 +7,7 @@
 //! | Módulo | O que tem |
 //! | --- | --- |
 //! | [`periodicidade`] | "A cada N dias, semanas ou meses", a próxima inspeção e a situação do prazo (sem banco) |
+//! | [`inspecao`] | A inspeção que o celular manda e o plano das pendências (sem banco) |
 //! | [`modelo`] | As fichas (tipo, equipamento, obra, ida para a obra, ajustes) e as conferências (sem banco) |
 //! | [`repositorio`] | Todo o SQL do schema `equipamento` |
 //! | [`servico`] | O equipamento: lista, ficha, obras, checklist |
@@ -15,6 +16,7 @@
 //! | [`comandos`] | Os comandos `equipamento_*` e `obra_*` que as telas chamam |
 
 pub mod comandos;
+pub mod inspecao;
 pub mod modelo;
 pub mod obras;
 pub mod periodicidade;
