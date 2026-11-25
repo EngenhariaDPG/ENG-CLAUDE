@@ -17,8 +17,10 @@
 //! | [`servico`] | O equipamento: lista, ficha, obras, checklist |
 //! | [`obras`] | A obra: lista, ficha com os equipamentos |
 //! | [`tipos`] | A personalização: os tipos e os ajustes |
+//! | [`agenda`] | O calendário das inspeções e o painel do Hoje e do sininho |
 //! | [`comandos`] | Os comandos `equipamento_*` e `obra_*` que as telas chamam |
 
+pub mod agenda;
 pub mod comandos;
 pub mod inspecao;
 pub mod inspecoes;

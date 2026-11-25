@@ -2,6 +2,7 @@
 //! ([`eng_sistema::contexto::Contexto`]); o núcleo do ERP os registra (`eng-erp-nucleo`). Os nomes
 //! começam por `equipamento_` (o equipamento, o tipo e os ajustes), `obra_` ou `inspecao_`.
 
+use crate::agenda::{self, EventoAgenda, PainelInspecoes};
 use crate::inspecao::{Foto, NovaInspecao};
 use crate::inspecoes::{self, ComecoInspecao, InspecaoCompleta, ResumoInspecao};
 use crate::modelo::{Ajustes, DadosEquipamento, DadosObra, DadosTipo, IdaParaObra, ItemChecklist};
@@ -49,6 +50,8 @@ impl<C: Contexto> Modulo<C> for ModuloEquipamentos {
         r.registrar::<InspecaoVer>(nome);
         r.registrar::<InspecaoListar>(nome);
         r.registrar::<InspecaoArquivar>(nome);
+        r.registrar::<InspecaoAgenda>(nome);
+        r.registrar::<InspecaoPainel>(nome);
     }
 }
 
@@ -509,5 +512,34 @@ impl<C: Contexto> Comando<C> for InspecaoArquivar {
     type Saida = InspecaoCompleta;
     async fn executar(self, app: &C) -> Resultado<Self::Saida> {
         inspecoes::arquivar(&app.db().await?, self.id, self.arquivar).await
+    }
+}
+
+/// O calendário das inspeções de `de` a `ate` (até dois meses).
+#[derive(Debug, Deserialize, TS)]
+pub struct InspecaoAgenda {
+    /// O primeiro dia.
+    pub de: NaiveDate,
+    /// O último dia.
+    pub ate: NaiveDate,
+}
+
+impl<C: Contexto> Comando<C> for InspecaoAgenda {
+    const NOME: &'static str = "inspecao_agenda";
+    type Saida = Vec<EventoAgenda>;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        agenda::agenda(&app.db().await?, self.de, self.ate).await
+    }
+}
+
+/// As inspeções atrasadas e as que vencem dentro do aviso (o Hoje e o sininho).
+#[derive(Debug, Deserialize, TS)]
+pub struct InspecaoPainel {}
+
+impl<C: Contexto> Comando<C> for InspecaoPainel {
+    const NOME: &'static str = "inspecao_painel";
+    type Saida = PainelInspecoes;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        agenda::painel(&app.db().await?).await
     }
 }

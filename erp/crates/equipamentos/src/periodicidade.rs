@@ -96,6 +96,29 @@ pub fn proxima(
     periodicidade.somar(base)
 }
 
+/// Os prazos de `primeira` em diante, de período em período, que caem entre `de` e `ate` (o calendário
+/// mostra os ciclos seguintes também: uma inspeção a cada 7 dias aparece quatro ou cinco vezes no mês).
+pub fn datas_no_periodo(
+    primeira: NaiveDate,
+    p: Periodicidade,
+    de: NaiveDate,
+    ate: NaiveDate,
+) -> Vec<NaiveDate> {
+    let mut datas = Vec::new();
+    let mut d = Some(primeira);
+    // o limite de voltas protege contra um período absurdo
+    for _ in 0..1000 {
+        let Some(atual) = d.filter(|x| *x <= ate) else {
+            break;
+        };
+        if atual >= de {
+            datas.push(atual);
+        }
+        d = p.somar(atual);
+    }
+    datas
+}
+
 enum_texto! {
     /// A situação de uma inspeção no calendário (as cores de situação, F8-R03).
     Situacao {

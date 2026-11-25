@@ -109,3 +109,22 @@ fn f8_r03_situacao_do_prazo() {
     assert_eq!(situacao(dia(11, 30), hoje, 10), Situacao::Proxima);
     assert_eq!(situacao(dia(11, 23), hoje, 0), Situacao::Depois);
 }
+
+/// [F8-R03] o calendário do mês mostra os ciclos seguintes dentro do mês.
+#[test]
+fn f8_r03_datas_no_periodo() {
+    let semana = p(7, Unidade::Dias);
+    assert_eq!(
+        datas_no_periodo(dia(11, 3), semana, dia(11, 1), dia(11, 30)),
+        [dia(11, 3), dia(11, 10), dia(11, 17), dia(11, 24)]
+    );
+    assert_eq!(
+        datas_no_periodo(dia(10, 27), semana, dia(11, 1), dia(11, 30)),
+        [dia(11, 3), dia(11, 10), dia(11, 17), dia(11, 24)]
+    );
+    assert_eq!(
+        datas_no_periodo(dia(11, 10), p(1, Unidade::Meses), dia(11, 1), dia(11, 30)),
+        [dia(11, 10)]
+    );
+    assert!(datas_no_periodo(dia(12, 10), semana, dia(11, 1), dia(11, 30)).is_empty());
+}

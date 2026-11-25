@@ -12,9 +12,9 @@ etapas a cada commit da fase.
 | Etapa | O que entrega | Requisitos | Situação | Commit |
 | --- | --- | --- | --- | --- |
 | A | Crate `eng-erp-equipamentos`: tipos, equipamentos, obras, estadias, periodicidade, ajustes (migração 0010) | F8-R01, F8-R02, F8-R09 | **feita** | 60372ea |
-| B | Inspeções e pendências no ERP: migração 0011, registrar inspeção (idempotente pelo `uuid`), pendências, fotos no cofre, checklist guardado no equipamento | F8-R04 (guardar), F8-R05, F8-R07.6 | **feita** | 5d4b99b, 2227e18, e o commit "etapa B feita" |
-| C | Gerador de PDF em Rust puro (lopdf + Helvetica WinAnsi + JPEG direto), o mesmo no ERP e no celular; PDF nos documentos do cliente | F8-R06 (conteúdo), F8-R08 | **feita** | 780c7e4, e o commit \"etapa C feita\" |
-| D | Telas do ERP: lista e ficha de equipamento e obra, calendário do mês, Hoje e sininho, Configurações (tipos e ajustes), inspeções na ficha; `fase8.py` | F8-R01, F8-R03, F8-R05.4, F8-R08, F8-R09 | a fazer | — |
+| B | Inspeções e pendências no ERP: migração 0011, registrar inspeção (idempotente pelo `uuid`), pendências, fotos no cofre, checklist guardado no equipamento | F8-R04 (guardar), F8-R05, F8-R07.6 | **feita** | 5d4b99b, 2227e18, f8447bf |
+| C | Gerador de PDF em Rust puro (lopdf + Helvetica WinAnsi + JPEG direto), o mesmo no ERP e no celular; PDF nos documentos do cliente | F8-R06 (conteúdo), F8-R08 | **feita** | 780c7e4, 6c5991e |
+| D | Telas do ERP: lista e ficha de equipamento e obra, calendário do mês, Hoje e sininho, Configurações (tipos e ajustes), inspeções na ficha; `fase8.py` | F8-R01, F8-R03, F8-R05.4, F8-R08, F8-R09 | em andamento: o backend do calendário e do painel feito | este |
 | E | Eng Campo (Tauri 2 Android): APK, banco no celular, pareamento por QR, sincronia no Wi-Fi, checklist e fotos na tela de celular, PDF e compartilhar | F8-R04, F8-R06, F8-R07 | a fazer (último: precisa do Android SDK/NDK e de disco) | — |
 | F | Entrega: versões, CHANGELOGs, MANUAL, ADR, `rastreio --entrega 8`, instaladores no Wine, APK, publicar, mandar ao Denys | todos | a fazer | — |
 
@@ -89,7 +89,12 @@ Ordem: A → B → C → D → E → F. A etapa D pode começar depois da B (o c
 - Testes: `pdf/testes.rs` (winansi, quebra, fotos, relatório aberto de novo com páginas e texto;
   `ENG_PDF_AMOSTRA=/caminho.pdf` grava uma amostra para olhar) e o `[F8-R08]` em `nucleo/tests/inspecoes.rs`.
 
-## Etapa D — telas do ERP (a fazer)
+## Etapa D — telas do ERP (em andamento)
+
+Feito (backend): `agenda.rs` com `inspecao_agenda {de, ate}` (até 62 dias: as feitas em verde; a atrasada no dia de
+hoje, com o prazo que passou; as outras no prazo e nos ciclos seguintes do período, por `datas_no_periodo`) e
+`inspecao_painel` (atrasadas e as que vencem dentro do aviso, para o Hoje e o sininho). Falta o front:
+
 
 - Menu "Equipamentos" com lista no `MoldeLista` (filtros: cliente, obra, tipo, situação do prazo) e ficha no molde de ficha (`CabecalhoFicha`): dados, campos próprios, obra atual com liberação e periodicidade ("Levar a uma obra", "Marcar a saída", "Corrigir"), histórico das obras, checklist, pendências abertas com a data, inspeções com o PDF e as fotos.
 - Obras: lista e ficha com os equipamentos de agora e os anteriores.

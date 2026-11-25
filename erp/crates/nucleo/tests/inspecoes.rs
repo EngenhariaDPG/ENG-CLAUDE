@@ -4,7 +4,8 @@
 //!   [F8-R07] a mesma inspeção (o mesmo `uuid`) entra uma vez só, com a auditoria na mesma transação;
 //!   [F8-R04] os itens da inspeção viram o checklist do equipamento; as fotos ficam no cofre;
 //!   [F8-R02] a próxima inspeção conta da última feita; a arquivada não conta;
-//!   [F8-R08] o PDF de cada inspeção fica nos documentos da locadora.
+//!   [F8-R08] o PDF de cada inspeção fica nos documentos da locadora;
+//!   [F8-R03] o painel do Hoje e o calendário mostram a atrasada.
 //! Dados fictícios.
 
 mod comum;
@@ -83,6 +84,7 @@ async fn f8_inspecoes_e_pendencias() {
         "liberado há 40 dias, a cada mês"
     );
 
+    painel_e_agenda(&app, id).await;
     let foto = foto(&app).await;
     let e = primeira_inspecao(&app, id, foto).await;
     segunda_inspecao(&app, id, &e).await;
@@ -255,6 +257,29 @@ async fn relatorio_no_documento(app: &App, i: &Value) {
         pdf.starts_with(b"%PDF-1.5") && pdf.len() > 1000,
         "o PDF de verdade ({} bytes)",
         pdf.len()
+    );
+}
+
+/// [F8-R03] o painel do Hoje e o calendário: a atrasada aparece hoje, em vermelho.
+async fn painel_e_agenda(app: &App, id: i64) {
+    let p = ok(app, "inspecao_painel", json!({})).await;
+    assert_eq!(p["aviso_dias"], 7);
+    assert_eq!(p["atrasadas"][0]["id"].as_i64(), Some(id));
+    let ev = ok(
+        app,
+        "inspecao_agenda",
+        json!({ "de": dia(-3).to_string(), "ate": dia(3).to_string() }),
+    )
+    .await;
+    let hoje = &ev.as_array().unwrap()[0];
+    assert_eq!(
+        (hoje["data"].clone(), hoje["situacao"].clone()),
+        (json!(dia(0).to_string()), json!("atrasada"))
+    );
+    let longo = json!({ "de": dia(0).to_string(), "ate": dia(90).to_string() });
+    assert!(
+        app.chamar("inspecao_agenda", longo).await.is_err(),
+        "até dois meses"
     );
 }
 

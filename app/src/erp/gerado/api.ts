@@ -2145,6 +2145,48 @@ desvio: number | null,
  */
 percentual: number, };
 
+export type EventoAgenda = { 
+/**
+ * O dia em que aparece.
+ */
+data: string, 
+/**
+ * O prazo (na atrasada, o dia que passou; nas outras, o mesmo dia).
+ */
+prazo: string, 
+/**
+ * Atrasada, próxima (dentro do aviso), depois ou feita.
+ */
+situacao: Situacao, 
+/**
+ * O equipamento.
+ */
+equipamento_id: number, 
+/**
+ * Como o equipamento se chama.
+ */
+identificacao: string, 
+/**
+ * O cliente (a locadora).
+ */
+parceiro_nome: string, 
+/**
+ * A obra.
+ */
+obra_id: number, 
+/**
+ * O nome da obra.
+ */
+obra_nome: string, 
+/**
+ * A construtora.
+ */
+construtora: string | null, 
+/**
+ * A inspeção feita (só na feita).
+ */
+inspecao_id: number | null, };
+
 export type ExecucaoPrumo = { 
 /**
  * o resultado em poucas palavras, para a conversa continuar
@@ -2341,6 +2383,16 @@ periodicidade?: Periodicidade | null, };
 
 export type IndiceReajuste = "ipca" | "igpm" | "incc" | "inpc" | "nenhum";
 
+export type InspecaoAgenda = { 
+/**
+ * O primeiro dia.
+ */
+de: string, 
+/**
+ * O último dia.
+ */
+ate: string, };
+
 export type InspecaoArquivar = { 
 /**
  * Id.
@@ -2412,6 +2464,8 @@ export type InspecaoListar = {
  * O equipamento.
  */
 equipamento_id: number, };
+
+export type InspecaoPainel = Record<symbol, never>;
 
 export type InspecaoRegistrar = { 
 /**
@@ -3461,6 +3515,20 @@ vencendo: number,
  * Os que pedem atenção (vencidos e vencendo), os que vencem primeiro no alto.
  */
 lista: Array<ResumoDocumento>, };
+
+export type PainelInspecoes = { 
+/**
+ * Os dias de aviso (dos ajustes).
+ */
+aviso_dias: number, 
+/**
+ * Os equipamentos com a inspeção atrasada.
+ */
+atrasadas: Array<ResumoEquipamento>, 
+/**
+ * Os que vencem dentro do aviso.
+ */
+proximas: Array<ResumoEquipamento>, };
 
 export type PainelOs = { 
 /**
@@ -5352,11 +5420,13 @@ export interface Comandos {
   ia_instalar: { entrada: IaInstalar; saida: StatusIa };
   ia_status: { entrada: IaStatus; saida: StatusIa };
   ia_usar_de_outro: { entrada: IaUsarDeOutro; saida: StatusIa };
+  inspecao_agenda: { entrada: InspecaoAgenda; saida: Array<EventoAgenda> };
   inspecao_arquivar: { entrada: InspecaoArquivar; saida: InspecaoCompleta };
   inspecao_comecar: { entrada: InspecaoComecar; saida: ComecoInspecao };
   inspecao_foto: { entrada: InspecaoFoto; saida: string };
   inspecao_foto_guardar: { entrada: InspecaoFotoGuardar; saida: FotoInspecao };
   inspecao_listar: { entrada: InspecaoListar; saida: Array<ResumoInspecao> };
+  inspecao_painel: { entrada: InspecaoPainel; saida: PainelInspecoes };
   inspecao_registrar: { entrada: InspecaoRegistrar; saida: InspecaoCompleta };
   inspecao_ver: { entrada: InspecaoVer; saida: InspecaoCompleta };
   integracao_abrir_no_crm: { entrada: IntegracaoAbrirNoCrm; saida: null };
