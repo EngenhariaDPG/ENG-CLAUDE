@@ -214,6 +214,16 @@ impl App {
     /// quando o banco estiver pronto), as OS do cronograma dos contratos (uma vez por dia), o que
     /// cobrar para o Financeiro (a cada 10 minutos) e desligar a IA parada há 10 minutos.
     pub fn ligar_tarefas(app: &Arc<App>) {
+        // fase 8 (F8-R07): o servidor de campo do Eng Campo, ligado e desligado pelos ajustes
+        // (Configurações → Eng Campo); confere a cada 5 segundos, para ligar logo depois do clique
+        let campo = app.clone();
+        tokio::spawn(async move {
+            let mut vigia = eng_erp_campo::Vigia::default();
+            loop {
+                vigia.conferir(&campo).await;
+                tokio::time::sleep(Duration::from_secs(5)).await;
+            }
+        });
         let app = app.clone();
         tokio::spawn(async move {
             // o dia em que as OS dos contratos já foram geradas

@@ -20,6 +20,7 @@ eng-erp-integracao = { path = "../integracao" }
 eng-erp-documentos = { path = "../documentos" }
 eng-erp-projetos = { path = "../projetos" }
 eng-erp-equipamentos = { path = "../equipamentos" }
+eng-erp-campo = { path = "../campo" }
 eng-assistente.workspace = true
 eng-erp-sugestoes = { path = "../sugestoes" }
 base64.workspace = true

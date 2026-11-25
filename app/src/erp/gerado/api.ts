@@ -281,6 +281,8 @@ desvio: number | null, };
 
 export type Calendario = "uteis" | "corridos";
 
+export type CampoDados = Record<symbol, never>;
+
 export type CampoSalvar = { 
 /**
  * Ligado.
@@ -805,6 +807,36 @@ margem_percentual: string | null,
  * O que merece atenção (custo da hora arquivado, ART sem taxa, preço abaixo do custo…).
  */
 avisos: Array<string>, };
+
+export type DadosCampo = { 
+/**
+ * Quando o ERP montou (o celular mostra "dados de …").
+ */
+gerado_em: string, 
+/**
+ * O nome da empresa do RT (no cabeçalho do relatório).
+ */
+empresa: string, 
+/**
+ * O RT.
+ */
+rt_nome: string | null, 
+/**
+ * O CREA do RT.
+ */
+rt_crea: string | null, 
+/**
+ * Os ajustes (aviso, título, rodapé).
+ */
+ajustes: Ajustes, 
+/**
+ * O logotipo do relatório como endereço `data:` (vazio = sem logotipo).
+ */
+logo: string | null, 
+/**
+ * Os equipamentos em obra.
+ */
+equipamentos: Array<EquipamentoNoCampo>, };
 
 export type DadosConexao = { 
 /**
@@ -1894,6 +1926,32 @@ tipo_id?: number | null,
  * Só os arquivados.
  */
 arquivados?: boolean | null, };
+
+export type EquipamentoNoCampo = { 
+/**
+ * O resumo (a obra, o prazo, a situação).
+ */
+resumo: ResumoEquipamento, 
+/**
+ * A ficha.
+ */
+dados: DadosEquipamento, 
+/**
+ * O tipo, com os campos próprios.
+ */
+tipo: DadosTipo, 
+/**
+ * A obra onde está.
+ */
+obra: DadosObra, 
+/**
+ * O checklist da próxima inspeção.
+ */
+checklist: Array<ItemChecklistEquipamento>, 
+/**
+ * As pendências abertas.
+ */
+pendencias: Array<Pendencia>, };
 
 export type EquipamentoRetirar = { 
 /**
@@ -3718,7 +3776,11 @@ endereco: string | null,
 /**
  * O código QR em SVG (só ligado e com rede).
  */
-qr_svg: string | null, };
+qr_svg: string | null, 
+/**
+ * O link do calendário das inspeções (.ics) para o Mitra ou outro calendário assinar (F8-R10).
+ */
+link_ics: string | null, };
 
 export type Parecido = { 
 /**
@@ -5397,6 +5459,7 @@ export interface Comandos {
   auditoria_de: { entrada: AuditoriaDe; saida: Array<MudancaFicha> };
   backup_fazer: { entrada: BackupFazer; saida: Backups };
   backup_listar: { entrada: BackupListar; saida: Backups };
+  campo_dados: { entrada: CampoDados; saida: DadosCampo };
   campo_salvar: { entrada: CampoSalvar; saida: PareamentoCampo };
   campo_ver: { entrada: CampoVer; saida: PareamentoCampo };
   complemento_ligar: { entrada: ComplementoLigar; saida: SituacaoComplemento };

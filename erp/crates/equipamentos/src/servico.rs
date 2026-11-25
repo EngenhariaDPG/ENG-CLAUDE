@@ -21,7 +21,7 @@ use serde_json::json;
 use ts_rs::TS;
 
 /// Um equipamento na lista, com a obra atual e o prazo da próxima inspeção.
-#[derive(Debug, Clone, Serialize, TS, PartialEq)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize, TS, PartialEq)]
 pub struct ResumoEquipamento {
     /// Id.
     pub id: i64,

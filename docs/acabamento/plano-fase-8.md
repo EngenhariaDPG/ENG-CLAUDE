@@ -173,7 +173,9 @@ Passos:
   `periodicidade`, `inspecao`, `pdf/`, `ics`, `ItemChecklist` e `EventoAgenda`. O `eng-erp-equipamentos` depende dele
   e reexporta (`pub use`) para os caminhos de hoje continuarem valendo. Motivo: o `eng-erp-equipamentos` puxa o
   `eng-sistema`, os documentos, a OS etc., que não precisam ir para o celular.
-- **E2 — o servidor de campo no ERP.** Uma porta na rede local (padrão 8797, liga e desliga nas Configurações → Eng
+- **E2 — o servidor de campo no ERP (feito: `erp/crates/campo` com o `Vigia`, ligado no `App::ligar_tarefas` a
+  cada 5 s; `equipamentos/src/campo.rs` e `campo_dados.rs`; migração 0012; comandos `campo_ver`, `campo_salvar`,
+  `campo_dados`; Configurações → Eng Campo com o QR e o link .ics; teste `nucleo/tests/campo.rs`).** Uma porta na rede local (padrão 8797, liga e desliga nas Configurações → Eng
   Campo), com a chave do pareamento (`Authorization: Bearer`): `GET /campo/dados` (equipamentos em obra, checklist,
   pendências abertas, ajustes, RT), `POST /campo/foto`, `POST /campo/inspecao` (o `registrar` com origem "celular",
   idempotente pelo `uuid`), `GET /calendario/inspecoes.ics?chave=` (o link ao vivo para o Mitra). Pareamento: a tela

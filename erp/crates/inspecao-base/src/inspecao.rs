@@ -111,7 +111,7 @@ pub struct PassoPendencia {
 }
 
 /// Uma pendência do equipamento, para a tela e o relatório.
-#[derive(Debug, Clone, Serialize, TS, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq)]
 pub struct Pendencia {
     /// Id.
     pub id: i64,

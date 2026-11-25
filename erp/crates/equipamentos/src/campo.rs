@@ -32,6 +32,8 @@ pub struct PareamentoCampo {
     pub endereco: Option<String>,
     /// O código QR em SVG (só ligado e com rede).
     pub qr_svg: Option<String>,
+    /// O link do calendário das inspeções (.ics) para o Mitra ou outro calendário assinar (F8-R10).
+    pub link_ics: Option<String>,
 }
 
 /// O que vai dentro do código QR: o endereço e a chave.
@@ -91,23 +93,24 @@ pub async fn config(db: &Db) -> Resultado<ConfigCampo> {
 pub async fn ver(db: &Db) -> Resultado<PareamentoCampo> {
     let c = config(db).await?;
     let endereco = ip_da_rede().map(|ip| ip.to_string());
-    let qr_svg = match (&endereco, c.ligado && !c.chave.is_empty()) {
-        (Some(ip), true) => {
-            let conteudo = ConteudoQr {
-                url: format!("http://{ip}:{}", c.porta),
-                chave: c.chave.clone(),
-            };
-            Some(qr_svg(
-                &serde_json::to_string(&conteudo).unwrap_or_default(),
-            )?)
-        }
-        _ => None,
-    };
+    let (mut qr, mut link_ics) = (None, None);
+    if let (Some(ip), true) = (&endereco, c.ligado && !c.chave.is_empty()) {
+        let url = format!("http://{ip}:{}", c.porta);
+        link_ics = Some(format!("{url}/calendario/inspecoes.ics?chave={}", c.chave));
+        let conteudo = ConteudoQr {
+            url,
+            chave: c.chave.clone(),
+        };
+        qr = Some(qr_svg(
+            &serde_json::to_string(&conteudo).unwrap_or_default(),
+        )?);
+    }
     Ok(PareamentoCampo {
         ligado: c.ligado,
         porta: c.porta,
         endereco,
-        qr_svg,
+        qr_svg: qr,
+        link_ics,
     })
 }
 

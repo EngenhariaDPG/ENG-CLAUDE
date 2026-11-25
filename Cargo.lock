@@ -1538,6 +1538,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "eng-erp-campo"
+version = "1.8.0"
+dependencies = [
+ "axum",
+ "eng-erp-equipamentos",
+ "eng-plataforma",
+ "eng-sistema",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "eng-erp-catalogo"
 version = "1.8.0"
 dependencies = [
@@ -1716,6 +1730,7 @@ dependencies = [
  "chrono",
  "eng-assistente",
  "eng-erp-cadastro",
+ "eng-erp-campo",
  "eng-erp-catalogo",
  "eng-erp-complemento",
  "eng-erp-contrato",

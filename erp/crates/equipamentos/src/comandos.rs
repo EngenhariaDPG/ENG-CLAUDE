@@ -4,6 +4,7 @@
 
 use crate::agenda::{self, EventoAgenda, PainelInspecoes};
 use crate::campo::{self, PareamentoCampo};
+use crate::campo_dados::{self, DadosCampo};
 use crate::inspecao::{Foto, NovaInspecao};
 use crate::inspecoes::{self, ComecoInspecao, InspecaoCompleta, ResumoInspecao};
 use crate::modelo::{Ajustes, DadosEquipamento, DadosObra, DadosTipo, IdaParaObra, ItemChecklist};
@@ -56,6 +57,7 @@ impl<C: Contexto> Modulo<C> for ModuloEquipamentos {
         r.registrar::<InspecaoIcs>(nome);
         r.registrar::<CampoVer>(nome);
         r.registrar::<CampoSalvar>(nome);
+        r.registrar::<CampoDados>(nome);
     }
 }
 
@@ -597,5 +599,17 @@ impl<C: Contexto> Comando<C> for CampoSalvar {
             self.trocar_chave.unwrap_or(false),
         )
         .await
+    }
+}
+
+/// O que o Eng Campo leva para a obra (a tela de pareamento mostra quantos equipamentos vão).
+#[derive(Debug, Deserialize, TS)]
+pub struct CampoDados {}
+
+impl<C: Contexto> Comando<C> for CampoDados {
+    const NOME: &'static str = "campo_dados";
+    type Saida = DadosCampo;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        campo_dados::montar(&app.db().await?).await
     }
 }
