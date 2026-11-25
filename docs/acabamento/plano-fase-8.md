@@ -182,12 +182,24 @@ Passos:
   mostra um QR (crate `qrcode`, SVG) com `{"url": "http://<ip-da-rede>:8797", "chave": "…"}`; a chave fica na config
   do ERP e pode ser trocada (desliga o celular antigo). Onde ligar: o `EngERP.exe` não abre porta hoje — a tarefa
   entra no `App::ligar_tarefas` do núcleo, só quando ligada.
-- **E3 — o app Eng Campo.** Projeto Tauri 2 em `campo/` (identidade própria: nome Eng Campo, `br.eng.campo`), front em
-  `app/campo.html` + `app/src/campo/`: Parear (ler o QR com o `tauri-plugin-barcode-scanner`), Equipamentos (lista
-  offline, com a situação do prazo), Inspeção (`FazerInspecao` com o `servicoDoCampo`), Para enviar (fila) e
-  Sincronizar. O lado Rust guarda tudo em arquivos JSON na pasta do app (cópia dos dados do ERP, fila de inspeções,
-  fotos em arquivos) e gera o PDF com o `eng-erp-inspecao-base`. Compartilhar o PDF: plugin pequeno em Kotlin com
-  `ACTION_SEND` + `FileProvider` (e-mail, WhatsApp, o que o Android oferecer).
+- **E3 — o app Eng Campo (desenho revisto em 25/11).**
+  - Front: `app/campo.html` + `app/src/campo/` (vite `--mode campo` → `app/dist-campo`), casca própria de celular
+    (sem o menu do ERP): Parear → Equipamentos → Inspeção (`FazerInspecao` com o `servicoDoCampo`) → Relatório
+    (PDF e compartilhar) → Para enviar / Sincronizar.
+  - A lógica do celular fica em TypeScript (`app/src/campo/nucleo.ts`), igual no navegador e no Android, para o
+    `fase8.py` testar de verdade numa tela de celular sem rede: o pareamento `{url, chave}`, a cópia do
+    `DadosCampo`, a fila de inspeções e as fotos ficam no **IndexedDB** do aparelho (o localStorage é pequeno para
+    fotos). A foto ganha um id local (64 letras hex sorteadas); na sincronia sobe por `POST /campo/foto` e o id é
+    trocado pelo SHA-256 do cofre antes do `POST /campo/inspecao`. Uma inspeção por equipamento na fila: o próximo
+    começa depois de sincronizar (o checklist e as pendências atualizados vêm do ERP).
+  - A sincronia usa `fetch` direto ao servidor de campo: o `eng-erp-campo` precisa responder CORS (o WebView do
+    Android tem outra origem) — `Access-Control-Allow-Origin: *`, `Authorization` e o `OPTIONS`.
+  - O lado nativo (Rust, `campo/src-tauri`) só faz o que o navegador não faz: o PDF (`eng-erp-inspecao-base::pdf`,
+    recebe o `DadosRelatorio` em JSON com as fotos em base64) e o compartilhar (Kotlin `ACTION_SEND` +
+    `FileProvider`). No navegador dos testes, `app/src/campo/nativo.ts` troca isso por um gerador simulado e um
+    "compartilhar" que só registra o pedido; o PDF de verdade é testado em Rust (`pdf/testes.rs`) e no APK.
+  - Pareamento: ler o QR com o `tauri-plugin-barcode-scanner`; no navegador (e como reserva no celular), colar o
+    texto do QR.
 - **E4 — o APK.** Android SDK (cmdline-tools, platform 34, build-tools) e NDK em `/home/claude/android`;
   `rustup target add aarch64-linux-android`; `pnpm tauri android build --apk --target aarch64`. A chave de assinatura
   fica fora do repositório (`/tmp/claude-0/segredos/eng-campo.jks`, como a dos complementos), lida por variável de
