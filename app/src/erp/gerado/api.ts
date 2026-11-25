@@ -2459,6 +2459,8 @@ nome: string,
  */
 conteudo: string, };
 
+export type InspecaoIcs = Record<symbol, never>;
+
 export type InspecaoListar = { 
 /**
  * O equipamento.
@@ -5425,6 +5427,7 @@ export interface Comandos {
   inspecao_comecar: { entrada: InspecaoComecar; saida: ComecoInspecao };
   inspecao_foto: { entrada: InspecaoFoto; saida: string };
   inspecao_foto_guardar: { entrada: InspecaoFotoGuardar; saida: FotoInspecao };
+  inspecao_ics: { entrada: InspecaoIcs; saida: string };
   inspecao_listar: { entrada: InspecaoListar; saida: Array<ResumoInspecao> };
   inspecao_painel: { entrada: InspecaoPainel; saida: PainelInspecoes };
   inspecao_registrar: { entrada: InspecaoRegistrar; saida: InspecaoCompleta };

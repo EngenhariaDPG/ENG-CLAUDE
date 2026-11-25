@@ -37,6 +37,19 @@
     for (const e of eventos.filter((x) => x.data === iso(d))) grupos.set(e.obra_nome, [...(grupos.get(e.obra_nome) ?? []), e]);
     return [...grupos];
   }
+  /** Baixa o calendário em iCalendar (.ics): o Mitra, o Google Agenda e o Outlook importam (F8-R10). */
+  async function baixarIcs() {
+    try {
+      const texto = await chamar('inspecao_ics', {});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([texto], { type: 'text/calendar' }));
+      a.download = 'inspecoes.ics';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    } catch (e) {
+      tratarErro(e);
+    }
+  }
   const mover = (n: number) => (mes = new Date(mes.getFullYear(), mes.getMonth() + n, 1));
   const titulo = $derived(mes.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }));
 </script>
@@ -51,6 +64,7 @@
       <button class="btn" onclick={() => mover(-1)} aria-label="Mês anterior">‹</button>
       <button class="btn" onclick={() => (mes = new Date(Number(hoje.slice(0, 4)), Number(hoje.slice(5, 7)) - 1, 1))}>Hoje</button>
       <button class="btn" onclick={() => mover(1)} aria-label="Próximo mês">›</button>
+      <button class="btn" onclick={baixarIcs} title="Para o Mitra, o Google Agenda ou o Outlook">Baixar o calendário (.ics)</button>
     </div>
   </div>
   <div class="flex flex-wrap gap-3 t-legenda text-texto-2">

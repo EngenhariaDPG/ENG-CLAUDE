@@ -14,9 +14,9 @@ etapas a cada commit da fase.
 | A | Crate `eng-erp-equipamentos`: tipos, equipamentos, obras, estadias, periodicidade, ajustes (migração 0010) | F8-R01, F8-R02, F8-R09 | **feita** | 60372ea |
 | B | Inspeções e pendências no ERP: migração 0011, registrar inspeção (idempotente pelo `uuid`), pendências, fotos no cofre, checklist guardado no equipamento | F8-R04 (guardar), F8-R05, F8-R07.6 | **feita** | 5d4b99b, 2227e18, f8447bf |
 | C | Gerador de PDF em Rust puro (lopdf + Helvetica WinAnsi + JPEG direto), o mesmo no ERP e no celular; PDF nos documentos do cliente | F8-R06 (conteúdo), F8-R08 | **feita** | 780c7e4, 6c5991e |
-| D | Telas do ERP: lista e ficha de equipamento e obra, calendário do mês, Hoje e sininho, Configurações (tipos e ajustes), inspeções na ficha; `fase8.py` | F8-R01, F8-R03, F8-R05.4, F8-R08, F8-R09 | **feita** | 66e241b, 6146dd4, 6c3cf8f, b9ea205, e o commit "etapa D feita" |
+| D | Telas do ERP: lista e ficha de equipamento e obra, calendário do mês, Hoje e sininho, Configurações (tipos e ajustes), inspeções na ficha; `fase8.py` | F8-R01, F8-R03, F8-R05.4, F8-R08, F8-R09 | **feita** | 66e241b, 6146dd4, 6c3cf8f, b9ea205, 43f75e4 |
 | E | Eng Campo (Tauri 2 Android): APK, banco no celular, pareamento por QR, sincronia no Wi-Fi, checklist e fotos na tela de celular, PDF e compartilhar | F8-R04, F8-R06, F8-R07 | a fazer (último: precisa do Android SDK/NDK e de disco) | — |
-| D2 | Calendário no estilo do Mitra (vistas semana, mês, ano e tabela) e o endereço iCalendar das inspeções | F8-R10 | a fazer (depois da D) | — |
+| D2 | Calendário no estilo do Mitra (vistas semana, mês, ano e tabela) e o endereço iCalendar das inspeções | F8-R10 | em andamento: o .ics feito; esperando o Denys escolher (a) ou (b) | este |
 | F | Entrega: versões, CHANGELOGs, MANUAL, ADR, `rastreio --entrega 8`, instaladores no Wine, APK, publicar, mandar ao Denys | todos | a fazer | — |
 
 Ordem: A → B → C → D → E → F. A etapa D pode começar depois da B (o calendário precisa da última inspeção).
@@ -137,10 +137,22 @@ tabela, e sincronia CalDAV/Google/Apple. **Licença AGPL-3.0:** o Denys aceitou 
 vender é outra coisa"). Cuidados: manter o aviso da licença e o crédito ao Mitra nos arquivos que vierem dele; se o
 Eng ERP for entregue a outras pessoas, o código-fonte dele tem de ir junto (AGPL).
 
-Plano: depois da etapa D, antes do Eng Campo (E). Estudar o código do Mitra (as vistas são componentes web em
-TypeScript); trazer as vistas de semana, mês, ano e tabela para `app/src/erp/telas/calendario/`, ligadas ao
-`inspecao_agenda`; acrescentar um endereço iCalendar (`/calendario/inspecoes.ics`) no servidor do ERP. Conferir com o
-`fase8.py` `[F8-R10]`.
+O que o estudo do código mostrou (25/11, Mitra 0.8.0, commit 62995fb, clonado em `/tmp/claude-0/terceiros/mitra`):
+- as vistas são componentes **Lit** (web components) sobre a biblioteca de interface `@3mo/*` do autor; só a pasta
+  `src/features/calendar/client` tem cerca de 6.300 linhas, presas ao modelo de "entry" do Mitra (recorrência,
+  gestos, densidade, rolagem infinita) e ao servidor Node dele;
+- o Mitra já **assina qualquer endereço .ics** (integração "Calendar Subscription", `src/integrations/ics`) e
+  importa arquivo .ics (`PreviewIcsImport`).
+
+Feito (passo 4 do F8-R10, que serve para qualquer caminho): `ics.rs` gera o iCalendar das inspeções (feitas do último
+ano, prazos do próximo ano; UID estável; texto escapado e dobrado em 75 bytes), comando `inspecao_ics` e o botão
+"Baixar o calendário (.ics)" no calendário do ERP. Teste `[F8-R10]` em `ics.rs`.
+
+Decisão pedida ao Denys (25/11): (a) rodar o Mitra ao lado (Docker) assinando o endereço .ics do ERP — as vistas e as
+tarefas ficam no próprio Mitra; o endereço ao vivo nasce junto com o servidor de rede local do Eng Campo (etapa E),
+porque o EngERP.exe instalado não abre porta HTTP; ou (b) trazer as vistas do Mitra para dentro do ERP, reescritas em
+Svelte a partir do código dele (com o aviso AGPL e o crédito) — trabalho grande. Até a resposta, a D2 fica parada no
+passo 4.
 
 ## Etapa E — Eng Campo, Android (a fazer, por último)
 

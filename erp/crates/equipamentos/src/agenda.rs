@@ -155,6 +155,27 @@ pub async fn painel(db: &Db) -> Resultado<PainelInspecoes> {
     })
 }
 
+/// O calendário das inspeções em iCalendar (F8-R10): as feitas do último ano e os prazos do próximo
+/// ano (o Mitra, o Google Agenda e o Outlook assinam o endereço; também dá para baixar o arquivo).
+pub async fn ics(db: &Db) -> Resultado<String> {
+    let h = hoje();
+    let (de, ate) = (h - chrono::Days::new(365), h + chrono::Days::new(365));
+    let aviso = LinhaAjustes::ler(db).await?.aviso_dias;
+    let equipamentos = servico::listar(db, &Filtro::default()).await?;
+    let mut eventos = prazos(&equipamentos, h, ate, h, aviso);
+    for l in Inspecoes::no_periodo(db, de, h).await? {
+        let r = inspecoes::resumo(&l);
+        eventos.push(feita(
+            &r,
+            equipamentos.iter().find(|e| e.id == r.equipamento_id),
+        ));
+    }
+    Ok(crate::ics::calendario(
+        &eventos,
+        eng_plataforma::tempo::agora(),
+    ))
+}
+
 #[cfg(test)]
 mod testes {
     use super::*;

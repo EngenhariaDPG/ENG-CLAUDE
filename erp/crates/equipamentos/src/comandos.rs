@@ -52,6 +52,7 @@ impl<C: Contexto> Modulo<C> for ModuloEquipamentos {
         r.registrar::<InspecaoArquivar>(nome);
         r.registrar::<InspecaoAgenda>(nome);
         r.registrar::<InspecaoPainel>(nome);
+        r.registrar::<InspecaoIcs>(nome);
     }
 }
 
@@ -541,5 +542,17 @@ impl<C: Contexto> Comando<C> for InspecaoPainel {
     type Saida = PainelInspecoes;
     async fn executar(self, app: &C) -> Resultado<Self::Saida> {
         agenda::painel(&app.db().await?).await
+    }
+}
+
+/// O calendário das inspeções em iCalendar (.ics), para baixar ou assinar (F8-R10).
+#[derive(Debug, Deserialize, TS)]
+pub struct InspecaoIcs {}
+
+impl<C: Contexto> Comando<C> for InspecaoIcs {
+    const NOME: &'static str = "inspecao_ics";
+    type Saida = String;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        agenda::ics(&app.db().await?).await
     }
 }
