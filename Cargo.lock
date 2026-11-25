@@ -1632,6 +1632,7 @@ dependencies = [
  "base64 0.22.1",
  "chrono",
  "eng-erp-cadastro",
+ "eng-erp-documentos",
  "eng-plataforma",
  "eng-sistema",
  "lopdf",

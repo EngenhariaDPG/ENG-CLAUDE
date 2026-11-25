@@ -13,7 +13,7 @@ etapas a cada commit da fase.
 | --- | --- | --- | --- | --- |
 | A | Crate `eng-erp-equipamentos`: tipos, equipamentos, obras, estadias, periodicidade, ajustes (migração 0010) | F8-R01, F8-R02, F8-R09 | **feita** | 60372ea |
 | B | Inspeções e pendências no ERP: migração 0011, registrar inspeção (idempotente pelo `uuid`), pendências, fotos no cofre, checklist guardado no equipamento | F8-R04 (guardar), F8-R05, F8-R07.6 | **feita** | 5d4b99b, 2227e18, e o commit "etapa B feita" |
-| C | Gerador de PDF em Rust puro (lopdf + Helvetica WinAnsi + JPEG direto), o mesmo no ERP e no celular; PDF nos documentos do cliente | F8-R06 (conteúdo), F8-R08 | a fazer | — |
+| C | Gerador de PDF em Rust puro (lopdf + Helvetica WinAnsi + JPEG direto), o mesmo no ERP e no celular; PDF nos documentos do cliente | F8-R06 (conteúdo), F8-R08 | **feita** | 780c7e4, e o commit \"etapa C feita\" |
 | D | Telas do ERP: lista e ficha de equipamento e obra, calendário do mês, Hoje e sininho, Configurações (tipos e ajustes), inspeções na ficha; `fase8.py` | F8-R01, F8-R03, F8-R05.4, F8-R08, F8-R09 | a fazer | — |
 | E | Eng Campo (Tauri 2 Android): APK, banco no celular, pareamento por QR, sincronia no Wi-Fi, checklist e fotos na tela de celular, PDF e compartilhar | F8-R04, F8-R06, F8-R07 | a fazer (último: precisa do Android SDK/NDK e de disco) | — |
 | F | Entrega: versões, CHANGELOGs, MANUAL, ADR, `rastreio --entrega 8`, instaladores no Wine, APK, publicar, mandar ao Denys | todos | a fazer | — |
@@ -69,15 +69,25 @@ Ordem: A → B → C → D → E → F. A etapa D pode começar depois da B (o c
   checklist, prazo, arquivar, data fora da obra, auditoria).
 - Ficou para a etapa C: gerar o PDF e ligar o documento do cliente (`Inspecoes::ligar_pdf` já existe).
 
-## Etapa C — PDF (a fazer)
+## Etapa C — PDF (feita)
 
-- Sem dependência nova pesada: `lopdf 0.34` já está no `Cargo.lock` (vem do `pdf-extract`).
-- Fonte: Helvetica e Helvetica-Bold (as 14 fontes do PDF, sem embutir), codificação WinAnsi (cp1252: acentos do português). Larguras para quebrar linha: gerar `pdf/metricas.rs` a partir de `/usr/local/lib/python3.13/dist-packages/matplotlib/mpl-data/fonts/pdfcorefonts/Helvetica.afm` e `Helvetica-Bold.afm` (script em `tools/`).
-- Fotos: JPEG entra direto (`/Filter /DCTDecode`), lendo só largura, altura e componentes do cabeçalho SOF. A tela reduz e regrava a foto como JPEG antes de mandar (o canvas aplica a rotação do EXIF), então a foto chega de pé.
-- Módulos: `pdf/mod.rs` (páginas, texto, quebra de linha, imagem, salto de página, "página N de M"), `pdf/relatorio.rs` (o layout a partir de `DadosRelatorio`, sem banco).
-- Conteúdo (F8-R06): cabeçalho (logo, título dos ajustes, empresa), locadora, obra, construtora, equipamento com os campos próprios, data, RT e CREA; cada item com resposta colorida, observação e fotos; pendências novas, corrigidas e que continuam; rodapé dos ajustes.
-- No ERP (F8-R08): ao registrar, guarda o PDF que veio do celular ou gera o mesmo PDF; cria o documento tipo `relatorio` do cliente (alvo `parceiro`) na mesma transação. Para isso o `eng-erp-documentos` precisa de uma função que recebe a `Tx` (`criar_com_arquivo_na_tx`), porque só o módulo dono grava nas tabelas dele.
-- Teste: o PDF abre com `lopdf`/`pdf-extract`, tem o texto dos itens e as imagens, e o número de páginas cresce com as fotos.
+- `pdf/mod.rs`: o gerador (A4, Helvetica e Helvetica-Bold em WinAnsi sem embutir fonte, quebra de linha pelas
+  larguras, retângulos, filetes, fotos, rodapé com "Página N de M"), montado com `lopdf 0.34` sem as features padrão
+  (só `nom_parser`, para não puxar o `rayon`).
+- `pdf/metricas.rs`: gerado por `tools/gerar_metricas_pdf.py` dos AFM da Adobe (matplotlib) com o `fontTools.agl`.
+- `pdf/imagem.rs`: JPEG entra como está (`/DCTDecode`, tamanho lido do SOF); PNG aberto pelo crate `png` e regravado em
+  RGB (transparência sobre branco); WEBP fica de fora.
+- `pdf/relatorio.rs`: `DadosRelatorio` (sem banco) → PDF: cabeçalho (logo, título, empresa), ficha em duas colunas,
+  resumo das respostas, checklist com o selo colorido, observação e fotos em duas colunas (o item não fica no pé da
+  página longe da primeira fileira de fotos), pendências novas / que continuam / corrigidas, observações.
+- `relatorio_inspecao.rs`: no `registrar`, dentro da mesma transação, monta os dados (equipamento, obra, construtora,
+  campos próprios, RT e CREA do cadastro da empresa, ajustes), gera o PDF, guarda no cofre e cria o documento
+  da locadora (tipo `relatorio`, alvo `parceiro`, número = código da inspeção) por
+  `eng_erp_documentos::servico::criar_na_transacao` (função nova: só o módulo dos documentos grava nas tabelas dele).
+- **Decisão:** o ERP gera o próprio PDF com o mesmo código; o celular não manda o PDF pela rede (o PDF do celular serve
+  para compartilhar na hora). Isso ajusta o passo 5 do F8-R07 ("mande os PDFs"): o resultado é o mesmo arquivo.
+- Testes: `pdf/testes.rs` (winansi, quebra, fotos, relatório aberto de novo com páginas e texto;
+  `ENG_PDF_AMOSTRA=/caminho.pdf` grava uma amostra para olhar) e o `[F8-R08]` em `nucleo/tests/inspecoes.rs`.
 
 ## Etapa D — telas do ERP (a fazer)
 
@@ -119,4 +129,5 @@ python3 tools/metricas.py --conferir && python3 tools/rastreio.py --conferir
 ```
 
 - Não rode `cargo fmt -p eng-erp-nucleo`: ele reformata arquivos antigos (`fase3.rs`, `fase5.rs`, `mapa.rs`, `historico.rs`) e estoura o limite de 80 linhas por função. Formate só os arquivos novos (`rustfmt --edition 2021 <arquivo>`).
-- Disco curto (cerca de 2 GB livres em 25/11): ver `RETOMAR.md` para limpar.
+- Disco curto: em 25/11 o `target-windows` (5 GB) foi apagado para os testes rodarem (o cofre recusa gravar com menos
+  de 1,5 GB livres). Ele volta a ser criado no build dos instaladores (etapa F).

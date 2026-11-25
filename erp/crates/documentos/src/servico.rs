@@ -282,6 +282,32 @@ pub async fn anexar(
     ver(db, id).await
 }
 
+/// Cria o documento com um arquivo que já está no cofre (a revisão 1), dentro da transação de quem
+/// chama: a inspeção da fase 8 (F8-R08) grava o relatório em PDF junto com a inspeção, numa transação só.
+/// Só o módulo dos documentos grava nas tabelas dele; por isso a inspeção passa por aqui. Devolve o id.
+pub async fn criar_na_transacao(
+    tx: &mut eng_plataforma::Tx<'_>,
+    ficha: DadosDocumento,
+    nome_arquivo: &str,
+    g: &Guardado,
+) -> Resultado<i64> {
+    let d = modelo::conferir(ficha)?;
+    conferir_alvo(tx, &d).await?;
+    let codigo = proximo_codigo(tx, "DOC").await?;
+    let id = Documentos::inserir(tx, &codigo, &d).await?;
+    auditar::<(), _>(tx, "documento", id, "criar", None, Some(&d)).await?;
+    let rev = NovaRevisao {
+        sha256: g.sha256.clone(),
+        extensao: g.extensao.clone(),
+        nome_arquivo: arquivos::nome_seguro(nome_arquivo),
+        tamanho: g.tamanho as i64,
+        observacao: None,
+    };
+    let n = Documentos::nova_revisao(tx, id, &rev).await?;
+    auditar::<(), _>(tx, "documento", id, &format!("revisao_{n}"), None, Some(&rev)).await?;
+    Ok(id)
+}
+
 /// Arquiva (sai das listas e dos avisos; nada se perde) ou desarquiva.
 pub async fn arquivar(db: &Db, id: i64, arquivar: bool) -> Resultado<DocumentoCompleto> {
     let mut tx = db.begin().await?;

@@ -10,6 +10,7 @@ description = "Eng ERP — equipamentos em obra (fase 8): o equipamento do clien
 eng-plataforma.workspace = true
 eng-sistema.workspace = true
 eng-erp-cadastro = { path = "../cadastro" }
+eng-erp-documentos = { path = "../documentos" }
 base64.workspace = true
 lopdf = { version = "0.34", default-features = false, features = ["nom_parser"] }
 png = "0.17"

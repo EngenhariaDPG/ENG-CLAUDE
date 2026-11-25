@@ -3,7 +3,8 @@
 //!            continua e "corrigido" fecha; a ficha do equipamento mostra as abertas com a data;
 //!   [F8-R07] a mesma inspeção (o mesmo `uuid`) entra uma vez só, com a auditoria na mesma transação;
 //!   [F8-R04] os itens da inspeção viram o checklist do equipamento; as fotos ficam no cofre;
-//!   [F8-R02] a próxima inspeção conta da última feita; a arquivada não conta.
+//!   [F8-R02] a próxima inspeção conta da última feita; a arquivada não conta;
+//!   [F8-R08] o PDF de cada inspeção fica nos documentos da locadora.
 //! Dados fictícios.
 
 mod comum;
@@ -135,6 +136,7 @@ async fn primeira_inspecao(app: &App, id: i64, foto: Value) -> Value {
     // [F8-R07] a sincronia manda de novo: não duplica
     let de_novo = ok(app, "inspecao_registrar", json!({ "dados": primeira })).await;
     assert_eq!(de_novo["resumo"]["id"], i1["resumo"]["id"]);
+    relatorio_no_documento(app, &i1).await;
 
     // [F8-R04] [F8-R02] os itens viraram o checklist; a próxima conta da última (há 5 dias + 1 mês)
     let e = ok(app, "equipamento_ver", json!({ "id": id })).await;
@@ -231,6 +233,29 @@ async fn segunda_inspecao(app: &App, id: i64, ficha: &Value) {
         .chamar("inspecao_registrar", json!({ "dados": fora }))
         .await
         .is_err());
+}
+
+/// [F8-R08] o PDF da inspeção ficou nos documentos da locadora, tipo relatório, com o código da inspeção.
+async fn relatorio_no_documento(app: &App, i: &Value) {
+    let documento = i["resumo"]["documento_id"]
+        .as_i64()
+        .expect("a inspeção tem o documento");
+    let d = ok(app, "documento_ver", json!({ "id": documento })).await;
+    assert_eq!(d["resumo"]["dados"]["tipo"], "relatorio");
+    assert_eq!(d["resumo"]["dados"]["alvo"], "parceiro");
+    assert_eq!(d["resumo"]["dados"]["numero"], i["resumo"]["codigo"]);
+    let revisao = d["revisoes"][0]["id"].clone();
+    let c = ok(app, "documento_conteudo", json!({ "revisao_id": revisao })).await;
+    assert_eq!(c["tipo"], "application/pdf");
+    use base64::Engine;
+    let pdf = base64::engine::general_purpose::STANDARD
+        .decode(c["conteudo"].as_str().unwrap())
+        .unwrap();
+    assert!(
+        pdf.starts_with(b"%PDF-1.5") && pdf.len() > 1000,
+        "o PDF de verdade ({} bytes)",
+        pdf.len()
+    );
 }
 
 /// [F8-R07] cada gravação deixou a auditoria.

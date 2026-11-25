@@ -12,6 +12,7 @@
 //! | [`inspecoes_repositorio`] | O SQL das inspeções e das pendências |
 //! | [`modelo`] | As fichas (tipo, equipamento, obra, ida para a obra, ajustes) e as conferências (sem banco) |
 //! | [`pdf`] | O gerador de PDF (Helvetica WinAnsi, fotos JPEG/PNG) e o relatório de inspeção (sem banco) |
+//! | [`relatorio_inspecao`] | O PDF de cada inspeção no cofre e nos documentos da locadora (na transação dela) |
 //! | [`repositorio`] | Todo o SQL do schema `equipamento` |
 //! | [`servico`] | O equipamento: lista, ficha, obras, checklist |
 //! | [`obras`] | A obra: lista, ficha com os equipamentos |
@@ -26,6 +27,7 @@ pub mod modelo;
 pub mod obras;
 pub mod pdf;
 pub mod periodicidade;
+pub mod relatorio_inspecao;
 pub mod repositorio;
 pub mod servico;
 pub mod tipos;

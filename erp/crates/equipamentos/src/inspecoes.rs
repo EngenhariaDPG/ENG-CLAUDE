@@ -3,11 +3,13 @@
 //! auditoria na mesma transação), guardar e mostrar as fotos, ver, listar e arquivar.
 
 use crate::inspecao::{
-    self, Aberta, Foto, ItemRespondido, NovaInspecao, Passo, PassoPendencia, Pendencia, Resposta,
+    self, Aberta, Foto, ItemRespondido, NovaInspecao, Passo, PassoPendencia, Pendencia,
+    PlanoPendencias, Resposta,
 };
 use crate::inspecoes_repositorio::{Inspecoes, LinhaInspecao, Origem, Pendencias};
 use crate::modelo::ItemChecklist;
-use crate::repositorio::Equipamentos;
+use crate::relatorio_inspecao;
+use crate::repositorio::{Equipamentos, LinhaAjustes};
 use crate::servico::{self, ResumoEquipamento};
 use base64::Engine;
 use eng_plataforma::banco::{auditar, proximo_codigo};
@@ -120,6 +122,7 @@ pub async fn comecar(db: &Db, equipamento_id: i64) -> Resultado<ComecoInspecao> 
 pub async fn registrar(db: &Db, nova: NovaInspecao, origem: &str) -> Resultado<i64> {
     let n = inspecao::conferir(nova, hoje())?;
     let empresa = eng_erp_cadastro::empresa::ver(db).await?;
+    let ajustes = LinhaAjustes::ler(db).await?;
     let mut tx = db.begin().await?;
     if let Some(id) = Inspecoes::por_uuid(&mut tx, &n.uuid).await? {
         return Ok(id);
@@ -137,7 +140,7 @@ pub async fn registrar(db: &Db, nova: NovaInspecao, origem: &str) -> Resultado<i
     let codigo = proximo_codigo(&mut tx, "INS").await?;
     let id = Inspecoes::inserir(&mut tx, &codigo, &n, &o).await?;
     auditar::<(), _>(&mut tx, "inspecao", id, "registrar", None, Some(&n)).await?;
-    gravar_pendencias(&mut tx, id, &n).await?;
+    let (plano, abertas) = gravar_pendencias(&mut tx, id, &n).await?;
     let checklist = inspecao::checklist_de(&n.itens);
     Equipamentos::gravar_checklist(&mut tx, n.equipamento_id, &checklist).await?;
     auditar::<(), _>(
@@ -149,21 +152,38 @@ pub async fn registrar(db: &Db, nova: NovaInspecao, origem: &str) -> Resultado<i
         Some(&checklist),
     )
     .await?;
+    // o PDF e o documento da locadora entram na mesma transação (F8-R08)
+    let fontes = relatorio_inspecao::Fontes {
+        inspecao_id: id,
+        codigo: &codigo,
+        estadia_id,
+        plano: &plano,
+        abertas: &abertas,
+        empresa: &empresa,
+        ajustes: &ajustes,
+    };
+    relatorio_inspecao::gravar(&mut tx, &n, &fontes).await?;
     tx.commit().await?;
     Ok(id)
 }
 
 /// Aplica o plano das pendências (F8-R05): abre as novas, fecha as corrigidas, anota as que continuam.
-async fn gravar_pendencias(tx: &mut Tx<'_>, inspecao_id: i64, n: &NovaInspecao) -> Resultado<()> {
-    let abertas = Pendencias::abertas_travadas(tx, n.equipamento_id).await?;
+/// Devolve o plano e as pendências que estavam abertas (o relatório usa).
+async fn gravar_pendencias(
+    tx: &mut Tx<'_>,
+    inspecao_id: i64,
+    n: &NovaInspecao,
+) -> Resultado<(PlanoPendencias, Vec<Pendencia>)> {
+    let abertas: Vec<Pendencia> = Pendencias::abertas_travadas(tx, n.equipamento_id)
+        .await?
+        .iter()
+        .map(|l| l.pendencia())
+        .collect();
     let lista: Vec<Aberta> = abertas
         .iter()
-        .map(|l| {
-            let p = l.pendencia();
-            Aberta {
-                id: p.id,
-                item_id: p.item_id,
-            }
+        .map(|p| Aberta {
+            id: p.id,
+            item_id: p.item_id.clone(),
         })
         .collect();
     let plano = inspecao::planejar(n, &lista)?;
@@ -190,7 +210,7 @@ async fn gravar_pendencias(tx: &mut Tx<'_>, inspecao_id: i64, n: &NovaInspecao) 
             auditar::<(), _>(tx, "pendencia", r.pendencia_id, acao, None, Some(&p)).await?;
         }
     }
-    Ok(())
+    Ok((plano, abertas))
 }
 
 /// A inspeção inteira, com as pendências que passaram por ela.
