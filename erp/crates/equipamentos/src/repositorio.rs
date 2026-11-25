@@ -185,7 +185,7 @@ pub struct LinhaEquipamento {
     pub liberacao_inicial: Option<NaiveDate>,
     periodicidade_numero: Option<i32>,
     periodicidade_unidade: Option<String>,
-    /// A última inspeção feita na obra atual (a fase 8 grava as inspeções em `inspecao`).
+    /// A última inspeção feita na obra atual (sem as arquivadas).
     pub ultima_inspecao: Option<NaiveDate>,
 }
 
@@ -220,7 +220,7 @@ impl LinhaEquipamento {
 const SELECT_EQUIPAMENTO: &str = "SELECT e.id, e.codigo, e.parceiro_id, coalesce(nullif(c.nome_fantasia, ''), c.nome) AS parceiro_nome, \
     e.tipo_id, t.nome AS tipo_nome, e.identificacao, e.fabricante, e.modelo, e.numero_serie, e.capacidade, e.campos, \
     e.checklist, e.observacoes, e.arquivado_em, s.id AS estadia_id, s.obra_id, o.nome AS obra_nome, o.construtora, \
-    s.liberacao_inicial, s.periodicidade_numero, s.periodicidade_unidade, NULL::date AS ultima_inspecao \
+    s.liberacao_inicial, s.periodicidade_numero, s.periodicidade_unidade, (SELECT max(i.data) FROM equipamento.inspecao i WHERE i.estadia_id = s.id AND i.arquivado_em IS NULL) AS ultima_inspecao \
     FROM equipamento.equipamento e JOIN cadastro.parceiro c ON c.id = e.parceiro_id \
     JOIN equipamento.tipo t ON t.id = e.tipo_id \
     LEFT JOIN equipamento.estadia s ON s.equipamento_id = e.id AND s.saida IS NULL \

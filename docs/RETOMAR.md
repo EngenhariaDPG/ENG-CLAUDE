@@ -4,8 +4,8 @@
 - Requisitos: `docs/acabamento/fase-8.md` (F8-R01 a F8-R09, aceitos em 22/11). Plano, etapas A–F, decisões e como
   retomar: **`docs/acabamento/plano-fase-8.md`** (atualize a tabela de etapas a cada commit).
 - Etapa A feita (60372ea): crate `erp/crates/equipamentos` (`eng-erp-equipamentos`), migração 0010, comandos
-  `equipamento_*` e `obra_*`. Etapa B começou: migração `0011_inspecoes.sql` (inspeção e pendência), sem código ainda.
-- Próximo: o serviço das inspeções e pendências (etapa B), depois o PDF em Rust (C), as telas do ERP (D) e o Eng Campo
+  `equipamento_*` e `obra_*`. Etapa B feita: inspeções e pendências (`inspecao.rs`, `inspecoes.rs`, migração 0011, comandos `inspecao_*`).
+- Próximo: o PDF em Rust (C), as telas do ERP (D) e o Eng Campo
   Android (E, por último).
 
 ## Acabamento por fases (`docs/acabamento/`) — fase 7 entregue (CRM 2.46.0 + ERP 1.8.0 + Financeiro 1.6.0); as sete feitas

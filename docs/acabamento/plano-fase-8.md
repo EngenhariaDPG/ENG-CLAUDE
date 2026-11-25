@@ -12,7 +12,7 @@ etapas a cada commit da fase.
 | Etapa | O que entrega | Requisitos | Situação | Commit |
 | --- | --- | --- | --- | --- |
 | A | Crate `eng-erp-equipamentos`: tipos, equipamentos, obras, estadias, periodicidade, ajustes (migração 0010) | F8-R01, F8-R02, F8-R09 | **feita** | 60372ea |
-| B | Inspeções e pendências no ERP: migração 0011, registrar inspeção (idempotente pelo `uuid`), pendências, fotos no cofre, checklist guardado no equipamento | F8-R04 (guardar), F8-R05, F8-R07.6 | em andamento: migração 0011 e `inspecao.rs` feitos | 5d4b99b, este |
+| B | Inspeções e pendências no ERP: migração 0011, registrar inspeção (idempotente pelo `uuid`), pendências, fotos no cofre, checklist guardado no equipamento | F8-R04 (guardar), F8-R05, F8-R07.6 | **feita** | 5d4b99b, 2227e18, e o commit "etapa B feita" |
 | C | Gerador de PDF em Rust puro (lopdf + Helvetica WinAnsi + JPEG direto), o mesmo no ERP e no celular; PDF nos documentos do cliente | F8-R06 (conteúdo), F8-R08 | a fazer | — |
 | D | Telas do ERP: lista e ficha de equipamento e obra, calendário do mês, Hoje e sininho, Configurações (tipos e ajustes), inspeções na ficha; `fase8.py` | F8-R01, F8-R03, F8-R05.4, F8-R08, F8-R09 | a fazer | — |
 | E | Eng Campo (Tauri 2 Android): APK, banco no celular, pareamento por QR, sincronia no Wi-Fi, checklist e fotos na tela de celular, PDF e compartilhar | F8-R04, F8-R06, F8-R07 | a fazer (último: precisa do Android SDK/NDK e de disco) | — |
@@ -47,27 +47,27 @@ Ordem: A → B → C → D → E → F. A etapa D pode começar depois da B (o c
 - Não se arquiva obra com equipamento dentro, equipamento numa obra, nem tipo com equipamentos em uso.
 - Os ajustes ficam na tabela própria `equipamento.ajuste` (e não nos parâmetros do sistema) para a gravação ser auditada na mesma transação.
 
-## Etapa B — inspeções e pendências (em andamento)
+## Etapa B — inspeções e pendências (feita)
 
-Feito: `erp/migrations/0011_inspecoes.sql`, com:
-- `inspecao` (código INS-…, `uuid` único vindo do celular, equipamento, estadia, data, `itens` JSONB, observações, RT e CREA do dia, origem celular|erp, `documento_id`, `pdf_sha256`, `arquivado_em`);
-- `pendencia` (equipamento, inspeção que abriu, `item_id`, texto, aberta_em, status aberta|corrigida, corrigida_em, inspeção que corrigiu, `historico` JSONB).
-
-Passo 1 feito (`inspecao.rs` + `inspecao_testes.rs`, 5 testes [F8-R04] [F8-R05]). A fazer, a partir do 2:
-1. ✔ `inspecao.rs` (sem banco): `Resposta {conforme, nao_conforme, nao_se_aplica}`, `FotoInspecao {sha256, extensao}`, `ItemRespondido {id, texto, resposta, observacao, fotos}`, `RespostaPendencia {pendencia_id, corrigida, observacao, fotos}`, `NovaInspecao {uuid, equipamento_id, data, itens, pendencias, observacoes}`; `conferir()` (todo item respondido, ids únicos, data até amanhã) e `planejar_pendencias()`:
-   - item não conforme sem pendência aberta do mesmo item → pendência nova;
-   - item não conforme com pendência aberta não corrigida agora → continua (entra no histórico, sem duplicar);
-   - resposta "corrigido" → fecha (corrigida_em = data da inspeção); "ainda pendente" ou sem resposta → continua;
-   - resposta a pendência que não é do equipamento ou já fechada → erro.
-2. `repositorio.rs`: `Inspecoes` e `Pendencias`; trocar `NULL::date AS ultima_inspecao` no `SELECT_EQUIPAMENTO` por `(SELECT max(i.data) FROM equipamento.inspecao i WHERE i.estadia_id = s.id AND i.arquivado_em IS NULL)`.
-3. `inspecoes.rs` (serviço), tudo numa transação com a auditoria:
-   - `comecar(equipamento_id)` → o checklist (do equipamento ou do tipo) e as pendências abertas;
-   - `registrar(NovaInspecao)` → se o `uuid` já existe, devolve a existente; acha a estadia da data (entrada ≤ data ≤ saída); grava a inspeção, as pendências, o checklist do equipamento (itens na ordem) e a auditoria;
-   - `guardar_foto(nome, base64)` → cofre (`eng_sistema::arquivos::guardar_bytes`), só JPEG/PNG/WEBP, até 15 MB; mesmo padrão de `erp/crates/os/src/fotos.rs`;
-   - `ver`, `listar` (por equipamento e por período), `arquivar`.
-4. Ficha do equipamento: acrescentar `inspecoes` e `pendencias` em `EquipamentoCompleto`.
-5. Comandos `inspecao_{comecar,registrar,foto_guardar,foto,ver,listar,arquivar}`; prefixo `inspecao` no registro de módulos; tabelas `inspecao` e `pendencia`.
-6. Teste `[F8-R05]` em `erp/crates/nucleo/tests/inspecoes.rs`: não conforme abre; volta na seguinte; "ainda pendente" continua; "corrigido" fecha; o `uuid` repetido não duplica `[F8-R07]`; a próxima inspeção conta da última `[F8-R02]`.
+- `erp/migrations/0011_inspecoes.sql`: `inspecao` (código INS-…, `uuid` único vindo do celular, estadia, data, `itens`
+  JSONB, observações, RT e CREA do dia, origem celular|erp, `documento_id`, `pdf_sha256`, `arquivado_em`) e `pendencia`
+  (item, texto, aberta_em, status aberta|corrigida, corrigida_em, inspeção que corrigiu, `historico` JSONB).
+- `inspecao.rs` (sem banco, o celular usa também): `Resposta`, `Foto` (TS: `FotoInspecao`), `ItemRespondido`,
+  `RespostaPendencia`, `NovaInspecao`, `Passo`/`PassoPendencia`/`Pendencia`, `conferir()`, `checklist_de()`, `planejar()`:
+  - não conforme sem pendência aberta do mesmo item → nova;
+  - aberta não corrigida agora → continua (sem duplicar; leva a nota e as fotos do item);
+  - "corrigido" fecha; resposta a pendência que não está aberta → erro.
+- `inspecoes_repositorio.rs` (o SQL) e `inspecoes.rs` (o serviço): `comecar`, `registrar` (idempotente pelo `uuid`; acha
+  a estadia da data; grava inspeção, pendências, checklist do equipamento e auditoria numa transação), `ver` (com as
+  pendências novas, corrigidas e que continuam, pelo histórico), `do_equipamento`, `arquivar`, `guardar_foto`,
+  `ler_foto`, `endereco_da_foto`.
+- A ficha do equipamento (`EquipamentoCompleto`) ganhou `pendencias` e `inspecoes`; o `ultima_inspecao` da lista vem da
+  última inspeção não arquivada da obra atual.
+- Comandos `inspecao_{comecar,registrar,foto_guardar,foto,ver,listar,arquivar}` (o `registrar` da tela grava origem
+  "erp"; a sincronia do celular vai gravar "celular").
+- Testes: `inspecao_testes.rs` (5) e `erp/crates/nucleo/tests/inspecoes.rs` (banco: pendências, `uuid` repetido,
+  checklist, prazo, arquivar, data fora da obra, auditoria).
+- Ficou para a etapa C: gerar o PDF e ligar o documento do cliente (`Inspecoes::ligar_pdf` já existe).
 
 ## Etapa C — PDF (a fazer)
 

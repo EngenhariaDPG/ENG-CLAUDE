@@ -325,6 +325,20 @@ nome: string,
  */
 documento: string | null, };
 
+export type ComecoInspecao = { 
+/**
+ * O equipamento, com a obra e o prazo.
+ */
+equipamento: ResumoEquipamento, 
+/**
+ * O checklist (o do equipamento ou, na primeira vez, o modelo do tipo).
+ */
+checklist: Array<ItemChecklistEquipamento>, 
+/**
+ * As pendências abertas, para o RT responder "corrigido" ou "ainda pendente".
+ */
+pendencias: Array<Pendencia>, };
+
 export type ComplementoLigar = Record<symbol, never>;
 
 export type ComplementoStatus = Record<symbol, never>;
@@ -1801,7 +1815,15 @@ checklist_do_tipo: boolean,
 /**
  * As obras, da atual para a mais antiga.
  */
-obras: Array<Estadia>, };
+obras: Array<Estadia>, 
+/**
+ * As pendências: as abertas primeiro (da mais antiga), depois as corrigidas.
+ */
+pendencias: Array<Pendencia>, 
+/**
+ * As inspeções, da mais nova para a mais antiga.
+ */
+inspecoes: Array<ResumoInspecao>, };
 
 export type EquipamentoCorrigirObra = { 
 /**
@@ -2201,6 +2223,16 @@ extensao: string,
  */
 legenda: string | null, };
 
+export type FotoInspecao = { 
+/**
+ * O SHA-256 do arquivo no cofre.
+ */
+sha256: string, 
+/**
+ * A extensão (jpg, png, webp).
+ */
+extensao: string, };
+
 export type Geracao = { 
 /**
  * OS novas do cronograma.
@@ -2308,6 +2340,90 @@ liberacao_inicial: string,
 periodicidade?: Periodicidade | null, };
 
 export type IndiceReajuste = "ipca" | "igpm" | "incc" | "inpc" | "nenhum";
+
+export type InspecaoArquivar = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * `true` arquiva.
+ */
+arquivar: boolean, };
+
+export type InspecaoComecar = { 
+/**
+ * O equipamento.
+ */
+equipamento_id: number, };
+
+export type InspecaoCompleta = { 
+/**
+ * O resumo.
+ */
+resumo: ResumoInspecao, 
+/**
+ * Os itens com as respostas, as observações e as fotos.
+ */
+itens: Array<ItemRespondido>, 
+/**
+ * Observações gerais.
+ */
+observacoes: string | null, 
+/**
+ * O RT no dia.
+ */
+rt_nome: string | null, 
+/**
+ * O CREA do RT no dia.
+ */
+rt_crea: string | null, 
+/**
+ * As pendências que abriram nesta inspeção.
+ */
+pendencias_novas: Array<Pendencia>, 
+/**
+ * As que foram corrigidas nela.
+ */
+pendencias_corrigidas: Array<Pendencia>, 
+/**
+ * As que continuam depois dela.
+ */
+pendencias_continuam: Array<Pendencia>, };
+
+export type InspecaoFoto = { 
+/**
+ * A foto.
+ */
+foto: FotoInspecao, };
+
+export type InspecaoFotoGuardar = { 
+/**
+ * O nome do arquivo (a extensão diz o tipo).
+ */
+nome: string, 
+/**
+ * O conteúdo em base64 (com ou sem o prefixo `data:`).
+ */
+conteudo: string, };
+
+export type InspecaoListar = { 
+/**
+ * O equipamento.
+ */
+equipamento_id: number, };
+
+export type InspecaoRegistrar = { 
+/**
+ * A inspeção.
+ */
+dados: NovaInspecao, };
+
+export type InspecaoVer = { 
+/**
+ * Id.
+ */
+id: number, };
 
 export type Instalacao = { 
 /**
@@ -2565,6 +2681,28 @@ fim: string | null,
  */
 ligado: boolean, };
 
+export type ItemRespondido = { 
+/**
+ * O id do item (o mesmo do checklist do equipamento; vazio = item novo).
+ */
+id: string, 
+/**
+ * O que verificar.
+ */
+texto: string, 
+/**
+ * A resposta.
+ */
+resposta: Resposta, 
+/**
+ * A observação.
+ */
+observacao: string | null, 
+/**
+ * As fotos.
+ */
+fotos: Array<FotoInspecao>, };
+
 export type ItemSugerido = { 
 /**
  * O serviço do catálogo.
@@ -2802,6 +2940,32 @@ gravidade: Gravidade,
  * O que fazer.
  */
 recomendacao: string | null, };
+
+export type NovaInspecao = { 
+/**
+ * O identificador que o celular deu (a mesma inspeção entra uma vez só).
+ */
+uuid: string, 
+/**
+ * O equipamento.
+ */
+equipamento_id: number, 
+/**
+ * O dia da inspeção.
+ */
+data: string, 
+/**
+ * Os itens respondidos, na ordem: viram o checklist do equipamento.
+ */
+itens: Array<ItemRespondido>, 
+/**
+ * As respostas às pendências abertas (a que não tem resposta continua).
+ */
+pendencias: Array<RespostaPendencia>, 
+/**
+ * Observações gerais.
+ */
+observacoes: string | null, };
 
 export type NovaParcela = { 
 /**
@@ -3474,6 +3638,30 @@ cidade?: string | null,
  */
 motivo: string, };
 
+export type Passo = "aberta" | "ainda_pendente" | "corrigida";
+
+export type PassoPendencia = { 
+/**
+ * A inspeção.
+ */
+inspecao_id: number, 
+/**
+ * O dia.
+ */
+data: string, 
+/**
+ * Abriu, continua ou foi corrigida.
+ */
+passo: Passo, 
+/**
+ * A observação do RT.
+ */
+observacao: string | null, 
+/**
+ * As fotos.
+ */
+fotos: Array<FotoInspecao>, };
+
 export type PassoPrumo = { "tipo": "resposta", 
 /**
  * O que o Prumo diz.
@@ -3499,6 +3687,44 @@ resumo: Array<[string, string]>,
  * Se pede confirmação, e em que cor.
  */
 perigo: Perigo, };
+
+export type Pendencia = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * O equipamento.
+ */
+equipamento_id: number, 
+/**
+ * A inspeção que abriu.
+ */
+inspecao_id: number, 
+/**
+ * O item do checklist.
+ */
+item_id: string, 
+/**
+ * O que está errado (o texto do item).
+ */
+texto: string, 
+/**
+ * Quando abriu.
+ */
+aberta_em: string, 
+/**
+ * Ainda aberta.
+ */
+aberta: boolean, 
+/**
+ * Quando foi corrigida.
+ */
+corrigida_em: string | null, 
+/**
+ * Cada vez que foi vista, da primeira à última.
+ */
+historico: Array<PassoPendencia>, };
 
 export type Perigo = "consulta" | "grava" | "arquiva";
 
@@ -3818,6 +4044,26 @@ reajuste: string | null,
  */
 obs: string | null, };
 
+export type Resposta = "conforme" | "nao_conforme" | "nao_se_aplica";
+
+export type RespostaPendencia = { 
+/**
+ * A pendência.
+ */
+pendencia_id: number, 
+/**
+ * `true` = corrigido; `false` = ainda pendente.
+ */
+corrigida: boolean, 
+/**
+ * A observação.
+ */
+observacao: string | null, 
+/**
+ * As fotos novas.
+ */
+fotos: Array<FotoInspecao>, };
+
 export type ResultadoContrato = { 
 /**
  * Parcelas com vencimento até hoje (o que já devia ter sido cobrado).
@@ -4074,6 +4320,56 @@ situacao: Situacao | null,
  * Arquivado.
  */
 arquivado: boolean, };
+
+export type ResumoInspecao = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * Código (INS-2026-0001).
+ */
+codigo: string, 
+/**
+ * O equipamento.
+ */
+equipamento_id: number, 
+/**
+ * A obra.
+ */
+obra_id: number, 
+/**
+ * O nome da obra.
+ */
+obra_nome: string, 
+/**
+ * O dia.
+ */
+data: string, 
+/**
+ * Quantos itens conformes.
+ */
+conformes: number, 
+/**
+ * Quantos não conformes.
+ */
+nao_conformes: number, 
+/**
+ * Quantos não se aplicam.
+ */
+nao_se_aplica: number, 
+/**
+ * O documento do cliente com o PDF.
+ */
+documento_id: number | null, 
+/**
+ * celular ou erp.
+ */
+origem: string, 
+/**
+ * Arquivada.
+ */
+arquivada: boolean, };
 
 export type ResumoLegado = { 
 /**
@@ -5056,6 +5352,13 @@ export interface Comandos {
   ia_instalar: { entrada: IaInstalar; saida: StatusIa };
   ia_status: { entrada: IaStatus; saida: StatusIa };
   ia_usar_de_outro: { entrada: IaUsarDeOutro; saida: StatusIa };
+  inspecao_arquivar: { entrada: InspecaoArquivar; saida: InspecaoCompleta };
+  inspecao_comecar: { entrada: InspecaoComecar; saida: ComecoInspecao };
+  inspecao_foto: { entrada: InspecaoFoto; saida: string };
+  inspecao_foto_guardar: { entrada: InspecaoFotoGuardar; saida: FotoInspecao };
+  inspecao_listar: { entrada: InspecaoListar; saida: Array<ResumoInspecao> };
+  inspecao_registrar: { entrada: InspecaoRegistrar; saida: InspecaoCompleta };
+  inspecao_ver: { entrada: InspecaoVer; saida: InspecaoCompleta };
   integracao_abrir_no_crm: { entrada: IntegracaoAbrirNoCrm; saida: null };
   integracao_cliente_do_crm: { entrada: IntegracaoClienteDoCrm; saida: number | null };
   integracao_criar_contrato: { entrada: IntegracaoCriarContrato; saida: number };

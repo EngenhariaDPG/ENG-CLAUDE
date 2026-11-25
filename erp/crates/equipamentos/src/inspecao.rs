@@ -83,6 +83,56 @@ pub struct NovaInspecao {
     pub observacoes: Option<String>,
 }
 
+enum_texto! {
+    /// O que aconteceu com a pendência numa inspeção (o histórico dela).
+    Passo {
+        /// Abriu nesta inspeção (o item não conforme).
+        Aberta => "aberta",
+        /// O RT viu e ainda está pendente.
+        AindaPendente => "ainda_pendente",
+        /// O RT marcou a correção.
+        Corrigida => "corrigida",
+    }
+}
+
+/// Uma vez em que a pendência foi vista.
+#[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq)]
+pub struct PassoPendencia {
+    /// A inspeção.
+    pub inspecao_id: i64,
+    /// O dia.
+    pub data: NaiveDate,
+    /// Abriu, continua ou foi corrigida.
+    pub passo: Passo,
+    /// A observação do RT.
+    pub observacao: Option<String>,
+    /// As fotos.
+    pub fotos: Vec<Foto>,
+}
+
+/// Uma pendência do equipamento, para a tela e o relatório.
+#[derive(Debug, Clone, Serialize, TS, PartialEq)]
+pub struct Pendencia {
+    /// Id.
+    pub id: i64,
+    /// O equipamento.
+    pub equipamento_id: i64,
+    /// A inspeção que abriu.
+    pub inspecao_id: i64,
+    /// O item do checklist.
+    pub item_id: String,
+    /// O que está errado (o texto do item).
+    pub texto: String,
+    /// Quando abriu.
+    pub aberta_em: NaiveDate,
+    /// Ainda aberta.
+    pub aberta: bool,
+    /// Quando foi corrigida.
+    pub corrigida_em: Option<NaiveDate>,
+    /// Cada vez que foi vista, da primeira à última.
+    pub historico: Vec<PassoPendencia>,
+}
+
 /// Uma pendência aberta, como o plano precisa.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Aberta {
@@ -111,18 +161,22 @@ fn limpo(t: &Option<String>, max: usize) -> Option<String> {
         .map(|x| x.chars().take(max).collect())
 }
 
-/// Só fotos com o SHA-256 de verdade (protege o caminho no cofre) e extensão de imagem.
-fn conferir_fotos(fotos: &[Foto]) -> Resultado<()> {
-    let ok = |f: &Foto| {
-        f.sha256.len() == 64
-            && f.sha256.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-            && matches!(f.extensao.as_str(), "jpg" | "jpeg" | "png" | "webp")
-    };
-    if fotos.iter().all(ok) {
+/// Só foto com o SHA-256 de verdade (protege o caminho no cofre) e extensão de imagem.
+pub fn conferir_foto(f: &Foto) -> Resultado<()> {
+    let sha = f.sha256.len() == 64
+        && f.sha256
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
+    if sha && matches!(f.extensao.as_str(), "jpg" | "jpeg" | "png" | "webp") {
         Ok(())
     } else {
         Err(Erro::validacao("fotos", "Foto inválida: mande de novo"))
     }
+}
+
+/// Confere todas as fotos.
+fn conferir_fotos(fotos: &[Foto]) -> Resultado<()> {
+    fotos.iter().try_for_each(conferir_foto)
 }
 
 /// Confere a inspeção: o `uuid`, a data (até amanhã, pelo fuso do celular), os itens (todos respondidos,
@@ -184,7 +238,10 @@ pub fn planejar(n: &NovaInspecao, abertas: &[Aberta]) -> Resultado<PlanoPendenci
     let mut respondidas = HashSet::new();
     for r in &n.pendencias {
         if !por_id.contains_key(&r.pendencia_id) || !respondidas.insert(r.pendencia_id) {
-            return Err(Erro::validacao("pendencias", "Uma pendência respondida não está aberta"));
+            return Err(Erro::validacao(
+                "pendencias",
+                "Uma pendência respondida não está aberta",
+            ));
         }
         if r.corrigida {
             plano.corrigidas.push(r.clone());

@@ -8,6 +8,8 @@
 //! | --- | --- |
 //! | [`periodicidade`] | "A cada N dias, semanas ou meses", a próxima inspeção e a situação do prazo (sem banco) |
 //! | [`inspecao`] | A inspeção que o celular manda e o plano das pendências (sem banco) |
+//! | [`inspecoes`] | As inspeções: começar, registrar (uma vez por `uuid`), pendências, fotos, ver |
+//! | [`inspecoes_repositorio`] | O SQL das inspeções e das pendências |
 //! | [`modelo`] | As fichas (tipo, equipamento, obra, ida para a obra, ajustes) e as conferências (sem banco) |
 //! | [`repositorio`] | Todo o SQL do schema `equipamento` |
 //! | [`servico`] | O equipamento: lista, ficha, obras, checklist |
@@ -17,6 +19,8 @@
 
 pub mod comandos;
 pub mod inspecao;
+pub mod inspecoes;
+pub mod inspecoes_repositorio;
 pub mod modelo;
 pub mod obras;
 pub mod periodicidade;

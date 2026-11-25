@@ -1,7 +1,9 @@
 //! Comandos dos equipamentos em obra (fase 8): genéricos no contexto do servidor
 //! ([`eng_sistema::contexto::Contexto`]); o núcleo do ERP os registra (`eng-erp-nucleo`). Os nomes
-//! começam por `equipamento_` (o equipamento, o tipo e os ajustes) ou por `obra_`.
+//! começam por `equipamento_` (o equipamento, o tipo e os ajustes), `obra_` ou `inspecao_`.
 
+use crate::inspecao::{Foto, NovaInspecao};
+use crate::inspecoes::{self, ComecoInspecao, InspecaoCompleta, ResumoInspecao};
 use crate::modelo::{Ajustes, DadosEquipamento, DadosObra, DadosTipo, IdaParaObra, ItemChecklist};
 use crate::obras::{self, ObraCompleta, ResumoObra};
 use crate::periodicidade::Periodicidade;
@@ -40,6 +42,13 @@ impl<C: Contexto> Modulo<C> for ModuloEquipamentos {
         r.registrar::<ObraVer>(nome);
         r.registrar::<ObraSalvar>(nome);
         r.registrar::<ObraArquivar>(nome);
+        r.registrar::<InspecaoComecar>(nome);
+        r.registrar::<InspecaoRegistrar>(nome);
+        r.registrar::<InspecaoFotoGuardar>(nome);
+        r.registrar::<InspecaoFoto>(nome);
+        r.registrar::<InspecaoVer>(nome);
+        r.registrar::<InspecaoListar>(nome);
+        r.registrar::<InspecaoArquivar>(nome);
     }
 }
 
@@ -387,5 +396,118 @@ impl<C: Contexto> Comando<C> for ObraArquivar {
     type Saida = ObraCompleta;
     async fn executar(self, app: &C) -> Resultado<Self::Saida> {
         obras::arquivar(&app.db().await?, self.id, self.arquivar).await
+    }
+}
+
+// ------------------------------------------------------------------ inspeção
+
+/// O checklist e as pendências abertas para começar a inspeção de um equipamento.
+#[derive(Debug, Deserialize, TS)]
+pub struct InspecaoComecar {
+    /// O equipamento.
+    pub equipamento_id: i64,
+}
+
+impl<C: Contexto> Comando<C> for InspecaoComecar {
+    const NOME: &'static str = "inspecao_comecar";
+    type Saida = ComecoInspecao;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        inspecoes::comecar(&app.db().await?, self.equipamento_id).await
+    }
+}
+
+/// Registra a inspeção (a mesma, pelo `uuid`, entra uma vez só).
+#[derive(Debug, Deserialize, TS)]
+pub struct InspecaoRegistrar {
+    /// A inspeção.
+    pub dados: NovaInspecao,
+}
+
+impl<C: Contexto> Comando<C> for InspecaoRegistrar {
+    const NOME: &'static str = "inspecao_registrar";
+    type Saida = InspecaoCompleta;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        let db = app.db().await?;
+        let id = inspecoes::registrar(&db, self.dados, "erp").await?;
+        inspecoes::ver(&db, id).await
+    }
+}
+
+/// Guarda uma foto da inspeção no cofre (antes de registrar a inspeção que cita a foto).
+#[derive(Debug, Deserialize, TS)]
+pub struct InspecaoFotoGuardar {
+    /// O nome do arquivo (a extensão diz o tipo).
+    pub nome: String,
+    /// O conteúdo em base64 (com ou sem o prefixo `data:`).
+    pub conteudo: String,
+}
+
+impl<C: Contexto> Comando<C> for InspecaoFotoGuardar {
+    const NOME: &'static str = "inspecao_foto_guardar";
+    type Saida = Foto;
+    async fn executar(self, _app: &C) -> Resultado<Self::Saida> {
+        inspecoes::guardar_foto(&self.nome, &self.conteudo).await
+    }
+}
+
+/// Uma foto do cofre como endereço `data:` (para mostrar).
+#[derive(Debug, Deserialize, TS)]
+pub struct InspecaoFoto {
+    /// A foto.
+    pub foto: Foto,
+}
+
+impl<C: Contexto> Comando<C> for InspecaoFoto {
+    const NOME: &'static str = "inspecao_foto";
+    type Saida = String;
+    async fn executar(self, _app: &C) -> Resultado<Self::Saida> {
+        inspecoes::endereco_da_foto(&self.foto).await
+    }
+}
+
+/// A inspeção inteira.
+#[derive(Debug, Deserialize, TS)]
+pub struct InspecaoVer {
+    /// Id.
+    pub id: i64,
+}
+
+impl<C: Contexto> Comando<C> for InspecaoVer {
+    const NOME: &'static str = "inspecao_ver";
+    type Saida = InspecaoCompleta;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        inspecoes::ver(&app.db().await?, self.id).await
+    }
+}
+
+/// As inspeções de um equipamento.
+#[derive(Debug, Deserialize, TS)]
+pub struct InspecaoListar {
+    /// O equipamento.
+    pub equipamento_id: i64,
+}
+
+impl<C: Contexto> Comando<C> for InspecaoListar {
+    const NOME: &'static str = "inspecao_listar";
+    type Saida = Vec<ResumoInspecao>;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        inspecoes::do_equipamento(&app.db().await?, self.equipamento_id).await
+    }
+}
+
+/// Arquiva ou desarquiva a inspeção (a arquivada não conta para o prazo).
+#[derive(Debug, Deserialize, TS)]
+pub struct InspecaoArquivar {
+    /// Id.
+    pub id: i64,
+    /// `true` arquiva.
+    pub arquivar: bool,
+}
+
+impl<C: Contexto> Comando<C> for InspecaoArquivar {
+    const NOME: &'static str = "inspecao_arquivar";
+    type Saida = InspecaoCompleta;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        inspecoes::arquivar(&app.db().await?, self.id, self.arquivar).await
     }
 }

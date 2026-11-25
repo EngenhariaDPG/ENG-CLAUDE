@@ -3,6 +3,9 @@
 //! liberação e a periodicidade, e o checklist do equipamento (o do tipo até o RT montar o dele).
 //! Toda gravação é auditada na mesma transação.
 
+use crate::inspecao::Pendencia;
+use crate::inspecoes::{self, ResumoInspecao};
+use crate::inspecoes_repositorio::Pendencias;
 use crate::modelo::{self, DadosEquipamento, IdaParaObra, ItemChecklist};
 use crate::periodicidade::{self, Periodicidade, Situacao};
 use crate::repositorio::{
@@ -98,6 +101,10 @@ pub struct EquipamentoCompleto {
     pub checklist_do_tipo: bool,
     /// As obras, da atual para a mais antiga.
     pub obras: Vec<Estadia>,
+    /// As pendências: as abertas primeiro (da mais antiga), depois as corrigidas.
+    pub pendencias: Vec<Pendencia>,
+    /// As inspeções, da mais nova para a mais antiga.
+    pub inspecoes: Vec<ResumoInspecao>,
 }
 
 /// O resumo de uma linha, com o prazo visto de `hoje` e o aviso em dias.
@@ -179,6 +186,12 @@ pub async fn ver(db: &Db, id: i64) -> Resultado<EquipamentoCompleto> {
         checklist_do_tipo,
         tipo,
         obras: obras.iter().map(estadia).collect::<Resultado<_>>()?,
+        pendencias: Pendencias::do_equipamento(db, id)
+            .await?
+            .iter()
+            .map(|p| p.pendencia())
+            .collect(),
+        inspecoes: inspecoes::do_equipamento(db, id).await?,
     })
 }
 
