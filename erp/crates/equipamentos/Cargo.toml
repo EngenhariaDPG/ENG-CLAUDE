@@ -9,11 +9,10 @@ description = "Eng ERP — equipamentos em obra (fase 8): o equipamento do clien
 [dependencies]
 eng-plataforma.workspace = true
 eng-sistema.workspace = true
+eng-erp-inspecao-base = { path = "../inspecao-base" }
 eng-erp-cadastro = { path = "../cadastro" }
 eng-erp-documentos = { path = "../documentos" }
 base64.workspace = true
-lopdf = { version = "0.34", default-features = false, features = ["nom_parser"] }
-png = "0.17"
 sqlx.workspace = true
 serde.workspace = true
 serde_json.workspace = true

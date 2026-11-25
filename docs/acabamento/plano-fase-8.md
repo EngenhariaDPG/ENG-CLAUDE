@@ -169,7 +169,7 @@ Não há emulador com aceleração aqui: o APK é testado no celular do Denys; a
 navegador (Playwright em tamanho de celular, com o lado nativo simulado) e o Rust com testes.
 
 Passos:
-- **E1 — separar o que roda no celular.** Crate novo `erp/crates/inspecao-base` (`eng-erp-inspecao-base`), sem banco:
+- **E1 — separar o que roda no celular (feito).** Crate novo `erp/crates/inspecao-base` (`eng-erp-inspecao-base`), sem banco:
   `periodicidade`, `inspecao`, `pdf/`, `ics`, `ItemChecklist` e `EventoAgenda`. O `eng-erp-equipamentos` depende dele
   e reexporta (`pub use`) para os caminhos de hoje continuarem valendo. Motivo: o `eng-erp-equipamentos` puxa o
   `eng-sistema`, os documentos, a OS etc., que não precisam ir para o celular.

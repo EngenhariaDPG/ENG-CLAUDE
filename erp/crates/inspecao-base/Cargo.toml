@@ -1,0 +1,21 @@
+[package]
+name = "eng-erp-inspecao-base"
+version = "1.8.0"
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Eng ERP — a inspeção de equipamentos em obra sem banco (fase 8): periodicidade, pendências, PDF e iCalendar; o mesmo código no ERP e no Eng Campo (Android)"
+
+[dependencies]
+eng-plataforma.workspace = true
+serde.workspace = true
+chrono.workspace = true
+ts-rs.workspace = true
+lopdf = { version = "0.34", default-features = false, features = ["nom_parser"] }
+png = "0.17"
+
+[dev-dependencies]
+base64.workspace = true
+
+[lints]
+workspace = true

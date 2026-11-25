@@ -2,7 +2,7 @@
 //! plano das pendências (quais abrem, quais continuam, quais fecham). O serviço (`inspecoes.rs`) grava o
 //! plano numa transação; o Eng Campo usa as mesmas regras no celular.
 
-use crate::modelo::ItemChecklist;
+use crate::checklist::ItemChecklist;
 use chrono::NaiveDate;
 use eng_plataforma::enum_texto;
 use eng_plataforma::erro::{Erro, Resultado};

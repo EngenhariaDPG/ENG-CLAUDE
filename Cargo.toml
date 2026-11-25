@@ -27,6 +27,7 @@ members = [
     "erp/crates/documentos",
     "erp/crates/projetos",
     "erp/crates/equipamentos",
+    "erp/crates/inspecao-base",
     "erp/complementos/financeiro",
     "erp/crates/nucleo",
     "erp/crates/servidor",

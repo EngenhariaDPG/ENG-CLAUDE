@@ -1633,10 +1633,9 @@ dependencies = [
  "chrono",
  "eng-erp-cadastro",
  "eng-erp-documentos",
+ "eng-erp-inspecao-base",
  "eng-plataforma",
  "eng-sistema",
- "lopdf",
- "png 0.17.16",
  "serde",
  "serde_json",
  "sqlx",
@@ -1666,6 +1665,19 @@ dependencies = [
  "tracing-subscriber",
  "ts-rs",
  "zip",
+]
+
+[[package]]
+name = "eng-erp-inspecao-base"
+version = "1.8.0"
+dependencies = [
+ "base64 0.22.1",
+ "chrono",
+ "eng-plataforma",
+ "lopdf",
+ "png 0.17.16",
+ "serde",
+ "ts-rs",
 ]
 
 [[package]]

@@ -5,6 +5,7 @@
 //!   data do prazo), porque a próxima só se calcula quando a atrasada for feita; senão, o prazo e os
 //!   ciclos seguintes que caem no período (amarelo dentro do aviso, azul depois).
 
+pub use crate::evento::EventoAgenda;
 use crate::inspecoes::{self, ResumoInspecao};
 use crate::inspecoes_repositorio::Inspecoes;
 use crate::periodicidade::{datas_no_periodo, situacao, Situacao};
@@ -15,31 +16,6 @@ use eng_plataforma::erro::{Erro, Resultado};
 use eng_sistema::db::{hoje, Db};
 use serde::Serialize;
 use ts_rs::TS;
-
-/// Uma inspeção no calendário.
-#[derive(Debug, Clone, Serialize, TS, PartialEq)]
-pub struct EventoAgenda {
-    /// O dia em que aparece.
-    pub data: NaiveDate,
-    /// O prazo (na atrasada, o dia que passou; nas outras, o mesmo dia).
-    pub prazo: NaiveDate,
-    /// Atrasada, próxima (dentro do aviso), depois ou feita.
-    pub situacao: Situacao,
-    /// O equipamento.
-    pub equipamento_id: i64,
-    /// Como o equipamento se chama.
-    pub identificacao: String,
-    /// O cliente (a locadora).
-    pub parceiro_nome: String,
-    /// A obra.
-    pub obra_id: i64,
-    /// O nome da obra.
-    pub obra_nome: String,
-    /// A construtora.
-    pub construtora: Option<String>,
-    /// A inspeção feita (só na feita).
-    pub inspecao_id: Option<i64>,
-}
 
 /// O que o Hoje e o sininho mostram.
 #[derive(Debug, Clone, Serialize, TS, PartialEq)]

@@ -6,32 +6,32 @@
 //!
 //! | Módulo | O que tem |
 //! | --- | --- |
-//! | [`periodicidade`] | "A cada N dias, semanas ou meses", a próxima inspeção e a situação do prazo (sem banco) |
-//! | [`inspecao`] | A inspeção que o celular manda e o plano das pendências (sem banco) |
+//! | [`periodicidade`] | "A cada N dias, semanas ou meses", a próxima inspeção e a situação do prazo — do `eng-erp-inspecao-base` |
+//! | [`inspecao`] | A inspeção que o celular manda e o plano das pendências — do `eng-erp-inspecao-base` |
 //! | [`inspecoes`] | As inspeções: começar, registrar (uma vez por `uuid`), pendências, fotos, ver |
 //! | [`inspecoes_repositorio`] | O SQL das inspeções e das pendências |
 //! | [`modelo`] | As fichas (tipo, equipamento, obra, ida para a obra, ajustes) e as conferências (sem banco) |
-//! | [`pdf`] | O gerador de PDF (Helvetica WinAnsi, fotos JPEG/PNG) e o relatório de inspeção (sem banco) |
+//! | [`pdf`] | O gerador de PDF (Helvetica WinAnsi, fotos JPEG/PNG) e o relatório de inspeção — do `eng-erp-inspecao-base` |
 //! | [`relatorio_inspecao`] | O PDF de cada inspeção no cofre e nos documentos da locadora (na transação dela) |
 //! | [`repositorio`] | Todo o SQL do schema `equipamento` |
 //! | [`servico`] | O equipamento: lista, ficha, obras, checklist |
 //! | [`obras`] | A obra: lista, ficha com os equipamentos |
 //! | [`tipos`] | A personalização: os tipos e os ajustes |
 //! | [`agenda`] | O calendário das inspeções e o painel do Hoje e do sininho |
-//! | [`ics`] | O calendário das inspeções em iCalendar (para o Mitra e outros calendários assinarem) |
+//! | [`ics`] | O calendário das inspeções em iCalendar (para o Mitra e outros calendários assinarem) — do `eng-erp-inspecao-base` |
 //! | [`comandos`] | Os comandos `equipamento_*` e `obra_*` que as telas chamam |
 
 pub mod agenda;
 pub mod comandos;
-pub mod ics;
-pub mod inspecao;
 pub mod inspecoes;
 pub mod inspecoes_repositorio;
 pub mod modelo;
 pub mod obras;
-pub mod pdf;
-pub mod periodicidade;
 pub mod relatorio_inspecao;
 pub mod repositorio;
 pub mod servico;
 pub mod tipos;
+
+// o que roda também no celular mora no `eng-erp-inspecao-base` (fase 8, etapa E1); os caminhos de antes
+// (`crate::inspecao`, `crate::pdf`…) continuam valendo por estas reexportações
+pub use eng_erp_inspecao_base::{evento, ics, inspecao, pdf, periodicidade};

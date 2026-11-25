@@ -38,16 +38,7 @@ pub struct CampoTipo {
     pub opcoes: Vec<String>,
 }
 
-/// Um item do checklist (o modelo do tipo ou o do equipamento). Nas telas é `ItemChecklistEquipamento`
-/// (o catálogo já tem um `ItemChecklist`).
-#[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq)]
-#[ts(rename = "ItemChecklistEquipamento")]
-pub struct ItemChecklist {
-    /// Identificador do item (as respostas da inspeção usam ele).
-    pub id: String,
-    /// O que verificar.
-    pub texto: String,
-}
+pub use eng_erp_inspecao_base::checklist::ItemChecklist;
 
 /// A ficha do tipo de equipamento.
 #[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq)]

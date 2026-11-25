@@ -1,12 +1,12 @@
 //! O calendário das inspeções em iCalendar (RFC 5545), para outros calendários lerem (F8-R10): o Mitra
 //! assina um endereço `.ics` (a integração "Calendar Subscription" dele), e o Google Agenda e o Outlook
-//! também. Sem banco: recebe os eventos do [`crate::agenda`] e escreve o texto.
+//! também. Sem banco: recebe os eventos (o ERP monta em `agenda.rs`) e escreve o texto.
 //!
 //! Cada inspeção é um evento de dia inteiro. O `UID` não muda entre uma leitura e outra (o calendário
 //! que assina atualiza o evento em vez de duplicar): o prazo é `prazo-<equipamento>-<data>`, a feita é
 //! `inspecao-<id>`.
 
-use crate::agenda::EventoAgenda;
+use crate::evento::EventoAgenda;
 use crate::periodicidade::Situacao;
 use chrono::{NaiveDate, NaiveDateTime};
 
@@ -143,7 +143,8 @@ mod testes {
         assert!(s.contains("UID:inspecao-42@eng-erp"));
         assert!(s.contains("DTSTART;VALUE=DATE:20261125\r\nDTEND;VALUE=DATE:20261126"));
         assert!(
-            s.replace("\r\n ", "").contains("Residencial Exemplo\\, torre B\\; fase 2"),
+            s.replace("\r\n ", "")
+                .contains("Residencial Exemplo\\, torre B\\; fase 2"),
             "vírgula e ponto e vírgula escapados"
         );
         // o texto dobrado em linhas de 75 bytes volta a ser uma linha só ao ler
