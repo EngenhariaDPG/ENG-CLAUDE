@@ -128,6 +128,30 @@ async fn rota_ics<C: Contexto>(
     }
 }
 
+/// CORS: o Eng Campo roda num WebView com outra origem, então toda resposta diz que qualquer origem
+/// pode ler, e o `OPTIONS` (a pergunta prévia do navegador) responde na hora. A segurança é a chave.
+async fn cors(pedido: axum::extract::Request, proximo: axum::middleware::Next) -> Response {
+    let mut r = if pedido.method() == axum::http::Method::OPTIONS {
+        StatusCode::NO_CONTENT.into_response()
+    } else {
+        proximo.run(pedido).await
+    };
+    let h = r.headers_mut();
+    h.insert(
+        header::ACCESS_CONTROL_ALLOW_ORIGIN,
+        header::HeaderValue::from_static("*"),
+    );
+    h.insert(
+        header::ACCESS_CONTROL_ALLOW_HEADERS,
+        header::HeaderValue::from_static("authorization, content-type"),
+    );
+    h.insert(
+        header::ACCESS_CONTROL_ALLOW_METHODS,
+        header::HeaderValue::from_static("GET, POST, OPTIONS"),
+    );
+    r
+}
+
 /// As rotas do servidor de campo.
 pub fn rotas<C: Contexto>(app: Arc<C>, chave: String) -> Router {
     Router::new()
@@ -138,6 +162,7 @@ pub fn rotas<C: Contexto>(app: Arc<C>, chave: String) -> Router {
         // a foto do celular chega em base64 (até 15 MB depois de decodificada)
         .layer(axum::extract::DefaultBodyLimit::max(24 * 1024 * 1024))
         .with_state(Arc::new(Estado { app, chave }))
+        .layer(axum::middleware::from_fn(cors))
 }
 
 /// Liga, desliga e religa o servidor de campo conforme os ajustes.

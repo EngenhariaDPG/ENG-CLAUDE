@@ -113,6 +113,11 @@ async fn f8_r07_servidor_de_campo() {
         .await
         .expect("a porta abriu");
     assert_eq!(s, 401, "sem a chave, nada");
+    // o WebView do celular pergunta antes (CORS): o OPTIONS responde sem a chave
+    let (s, _) = http(porta, "OPTIONS", "/campo/inspecao", None, None)
+        .await
+        .unwrap();
+    assert_eq!(s, 204, "o OPTIONS do CORS");
     let (s, corpo) = http(porta, "GET", "/campo/dados", Some(&chave), None)
         .await
         .unwrap();
