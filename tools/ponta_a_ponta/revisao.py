@@ -27,11 +27,13 @@ ROTAS_CRM = ['/', '/agenda', '/empresas', '/empresas/1', '/cadastros', '/funil',
 ROTAS_ERP = ['/', '/orcamentos', '/orcamentos/novo', '/orcamentos/1', '/contratos', '/contratos/novo', '/contratos/1',
          '/crm', '/os', '/os/nova', '/os/1', '/financeiro', '/clientes', '/clientes/novo', '/clientes/1',
          '/catalogo', '/catalogo/novo', '/catalogo/1', '/custo-hora', '/empresa', '/config', '/ajuda', '/documentos', '/documentos/1', '/projetos', '/projetos/1', '/mapa',
-         '/projetos/mapa', '/config?secao=inicio', '/config?secao=ia', '/config?secao=backup', '/config?secao=primeira', '/custo-hora']
+         '/projetos/mapa', '/config?secao=inicio', '/config?secao=ia', '/config?secao=backup', '/config?secao=primeira', '/custo-hora',
+         # fase 8: equipamentos em obra (rodar depois do fase8.py, que cria o equipamento 1 e a obra 1)
+         '/equipamentos', '/equipamentos/1', '/equipamentos/calendario', '/obras', '/obras/1', '/config?secao=inspecoes']
 ROTAS = ROTAS_ERP if PROGRAMA == 'erp' else ROTAS_CRM
 # [F6-R02] as telas de lista de cada programa: têm de estar no molde
 LISTAS = {
-    'erp': {'/orcamentos', '/contratos', '/os', '/clientes', '/catalogo', '/documentos', '/projetos', '/custo-hora'},
+    'erp': {'/orcamentos', '/contratos', '/os', '/clientes', '/catalogo', '/documentos', '/projetos', '/custo-hora', '/equipamentos', '/obras'},
     'crm': {'/empresas', '/propostas', '/carteira', '/entradas', '/parceiros', '/campanhas', '/personas', '/licitacoes'},
 }[PROGRAMA]
 

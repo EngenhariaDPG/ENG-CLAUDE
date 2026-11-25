@@ -42,7 +42,7 @@
 </script>
 
 <MoldeLista titulo="Equipamentos" explicacao="Os equipamentos das locadoras nas obras, com a próxima inspeção. A periodicidade conta da liberação inicial; a linha abre a ficha."
-  bind:busca dicaBusca="Buscar por equipamento, série, locadora, obra ou construtora" onbuscar={carregar} {abas} bind:aba>
+  bind:busca dicaBusca="Buscar equipamento, série, locadora ou obra" onbuscar={carregar} {abas} bind:aba>
   {#snippet filtros()}
     <select class="input w-56" bind:value={tipo} onchange={carregar} aria-label="Tipo">
       <option value={null}>Todos os tipos</option>

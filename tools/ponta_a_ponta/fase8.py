@@ -1,0 +1,203 @@
+# Ponta a ponta da fase 8 do acabamento (docs/acabamento/fase-8.md): inspeção de equipamentos em obra.
+#   [F8-R09] Configurações → Inspeções: um tipo novo com campo próprio e checklist modelo; o aviso.
+#   [F8-R01] o equipamento da locadora pela janela curta; levar a uma obra com a liberação inicial.
+#   [F8-R03] o calendário mostra a atrasada hoje, em vermelho; o clique abre o equipamento; o Hoje avisa.
+#   [F8-R04] a inspeção numa tela do tamanho de um celular: responder, anotar, foto, acrescentar, mudar
+#            de ordem e tirar item.
+#   [F8-R05] a pendência volta na inspeção seguinte e fecha com "Corrigido".
+#   [F8-R08] a ficha do equipamento lista as inspeções, mostra as fotos e abre o relatório em PDF.
+# (O F8-R06/F8-R07, o PDF e a sincronia no celular, ficam para o Eng Campo; o F8-R10, para a etapa D2.)
+#
+# Como rodar (o ERP zerado):
+#   bash tools/ponta_a_ponta/so-erp.sh && python3 tools/ponta_a_ponta/fase8.py
+# Dados fictícios.
+import datetime, json, sys
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+ERP = 'http://127.0.0.1:8799/'
+F = '/tmp/claude-0/e2e8/'
+FOTO = F + 'foto-f8.jpg'
+erros = []
+
+
+def conferir(cond, msg):
+    if not cond:
+        erros.append(msg)
+        print('  FALHOU:', msg)
+
+
+def api(pg, cmd, args=None):
+    """Chama um comando do ERP aberto na página (o mesmo caminho da tela)."""
+    r = pg.evaluate("""async ([c, a]) => { const r = await fetch('/api/' + c, {method: 'POST',
+        headers: {'content-type': 'application/json'}, body: JSON.stringify(a)}); return [r.status, await r.text()]; }""", [cmd, args or {}])
+    assert r[0] == 200, (cmd, r)
+    return json.loads(r[1]) if r[1] else None
+
+
+def dia(desvio):
+    return (datetime.date.today() + datetime.timedelta(days=desvio)).isoformat()
+
+
+def campo(raiz, rotulo):
+    """O campo de um rótulo (o Campo do kit: o rótulo e o controle no mesmo bloco)."""
+    return raiz.locator(f'div:has(> span.rotulo:has-text("{rotulo}"))').locator('input, select, textarea').first
+
+
+def config_inspecoes(pg):
+    """[F8-R09] um tipo novo pela tela, com um campo de escolha e dois itens no checklist modelo."""
+    pg.goto(ERP + '#/config?secao=inspecoes')
+    c = pg.locator('[data-config-inspecoes]')
+    c.wait_for()
+    conferir(campo(c, 'Avisar quantos dias antes').input_value() == '7', '[F8-R09] o aviso padrão não é 7 dias')
+    c.get_by_role('button', name='Novo tipo').click()
+    t = pg.locator('[data-editar-tipo]')
+    campo(t, 'Nome do tipo').fill('Balancim da fase 8')
+    t.get_by_role('button', name='Acrescentar campo').click()
+    t.locator('[data-campo-proprio="0"] input').first.fill('Acionamento')
+    t.locator('[data-campo-proprio="0"] select').select_option('escolha')
+    t.locator('[data-campo-proprio="0"] input[aria-label="Opções"]').fill('Manual, Elétrico')
+    campo(t, 'Checklist modelo').fill('Cabo de aço sem fios partidos\nTrava-quedas funcionando')
+    pg.screenshot(path=F + 'f8-1-config.png')
+    t.get_by_role('button', name='Gravar o tipo').click()
+    pg.wait_for_timeout(800)
+    tipos = {x['dados']['nome']: x for x in api(pg, 'equipamento_tipo_listar')}
+    b = tipos.get('Balancim da fase 8')
+    conferir(b and b['dados']['campos'][0]['opcoes'] == ['Manual', 'Elétrico'], '[F8-R09] o campo de escolha não gravou')
+    conferir(b and len(b['dados']['checklist']) == 2, '[F8-R09] o checklist modelo não gravou')
+    print('Configurações: o tipo novo com campo próprio e checklist modelo')
+
+
+def equipamento_na_obra(pg):
+    """[F8-R01] a locadora e a obra pela API; o equipamento pela janela curta; levar à obra há 40 dias."""
+    loc = api(pg, 'parceiro_salvar', {'dados': {'nome': 'Locadora Exemplo da Fase 8', 'cliente': True}})
+    obra = api(pg, 'obra_salvar', {'dados': {'nome': 'Residencial Exemplo, torre B', 'construtora': 'Construtora Exemplo'}})
+    pg.goto(ERP + '#/equipamentos')
+    pg.get_by_role('button', name='Novo equipamento').first.click()
+    m = pg.locator('[role=dialog]')
+    pg.wait_for_timeout(600)
+    campo(m, 'Cliente').select_option(label='Locadora Exemplo da Fase 8')
+    campo(m, 'Tipo').select_option(label='Elevador cremalheira')
+    campo(m, 'Como chamar').fill('Elevador 3')
+    m.get_by_role('button', name='Criar o equipamento').click()
+    pg.wait_for_url('**/#/equipamentos/*', timeout=10000)
+    eid = int(pg.url.rsplit('/', 1)[1])
+    api(pg, 'equipamento_levar', {'id': eid, 'ida': {'obra_id': obra['resumo']['id'], 'liberacao_inicial': dia(-40)}})
+    e = api(pg, 'equipamento_ver', {'id': eid})
+    conferir(e['resumo']['parceiro_id'] == loc['id'], '[F8-R01] o equipamento não é da locadora')
+    conferir(e['resumo']['situacao'] == 'atrasada', '[F8-R01] liberado há 40 dias, a cada mês, devia estar atrasado')
+    print('Equipamento: criado pela janela curta e levado à obra')
+    return eid
+
+
+def calendario_e_hoje(pg, eid):
+    """[F8-R03] a atrasada aparece hoje no calendário; o clique abre a ficha; o Hoje avisa."""
+    pg.goto(ERP + '#/equipamentos/calendario')
+    ev = pg.locator(f'[data-dia="{dia(0)}"] [data-evento="atrasada"]')
+    ev.first.wait_for(timeout=10000)
+    conferir('vermelho' in (ev.first.get_attribute('class') or '') or 'perigo' in (ev.first.get_attribute('class') or ''), '[F8-R03] a atrasada não está em vermelho')
+    pg.screenshot(path=F + 'f8-2-calendario.png')
+    ev.first.click()
+    pg.wait_for_timeout(600)
+    conferir(pg.url.endswith(f'/equipamentos/{eid}'), f'[F8-R03] o clique não abriu o equipamento ({pg.url})')
+    pg.goto(ERP)
+    pg.wait_for_timeout(1500)
+    conferir(pg.get_by_text('Inspeção atrasada: Elevador 3').count() > 0, '[F8-R03] o Hoje não avisa a inspeção atrasada')
+    print('Calendário e Hoje: a atrasada aparece e abre o equipamento')
+
+
+def responder_tudo(insp, resposta='conforme'):
+    for b in insp.locator(f'[data-item] [data-responder="{resposta}"]').all():
+        b.click()
+
+
+def primeira_inspecao(cel, eid):
+    """[F8-R04] no tamanho de um celular: não conforme com nota e foto, acrescentar, subir e tirar item."""
+    cel.goto(ERP + f'#/equipamentos/{eid}/inspecao')
+    insp = cel.locator('[data-fazer-inspecao]')
+    insp.wait_for(timeout=15000)
+    n = insp.locator('[data-item]').count()
+    conferir(n >= 5, f'[F8-R04] o checklist não veio do modelo do tipo ({n})')
+    responder_tudo(insp)
+    item1 = insp.locator('[data-item="1"]')
+    item1.locator('[data-responder="nao_conforme"]').click()
+    item1.locator('textarea[aria-label="Observação"]').fill('Cremalheira sem graxa: pedir lubrificação à construtora')
+    item1.locator('input[type=file]').set_input_files(FOTO)
+    cel.wait_for_timeout(1500)
+    conferir(item1.locator('img').count() == 1, '[F8-R04] a foto não entrou no item')
+    insp.locator('[data-acrescentar-item]').click()
+    ultimo = insp.locator('[data-item]').last
+    ultimo.locator('textarea[aria-label="O que verificar"]').fill('Item novo da fase 8')
+    ultimo.locator('[data-responder="nao_se_aplica"]').click()
+    ultimo.get_by_role('button', name='Subir o item').click()
+    insp.locator('[data-item="2"]').get_by_role('button', name='Tirar').click()
+    cel.screenshot(path=F + 'f8-3-inspecao-celular.png', full_page=True)
+    insp.locator('[data-concluir]').click()
+    cel.wait_for_url(f'**/#/equipamentos/{eid}', timeout=20000)
+    e = api(cel, 'equipamento_ver', {'id': eid})
+    textos = [c['texto'] for c in e['checklist']]
+    conferir(textos[-2] == 'Item novo da fase 8', f'[F8-R04] o item novo não subiu ({textos[-3:]})')
+    conferir(len(textos) == n, f'[F8-R04] acrescentar um e tirar um devia manter {n} itens ({len(textos)})')
+    conferir([p['texto'] for p in e['pendencias'] if p['aberta']] != [], '[F8-R05] o não conforme não abriu pendência')
+    print('Inspeção no celular: respondeu, anotou, fotografou, acrescentou, subiu e tirou')
+
+
+def segunda_inspecao(cel, eid):
+    """[F8-R05] a pendência volta no começo da seguinte e fecha com "Corrigido"."""
+    cel.goto(ERP + f'#/equipamentos/{eid}/inspecao')
+    insp = cel.locator('[data-fazer-inspecao]')
+    insp.wait_for(timeout=15000)
+    pend = insp.locator('[data-pendencia]')
+    conferir(pend.count() == 1, '[F8-R05] a pendência não voltou na inspeção seguinte')
+    pend.first.locator('[data-corrigido]').click()
+    responder_tudo(insp)
+    insp.locator('[data-concluir]').click()
+    cel.wait_for_url(f'**/#/equipamentos/{eid}', timeout=20000)
+    e = api(cel, 'equipamento_ver', {'id': eid})
+    conferir(not [p for p in e['pendencias'] if p['aberta']], '[F8-R05] "Corrigido" não fechou a pendência')
+    print('Segunda inspeção: a pendência voltou e foi corrigida')
+
+
+def ficha_com_inspecoes(pg, eid):
+    """[F8-R08] a aba Inspeções: as duas, a foto na inspeção e o relatório em PDF nos documentos."""
+    pg.goto(ERP + f'#/equipamentos/{eid}')
+    pg.get_by_role('tab', name='Inspeções').click()
+    linhas = pg.locator('[data-inspecoes] tbody tr')
+    linhas.first.wait_for()
+    conferir(linhas.count() == 2, f'[F8-R08] a ficha não lista as duas inspeções ({linhas.count()})')
+    linhas.last.click()
+    v = pg.locator('[data-ver-inspecao]')
+    v.wait_for()
+    pg.wait_for_timeout(1200)
+    conferir(v.locator('img').count() >= 1, '[F8-R08] a foto da inspeção não aparece')
+    pg.screenshot(path=F + 'f8-4-ver-inspecao.png')
+    pg.get_by_role('button', name='Abrir o relatório em PDF').click()
+    pg.wait_for_url('**/#/documentos/*', timeout=10000)
+    doc = api(pg, 'documento_ver', {'id': int(pg.url.rsplit('/', 1)[1])})
+    conferir(doc['resumo']['dados']['tipo'] == 'relatorio', '[F8-R08] o documento não é o relatório')
+    print('Ficha: as inspeções, a foto e o relatório em PDF nos documentos da locadora')
+
+
+def main():
+    Image.new('RGB', (64, 48), (200, 80, 40)).save(FOTO, 'JPEG')
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        pg = b.new_page(viewport={'width': 1366, 'height': 768})
+        cel = b.new_page(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        pg.goto(ERP)
+        pg.wait_for_timeout(1500)
+        config_inspecoes(pg)
+        eid = equipamento_na_obra(pg)
+        calendario_e_hoje(pg, eid)
+        primeira_inspecao(cel, eid)
+        segunda_inspecao(cel, eid)
+        ficha_com_inspecoes(pg, eid)
+        b.close()
+    if erros:
+        print('FALHAS:', *erros, sep='\n  ')
+        sys.exit(1)
+    print('fase 8: tudo conferido [F8-R01] [F8-R03] [F8-R04] [F8-R05] [F8-R08] [F8-R09]')
+
+
+if __name__ == '__main__':
+    main()

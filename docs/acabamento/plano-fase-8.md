@@ -14,7 +14,7 @@ etapas a cada commit da fase.
 | A | Crate `eng-erp-equipamentos`: tipos, equipamentos, obras, estadias, periodicidade, ajustes (migração 0010) | F8-R01, F8-R02, F8-R09 | **feita** | 60372ea |
 | B | Inspeções e pendências no ERP: migração 0011, registrar inspeção (idempotente pelo `uuid`), pendências, fotos no cofre, checklist guardado no equipamento | F8-R04 (guardar), F8-R05, F8-R07.6 | **feita** | 5d4b99b, 2227e18, f8447bf |
 | C | Gerador de PDF em Rust puro (lopdf + Helvetica WinAnsi + JPEG direto), o mesmo no ERP e no celular; PDF nos documentos do cliente | F8-R06 (conteúdo), F8-R08 | **feita** | 780c7e4, 6c5991e |
-| D | Telas do ERP: lista e ficha de equipamento e obra, calendário do mês, Hoje e sininho, Configurações (tipos e ajustes), inspeções na ficha; `fase8.py` | F8-R01, F8-R03, F8-R05.4, F8-R08, F8-R09 | em andamento: o backend do calendário e do painel feito | este |
+| D | Telas do ERP: lista e ficha de equipamento e obra, calendário do mês, Hoje e sininho, Configurações (tipos e ajustes), inspeções na ficha; `fase8.py` | F8-R01, F8-R03, F8-R05.4, F8-R08, F8-R09 | **feita** | 66e241b, 6146dd4, 6c3cf8f, b9ea205, e o commit "etapa D feita" |
 | E | Eng Campo (Tauri 2 Android): APK, banco no celular, pareamento por QR, sincronia no Wi-Fi, checklist e fotos na tela de celular, PDF e compartilhar | F8-R04, F8-R06, F8-R07 | a fazer (último: precisa do Android SDK/NDK e de disco) | — |
 | D2 | Calendário no estilo do Mitra (vistas semana, mês, ano e tabela) e o endereço iCalendar das inspeções | F8-R10 | a fazer (depois da D) | — |
 | F | Entrega: versões, CHANGELOGs, MANUAL, ADR, `rastreio --entrega 8`, instaladores no Wine, APK, publicar, mandar ao Denys | todos | a fazer | — |
@@ -90,7 +90,7 @@ Ordem: A → B → C → D → E → F. A etapa D pode começar depois da B (o c
 - Testes: `pdf/testes.rs` (winansi, quebra, fotos, relatório aberto de novo com páginas e texto;
   `ENG_PDF_AMOSTRA=/caminho.pdf` grava uma amostra para olhar) e o `[F8-R08]` em `nucleo/tests/inspecoes.rs`.
 
-## Etapa D — telas do ERP (em andamento)
+## Etapa D — telas do ERP (feita)
 
 Feito (backend): `agenda.rs` com `inspecao_agenda {de, ate}` (até 62 dias: as feitas em verde; a atrasada no dia de
 hoje, com o prazo que passou; as outras no prazo e nos ciclos seguintes do período, por `datas_no_periodo`) e
@@ -102,9 +102,22 @@ abas por situação); `telas/Equipamento.svelte` (abas Resumo, Dados, Inspeçõe
 `NovaObra` (`criar('equipamento' | 'obra')`); grupo "Equipamentos" no menu; ícone `obra`; as cores de situação da
 inspeção no `situacao.test.ts`.
 
-Falta (front, parte 2): telas de obra (`/obras`, `/obras/:id`), calendário (`/equipamentos/calendario`), a tela da
-inspeção `/equipamentos/:id/inspecao` (componente que o Eng Campo vai usar), Configurações → Inspeções, o bloco
-na ficha do cliente e o `fase8.py`. Itens do plano original:
+Feito (front, partes 2 e 3): `telas/Obras.svelte` e `Obra.svelte`; `telas/CalendarioInspecoes.svelte` (mês em
+semanas, agrupado por obra); a tela da inspeção `ui/inspecao/{FazerInspecao,ItemInspecao}.svelte` + `servico.ts`
+(`ServicoInspecao`: o ERP usa `servicoDoErp`; o Eng Campo vai passar o dele, offline), rota
+`/equipamentos/:id/inspecao` (`telas/InspecaoDoEquipamento.svelte`); Configurações → Inspeções
+(`telas/equipamentos/ConfigInspecoes.svelte`); aba Equipamentos na ficha do cliente
+(`telas/cliente/EquipamentosDoCliente.svelte`).
+
+Conferência: `tools/ponta_a_ponta/fase8.py` (rodar com `so-erp.sh` antes) passa com [F8-R01] [F8-R03] [F8-R04]
+[F8-R05] [F8-R08] [F8-R09]; `revisao.py erp` limpo depois do `fase8.py` (as rotas novas entraram; os 404 do console
+são das rotas de orçamento/contrato/projeto 1, que não existem no banco só do `fase8.py`). Correção fora da fase: a
+tela do documento tinha duas ações principais quando já tem arquivo (F6-R06).
+
+Nota para o Eng Campo: a barra do topo do ERP não cabe na largura do celular; o Eng Campo terá a casca própria (sem o
+menu do ERP), só com a lista de equipamentos, a tela da inspeção e a sincronia.
+
+Itens do plano original (todos feitos):
 
 
 - Menu "Equipamentos" com lista no `MoldeLista` (filtros: cliente, obra, tipo, situação do prazo) e ficha no molde de ficha (`CabecalhoFicha`): dados, campos próprios, obra atual com liberação e periodicidade ("Levar a uma obra", "Marcar a saída", "Corrigir"), histórico das obras, checklist, pendências abertas com a data, inspeções com o PDF e as fotos.

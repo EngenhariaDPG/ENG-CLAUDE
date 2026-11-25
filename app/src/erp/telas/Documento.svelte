@@ -109,9 +109,10 @@
           <div class="flex flex-wrap items-center gap-2 border-b border-borda px-4 py-3 t-texto">
             <input class="input w-64" placeholder="O que mudou (opcional)" bind:value={observacao} />
             {#if noDesktop}
-              <button class="btn btn-primario" disabled={ocupado} onclick={novaRevisao}>{d.revisoes.length ? 'Nova revisão…' : 'Anexar o arquivo…'}</button>
+              <!-- F6-R06: uma ação principal por tela; com o arquivo já anexado, a principal é "Gravar a ficha" -->
+              <button class="btn {d.revisoes.length ? '' : 'btn-primario'}" disabled={ocupado} onclick={novaRevisao}>{d.revisoes.length ? 'Nova revisão…' : 'Anexar o arquivo…'}</button>
             {:else}
-              <label class="btn btn-primario">{d.revisoes.length ? 'Nova revisão…' : 'Anexar o arquivo…'}<input bind:this={campo} type="file" class="hidden" onchange={novaRevisao} /></label>
+              <label class="btn {d.revisoes.length ? '' : 'btn-primario'}">{d.revisoes.length ? 'Nova revisão…' : 'Anexar o arquivo…'}<input bind:this={campo} type="file" class="hidden" onchange={novaRevisao} /></label>
             {/if}
             {#if ocupado}<span class="text-texto-3">Guardando…</span>{/if}
           </div>

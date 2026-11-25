@@ -6,7 +6,8 @@
 - Etapa A feita (60372ea): crate `erp/crates/equipamentos` (`eng-erp-equipamentos`), migração 0010, comandos
   `equipamento_*` e `obra_*`. Etapa B feita: inspeções e pendências (`inspecao.rs`, `inspecoes.rs`, migração 0011, comandos `inspecao_*`).
 - Etapa C feita: PDF em Rust puro (`pdf/`), gerado no registrar e guardado nos documentos da locadora.
-- Próximo: as telas do ERP (D) e o Eng Campo
+- Etapa D feita: telas do ERP (equipamentos, obras, calendário, tela da inspeção, Configurações → Inspeções), `fase8.py`.
+- Próximo: D2 (calendário do Mitra, F8-R10) e o Eng Campo
   Android (E, por último).
 
 ## Acabamento por fases (`docs/acabamento/`) — fase 7 entregue (CRM 2.46.0 + ERP 1.8.0 + Financeiro 1.6.0); as sete feitas
