@@ -3,6 +3,7 @@
 //! começam por `equipamento_` (o equipamento, o tipo e os ajustes), `obra_` ou `inspecao_`.
 
 use crate::agenda::{self, EventoAgenda, PainelInspecoes};
+use crate::campo::{self, PareamentoCampo};
 use crate::inspecao::{Foto, NovaInspecao};
 use crate::inspecoes::{self, ComecoInspecao, InspecaoCompleta, ResumoInspecao};
 use crate::modelo::{Ajustes, DadosEquipamento, DadosObra, DadosTipo, IdaParaObra, ItemChecklist};
@@ -53,6 +54,8 @@ impl<C: Contexto> Modulo<C> for ModuloEquipamentos {
         r.registrar::<InspecaoAgenda>(nome);
         r.registrar::<InspecaoPainel>(nome);
         r.registrar::<InspecaoIcs>(nome);
+        r.registrar::<CampoVer>(nome);
+        r.registrar::<CampoSalvar>(nome);
     }
 }
 
@@ -554,5 +557,45 @@ impl<C: Contexto> Comando<C> for InspecaoIcs {
     type Saida = String;
     async fn executar(self, app: &C) -> Resultado<Self::Saida> {
         agenda::ics(&app.db().await?).await
+    }
+}
+
+// ------------------------------------------------------------------ Eng Campo (pareamento)
+
+/// A tela de pareamento com o Eng Campo: ligado, a porta, o endereço e o código QR.
+#[derive(Debug, Deserialize, TS)]
+pub struct CampoVer {}
+
+impl<C: Contexto> Comando<C> for CampoVer {
+    const NOME: &'static str = "campo_ver";
+    type Saida = PareamentoCampo;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        campo::ver(&app.db().await?).await
+    }
+}
+
+/// Liga ou desliga o servidor de campo, muda a porta ou troca a chave (o celular antigo para).
+#[derive(Debug, Deserialize, TS)]
+pub struct CampoSalvar {
+    /// Ligado.
+    pub ligado: bool,
+    /// A porta (8797 por padrão).
+    pub porta: i32,
+    /// Sorteia uma chave nova.
+    #[ts(optional = nullable)]
+    pub trocar_chave: Option<bool>,
+}
+
+impl<C: Contexto> Comando<C> for CampoSalvar {
+    const NOME: &'static str = "campo_salvar";
+    type Saida = PareamentoCampo;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        campo::salvar(
+            &app.db().await?,
+            self.ligado,
+            self.porta,
+            self.trocar_chave.unwrap_or(false),
+        )
+        .await
     }
 }

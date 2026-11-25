@@ -656,4 +656,37 @@ impl LinhaAjustes {
         .await?;
         Ok(())
     }
+
+    /// Os ajustes do servidor de campo (fase 8, etapa E).
+    pub async fn campo(db: &Db) -> Resultado<crate::campo::ConfigCampo> {
+        Ok(sqlx::query_as(
+            "SELECT campo_ligado AS ligado, campo_porta AS porta, campo_chave AS chave FROM equipamento.ajuste WHERE id=1",
+        )
+        .fetch_one(db)
+        .await?)
+    }
+
+    /// Os ajustes do servidor de campo travados até o fim da transação.
+    pub async fn travar_campo(tx: &mut Tx<'_>) -> Resultado<crate::campo::ConfigCampo> {
+        Ok(sqlx::query_as(
+            "SELECT campo_ligado AS ligado, campo_porta AS porta, campo_chave AS chave FROM equipamento.ajuste \
+             WHERE id=1 FOR UPDATE",
+        )
+        .fetch_one(&mut **tx)
+        .await?)
+    }
+
+    /// Grava os ajustes do servidor de campo.
+    pub async fn gravar_campo(tx: &mut Tx<'_>, c: &crate::campo::ConfigCampo) -> Resultado<()> {
+        sqlx::query(
+            "UPDATE equipamento.ajuste SET campo_ligado=$1, campo_porta=$2, campo_chave=$3, \
+             atualizado_em=LOCALTIMESTAMP(3) WHERE id=1",
+        )
+        .bind(c.ligado)
+        .bind(c.porta)
+        .bind(&c.chave)
+        .execute(&mut **tx)
+        .await?;
+        Ok(())
+    }
 }

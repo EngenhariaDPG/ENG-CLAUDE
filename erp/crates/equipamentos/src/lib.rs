@@ -19,9 +19,11 @@
 //! | [`tipos`] | A personalização: os tipos e os ajustes |
 //! | [`agenda`] | O calendário das inspeções e o painel do Hoje e do sininho |
 //! | [`ics`] | O calendário das inspeções em iCalendar (para o Mitra e outros calendários assinarem) — do `eng-erp-inspecao-base` |
+//! | [`campo`] | O pareamento com o Eng Campo: ligar o servidor de campo, a porta, a chave e o QR |
 //! | [`comandos`] | Os comandos `equipamento_*` e `obra_*` que as telas chamam |
 
 pub mod agenda;
+pub mod campo;
 pub mod comandos;
 pub mod inspecoes;
 pub mod inspecoes_repositorio;

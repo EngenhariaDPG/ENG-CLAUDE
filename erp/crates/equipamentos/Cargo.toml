@@ -13,6 +13,8 @@ eng-erp-inspecao-base = { path = "../inspecao-base" }
 eng-erp-cadastro = { path = "../cadastro" }
 eng-erp-documentos = { path = "../documentos" }
 base64.workspace = true
+getrandom = "0.2"
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
 sqlx.workspace = true
 serde.workspace = true
 serde_json.workspace = true

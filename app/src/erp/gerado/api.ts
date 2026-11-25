@@ -281,6 +281,20 @@ desvio: number | null, };
 
 export type Calendario = "uteis" | "corridos";
 
+export type CampoSalvar = { 
+/**
+ * Ligado.
+ */
+ligado: boolean, 
+/**
+ * A porta (8797 por padrão).
+ */
+porta: number, 
+/**
+ * Sorteia uma chave nova.
+ */
+trocar_chave?: boolean | null, };
+
 export type CampoTipo = { 
 /**
  * Identificador do campo dentro do tipo (os valores do equipamento usam ele).
@@ -298,6 +312,8 @@ tipo: TipoCampo,
  * As opções (só na escolha).
  */
 opcoes: Array<string>, };
+
+export type CampoVer = Record<symbol, never>;
 
 export type CanalAceite = "assinatura" | "whatsapp" | "email" | "verbal" | "pedido_compra" | "outro";
 
@@ -3686,6 +3702,24 @@ valor: string,
  */
 vencimento: string | null, };
 
+export type PareamentoCampo = { 
+/**
+ * O servidor de campo está ligado.
+ */
+ligado: boolean, 
+/**
+ * A porta.
+ */
+porta: number, 
+/**
+ * O endereço deste computador na rede local (vazio = sem rede).
+ */
+endereco: string | null, 
+/**
+ * O código QR em SVG (só ligado e com rede).
+ */
+qr_svg: string | null, };
+
 export type Parecido = { 
 /**
  * Id do cadastro que já existe.
@@ -5363,6 +5397,8 @@ export interface Comandos {
   auditoria_de: { entrada: AuditoriaDe; saida: Array<MudancaFicha> };
   backup_fazer: { entrada: BackupFazer; saida: Backups };
   backup_listar: { entrada: BackupListar; saida: Backups };
+  campo_salvar: { entrada: CampoSalvar; saida: PareamentoCampo };
+  campo_ver: { entrada: CampoVer; saida: PareamentoCampo };
   complemento_ligar: { entrada: ComplementoLigar; saida: SituacaoComplemento };
   complemento_status: { entrada: ComplementoStatus; saida: SituacaoComplemento };
   complemento_tela: { entrada: ComplementoTela; saida: TelaComplemento };

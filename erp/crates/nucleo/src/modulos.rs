@@ -103,7 +103,7 @@ pub const MODULOS: &[Modulo] = &[
         nome: "Equipamentos em obra",
         schema: "equipamento",
         tabelas: &["tipo", "equipamento", "obra", "estadia", "ajuste", "inspecao", "pendencia"],
-        comandos: &["equipamento", "obra", "inspecao"],
+        comandos: &["equipamento", "obra", "inspecao", "campo"],
     },
 ];
 
