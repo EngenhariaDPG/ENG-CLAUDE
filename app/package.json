@@ -9,12 +9,14 @@
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
     "build:erp": "vite build --mode erp",
-    "build:financeiro": "vite build --mode financeiro"
+    "build:financeiro": "vite build --mode financeiro",
+    "build:campo": "vite build --mode campo"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^5.1.1",
     "@tailwindcss/vite": "^4.3.3",
     "@tauri-apps/api": "^2.12.3",
+    "@tauri-apps/plugin-barcode-scanner": "^2.5.3",
     "@types/leaflet": "1.9.12",
     "svelte": "^5.57.2",
     "svelte-check": "^4.7.6",

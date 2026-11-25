@@ -182,7 +182,10 @@ Passos:
   mostra um QR (crate `qrcode`, SVG) com `{"url": "http://<ip-da-rede>:8797", "chave": "…"}`; a chave fica na config
   do ERP e pode ser trocada (desliga o celular antigo). Onde ligar: o `EngERP.exe` não abre porta hoje — a tarefa
   entra no `App::ligar_tarefas` do núcleo, só quando ligada.
-- **E3 — o app Eng Campo (desenho revisto em 25/11).**
+- **E3 — o app Eng Campo (desenho revisto em 25/11). Front feito: `app/campo.html`, `app/src/campo/{main.ts,
+  App.svelte, armazem.ts, nucleo.svelte.ts, relatorio.ts, nativo.ts}`, `pnpm build:campo`; o `fase8.py` serve o
+  `app/dist-campo` na porta 8796 e confere pareamento, inspeção sem rede, relatório, compartilhar e sincronia
+  [F8-R06] [F8-R07]. Falta o lado nativo (`campo/src-tauri`: `gerar_pdf`, `compartilhar`, leitor de QR).**
   - Front: `app/campo.html` + `app/src/campo/` (vite `--mode campo` → `app/dist-campo`), casca própria de celular
     (sem o menu do ERP): Parear → Equipamentos → Inspeção (`FazerInspecao` com o `servicoDoCampo`) → Relatório
     (PDF e compartilhar) → Para enviar / Sincronizar.

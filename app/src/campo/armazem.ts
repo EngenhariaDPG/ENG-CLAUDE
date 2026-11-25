@@ -1,0 +1,43 @@
+// O armazém do Eng Campo no aparelho (fase 8, F8-R07): o IndexedDB do WebView, que guarda o pareamento,
+// a cópia dos dados do ERP, a fila de inspeções feitas sem rede e as fotos (o localStorage é pequeno
+// para fotos). Uma "loja" por assunto, chave → valor. No Android, o IndexedDB fica na pasta do app.
+
+const BANCO = 'eng-campo';
+/** As lojas: `estado` (pareamento, dados), `fila` (inspeções por uuid), `fotos` (data: por id local). */
+export type Loja = 'estado' | 'fila' | 'fotos';
+const LOJAS: Loja[] = ['estado', 'fila', 'fotos'];
+
+let aberto: Promise<IDBDatabase> | null = null;
+
+/** Abre o banco (cria as lojas na primeira vez). */
+function abrir(): Promise<IDBDatabase> {
+  aberto ??= new Promise((ok, falha) => {
+    const p = indexedDB.open(BANCO, 1);
+    p.onupgradeneeded = () => {
+      for (const l of LOJAS) if (!p.result.objectStoreNames.contains(l)) p.result.createObjectStore(l);
+    };
+    p.onsuccess = () => ok(p.result);
+    p.onerror = () => falha(p.error);
+  });
+  return aberto;
+}
+
+/** Faz uma operação numa loja e espera terminar. */
+async function operar<T>(loja: Loja, modo: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+  const db = await abrir();
+  return new Promise((ok, falha) => {
+    const t = db.transaction(loja, modo);
+    const r = f(t.objectStore(loja));
+    t.oncomplete = () => ok(r.result);
+    t.onerror = () => falha(t.error);
+  });
+}
+
+/** O valor guardado (ou `undefined`). */
+export const ler = <T>(loja: Loja, chave: string) => operar<T | undefined>(loja, 'readonly', (s) => s.get(chave));
+/** Guarda o valor. */
+export const gravar = (loja: Loja, chave: string, valor: unknown) => operar(loja, 'readwrite', (s) => s.put(valor, chave)).then(() => {});
+/** Apaga o valor. */
+export const apagar = (loja: Loja, chave: string) => operar(loja, 'readwrite', (s) => s.delete(chave)).then(() => {});
+/** Todos os valores da loja. */
+export const todos = <T>(loja: Loja) => operar<T[]>(loja, 'readonly', (s) => s.getAll());

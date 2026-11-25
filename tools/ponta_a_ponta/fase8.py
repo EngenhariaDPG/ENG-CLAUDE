@@ -7,12 +7,15 @@
 #   [F8-R05] a pendência volta na inspeção seguinte e fecha com "Corrigido".
 #   [F8-R08] a ficha do equipamento lista as inspeções, mostra as fotos e abre o relatório em PDF.
 #   [F8-R10] o calendário das inspeções em iCalendar (.ics), para o Mitra assinar.
-# (O F8-R06/F8-R07, o PDF e a sincronia no celular, ficam para o Eng Campo.)
+#   [F8-R06] [F8-R07] o Eng Campo (a casca do celular, servida de app/dist-campo) pareia pelo texto do QR,
+#            faz a inspeção sem rede, monta o relatório e abre o compartilhar; sem rede a sincronia falha
+#            e a fila fica; com rede, a inspeção chega ao ERP uma vez só, com a origem "celular".
+#            (O PDF de verdade é desenhado pelo Rust no aparelho: `pdf/testes.rs` e o APK.)
 #
 # Como rodar (o ERP zerado):
-#   bash tools/ponta_a_ponta/so-erp.sh && python3 tools/ponta_a_ponta/fase8.py
+#   (cd app && pnpm build:campo) && bash tools/ponta_a_ponta/so-erp.sh && python3 tools/ponta_a_ponta/fase8.py
 # Dados fictícios.
-import datetime, json, sys
+import datetime, json, re, subprocess, sys
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
@@ -188,6 +191,67 @@ def calendario_ics(pg):
     print('Calendário .ics: as inspeções feitas e os prazos')
 
 
+CAMPO = 'http://127.0.0.1:8796/campo.html'
+
+
+def eng_campo(b, eid):
+    """[F8-R06] [F8-R07] o Eng Campo no navegador, do tamanho de um celular, com e sem rede."""
+    pg = b.new_page()
+    pg.goto(ERP)
+    p = api(pg, 'campo_salvar', {'ligado': True, 'porta': 8797})
+    chave = re.search(r'chave=([0-9a-f]+)', p.get('link_ics') or '')
+    conferir(chave, '[F8-R07] o ERP não deu o link com a chave (sem rede no computador?)')
+    if not chave:
+        return
+    qr = json.dumps({'url': 'http://127.0.0.1:8797', 'chave': chave.group(1)})
+    pg.wait_for_timeout(6000)  # o vigia liga o servidor de campo em até 5 segundos
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+    cel = ctx.new_page()
+    cel.goto(CAMPO)
+    cel.locator('[data-texto-qr]').fill(qr)
+    cel.locator('[data-parear-texto]').click()
+    cel.locator(f'[data-equipamento="{eid}"]').wait_for(timeout=15000)
+    cel.screenshot(path=F + 'f8-5-campo-lista.png')
+    # sem rede: a inspeção inteira no aparelho
+    ctx.set_offline(True)
+    cel.locator(f'[data-equipamento="{eid}"]').click()
+    insp = cel.locator('[data-fazer-inspecao]')
+    insp.wait_for()
+    responder_tudo(insp)
+    item1 = insp.locator('[data-item="1"]')
+    item1.locator('[data-responder="nao_conforme"]').click()
+    item1.locator('textarea[aria-label="Observação"]').fill('Feito no celular, sem rede')
+    item1.locator('input[type=file]').set_input_files(FOTO)
+    cel.wait_for_timeout(1200)
+    insp.locator('[data-concluir]').click()
+    cel.locator(f'[data-na-fila="{eid}"]').wait_for(timeout=10000)
+    cel.locator('[data-relatorio]').first.click()
+    cel.wait_for_timeout(1500)
+    anot = cel.evaluate('() => window.__campo')
+    r = (anot or {}).get('pdfs', [{}])[0]
+    conferir(len(r.get('itens', [])) >= 5 and len(r['itens'][0]['fotos']) == 1, '[F8-R06] o relatório do celular não tem os itens e a foto')
+    conferir(any('Locadora' == l[0] for l in r.get('ficha', [])), '[F8-R06] o relatório não tem a locadora')
+    conferir(len(r.get('novas', [])) == 1, '[F8-R06] o relatório não tem a pendência nova')
+    conferir(len((anot or {}).get('compartilhados', [])) == 1, '[F8-R06] o compartilhar não abriu')
+    cel.locator('[data-sincronizar]').click()
+    cel.wait_for_timeout(2500)
+    conferir(cel.locator('[data-na-fila]').count() == 1, '[F8-R07] sem rede, a fila devia ficar')
+    cel.screenshot(path=F + 'f8-6-campo-fila.png')
+    # de volta ao Wi-Fi: a sincronia manda e o ERP recebe uma vez só
+    ctx.set_offline(False)
+    cel.locator('[data-sincronizar]').click()
+    cel.wait_for_timeout(5000)
+    fila = cel.locator('[data-na-fila]')
+    conferir(fila.count() == 0, f"[F8-R07] a fila não esvaziou com a rede ({fila.all_inner_texts()})")
+    insps = api(pg, 'inspecao_listar', {'equipamento_id': eid})
+    conferir(len(insps) == 3 and insps[0]['origem'] == 'celular', f'[F8-R07] a inspeção do celular não chegou ({len(insps)})')
+    cel.locator('[data-sincronizar]').click()
+    cel.wait_for_timeout(2500)
+    conferir(len(api(pg, 'inspecao_listar', {'equipamento_id': eid})) == 3, '[F8-R07] sincronizar de novo duplicou')
+    ctx.close()
+    print('Eng Campo: pareou, inspecionou sem rede, relatório e compartilhar; a sincronia mandou uma vez só')
+
+
 def main():
     Image.new('RGB', (64, 48), (200, 80, 40)).save(FOTO, 'JPEG')
     with sync_playwright() as p:
@@ -203,11 +267,16 @@ def main():
         segunda_inspecao(cel, eid)
         ficha_com_inspecoes(pg, eid)
         calendario_ics(pg)
+        servidor = subprocess.Popen([sys.executable, '-m', 'http.server', '8796', '-d', 'app/dist-campo'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            eng_campo(b, eid)
+        finally:
+            servidor.terminate()
         b.close()
     if erros:
         print('FALHAS:', *erros, sep='\n  ')
         sys.exit(1)
-    print('fase 8: tudo conferido [F8-R01] [F8-R03] [F8-R04] [F8-R05] [F8-R08] [F8-R09] [F8-R10]')
+    print('fase 8: tudo conferido [F8-R01] [F8-R03] [F8-R04] [F8-R05] [F8-R06] [F8-R07] [F8-R08] [F8-R09] [F8-R10]')
 
 
 if __name__ == '__main__':

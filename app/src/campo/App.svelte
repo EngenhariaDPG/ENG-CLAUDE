@@ -1,0 +1,140 @@
+<script lang="ts">
+  // O Eng Campo (fase 8, etapa E3): a casca de celular, sem o menu do ERP. As telas:
+  //   Parear       — ler o código QR do ERP (Configurações → Eng Campo) ou colar o texto dele;
+  //   Equipamentos — a cópia do ERP, com a obra e o prazo da próxima inspeção, sem rede;
+  //   Inspeção     — a mesma tela do ERP (`FazerInspecao`), com tudo guardado no aparelho;
+  //   Relatório    — o PDF da inspeção feito no celular e o compartilhar (e-mail, WhatsApp…);
+  //   Sincronizar  — no Wi-Fi do escritório, manda a fila e baixa os dados de novo.
+  import { onMount } from 'svelte';
+  import { data as dataBr, dataHora } from '$lib/formato';
+  import { CLASSE_ETIQUETA } from '$lib/situacao';
+  import { toast } from '$lib/toast.svelte';
+  import Toasts from '$lib/ui/Toasts.svelte';
+  import FazerInspecao from '../erp/ui/inspecao/FazerInspecao.svelte';
+  import { SITUACAO } from '../erp/telas/equipamentos/comum';
+  import { compartilhar, gerarPdf, lerQrPelaCamera } from './nativo';
+  import { campo, carregar, parear, sincronizar, servicoDoCampo, type NaFila } from './nucleo.svelte';
+  import { montarRelatorio } from './relatorio';
+
+  let tela = $state<'lista' | 'parear' | 'inspecao' | 'fila'>('lista');
+  let equipamentoAberto = $state<number | null>(null);
+  let textoQr = $state('');
+  let ocupado = $state(false);
+
+  onMount(async () => {
+    await carregar();
+    if (!campo.pareamento) tela = 'parear';
+  });
+
+  const erro = (e: unknown) => toast.erro(e instanceof Error ? e.message : String(e));
+
+  async function lerCamera() {
+    try {
+      const t = await lerQrPelaCamera();
+      if (t) await confirmarPareamento(t);
+      else toast.erro('Sem câmera aqui: cole o texto do código');
+    } catch (e) {
+      erro(e);
+    }
+  }
+  async function confirmarPareamento(t: string) {
+    ocupado = true;
+    try {
+      await parear(t);
+      toast.ok(`Pareado: ${campo.dados?.equipamentos.length ?? 0} equipamento(s) no celular`);
+      tela = 'lista';
+    } catch (e) {
+      erro(e);
+    } finally {
+      ocupado = false;
+    }
+  }
+  async function sincronizarAgora() {
+    try {
+      const r = await sincronizar();
+      toast.ok(`${r.enviadas} inspeção(ões) enviada(s)${r.falharam ? `; ${r.falharam} com erro` : ''}; dados atualizados`);
+    } catch (e) {
+      erro(e);
+    }
+  }
+  /** O PDF da inspeção da fila e o compartilhar do Android (F8-R06). */
+  async function relatorio(f: NaFila) {
+    try {
+      const nome = `inspecao-${f.nova.data}-${f.nova.equipamento_id}.pdf`;
+      const caminho = await gerarPdf(nome, await montarRelatorio(f));
+      await compartilhar(caminho);
+    } catch (e) {
+      erro(e);
+    }
+  }
+  const nomeDe = (id: number) => campo.dados?.equipamentos.find((e) => e.resumo.id === id)?.resumo.identificacao ?? `equipamento ${id}`;
+</script>
+
+<div class="mx-auto min-h-screen max-w-xl bg-fundo text-texto" data-campo>
+  <header class="sticky top-0 z-10 flex items-center gap-2 border-b border-borda bg-superficie px-4 py-3">
+    <button class="font-semibold" onclick={() => (tela = 'lista')}>Eng Campo</button>
+    <span class="flex-1"></span>
+    {#if campo.pareamento}
+      <button class="btn btn-sm" data-ir-fila onclick={() => (tela = 'fila')}>Para enviar ({campo.fila.length})</button>
+    {/if}
+    <button class="btn btn-sm" onclick={() => (tela = 'parear')}>Parear</button>
+  </header>
+
+  <main class="p-4">
+    {#if !campo.pronto}
+      <p class="t-legenda text-texto-3">Abrindo…</p>
+    {:else if tela === 'parear'}
+      <section class="space-y-3" data-parear>
+        <h1 class="t-pagina font-semibold">Parear com o Eng ERP</h1>
+        <p class="t-texto text-texto-2">No computador, abra o Eng ERP em Configurações → Eng Campo, ligue o servidor de campo e leia o código QR.</p>
+        <button class="btn btn-primario min-h-12 w-full justify-center" onclick={lerCamera} disabled={ocupado}>Ler o código QR</button>
+        <textarea class="input w-full font-mono t-legenda" rows="3" placeholder="Ou cole aqui o texto do código" bind:value={textoQr} data-texto-qr></textarea>
+        <button class="btn min-h-11 w-full justify-center" disabled={!textoQr.trim() || ocupado} onclick={() => confirmarPareamento(textoQr)} data-parear-texto>Parear com o texto</button>
+      </section>
+    {:else if tela === 'inspecao' && equipamentoAberto}
+      <button class="mb-2 t-legenda text-texto-3" onclick={() => (tela = 'lista')}>‹ Equipamentos</button>
+      <FazerInspecao equipamento={equipamentoAberto} servico={servicoDoCampo}
+        onconcluida={() => { toast.ok('Inspeção guardada no celular: gere o relatório ou sincronize no escritório'); tela = 'fila'; }} />
+    {:else if tela === 'fila'}
+      <section class="space-y-3" data-fila>
+        <h1 class="t-pagina font-semibold">Para enviar ao ERP</h1>
+        <button class="btn btn-primario min-h-12 w-full justify-center" disabled={campo.sincronizando} onclick={sincronizarAgora} data-sincronizar>
+          {campo.sincronizando ? 'Sincronizando…' : 'Sincronizar no Wi-Fi do escritório'}</button>
+        {#each campo.fila as f (f.nova.uuid)}
+          <div class="t-cartao space-y-2" data-na-fila={f.nova.equipamento_id}>
+            <p class="font-medium">{nomeDe(f.nova.equipamento_id)} · {dataBr(f.nova.data)}</p>
+            <p class="t-legenda text-texto-3">{f.nova.itens.length} itens · {f.nova.itens.filter((i) => i.resposta === 'nao_conforme').length} não conformes</p>
+            {#if f.erro}<p class="t-legenda text-perigo">{f.erro}</p>{/if}
+            <button class="btn min-h-11 w-full justify-center" onclick={() => relatorio(f)} data-relatorio>Relatório em PDF e compartilhar</button>
+          </div>
+        {:else}
+          <p class="t-legenda text-texto-3">Nada esperando: todas as inspeções já estão no ERP.</p>
+        {/each}
+      </section>
+    {:else}
+      <section class="space-y-2" data-lista>
+        <h1 class="t-pagina font-semibold">Equipamentos</h1>
+        {#if campo.dados}
+          <p class="t-legenda text-texto-3">Dados do ERP de {dataHora(campo.dados.gerado_em)}</p>
+          {#each campo.dados.equipamentos as e (e.resumo.id)}
+            {@const s = e.resumo.situacao}
+            <button class="t-cartao block w-full space-y-1 text-left" data-equipamento={e.resumo.id}
+              onclick={() => { equipamentoAberto = e.resumo.id; tela = 'inspecao'; }}>
+              <span class="flex items-center justify-between gap-2">
+                <span class="font-medium">{e.resumo.identificacao}</span>
+                {#if s}<span class="rounded-[2px] border px-1.5 t-legenda {CLASSE_ETIQUETA[SITUACAO[s][1]]}">{SITUACAO[s][0]}</span>{/if}
+              </span>
+              <span class="block t-legenda text-texto-2">{e.obra.nome}{e.obra.construtora ? ` · ${e.obra.construtora}` : ''}</span>
+              <span class="block t-legenda text-texto-3">{e.resumo.parceiro_nome}{e.resumo.proxima ? ` · próxima ${dataBr(e.resumo.proxima)}` : ''}{e.pendencias.length ? ` · ${e.pendencias.length} pendência(s)` : ''}</span>
+            </button>
+          {:else}
+            <p class="t-legenda text-texto-3">Nenhum equipamento em obra no ERP.</p>
+          {/each}
+        {:else}
+          <p class="t-legenda text-texto-3">Pareie com o ERP para trazer os equipamentos.</p>
+        {/if}
+      </section>
+    {/if}
+  </main>
+</div>
+<Toasts />

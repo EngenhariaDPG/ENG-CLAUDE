@@ -4,6 +4,7 @@
 /app/node_modules
 /app/dist
 /app/dist-erp
+/app/dist-campo
 /app/src-tauri/gen
 /Eng
 target-windows/
