@@ -6,7 +6,8 @@
 #            de ordem e tirar item.
 #   [F8-R05] a pendência volta na inspeção seguinte e fecha com "Corrigido".
 #   [F8-R08] a ficha do equipamento lista as inspeções, mostra as fotos e abre o relatório em PDF.
-# (O F8-R06/F8-R07, o PDF e a sincronia no celular, ficam para o Eng Campo; o F8-R10, para a etapa D2.)
+#   [F8-R10] o calendário das inspeções em iCalendar (.ics), para o Mitra assinar.
+# (O F8-R06/F8-R07, o PDF e a sincronia no celular, ficam para o Eng Campo.)
 #
 # Como rodar (o ERP zerado):
 #   bash tools/ponta_a_ponta/so-erp.sh && python3 tools/ponta_a_ponta/fase8.py
@@ -178,6 +179,15 @@ def ficha_com_inspecoes(pg, eid):
     print('Ficha: as inspeções, a foto e o relatório em PDF nos documentos da locadora')
 
 
+def calendario_ics(pg):
+    """[F8-R10] o calendário em iCalendar (o Mitra e outros calendários assinam): as feitas e os prazos."""
+    ics = api(pg, 'inspecao_ics')
+    conferir(ics.startswith('BEGIN:VCALENDAR'), '[F8-R10] o .ics não é um calendário')
+    conferir(ics.count('BEGIN:VEVENT') >= 3, '[F8-R10] o .ics não tem as duas feitas e o próximo prazo')
+    conferir('Elevador 3' in ics.replace('\r\n ', ''), '[F8-R10] o equipamento não está no .ics')
+    print('Calendário .ics: as inspeções feitas e os prazos')
+
+
 def main():
     Image.new('RGB', (64, 48), (200, 80, 40)).save(FOTO, 'JPEG')
     with sync_playwright() as p:
@@ -192,11 +202,12 @@ def main():
         primeira_inspecao(cel, eid)
         segunda_inspecao(cel, eid)
         ficha_com_inspecoes(pg, eid)
+        calendario_ics(pg)
         b.close()
     if erros:
         print('FALHAS:', *erros, sep='\n  ')
         sys.exit(1)
-    print('fase 8: tudo conferido [F8-R01] [F8-R03] [F8-R04] [F8-R05] [F8-R08] [F8-R09]')
+    print('fase 8: tudo conferido [F8-R01] [F8-R03] [F8-R04] [F8-R05] [F8-R08] [F8-R09] [F8-R10]')
 
 
 if __name__ == '__main__':
