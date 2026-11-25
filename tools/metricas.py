@@ -219,8 +219,9 @@ def medir_front():
     """Etapa 6: telas por módulo, roteador por tabela e kit de formulários (`app/src`)."""
     src = os.path.join(RAIZ, "app", "src")
     # `erp/` é a árvore das telas do Eng ERP (ADR 0040): outro produto, com o seu App e as suas telas;
-    # `complementos/` são as telas dos complementos do ERP, construídas à parte (ADR 0041)
-    comuns = ("modulos/", "lib/ui/", "lib/kit/", "lib/prumo/", "erp/", "complementos/")
+    # `complementos/` são as telas dos complementos do ERP, construídas à parte (ADR 0041);
+    # `campo/` é o Eng Campo, o aplicativo do celular (fase 8 do acabamento), com o seu App
+    comuns = ("modulos/", "lib/ui/", "lib/kit/", "lib/prumo/", "erp/", "complementos/", "campo/")
     fora, rodapes = [], []
     for raiz, _, arquivos in os.walk(src):
         for n in arquivos:
