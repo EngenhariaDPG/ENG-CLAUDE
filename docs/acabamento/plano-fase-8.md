@@ -15,8 +15,8 @@ etapas a cada commit da fase.
 | B | Inspeções e pendências no ERP: migração 0011, registrar inspeção (idempotente pelo `uuid`), pendências, fotos no cofre, checklist guardado no equipamento | F8-R04 (guardar), F8-R05, F8-R07.6 | **feita** | 5d4b99b, 2227e18, f8447bf |
 | C | Gerador de PDF em Rust puro (lopdf + Helvetica WinAnsi + JPEG direto), o mesmo no ERP e no celular; PDF nos documentos do cliente | F8-R06 (conteúdo), F8-R08 | **feita** | 780c7e4, 6c5991e |
 | D | Telas do ERP: lista e ficha de equipamento e obra, calendário do mês, Hoje e sininho, Configurações (tipos e ajustes), inspeções na ficha; `fase8.py` | F8-R01, F8-R03, F8-R05.4, F8-R08, F8-R09 | **feita** | 66e241b, 6146dd4, 6c3cf8f, b9ea205, 43f75e4 |
-| E | Eng Campo (Tauri 2 Android): APK, banco no celular, pareamento por QR, sincronia no Wi-Fi, checklist e fotos na tela de celular, PDF e compartilhar | F8-R04, F8-R06, F8-R07 | a fazer (último: precisa do Android SDK/NDK e de disco) | — |
-| D2 | Calendário no estilo do Mitra (vistas semana, mês, ano e tabela) e o endereço iCalendar das inspeções | F8-R10 | em andamento: o .ics feito; esperando o Denys escolher (a) ou (b) | este |
+| E | Eng Campo (Tauri 2 Android): APK, dados no celular, pareamento por QR, sincronia no Wi-Fi, checklist e fotos na tela de celular, PDF e compartilhar | F8-R04, F8-R06, F8-R07 | em andamento (E1 a E5 abaixo) | — |
+| D2 | Calendário no estilo do Mitra (vistas semana, mês, ano e tabela) e o endereço iCalendar das inspeções | F8-R10 | parte feita (o .ics, 184c5eb, c8ccc4f); (a) ou (b): o Denys decide depois | — |
 | F | Entrega: versões, CHANGELOGs, MANUAL, ADR, `rastreio --entrega 8`, instaladores no Wine, APK, publicar, mandar ao Denys | todos | a fazer | — |
 
 Ordem: A → B → C → D → E → F. A etapa D pode começar depois da B (o calendário precisa da última inspeção).
@@ -154,14 +154,45 @@ porque o EngERP.exe instalado não abre porta HTTP; ou (b) trazer as vistas do M
 Svelte a partir do código dele (com o aviso AGPL e o crédito) — trabalho grande. Até a resposta, a D2 fica parada no
 passo 4.
 
-## Etapa E — Eng Campo, Android (a fazer, por último)
+**Resposta do Denys (25/11): decidir depois.** O calendário simples (F8-R03) e o `.ics` ficam como estão; o `fase8.py`
+confere o `.ics` com o código `[F8-R10]`. A escolha entre (a) e (b) volta antes da entrega (etapa F).
 
-- Tauri 2 com alvo Android, as mesmas telas Svelte num layout de celular (o checklist de F8-R04: acrescentar, mudar, mudar de ordem, tirar; conforme / não conforme / não se aplica; observação; fotos da câmera).
-- Banco no celular: SQLite (o Postgres não roda no Android). O Rust do celular usa as partes sem banco do `eng-erp-equipamentos` (`periodicidade`, `modelo`, `inspecao`, `pdf`).
-- Pareamento: o ERP mostra um QR com o endereço na rede local e uma chave; o celular guarda a chave.
-- Sincronia no Wi-Fi do escritório: baixa equipamentos, obras, checklists e pendências abertas; manda as fotos (`inspecao_foto_guardar`) e depois as inspeções (`inspecao_registrar`, idempotente pelo `uuid`).
-- Compartilhar o PDF pelo menu do Android (e-mail ou WhatsApp, sem API do WhatsApp).
-- Ambiente: Android SDK + NDK + `rustup target add aarch64-linux-android`. Ocupa vários GB: antes, liberar disco (`target-windows`, binários velhos de teste). A chave de assinatura do APK fica fora do repositório (como a dos complementos).
+## Etapa E — Eng Campo, Android (em andamento)
+
+O que já existe e o celular reaproveita: a tela da inspeção (`app/src/erp/ui/inspecao/FazerInspecao.svelte`, com o
+`ServicoInspecao` trocável), as regras sem banco (`periodicidade`, `inspecao`) e o PDF (`pdf/`).
+
+Rede e ferramentas conferidas em 25/11: `dl.google.com`, `maven.google.com`, `services.gradle.org`,
+`repo.maven.apache.org` e `plugins.gradle.org` respondem; Java 21 instalado; Rust sem o alvo Android ainda. Disco:
+cerca de 6,6 GB livres — o SDK + NDK + Gradle + build ocupam uns 5 GB: apagar o `target` de debug velho antes.
+Não há emulador com aceleração aqui: o APK é testado no celular do Denys; aqui testamos a casca do Eng Campo no
+navegador (Playwright em tamanho de celular, com o lado nativo simulado) e o Rust com testes.
+
+Passos:
+- **E1 — separar o que roda no celular.** Crate novo `erp/crates/inspecao-base` (`eng-erp-inspecao-base`), sem banco:
+  `periodicidade`, `inspecao`, `pdf/`, `ics`, `ItemChecklist` e `EventoAgenda`. O `eng-erp-equipamentos` depende dele
+  e reexporta (`pub use`) para os caminhos de hoje continuarem valendo. Motivo: o `eng-erp-equipamentos` puxa o
+  `eng-sistema`, os documentos, a OS etc., que não precisam ir para o celular.
+- **E2 — o servidor de campo no ERP.** Uma porta na rede local (padrão 8797, liga e desliga nas Configurações → Eng
+  Campo), com a chave do pareamento (`Authorization: Bearer`): `GET /campo/dados` (equipamentos em obra, checklist,
+  pendências abertas, ajustes, RT), `POST /campo/foto`, `POST /campo/inspecao` (o `registrar` com origem "celular",
+  idempotente pelo `uuid`), `GET /calendario/inspecoes.ics?chave=` (o link ao vivo para o Mitra). Pareamento: a tela
+  mostra um QR (crate `qrcode`, SVG) com `{"url": "http://<ip-da-rede>:8797", "chave": "…"}`; a chave fica na config
+  do ERP e pode ser trocada (desliga o celular antigo). Onde ligar: o `EngERP.exe` não abre porta hoje — a tarefa
+  entra no `App::ligar_tarefas` do núcleo, só quando ligada.
+- **E3 — o app Eng Campo.** Projeto Tauri 2 em `campo/` (identidade própria: nome Eng Campo, `br.eng.campo`), front em
+  `app/campo.html` + `app/src/campo/`: Parear (ler o QR com o `tauri-plugin-barcode-scanner`), Equipamentos (lista
+  offline, com a situação do prazo), Inspeção (`FazerInspecao` com o `servicoDoCampo`), Para enviar (fila) e
+  Sincronizar. O lado Rust guarda tudo em arquivos JSON na pasta do app (cópia dos dados do ERP, fila de inspeções,
+  fotos em arquivos) e gera o PDF com o `eng-erp-inspecao-base`. Compartilhar o PDF: plugin pequeno em Kotlin com
+  `ACTION_SEND` + `FileProvider` (e-mail, WhatsApp, o que o Android oferecer).
+- **E4 — o APK.** Android SDK (cmdline-tools, platform 34, build-tools) e NDK em `/home/claude/android`;
+  `rustup target add aarch64-linux-android`; `pnpm tauri android build --apk --target aarch64`. A chave de assinatura
+  fica fora do repositório (`/tmp/claude-0/segredos/eng-campo.jks`, como a dos complementos), lida por variável de
+  ambiente no build.
+- **E5 — conferir.** Testes Rust da fila e da sincronia (`[F8-R07]`), `fase8.py` com a casca do Eng Campo no navegador
+  em tamanho de celular, sem rede (`[F8-R06]` o PDF gerado no celular abre e tem as páginas; `[F8-R07]` a inspeção
+  feita sem rede chega ao ERP uma vez só).
 
 ## Etapa F — entrega (a fazer)
 
