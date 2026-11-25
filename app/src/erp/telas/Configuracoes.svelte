@@ -18,6 +18,7 @@
   import CustosHora from './CustosHora.svelte';
   import EngCrm from './EngCrm.svelte';
   import Financeiro from './Financeiro.svelte';
+  import ConfigInspecoes from './equipamentos/ConfigInspecoes.svelte';
   import { escolherTelaInicial, telaInicial, TELAS_INICIAIS, type TelaInicial } from '../recentes';
 
   // `pagina` vem da rota (`/catalogo` → 'catalogo'); sem ela, vale o `?secao=` do link
@@ -32,6 +33,8 @@
         { id: 'empresa', rotulo: 'Dados da empresa', caminho: '/empresa' },
         { id: 'catalogo', rotulo: 'Catálogo de serviços', caminho: '/catalogo' },
         { id: 'custo-hora', rotulo: 'Custo da hora', caminho: '/custo-hora' },
+        // fase 8 (F8-R09): tipos de equipamento, campos próprios, checklist modelo, aviso e relatório
+        { id: 'inspecoes', rotulo: 'Inspeções' },
       ],
     },
     {
@@ -105,6 +108,7 @@
     {:else if atual === 'catalogo'}<Catalogo />
     {:else if atual === 'custo-hora'}<CustosHora />
     {:else if atual === 'crm'}<EngCrm />
+    {:else if atual === 'inspecoes'}<ConfigInspecoes />
     {:else if atual === 'financeiro'}
       <div class="max-w-5xl px-6 py-5">
         <h2 class="mb-3 t-cartao font-semibold">Financeiro: contas e plano de contas</h2>

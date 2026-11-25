@@ -7,7 +7,8 @@
   import { criar } from '../criar.svelte';
   import { onMount } from 'svelte';
   import { chamar, executar, tratarErro } from '../api';
-  import type { Parceiro, ResumoContrato, ResumoDocumento, ResumoOrcamento, ResumoOs, ResumoProjeto } from '../gerado/api';
+  import type { Parceiro, ResumoContrato, ResumoDocumento, ResumoEquipamento, ResumoOrcamento, ResumoOs, ResumoProjeto } from '../gerado/api';
+  import EquipamentosDoCliente from './cliente/EquipamentosDoCliente.svelte';
   import { chamarCru } from '$lib/canal';
   import { mascaraCnpj, moeda } from '$lib/formato';
   import { ir } from '$lib/rota.svelte';
@@ -31,6 +32,8 @@
   let contratos = $state<ResumoContrato[]>([]);
   let ordens = $state<ResumoOs[]>([]);
   let documentos = $state<ResumoDocumento[]>([]);
+  // fase 8 (F8-R01): os equipamentos da locadora
+  let equipamentos = $state<ResumoEquipamento[]>([]);
   /** O vencido a receber do cliente no Financeiro (null: complemento desligado). */
   let vencido = $state<string | null>(null);
   let aba = $state('resumo');
@@ -42,15 +45,16 @@
     if (!id) return;
     try {
       const c = id;
-      const [pp, pr, orc, ct, os, docs] = await Promise.all([
+      const [pp, pr, orc, ct, os, docs, eqs] = await Promise.all([
         chamar('parceiro_ver', { id: c }),
         chamar('projeto_listar', { parceiro_id: c }),
         chamar('orcamento_listar', {}),
         chamar('contrato_listar', {}),
         chamar('os_listar', {}),
         chamar('documento_listar', { parceiro_id: c }),
+        chamar('equipamento_listar', { parceiro_id: c }),
       ]);
-      [p, projetos, documentos] = [pp, pr, docs];
+      [p, projetos, documentos, equipamentos] = [pp, pr, docs, eqs];
       orcamentos = orc.filter((o) => o.parceiro_id === c);
       contratos = ct.filter((o) => o.parceiro_id === c);
       ordens = os.filter((o) => o.parceiro_id === c);
@@ -94,6 +98,8 @@
     { id: 'vender', rotulo: 'Orçamentos e contratos', contagem: orcamentos.length + contratos.length },
     { id: 'os', rotulo: 'OS', contagem: ordens.length },
     { id: 'documentos', rotulo: 'Documentos', contagem: documentos.length },
+    // fase 8: só aparece no cliente que tem equipamentos (a locadora)
+    ...(equipamentos.length ? [{ id: 'equipamentos', rotulo: 'Equipamentos', contagem: equipamentos.length }] : []),
     { id: 'contatos', rotulo: 'Contatos', contagem: p?.dados.contatos.length ?? 0 },
     { id: 'dados', rotulo: 'Dados' },
   ]);
@@ -166,6 +172,8 @@
         <ListasDoCliente {orcamentos} {contratos} ordens={[]} />
       {:else if aba === 'os'}
         <ListasDoCliente orcamentos={[]} contratos={[]} {ordens} />
+      {:else if aba === 'equipamentos'}
+        <EquipamentosDoCliente cliente={p.id} lista={equipamentos} />
       {:else if aba === 'documentos'}
         <DocumentosDe alvo="parceiro" id={p.id} nome={p.dados.nome} />
       {:else if aba === 'contatos'}
