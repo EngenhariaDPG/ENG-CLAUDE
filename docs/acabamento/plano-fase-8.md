@@ -16,6 +16,7 @@ etapas a cada commit da fase.
 | C | Gerador de PDF em Rust puro (lopdf + Helvetica WinAnsi + JPEG direto), o mesmo no ERP e no celular; PDF nos documentos do cliente | F8-R06 (conteúdo), F8-R08 | **feita** | 780c7e4, 6c5991e |
 | D | Telas do ERP: lista e ficha de equipamento e obra, calendário do mês, Hoje e sininho, Configurações (tipos e ajustes), inspeções na ficha; `fase8.py` | F8-R01, F8-R03, F8-R05.4, F8-R08, F8-R09 | em andamento: o backend do calendário e do painel feito | este |
 | E | Eng Campo (Tauri 2 Android): APK, banco no celular, pareamento por QR, sincronia no Wi-Fi, checklist e fotos na tela de celular, PDF e compartilhar | F8-R04, F8-R06, F8-R07 | a fazer (último: precisa do Android SDK/NDK e de disco) | — |
+| D2 | Calendário no estilo do Mitra (vistas semana, mês, ano e tabela) e o endereço iCalendar das inspeções | F8-R10 | a fazer (depois da D) | — |
 | F | Entrega: versões, CHANGELOGs, MANUAL, ADR, `rastreio --entrega 8`, instaladores no Wine, APK, publicar, mandar ao Denys | todos | a fazer | — |
 
 Ordem: A → B → C → D → E → F. A etapa D pode começar depois da B (o calendário precisa da última inspeção).
@@ -115,14 +116,18 @@ na ficha do cliente e o `fase8.py`. Itens do plano original:
 - A janela curta de criar (`erp/criar.svelte.ts`) para equipamento e obra.
 - `tools/ponta_a_ponta/fase8.py` com `[F8-R03]`, `[F8-R05]`, `[F8-R08]`, `[F8-R09]`; incluir as rotas novas no `revisao.py`.
 
-## Pedido do Denys para depois: calendário no estilo do Mitra (F8-R10, proposto)
+## Etapa D2 — calendário no estilo do Mitra (F8-R10, aceito em 25/11)
 
-Em 25/11 o Denys pediu, como adição posterior, usar o Mitra (github.com/a11delavar/mitra) para o calendário. O Mitra
-é um app de calendário e tarefas auto-hospedado (TypeScript, Docker) com vistas de semana, mês, ano, linha do tempo e
-tabela, e sincronia CalDAV/Google/Apple. **A licença é AGPL-3.0:** copiar o código dele para o ERP obrigaria a abrir o
-código do ERP (que o Denys vai vender). Por isso o F8-R10 propõe: usar o Mitra como referência das vistas e do jeito
-de usar (sem copiar código) e dar ao ERP um endereço iCalendar com as inspeções, que o Mitra (ou o Google Agenda) lê.
-O calendário simples do F8-R03 continua nesta fase; o F8-R10 espera o aceite do Denys.
+O Denys pediu o Mitra (github.com/a11delavar/mitra) para o calendário, como adição depois do calendário simples do
+F8-R03. O Mitra é um app de calendário e tarefas (TypeScript, Docker) com vistas de semana, mês, ano, linha do tempo e
+tabela, e sincronia CalDAV/Google/Apple. **Licença AGPL-3.0:** o Denys aceitou que o código entre no Eng ERP ("eu vou
+vender é outra coisa"). Cuidados: manter o aviso da licença e o crédito ao Mitra nos arquivos que vierem dele; se o
+Eng ERP for entregue a outras pessoas, o código-fonte dele tem de ir junto (AGPL).
+
+Plano: depois da etapa D, antes do Eng Campo (E). Estudar o código do Mitra (as vistas são componentes web em
+TypeScript); trazer as vistas de semana, mês, ano e tabela para `app/src/erp/telas/calendario/`, ligadas ao
+`inspecao_agenda`; acrescentar um endereço iCalendar (`/calendario/inspecoes.ics`) no servidor do ERP. Conferir com o
+`fase8.py` `[F8-R10]`.
 
 ## Etapa E — Eng Campo, Android (a fazer, por último)
 

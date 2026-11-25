@@ -25,6 +25,10 @@ import Projeto from './telas/Projeto.svelte';
 import MapaProjetos from './telas/MapaProjetos.svelte';
 import Equipamentos from './telas/Equipamentos.svelte';
 import Equipamento from './telas/Equipamento.svelte';
+import InspecaoDoEquipamento from './telas/InspecaoDoEquipamento.svelte';
+import CalendarioInspecoes from './telas/CalendarioInspecoes.svelte';
+import Obras from './telas/Obras.svelte';
+import Obra from './telas/Obra.svelte';
 
 /**
  * Os grupos do menu do topo do ERP, na ordem. 1.4 (ADR 0049, o "banho de loja"): o menu segue o
@@ -93,12 +97,17 @@ export const ROTAS: RotaErp[] = [
   { padrao: '/os/do-contrato/:contrato', tela: OrdemServico, props: (p) => ({ contrato: Number(p.contrato) }) },
   { padrao: '/os/do-orcamento/:orcamento', tela: OrdemServico, props: (p) => ({ orcamento: Number(p.orcamento) }) },
   { padrao: '/os/:id', tela: OrdemServico },
-  // fase 8 do acabamento: equipamentos em obra (as telas de obra, calendário e inspeção vêm na etapa D)
+  // fase 8 do acabamento: equipamentos em obra, o calendário das inspeções, as obras e a tela da inspeção
   {
     padrao: '/equipamentos', tela: Equipamentos, menu: { grupo: 'equipamentos', rotulo: 'Equipamentos', icone: 'equipamento', ordem: 155 },
     aba: { grupo: '/equipamentos', rotulo: 'Lista', ordem: 1 },
   },
+  { padrao: '/equipamentos/calendario', tela: CalendarioInspecoes, secao: 'equipamentos', aba: { grupo: '/equipamentos', rotulo: 'Calendário', ordem: 2 } },
+  { padrao: '/obras', tela: Obras, secao: 'equipamentos', aba: { grupo: '/equipamentos', rotulo: 'Obras', ordem: 3 } },
+  { padrao: '/obras/novo', tela: CriarPelaRota, props: () => ({ tipo: 'obra' }) },
+  { padrao: '/obras/:id', tela: Obra, secao: 'equipamentos' },
   { padrao: '/equipamentos/novo', tela: CriarPelaRota, props: () => ({ tipo: 'equipamento' }) },
+  { padrao: '/equipamentos/:id/inspecao', tela: InspecaoDoEquipamento, secao: 'equipamentos', props: (p) => ({ id: Number(p.id) }) },
   { padrao: '/equipamentos/:id', tela: Equipamento },
   { padrao: '/documentos', tela: Documentos, menu: { grupo: 'documentos', rotulo: 'Documentos', icone: 'documentos', tecla: '0', ordem: 160 } },
   { padrao: '/documentos/:id', tela: Documento },

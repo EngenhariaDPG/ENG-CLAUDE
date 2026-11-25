@@ -181,15 +181,18 @@ fora do repositório, como a chave dos complementos.
 
 ### F8-R10 — Calendário no estilo do Mitra (adição posterior)
 
-**Situação:** proposto
+**Situação:** aceito
 
 **Requisito:** o calendário das inspeções ganha as vistas e o jeito de usar do Mitra (github.com/a11delavar/mitra).
 O Denys pediu isso em 25/11, para depois do calendário do F8-R03.
 
-**Como fazer:**
-1. Use o Mitra como referência das vistas: semana, mês, ano e tabela.
-2. Ponha as inspeções e as tarefas na mesma vista, como o Mitra faz.
-3. Não copie o código do Mitra: a licença dele é AGPL-3.0 e obriga a abrir o código do ERP.
-4. Dê ao ERP um endereço de calendário (iCalendar) com as inspeções, para o Mitra e outros calendários lerem.
+**Decisão do Denys (25/11):** o código do Mitra pode entrar no Eng ERP. A licença dele é AGPL-3.0, e o Denys vende
+outro produto, não o Eng ERP.
 
-**Como conferir:** ponta a ponta com o código `[F8-R10]`, depois que o Denys aceitar.
+**Como fazer:**
+1. Use as vistas do Mitra: semana, mês, ano e tabela.
+2. Ponha as inspeções e as tarefas na mesma vista, como o Mitra faz.
+3. Guarde o aviso da licença AGPL-3.0 e o nome do Mitra nos arquivos que vierem dele.
+4. Dê ao ERP um endereço de calendário (iCalendar) com as inspeções, para outros calendários lerem.
+
+**Como conferir:** ponta a ponta `fase8.py` com o código `[F8-R10]`.
