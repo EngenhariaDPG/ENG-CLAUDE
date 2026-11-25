@@ -1634,6 +1634,8 @@ dependencies = [
  "eng-erp-cadastro",
  "eng-plataforma",
  "eng-sistema",
+ "lopdf",
+ "png 0.17.16",
  "serde",
  "serde_json",
  "sqlx",
