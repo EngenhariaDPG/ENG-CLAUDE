@@ -7,6 +7,7 @@
   import { tratarErro } from '$lib/canal';
   import { toast } from '$lib/toast.svelte';
   import CampoNumero from '../ui/CampoNumero.svelte';
+  import DetalhesFolha from '../ui/DetalhesFolha.svelte';
 
   const CHAVES: [string, string][] = [
     ['', '(texto fixo)'], ['obra', 'Obra'], ['cliente', 'Cliente'], ['endereco', 'Endereço'], ['responsavel', 'Responsável'],
@@ -14,6 +15,11 @@
   ];
   const cfg = $derived(estado.painel!.projeto.folhas);
   let numero = $state(1);
+  // a planta e uma folha de detalhes para cada seis detalhes
+  const totalFolhas = $derived(1 + Math.ceil(cfg.detalhes.length / 6));
+  $effect(() => {
+    if (numero > totalFolhas) numero = totalFolhas;
+  });
   let folha = $state<FolhaDesenhada | null>(null);
   let quadro: HTMLIFrameElement | undefined = $state();
 
@@ -94,12 +100,14 @@
     <label><span class="rotulo">Notas gerais (uma por linha)</span>
       <textarea class="input h-28" value={cfg.notas.join('\n')} onchange={(e) => mudar((c) => (c.notas = e.currentTarget.value.split('\n').map((l) => l.trim()).filter(Boolean)))}></textarea>
     </label>
+    <DetalhesFolha />
   </aside>
 
   <div class="flex min-w-0 flex-1 flex-col">
     <div class="flex h-10 shrink-0 items-center gap-2 border-b border-borda bg-superficie px-3">
-      <button class="btn btn-sm {numero === 1 ? 'btn-escolhido' : 'btn-fantasma'}" onclick={() => (numero = 1)}>1 — Planta de climatização</button>
-      <button class="btn btn-sm {numero === 2 ? 'btn-escolhido' : 'btn-fantasma'}" onclick={() => (numero = 2)}>2 — Detalhes típicos</button>
+      {#each Array.from({ length: totalFolhas }, (_, k) => k + 1) as n}
+        <button class="btn btn-sm {numero === n ? 'btn-escolhido' : 'btn-fantasma'}" onclick={() => (numero = n)}>{n} — {n === 1 ? 'Planta de climatização' : 'Detalhes típicos'}</button>
+      {/each}
       {#each folha?.alertas ?? [] as a}<span class="t-legenda text-alerta">{a}</span>{/each}
       <span class="ml-auto flex gap-2">
         <button class="btn btn-sm" onclick={exportar}>Salvar DXF</button>

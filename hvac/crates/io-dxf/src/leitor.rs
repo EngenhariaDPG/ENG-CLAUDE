@@ -13,6 +13,8 @@ enum Forma {
     Arco(P, f64, f64, f64),
     Circulo(P, f64),
     Insert(String, Transformacao),
+    /// Texto: posição, altura, rotação (graus) e o conteúdo já limpo.
+    Texto(P, f64, f64, String),
 }
 
 /// Entidade com a camada.
@@ -97,6 +99,38 @@ fn lwpolyline(p: &Pares) -> Forma {
     Forma::Poli(pts, (num(p, 70) as i64) & 1 == 1)
 }
 
+/// O texto de um MTEXT: os pedaços (códigos 3 e o 1 final) juntos, sem os códigos de formatação
+/// (`\P` vira quebra de linha; `{\fArial|b0;texto}` vira `texto`).
+fn mtext(p: &Pares) -> String {
+    let bruto: String = p
+        .iter()
+        .filter(|(c, _)| *c == 3 || *c == 1)
+        .map(|(_, v)| *v)
+        .collect();
+    let mut s = String::with_capacity(bruto.len());
+    let mut it = bruto.chars().peekable();
+    while let Some(c) = it.next() {
+        match c {
+            '{' | '}' => {}
+            '\\' => match it.next() {
+                Some('P') => s.push('\n'),
+                Some('\\') => s.push('\\'),
+                // códigos com argumento até o ';' (fonte, altura, cor…)
+                Some(_) => {
+                    for x in it.by_ref() {
+                        if x == ';' {
+                            break;
+                        }
+                    }
+                }
+                None => {}
+            },
+            _ => s.push(c),
+        }
+    }
+    s
+}
+
 /// Uma entidade a partir do tipo e dos pares (POLYLINE é tratada à parte).
 fn forma(tipo: &str, p: &Pares) -> Option<Forma> {
     let ponto = |cx, cy| (num(p, cx), num(p, cy));
@@ -105,6 +139,13 @@ fn forma(tipo: &str, p: &Pares) -> Option<Forma> {
         "LWPOLYLINE" => lwpolyline(p),
         "ARC" => Forma::Arco(ponto(10, 20), num(p, 40), num(p, 50), num(p, 51)),
         "CIRCLE" => Forma::Circulo(ponto(10, 20), num(p, 40)),
+        "TEXT" => Forma::Texto(
+            ponto(10, 20),
+            num(p, 40),
+            num(p, 50),
+            texto(p, 1).to_string(),
+        ),
+        "MTEXT" => Forma::Texto(ponto(10, 20), num(p, 40), num(p, 50), mtext(p)),
         "INSERT" => Forma::Insert(
             texto(p, 2).to_string(),
             Transformacao {
@@ -139,14 +180,19 @@ fn ler_secoes(v: &[(i32, &str)]) -> Desenho {
     let (mut secao, mut i) = ("", 0);
     let mut bloco: Option<BlocoAberto> = None;
     let mut poli: Option<PoliAberta> = None;
+    // a unidade do cabeçalho: as variáveis ficam dentro da sequência de pares do SECTION, que o
+    // laço abaixo pula de uma vez, então a procura é à parte
+    if let Some(k) = v
+        .iter()
+        .position(|(c, s)| *c == 9 && s.trim() == "$INSUNITS")
+    {
+        d.unidades = v
+            .get(k + 1)
+            .and_then(|(_, s)| s.trim().parse().ok())
+            .unwrap_or(0);
+    }
     while i < v.len() {
         let (c, val) = (v[i].0, v[i].1.trim());
-        if c == 9 && val == "$INSUNITS" {
-            d.unidades = v
-                .get(i + 1)
-                .and_then(|(_, s)| s.trim().parse().ok())
-                .unwrap_or(0);
-        }
         if c != 0 {
             i += 1;
             continue;
@@ -206,10 +252,11 @@ fn ler_secoes(v: &[(i32, &str)]) -> Desenho {
     d
 }
 
-/// Saída: segmentos e camadas, na unidade do desenho.
+/// Saída: segmentos, camadas e textos, na unidade do desenho.
 struct Saida {
     linhas: Vec<[f64; 4]>,
     camadas: Vec<String>,
+    textos: Vec<crate::TextoDxf>,
 }
 
 impl Saida {
@@ -270,6 +317,19 @@ fn emitir(
                 }
                 s.cadeia(&cadeia.into_iter().map(t).collect::<Vec<_>>(), camada);
             }
+            Forma::Texto(pos, altura, rot, conteudo) => {
+                // altura e rotação pelo efeito da transformação num vetor vertical
+                let (a, b) = (t(*pos), t((pos.0, pos.1 + altura)));
+                let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+                let giro = dy.atan2(dx).to_degrees() - 90.0;
+                s.textos.push(crate::TextoDxf {
+                    x: a.0,
+                    y: a.1,
+                    altura: (dx * dx + dy * dy).sqrt(),
+                    rotacao: rot + giro,
+                    texto: conteudo.clone(),
+                });
+            }
             Forma::Insert(nome, ti) => {
                 let Some((filhas, base)) = d.blocos.get(nome) else {
                     continue;
@@ -317,15 +377,20 @@ pub fn ler(conteudo: &str) -> Result<PlantaDxf, ErroDxf> {
     let mut s = Saida {
         linhas: Vec::new(),
         camadas: Vec::new(),
+        textos: Vec::new(),
     };
     emitir(&d, &d.entidades, &|p| p, "", 0, &mut s);
     let k = fator(d.unidades, &s.linhas);
     for l in &mut s.linhas {
         l.iter_mut().for_each(|v| *v *= k);
     }
+    for t in &mut s.textos {
+        (t.x, t.y, t.altura) = (t.x * k, t.y * k, t.altura * k);
+    }
     Ok(PlantaDxf {
         linhas: s.linhas,
         camadas: s.camadas,
+        textos: s.textos,
         fator_para_metro: k,
     })
 }

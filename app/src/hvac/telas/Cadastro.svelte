@@ -15,7 +15,7 @@
   ];
   const vazio = (): ItemCadastro => ({ id: 0, tipo: 'evaporadora', fabricante: '', modelo: '', capacidade_kcal_h: 0, vazao_m3_h: 0, potencia_w: 0, pressao_pa: 0, observacao: '', tubo_liquido: '', tubo_succao: '', comprimento_max_m: 0, desnivel_max_m: 0, comprimento_com_carga_m: 0, carga_adicional_g_m: 0, dreno: '', inclinacao_dreno_pct: 1 });
 
-  let cadastro = $state<Cadastro>({ itens: [], proximo_id: 1 });
+  let cadastro = $state<Cadastro>({ itens: [], detalhes: [], proximo_id: 1 });
   let item = $state<ItemCadastro>(vazio());
   let filtro = $state<TipoItem | ''>('');
 

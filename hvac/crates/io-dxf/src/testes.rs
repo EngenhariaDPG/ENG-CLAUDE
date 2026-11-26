@@ -135,3 +135,24 @@ fn dwg_e_binario_sao_recusados() {
     assert_eq!(ler("AC1032 lixo binario"), Err(ErroDxf::NaoTexto));
     assert_eq!(ler("isto nao e dxf\n"), Err(ErroDxf::NaoTexto));
 }
+
+/// TEXT e MTEXT vêm com posição e conteúdo, sem os códigos de formatação; dentro de bloco, com a
+/// posição transformada.
+#[test]
+fn le_textos() {
+    let dxf = "0\nSECTION\n2\nENTITIES\n0\nTEXT\n8\n0\n10\n1\n20\n2\n40\n0.25\n1\nSuporte\n0\nMTEXT\n8\n0\n10\n5\n20\n6\n40\n0.2\n1\n{\\fArial|b1;Tirante}\\Proscado\n0\nENDSEC\n0\nEOF\n";
+    let p = ler(dxf).unwrap();
+    assert_eq!(p.textos.len(), 2);
+    assert_eq!(p.textos[0].texto, "Suporte");
+    assert!((p.textos[0].altura - 0.25).abs() < 1e-9);
+    assert_eq!(p.textos[1].texto, "Tirante\nroscado");
+    assert!((p.textos[1].x - 5.0).abs() < 1e-9);
+}
+
+/// O `$INSUNITS` do cabeçalho vale mesmo num desenho pequeno (aqui 300 mm, que a regra da
+/// extensão trataria como metro).
+#[test]
+fn unidade_do_cabecalho() {
+    let p = ler("0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nLINE\n8\n0\n10\n100\n20\n100\n11\n400\n21\n100\n0\nENDSEC\n0\nEOF\n").unwrap();
+    assert_eq!(p.fator_para_metro, 0.001);
+}

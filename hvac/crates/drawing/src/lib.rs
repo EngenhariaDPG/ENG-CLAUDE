@@ -19,7 +19,7 @@ mod folha;
 mod planta;
 
 pub use dxf_svg::{dxf, svg};
-pub use folha::{folha, titulo_da_folha, FOLHAS};
+pub use folha::{folha, quantidade_de_folhas, titulo_da_folha};
 
 /// Ponto no papel (mm), origem no canto de baixo à esquerda.
 pub type P = (f64, f64);
@@ -165,6 +165,27 @@ impl Desenho {
         self.entidades.push(Entidade {
             camada,
             forma: Forma::Circulo(c, r),
+        });
+    }
+
+    /// Texto à esquerda com rotação (graus).
+    pub fn texto_girado(
+        &mut self,
+        camada: &'static str,
+        p: P,
+        altura: f64,
+        texto: String,
+        rotacao: f64,
+    ) {
+        self.entidades.push(Entidade {
+            camada,
+            forma: Forma::Texto {
+                p,
+                altura,
+                texto,
+                rotacao,
+                alinhamento: Alinhamento::Esquerda,
+            },
         });
     }
 

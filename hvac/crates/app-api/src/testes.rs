@@ -389,3 +389,35 @@ async fn local_e_clima_da_norma() {
         .is_err());
     let _ = std::fs::remove_dir_all(pasta);
 }
+
+/// Detalhe importado de DXF: entra no cadastro em mm; escolhido, a folha de detalhes passa a ter
+/// sete detalhes e o projeto, três folhas.
+#[tokio::test]
+async fn detalhe_do_usuario() {
+    let (h, pasta) = hvac("detalhes");
+    std::fs::create_dir_all(&pasta).unwrap();
+    let dxf = pasta.join("suporte.dxf");
+    std::fs::write(&dxf, "0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nLINE\n8\n0\n10\n100\n20\n100\n11\n400\n21\n100\n0\nTEXT\n8\n0\n10\n100\n20\n150\n40\n25\n1\nCantoneira\n0\nENDSEC\n0\nEOF\n").unwrap();
+    let c = h
+        .chamar(
+            "hvac_importar_detalhe",
+            json!({"caminho": dxf, "titulo": ""}),
+        )
+        .await
+        .unwrap();
+    let d = &c["detalhes"][0];
+    assert_eq!(d["titulo"], "suporte");
+    assert!((d["linhas"][0][2].as_f64().unwrap() - 300.0).abs() < 1e-9);
+    assert_eq!(d["textos"][0]["texto"], "Cantoneira");
+    let mut lista = h.painel().projeto.folhas.detalhes.clone();
+    for _ in 0..4 {
+        lista.push(hvac_model::DetalheEscolhido::Proprio(
+            serde_json::from_value(d.clone()).unwrap(),
+        ));
+    }
+    let p = chamar(&h, "hvac_definir_detalhes", json!({"detalhes": lista})).await;
+    assert_eq!(hvac_drawing::quantidade_de_folhas(&p.projeto), 3);
+    let f = h.chamar("hvac_folha", json!({"numero": 3})).await.unwrap();
+    assert!(f["svg"].as_str().unwrap().contains("Cantoneira"));
+    let _ = std::fs::remove_dir_all(pasta);
+}

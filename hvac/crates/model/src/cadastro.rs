@@ -99,6 +99,8 @@ impl Default for ItemCadastro {
 pub struct Cadastro {
     /// Itens, na ordem em que foram cadastrados.
     pub itens: Vec<ItemCadastro>,
+    /// Detalhes típicos importados pelo usuário (valem para todos os projetos).
+    pub detalhes: Vec<crate::DetalheTipico>,
     /// Próximo id livre.
     pub proximo_id: u64,
 }

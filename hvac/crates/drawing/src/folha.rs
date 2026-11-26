@@ -5,9 +5,6 @@ use crate::{detalhes, planta, Alinhamento, Desenho};
 use hvac_calc::ResultadoProjeto;
 use hvac_model::Projeto;
 
-/// As folhas que o programa monta: número e título.
-pub const FOLHAS: [(u32, &str); 2] = [(1, "Planta de climatização"), (2, "Detalhes típicos")];
-
 /// Largura do carimbo (mm).
 const LARGURA_CARIMBO: f64 = 180.0;
 /// Altura de cada linha do carimbo (mm).
@@ -15,12 +12,18 @@ const LINHA_CARIMBO: f64 = 7.0;
 /// Altura da cabeça do carimbo (nome da empresa).
 const CABECA_CARIMBO: f64 = 12.0;
 
+/// Quantas folhas o projeto tem: a planta e uma de detalhes para cada seis detalhes escolhidos.
+pub fn quantidade_de_folhas(p: &Projeto) -> u32 {
+    1 + p.folhas.detalhes.len().div_ceil(detalhes::POR_FOLHA) as u32
+}
+
 /// Título da folha `numero`.
 pub fn titulo_da_folha(numero: u32) -> &'static str {
-    FOLHAS
-        .iter()
-        .find(|(n, _)| *n == numero)
-        .map_or("Folha", |(_, t)| t)
+    if numero <= 1 {
+        "Planta de climatização"
+    } else {
+        "Detalhes típicos"
+    }
 }
 
 /// A área livre para o conteúdo: (x0, y0, x1, y1) em mm.
@@ -44,7 +47,7 @@ fn valor_campo(p: &Projeto, chave: &str, numero: u32, escala: &str) -> String {
         "revisao" => o.revisao.clone(),
         "data" => chrono::Local::now().format("%d/%m/%Y").to_string(),
         "escala" => escala.to_string(),
-        "folha" => format!("{numero}/{}", FOLHAS.len()),
+        "folha" => format!("{numero}/{}", quantidade_de_folhas(p)),
         "titulo" => titulo_da_folha(numero).to_string(),
         _ => String::new(),
     }
@@ -96,7 +99,7 @@ fn carimbo(d: &mut Desenho, p: &Projeto, numero: u32, escala: &str, x1: f64, y0:
     altura
 }
 
-/// Monta a folha `numero` (1 = planta, 2 = detalhes).
+/// Monta a folha `numero` (1 = planta; 2 em diante, os detalhes, seis por folha).
 pub fn folha(p: &Projeto, r: &ResultadoProjeto, numero: u32) -> Desenho {
     let (w, h) = p.folhas.formato.tamanho_mm();
     let mut d = Desenho::novo(w, h);
@@ -123,10 +126,17 @@ pub fn folha(p: &Projeto, r: &ResultadoProjeto, numero: u32) -> Desenho {
         }
         _ => {
             carimbo(&mut d, p, numero, "sem escala", x1, y0);
-            detalhes::desenhar(
-                &mut d,
-                (x0 + 10.0, y0 + 10.0, x1 - LARGURA_CARIMBO - 10.0, y1 - 10.0),
-            );
+            // os seis detalhes desta folha (a 2 tem os primeiros, a 3 os seguintes…)
+            let ini = (numero.saturating_sub(2) as usize) * detalhes::POR_FOLHA;
+            let fim = (ini + detalhes::POR_FOLHA).min(p.folhas.detalhes.len());
+            if ini < fim {
+                detalhes::desenhar(
+                    &mut d,
+                    (x0 + 10.0, y0 + 10.0, x1 - LARGURA_CARIMBO - 10.0, y1 - 10.0),
+                    &p.folhas.detalhes[ini..fim],
+                    ini as u32 + 1,
+                );
+            }
         }
     }
     d

@@ -161,6 +161,10 @@ export type Cadastro = {
  */
 itens: Array<ItemCadastro>, 
 /**
+ * Detalhes típicos importados pelo usuário (valem para todos os projetos).
+ */
+detalhes: Array<DetalheTipico>, 
+/**
  * Próximo id livre.
  */
 proximo_id: number, };
@@ -449,7 +453,11 @@ notas: Array<string>,
 /**
  * Mostrar o quadro de cargas na folha da planta.
  */
-quadro_de_cargas: boolean, };
+quadro_de_cargas: boolean, 
+/**
+ * Os detalhes típicos das folhas de detalhes, na ordem (seis por folha).
+ */
+detalhes: Array<DetalheEscolhido>, };
 
 export type ConfigSimulacao = { 
 /**
@@ -502,6 +510,34 @@ art: string,
  * Revisão atual ("R00", "R01"…).
  */
 revisao: string, };
+
+export type DetalheEscolhido = { "tipo": "padrao", "detalhe": string } | { "tipo": "proprio", "detalhe": DetalheTipico };
+
+export type DetalheTipico = { 
+/**
+ * Identificador no cadastro.
+ */
+id: number, 
+/**
+ * Título ("SUPORTE DE DUTO").
+ */
+titulo: string, 
+/**
+ * Nota embaixo do título.
+ */
+nota: string, 
+/**
+ * Escala escrita ("SEM ESCALA", "1:10").
+ */
+escala: string, 
+/**
+ * Segmentos `[x1, y1, x2, y2]` (mm, com a origem no canto de baixo à esquerda).
+ */
+linhas: Array<[number, number, number, number]>, 
+/**
+ * Textos.
+ */
+textos: Array<TextoDetalhe>, };
 
 export type EquipamentoInterno = { 
 /**
@@ -797,6 +833,12 @@ id: number,
  */
 contorno: Array<Ponto>, };
 
+export type HvacDefinirDetalhes = { 
+/**
+ * A lista.
+ */
+detalhes: Array<DetalheEscolhido>, };
+
 export type HvacDefinirEnergyplus = { 
 /**
  * Caminho do executável.
@@ -941,6 +983,12 @@ export type HvacExcluirCoifa = {
  */
 id: number, };
 
+export type HvacExcluirDetalhe = { 
+/**
+ * Id.
+ */
+id: number, };
+
 export type HvacExcluirEscada = { 
 /**
  * Id.
@@ -1016,6 +1064,16 @@ export type HvacGerarIdf = {
  * Caminho do .idf.
  */
 caminho: string, };
+
+export type HvacImportarDetalhe = { 
+/**
+ * Caminho do .dxf.
+ */
+caminho: string, 
+/**
+ * Título do detalhe.
+ */
+titulo: string, };
 
 export type HvacImportarDxf = { 
 /**
@@ -2325,6 +2383,28 @@ vazao_m3h: number,
  */
 selecao: Selecao, };
 
+export type TextoDetalhe = { 
+/**
+ * Posição (mm).
+ */
+x: number, 
+/**
+ * Posição (mm).
+ */
+y: number, 
+/**
+ * Altura da letra (mm).
+ */
+altura: number, 
+/**
+ * Rotação (graus).
+ */
+rotacao: number, 
+/**
+ * Conteúdo.
+ */
+texto: string, };
+
 export type TipoAbertura = "janela" | "porta";
 
 export type TipoCobertura = "condicionado" | "laje_exposta" | "telhado" | "forro_nao_condicionado";
@@ -2476,6 +2556,7 @@ export interface Comandos {
   hvac_criar_trecho: { entrada: HvacCriarTrecho; saida: Painel };
   hvac_definir_clima: { entrada: HvacDefinirClima; saida: Painel };
   hvac_definir_contorno: { entrada: HvacDefinirContorno; saida: Painel };
+  hvac_definir_detalhes: { entrada: HvacDefinirDetalhes; saida: Painel };
   hvac_definir_energyplus: { entrada: HvacDefinirEnergyplus; saida: string };
   hvac_definir_folhas: { entrada: HvacDefinirFolhas; saida: Painel };
   hvac_definir_frigorigena: { entrada: HvacDefinirFrigorigena; saida: Painel };
@@ -2494,6 +2575,7 @@ export interface Comandos {
   hvac_excluir_ambiente: { entrada: HvacExcluirAmbiente; saida: Painel };
   hvac_excluir_categoria: { entrada: HvacExcluirCategoria; saida: Painel };
   hvac_excluir_coifa: { entrada: HvacExcluirCoifa; saida: Painel };
+  hvac_excluir_detalhe: { entrada: HvacExcluirDetalhe; saida: Cadastro };
   hvac_excluir_escada: { entrada: HvacExcluirEscada; saida: Painel };
   hvac_excluir_item: { entrada: HvacExcluirItem; saida: Cadastro };
   hvac_excluir_rede: { entrada: HvacExcluirRede; saida: Painel };
@@ -2504,6 +2586,7 @@ export interface Comandos {
   hvac_exportar_memorial: { entrada: HvacExportarMemorial; saida: string };
   hvac_folha: { entrada: HvacFolha; saida: FolhaDesenhada };
   hvac_gerar_idf: { entrada: HvacGerarIdf; saida: string };
+  hvac_importar_detalhe: { entrada: HvacImportarDetalhe; saida: Cadastro };
   hvac_importar_dxf: { entrada: HvacImportarDxf; saida: Painel };
   hvac_importar_ifc: { entrada: HvacImportarIfc; saida: Painel };
   hvac_importar_planilha: { entrada: HvacImportarPlanilha; saida: Painel };

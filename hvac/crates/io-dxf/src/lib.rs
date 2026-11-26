@@ -7,7 +7,9 @@
 //!   (arcos viram trechos de reta de no máximo 10°);
 //! - `INSERT` (blocos de portas, janelas, mobiliário) é expandido com posição, escala e rotação,
 //!   até [`PROFUNDIDADE_BLOCOS`] níveis de bloco dentro de bloco;
-//! - textos, cotas e hachuras são ignorados.
+//! - `TEXT` e `MTEXT` vêm à parte ([`TextoDxf`]): a planta de fundo não usa, os detalhes típicos
+//!   importados usam;
+//! - cotas e hachuras são ignoradas.
 //!
 //! A unidade vem do cabeçalho (`$INSUNITS`); sem ela, um desenho com mais de 2 km de extensão é
 //! tratado como milímetro (o caso comum das plantas de arquitetura). Só DXF em texto (ASCII);
@@ -39,8 +41,25 @@ pub struct PlantaDxf {
     pub linhas: Vec<[f64; 4]>,
     /// A camada de cada segmento.
     pub camadas: Vec<String>,
+    /// Textos (posição e altura em metros).
+    pub textos: Vec<TextoDxf>,
     /// Fator usado para chegar ao metro (0,001 para milímetro).
     pub fator_para_metro: f64,
+}
+
+/// Um texto do desenho (TEXT ou MTEXT, sem a formatação).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct TextoDxf {
+    /// Posição (m).
+    pub x: f64,
+    /// Posição (m).
+    pub y: f64,
+    /// Altura da letra (m).
+    pub altura: f64,
+    /// Rotação (graus).
+    pub rotacao: f64,
+    /// Conteúdo (linhas separadas por `\n`).
+    pub texto: String,
 }
 
 impl From<PlantaDxf> for hvac_model::Planta {

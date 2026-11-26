@@ -10,7 +10,7 @@
 
   const p = $derived(estado.painel!.projeto);
   const r = $derived(estado.painel!.resultado);
-  let cadastro = $state<Cadastro>({ itens: [], proximo_id: 1 });
+  let cadastro = $state<Cadastro>({ itens: [], detalhes: [], proximo_id: 1 });
   const evaporadoras = $derived(cadastro.itens.filter((i) => i.tipo === 'evaporadora').sort((a, b) => a.capacidade_kcal_h - b.capacidade_kcal_h));
 
   $effect(() => {

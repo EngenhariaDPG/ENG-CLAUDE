@@ -87,6 +87,7 @@ impl Modulo<Hvac> for ModuloHvac {
         crate::comandos_sim::registrar(r, Self::NOME);
         crate::comandos_especiais::registrar(r, Self::NOME);
         crate::comandos_local::registrar(r, Self::NOME);
+        crate::comandos_detalhes::registrar(r, Self::NOME);
     }
 }
 
@@ -367,7 +368,7 @@ comando!(
 );
 
 /// Lê um arquivo de texto aceitando UTF-8 ou Latin-1 (DXF antigos do AutoCAD vêm em ANSI).
-fn ler_texto(caminho: &Path) -> Resultado<String> {
+pub(crate) fn ler_texto(caminho: &Path) -> Resultado<String> {
     let bytes = std::fs::read(caminho).map_err(|e| Erro::Io(e.to_string()))?;
     Ok(String::from_utf8(bytes)
         .unwrap_or_else(|e| e.into_bytes().iter().map(|&b| b as char).collect()))
