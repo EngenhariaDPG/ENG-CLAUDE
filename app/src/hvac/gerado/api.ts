@@ -729,6 +729,8 @@ export type HvacCamadasOcultas = {
  */
 camadas: Array<string>, };
 
+export type HvacCarta = Record<symbol, never>;
+
 export type HvacCidadesClima = Record<symbol, never>;
 
 export type HvacCriarAmbiente = { 
@@ -2448,6 +2450,7 @@ export interface Comandos {
   hvac_aplicar_cidade: { entrada: HvacAplicarCidade; saida: Painel };
   hvac_cadastro: { entrada: HvacCadastro; saida: Cadastro };
   hvac_camadas_ocultas: { entrada: HvacCamadasOcultas; saida: Painel };
+  hvac_carta: { entrada: HvacCarta; saida: string };
   hvac_cidades_clima: { entrada: HvacCidadesClima; saida: Array<OpcaoCidade> };
   hvac_criar_ambiente: { entrada: HvacCriarAmbiente; saida: Painel };
   hvac_criar_rede: { entrada: HvacCriarRede; saida: Painel };

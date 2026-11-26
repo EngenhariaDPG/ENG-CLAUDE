@@ -1,9 +1,11 @@
-<!-- Tela 4 — Resultados: carga por ambiente, pico simultâneo, as 24 horas e os componentes do
-     ambiente selecionado. Tudo vem do Painel (o núcleo recalcula a cada alteração). -->
+<!-- Tela Resultados: carga por ambiente, pico simultâneo, as 24 horas, os componentes e a memória
+     de cálculo do ambiente selecionado e a carta psicrométrica. Tudo vem do Painel (o núcleo
+     recalcula a cada alteração); a carta é pedida de novo quando o resultado muda. -->
 <script lang="ts">
   import { estado } from '../estado.svelte';
   import { br, btuH, HORAS } from '../formato';
   import Grafico24h from '../ui/Grafico24h.svelte';
+  import { chamar } from '../api';
 
   const r = $derived(estado.painel!.resultado);
   const sel = $derived(r.ambientes.find((a) => a.id === estado.selecionado));
@@ -14,6 +16,13 @@
   const componentes = $derived(
     sel?.carga ? sel.carga.componentes.filter((c) => Math.max(...c.kcal_h) > 0).map((c) => ({ nome: c.nome, pico: c.kcal_h[sel.carga!.pico.indice] })).sort((a, b) => b.pico - a.pico) : [],
   );
+  // a carta (SVG gerado no núcleo) acompanha o resultado
+  let carta = $state('');
+  $effect(() => {
+    void r.simultaneo.kcal_h;
+    void estado.painel!.projeto.clima;
+    chamar('hvac_carta').then((s) => (carta = s)).catch(() => (carta = ''));
+  });
   const maiorComponente = $derived(Math.max(1, ...componentes.map((c) => c.pico)));
 </script>
 
@@ -88,5 +97,29 @@
         </div>
       {/if}
     </section>
+
+    {#if sel?.carga}
+      <section class="card col-span-5">
+        <div class="card-titulo">Memória de cálculo — {sel.nome} às {sel.carga.pico.hora} h (sem o fator de segurança)</div>
+        <div class="overflow-x-auto p-3">
+          <table class="tabela">
+            <thead><tr><th>Componente</th><th>Fórmula</th><th>Valores</th><th class="num">kcal/h</th></tr></thead>
+            <tbody>
+              {#each [...sel.carga.memoria, ...sel.carga.fechamento] as l}
+                <tr><td>{l.componente}</td><td class="t-legenda">{l.formula}</td><td class="t-legenda">{l.valores}</td><td class="num">{br(l.kcal_h, Math.abs(l.kcal_h) < 10 ? 2 : 0)}</td></tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {/if}
+
+    {#if carta}
+      <section class="card col-span-5">
+        <div class="card-titulo">Carta psicrométrica</div>
+        <!-- SVG do próprio núcleo (texto gerado pelo programa, sem dado de fora) -->
+        <div class="m-3 max-w-4xl rounded bg-white p-2">{@html carta}</div>
+      </section>
+    {/if}
   </div>
 </div>

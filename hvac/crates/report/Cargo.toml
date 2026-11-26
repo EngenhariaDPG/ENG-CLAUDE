@@ -8,6 +8,7 @@ description = "Eng HVAC — memorial de cálculo (HTML para imprimir em PDF) e t
 
 [dependencies]
 hvac-model.workspace = true
+hvac-psy.workspace = true
 hvac-calc.workspace = true
 hvac-loads.workspace = true
 hvac-norms.workspace = true

@@ -12,6 +12,7 @@
 
 mod ambiente;
 mod capa;
+mod carta;
 mod formato;
 mod secoes;
 mod secoes_especiais;
@@ -55,9 +56,15 @@ td.pico { font-weight: 700; background: #f3f3f3; }
 .ident td:first-child { width: 35%; color: #555; }
 .sumario { break-before: page; } .sumario ul { list-style: none; padding: 0; line-height: 2; font-size: 11pt; } .sumario a { color: #111; text-decoration: none; }
 h2.sem-numero { break-before: auto; }
+.carta svg { width: 100%; height: auto; }
 .assinatura { margin-top: 25mm; text-align: center; break-inside: avoid; }
 .linha-assinatura { width: 90mm; margin: 22mm auto 2mm; border-top: 0.8px solid #111; }
 ";
+
+/// A carta psicrométrica do projeto em SVG (pontos externo, interno, mistura e insuflamento).
+pub fn carta_psicrometrica(p: &Projeto, r: &ResultadoProjeto) -> String {
+    carta::svg(p, r)
+}
 
 /// Uma seção numerada do memorial: o título e o corpo (vazio = a seção não entra).
 type Secao = (String, String);
@@ -87,6 +94,7 @@ pub fn memorial(p: &Projeto, r: &ResultadoProjeto) -> String {
         secao("Metodologia", |h| capa::metodologia(h, p)),
         secao("Cálculo por ambiente", |_| {}),
         secao("Resumo das cargas", |h| secoes::resumo(h, r)),
+        secao("Processo psicrométrico", |h| carta::secao(h, p, r)),
         secao("Equipamentos, linha frigorígena e dreno", |h| {
             secoes_redes::equipamentos(h, p, r)
         }),

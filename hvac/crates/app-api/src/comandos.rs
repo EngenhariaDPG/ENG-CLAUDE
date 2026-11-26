@@ -76,6 +76,7 @@ impl Modulo<Hvac> for ModuloHvac {
             .registrar::<HvacCamadasOcultas>(Self::NOME)
             .registrar::<HvacPlanta>(Self::NOME)
             .registrar::<HvacMemorial>(Self::NOME)
+            .registrar::<HvacCarta>(Self::NOME)
             .registrar::<HvacExportarMemorial>(Self::NOME)
             .registrar::<HvacExportarCsv>(Self::NOME)
             .registrar::<HvacNormas>(Self::NOME)
@@ -397,6 +398,13 @@ comando!(
     HvacMemorial, "hvac_memorial", String, {}, |s, h| {
         let p = h.projeto();
         Ok(hvac_report::memorial(&p, &hvac_calc::calcular(&p, &h.cadastro())))
+    }
+);
+comando!(
+    /// A carta psicrométrica do projeto em SVG (externo, interno, mistura, insuflamento).
+    HvacCarta, "hvac_carta", String, {}, |s, h| {
+        let p = h.projeto();
+        Ok(hvac_report::carta_psicrometrica(&p, &hvac_calc::calcular(&p, &h.cadastro())))
     }
 );
 comando!(

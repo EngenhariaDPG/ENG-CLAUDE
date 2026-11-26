@@ -40,6 +40,8 @@ fn memorial_tem_as_secoes_e_escapa_o_texto() {
         "Q = n × perfil × calor total por pessoa",
         "3 × 1,00 × ",
         "Responsável técnico",
+        "Processo psicrométrico",
+        "<svg",
     ] {
         assert!(h.contains(s), "falta {s}");
     }
@@ -181,4 +183,14 @@ fn grava_exemplo_para_ver() {
     a.iluminacao.w_m2 = 12.0;
     let r = hvac_calc::calcular(&p, &hvac_model::Cadastro::default());
     std::fs::write(saida, memorial(&p, &r)).unwrap();
+}
+
+/// Os pontos da carta: a mistura fica entre o externo e o interno.
+#[test]
+fn carta_tem_a_mistura_entre_externo_e_interno() {
+    let (p, r) = exemplo();
+    let v = super::carta::pontos(&p, &r);
+    let (e, i, m) = (&v[0], &v[1], v.iter().find(|x| x.letra == "M").unwrap());
+    assert!(m.tbs > i.tbs.min(e.tbs) && m.tbs < i.tbs.max(e.tbs));
+    assert!(super::carta::svg(&p, &r).contains("<polyline"));
 }

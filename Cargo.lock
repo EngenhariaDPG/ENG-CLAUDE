@@ -3025,6 +3025,7 @@ dependencies = [
  "hvac-loads",
  "hvac-model",
  "hvac-norms",
+ "hvac-psy",
  "hvac-select",
  "hvac-units",
 ]
