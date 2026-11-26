@@ -1,3 +1,13 @@
+// Onde o Gradle acha os plugins: o espelho do Maven Central no Google primeiro (o repo.maven.apache.org às
+// vezes devolve 429, muitos pedidos) — fase 8, Eng Campo
+pluginManagement {
+    repositories {
+        google()
+        maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
+        gradlePluginPortal()
+    }
+}
+
 include ':app'
 
 apply from: 'tauri.settings.gradle'
