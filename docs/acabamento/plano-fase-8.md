@@ -15,9 +15,9 @@ etapas a cada commit da fase.
 | B | Inspeções e pendências no ERP: migração 0011, registrar inspeção (idempotente pelo `uuid`), pendências, fotos no cofre, checklist guardado no equipamento | F8-R04 (guardar), F8-R05, F8-R07.6 | **feita** | 5d4b99b, 2227e18, f8447bf |
 | C | Gerador de PDF em Rust puro (lopdf + Helvetica WinAnsi + JPEG direto), o mesmo no ERP e no celular; PDF nos documentos do cliente | F8-R06 (conteúdo), F8-R08 | **feita** | 780c7e4, 6c5991e |
 | D | Telas do ERP: lista e ficha de equipamento e obra, calendário do mês, Hoje e sininho, Configurações (tipos e ajustes), inspeções na ficha; `fase8.py` | F8-R01, F8-R03, F8-R05.4, F8-R08, F8-R09 | **feita** | 66e241b, 6146dd4, 6c3cf8f, b9ea205, 43f75e4 |
-| E | Eng Campo (Tauri 2 Android): APK, dados no celular, pareamento por QR, sincronia no Wi-Fi, checklist e fotos na tela de celular, PDF e compartilhar | F8-R04, F8-R06, F8-R07 | em andamento (E1 a E5 abaixo) | — |
+| E | Eng Campo (Tauri 2 Android): APK, dados no celular, pareamento por QR, sincronia no Wi-Fi, checklist e fotos na tela de celular, PDF e compartilhar | F8-R04, F8-R06, F8-R07 | **feita** (falta o Denys conferir no celular) | 86ba6d9…2686881 |
 | D2 | Calendário no estilo do Mitra (vistas semana, mês, ano e tabela) e o endereço iCalendar das inspeções | F8-R10 | parte feita (o .ics, 184c5eb, c8ccc4f); (a) ou (b): o Denys decide depois | — |
-| F | Entrega: versões, CHANGELOGs, MANUAL, ADR, `rastreio --entrega 8`, instaladores no Wine, APK, publicar, mandar ao Denys | todos | a fazer | — |
+| F | Entrega: versões, CHANGELOGs, MANUAL, ADR, `rastreio --entrega 8`, instaladores no Wine, APK, publicar, mandar ao Denys | todos | **feita** (26/11: ERP 1.9.0, Financeiro 1.6.0, Eng Campo 1.0.1 publicados) | e5aef60, este |
 
 Ordem: A → B → C → D → E → F. A etapa D pode começar depois da B (o calendário precisa da última inspeção).
 
@@ -230,7 +230,17 @@ Passos:
   em tamanho de celular, sem rede (`[F8-R06]` o PDF gerado no celular abre e tem as páginas; `[F8-R07]` a inspeção
   feita sem rede chega ao ERP uma vez só).
 
-## Etapa F — entrega (a fazer)
+## Etapa F — entrega (feita, 26/11)
+
+Resultado: workspace 412 testes, nenhum falhou; front 87; `fase3.py` a `fase8.py` (o 3, o 5 e o 7 com os bancos
+zerados); `revisao.py crm` e `revisao.py erp` sem nada; `rastreio.py --entrega 8` e `metricas.py` aprovados. Wine: o
+ERP 1.9.0 por cima do 1.8.0 (`/S`, código 0, registro 1.9.0, `EngERP.exe` igual ao do build, `eng-erp --version`
+1.9.0), o Financeiro 1.6.0 confere com a chave; nenhuma chave privada nos pacotes. O Eng CRM não mudou (fica 2.46.0).
+O APK: o 1.0.0 com alvo API 37 deu "erro ao analisar o pacote" no Galaxy M52 → alvo 35; depois tela branca
+("asset not found: index.html") → a janela abre o `campo.html` (1.0.1). Publicado pelo `publicar-instaladores.sh`,
+que agora aceita o APK como quarto arquivo (`EngCampo.apk` no ramo e na Release).
+
+O plano original da etapa:
 
 - Versões: próxima do Eng ERP (1.9.0) e do Financeiro se mudar; Eng Campo 1.0.0.
 - CHANGELOGs, `erp/MANUAL.md` (capítulo das inspeções), ADR nova, `RETOMAR.md`, ROADMAP; `fase-8.md` "feita".

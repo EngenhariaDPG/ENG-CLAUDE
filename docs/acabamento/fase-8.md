@@ -1,8 +1,8 @@
 # Fase 8 — inspeção de equipamentos em obra, pelo celular
 
-**Situação da fase:** em andamento
+**Situação da fase:** feita
 **Início:** 0966608
-**Versões:** as versões seguintes do Eng ERP, com o Eng Campo (o aplicativo de celular, para Android)
+**Versões:** Eng ERP 1.9.0 e Eng Campo 1.0.1 (o aplicativo de celular, para Android)
 
 **Objetivo:** o RT de uma locadora inspeciona os equipamentos alugados nas obras pelo celular, sem internet, e
 manda o relatório em PDF para a locadora. O calendário mostra o prazo de cada inspeção.

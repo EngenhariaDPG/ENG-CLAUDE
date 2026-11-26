@@ -1,21 +1,14 @@
-# Onde parou (26/11/2026)
+# Onde parou (26/11/2026, fase 8 entregue)
 
-## Fase 8 — inspeção de equipamentos em obra, pelo celular (em andamento)
-- Requisitos: `docs/acabamento/fase-8.md` (F8-R01 a F8-R09, aceitos em 22/11). Plano, etapas A–F, decisões e como
-  retomar: **`docs/acabamento/plano-fase-8.md`** (atualize a tabela de etapas a cada commit).
-- Etapa A feita (60372ea): crate `erp/crates/equipamentos` (`eng-erp-equipamentos`), migração 0010, comandos
-  `equipamento_*` e `obra_*`. Etapa B feita: inspeções e pendências (`inspecao.rs`, `inspecoes.rs`, migração 0011, comandos `inspecao_*`).
-- Etapa C feita: PDF em Rust puro (`pdf/`), gerado no registrar e guardado nos documentos da locadora.
-- Etapa D feita: telas do ERP (equipamentos, obras, calendário, tela da inspeção, Configurações → Inspeções), `fase8.py`.
-- D2 (F8-R10, aceito): o `.ics` feito (`ics.rs`, `inspecao_ics`, link ao vivo no servidor de campo); o Denys
-  decide depois entre o Mitra ao lado (assinando o link) ou as vistas dele dentro do ERP.
-- Etapa E: E1 (crate `eng-erp-inspecao-base`, sem banco), E2 (servidor de campo `erp/crates/campo`, migração 0012,
-  Configurações → Eng Campo com QR), E3 (front `app/src/campo` + nativo `erp/apps/campo`) feitos; E4 (APK) em
-  andamento: SDK em `/home/claude/android`, projeto em `erp/apps/campo/gen/android`, chave em
-  `/tmp/claude-0/segredos/eng-campo.{jks,properties}` (o Denys precisa guardar uma cópia).
-- Os testes: `fase8.py` (rodar `pnpm build:campo` e `so-erp.sh` antes) passa com F8-R01 a F8-R10; o
-  `target/debug` foi apagado em 26/11 para caber o Android (os testes recompilam tudo na próxima vez).
-- Próximo: o APK, conferir (E5) e a entrega (F: versões, `rastreio --entrega 8`, instaladores, APK, publicar).
+## Fase 8 — inspeção de equipamentos em obra, pelo celular (entregue 26/11: ERP 1.9.0 + Eng Campo 1.0.1)
+- Requisitos: `docs/acabamento/fase-8.md` (F8-R01 a F8-R10, feita). Tudo o que foi feito, as decisões e como retomar:
+  **`docs/acabamento/plano-fase-8.md`**.
+- Publicado no ramo `instaladores`: CRM 2.46.0 (sem mudança), ERP 1.9.0, Financeiro 1.6.0 e `EngCampo.apk` 1.0.1.
+- Abertos: (1) o Denys conferir o Eng Campo no Galaxy M52 (pareamento, câmera do QR, PDF, compartilhar, sincronia);
+  (2) o F8-R10 (Mitra): rodar o Mitra ao lado assinando o link `.ics` ou trazer as vistas dele para dentro — o Denys
+  decide; (3) a chave do APK (`/tmp/claude-0/segredos/eng-campo.{jks,properties}`) foi mandada ao Denys para guardar.
+- Para refazer o APK: ver a etapa E4 do plano (SDK em `/home/claude/android`, `node tauri android build` em
+  `erp/apps/campo`, `ENG_CAMPO_ASSINATURA`). O `target-windows` existe de novo (build do 1.9).
 
 ## Acabamento por fases (`docs/acabamento/`) — fase 7 entregue (CRM 2.46.0 + ERP 1.8.0 + Financeiro 1.6.0); as sete feitas
 - Cada fase tem um arquivo `docs/acabamento/fase-N.md` com requisitos `FN-Rxx` escritos no estilo ASD-STE100 (regras e
