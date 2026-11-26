@@ -66,6 +66,10 @@ fn idf_bem_formado() {
     // telhado vira Roof ao tempo; quatro paredes, uma externa
     assert!(g.texto.contains("Roof"));
     assert_eq!(g.texto.matches("\n  Wall,").count(), 4);
+    // a vista 3D acha as mesmas faces: 4 paredes, piso, cobertura e a janela
+    let f = vista::faces(&g.texto);
+    assert_eq!(f.len(), 7, "{f:?}");
+    assert_eq!(f.iter().filter(|x| x.tipo == "Window").count(), 1);
 }
 
 #[test]

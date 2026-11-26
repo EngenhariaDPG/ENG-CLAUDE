@@ -10,13 +10,14 @@
 //!    e, com o ano, a energia de resfriamento anual; e conta os erros do `eplusout.err`.
 
 pub mod idf;
+pub mod vista;
 
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 use ts_rs::TS;
 
 /// W → kcal/h (fator exato, o mesmo do motor).
-const KCAL_H_POR_W: f64 = 0.23885 * 3.6;
+pub const KCAL_H_POR_W: f64 = 0.23885 * 3.6;
 
 /// Erros da simulação.
 #[derive(Debug, thiserror::Error)]
@@ -49,6 +50,8 @@ pub struct ZonaSimulada {
     pub hora: u32,
     /// Energia de resfriamento no ano (kWh), quando há arquivo climático.
     pub anual_kwh: Option<f64>,
+    /// Carga de resfriamento de cada hora do dia de projeto (W), da hora 1 (0 h a 1 h) à 24.
+    pub horas_w: Vec<f64>,
 }
 
 /// O resultado da simulação.
@@ -226,6 +229,7 @@ pub fn ler_resultados(csv: &str, zonas: &[(u64, String)], anual: bool) -> Vec<Zo
                 pico_kcal_h: pico_w * KCAL_H_POR_W,
                 hora: hora as u32,
                 anual_kwh,
+                horas_w: dia,
             }
         })
         .collect()

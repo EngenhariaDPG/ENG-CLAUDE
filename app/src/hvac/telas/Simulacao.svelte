@@ -8,12 +8,24 @@
   import { tratarErro } from '$lib/canal';
   import { toast } from '$lib/toast.svelte';
   import { br } from '../formato';
+  import Grafico24h from '../ui/Grafico24h.svelte';
 
   const cfg = $derived(estado.painel!.projeto.simulacao);
   // undefined = ainda procurando; null = não achado (instalação incompleta)
   let energyplus = $state<string | null | undefined>(undefined);
   let rodando = $state(false);
   let res = $state<SimulacaoComparada | null>(null);
+  // linha da tabela escolhida para o gráfico das 24 horas
+  let zonaSel = $state(0);
+  const comp = $derived(res?.comparacao[zonaSel] ?? null);
+
+  async function abrirRelatorio() {
+    try {
+      await chamar('hvac_abrir_relatorio');
+    } catch (e) {
+      tratarErro(e);
+    }
+  }
 
   // onde está o EnergyPlus: o escolhido pelo usuário ou o que veio com o instalador
   chamar('hvac_energyplus').then((c) => (energyplus = c)).catch(tratarErro);
@@ -45,6 +57,7 @@
     rodando = true;
     try {
       res = await chamar('hvac_simular');
+      zonaSel = 0;
     } catch (e) {
       tratarErro(e);
     } finally {
@@ -89,8 +102,8 @@
           <tr><th>Ambiente</th><th class="text-right">Programa (kcal/h)</th><th class="text-right">Hora</th><th class="text-right">EnergyPlus (kcal/h)</th><th class="text-right">Hora</th><th class="text-right">Diferença</th>{#if res.comparacao.some((c) => c.zona.anual_kwh !== null)}<th class="text-right">Ano (kWh térmicos)</th>{/if}</tr>
         </thead>
         <tbody>
-          {#each res.comparacao as c}
-            <tr>
+          {#each res.comparacao as c, i}
+            <tr class="cursor-pointer {i === zonaSel ? 'bg-acento-suave' : ''}" onclick={() => (zonaSel = i)}>
               <td>{c.zona.zona}</td>
               <td class="text-right">{br(c.programa_kcal_h, 0)}</td>
               <td class="text-right">{c.programa_hora} h</td>
@@ -102,9 +115,31 @@
           {/each}
         </tbody>
       </table>
-      <p class="mt-3 t-legenda text-texto-3">
-        {res.resultado.avisos} avisos do EnergyPlus{res.resultado.severos.length ? `, ${res.resultado.severos.length} graves` : ''}. Arquivos (relatório eplustbl.htm incluso) em {res.resultado.pasta}.
-      </p>
+      {#if comp}
+        <section class="card mt-4">
+          <div class="card-titulo">{comp.zona.zona}: carga hora a hora no dia de projeto (kcal/h)</div>
+          <div class="p-3">
+            <Grafico24h series={[
+              { nome: 'Programa', valores: comp.programa_24h_kcal, cor: 'var(--acento)' },
+              { nome: 'EnergyPlus', valores: comp.energyplus_24h_kcal, cor: 'var(--alerta)' },
+            ]} />
+          </div>
+        </section>
+      {/if}
+      {#if res.vista_svg}
+        <section class="card mt-4">
+          <div class="card-titulo">Modelo enviado ao EnergyPlus (vista 3D)</div>
+          <!-- SVG gerado pelo núcleo a partir do próprio IDF -->
+          <div class="m-3 max-w-3xl rounded bg-white p-2">{@html res.vista_svg}</div>
+          <p class="px-3 pb-3 t-legenda text-texto-3">Paredes em cinza claro, janelas em azul, coberturas em vermelho, pisos em cinza.</p>
+        </section>
+      {/if}
+      <div class="mt-3 flex items-center gap-3">
+        <button class="btn btn-sm" onclick={abrirRelatorio}>Abrir relatório do EnergyPlus</button>
+        <span class="t-legenda text-texto-3">
+          {res.resultado.avisos} avisos do EnergyPlus{res.resultado.severos.length ? `, ${res.resultado.severos.length} graves` : ''}.
+        </span>
+      </div>
       {#each res.resultado.severos as s}<p class="t-legenda text-perigo">{s}</p>{/each}
       {#each res.resultado.simplificacoes as s}<p class="t-legenda text-texto-3">• {s}</p>{/each}
     {/if}

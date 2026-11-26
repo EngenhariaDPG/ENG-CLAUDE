@@ -23,7 +23,8 @@ pub fn registrar(r: &mut Registro<Hvac>, modulo: &'static str) {
         .registrar::<HvacEnergyplus>(modulo)
         .registrar::<HvacDefinirEnergyplus>(modulo)
         .registrar::<HvacGerarIdf>(modulo)
-        .registrar::<HvacSimular>(modulo);
+        .registrar::<HvacSimular>(modulo)
+        .registrar::<HvacAbrirRelatorio>(modulo);
 }
 
 /// Uma linha da comparação: o programa e o EnergyPlus, lado a lado.
@@ -37,6 +38,10 @@ pub struct Comparacao {
     pub programa_hora: u32,
     /// (EnergyPlus − programa) / programa, em %.
     pub diferenca_pct: f64,
+    /// Carga do programa nas 24 horas (kcal/h), na ordem de `HORAS` (6 h a 5 h).
+    pub programa_24h_kcal: Vec<f64>,
+    /// Carga do EnergyPlus nas mesmas horas (kcal/h), para o gráfico lado a lado.
+    pub energyplus_24h_kcal: Vec<f64>,
 }
 
 /// O resultado da simulação comparado com o cálculo.
@@ -46,6 +51,8 @@ pub struct SimulacaoComparada {
     pub resultado: ResultadoSimulacao,
     /// Zona a zona.
     pub comparacao: Vec<Comparacao>,
+    /// Vista 3D (SVG) do modelo mandado ao EnergyPlus.
+    pub vista_svg: String,
 }
 
 /// O EnergyPlus desta máquina: o escolhido (arquivo de configuração) ou o achado nas pastas comuns.
@@ -119,6 +126,7 @@ comando!(
         }
         let r = hvac_calc::calcular(&p, &h.cadastro());
         let gerado = idf(&p, &r);
+        let vista_svg = hvac_sim::vista::svg(&gerado.texto);
         let pasta = std::env::temp_dir().join("eng-hvac-energyplus");
         let _ = std::fs::remove_dir_all(&pasta);
         let epw = Some(PathBuf::from(p.simulacao.epw.trim())).filter(|w| !w.as_os_str().is_empty());
@@ -127,7 +135,8 @@ comando!(
             .await
             .map_err(|e| Erro::Io(e.to_string()))?
             .map_err(|e| Erro::Regra(e.to_string()))?;
-        let c = comparar(resultado, &r);
+        let mut c = comparar(resultado, &r);
+        c.vista_svg = vista_svg;
         // guarda os picos no projeto, para o memorial (desfazível como qualquer alteração)
         let ultima: Vec<PicoSimulado> = c.comparacao.iter().map(|x| PicoSimulado { ambiente: x.zona.ambiente, pico_kcal_h: x.zona.pico_kcal_h, hora: x.zona.hora, programa_kcal_h: x.programa_kcal_h, anual_kwh: x.zona.anual_kwh }).collect();
         h.alterar("Simular no EnergyPlus", |p| {
@@ -138,6 +147,39 @@ comando!(
         Ok(c)
     }
 );
+
+comando!(
+    /// Abre no navegador o relatório do EnergyPlus (`eplustbl.htm`) da última simulação.
+    HvacAbrirRelatorio, "hvac_abrir_relatorio", String, {}, |s, _h| {
+        let arquivo = std::env::temp_dir().join("eng-hvac-energyplus").join("eplustbl.htm");
+        if !arquivo.is_file() {
+            return Err(Erro::Regra("Simule primeiro: ainda não há relatório do EnergyPlus".into()));
+        }
+        abrir_no_sistema(&arquivo).map_err(|e| Erro::Io(e.to_string()))?;
+        Ok(arquivo.display().to_string())
+    }
+);
+
+/// Abre um arquivo com o programa padrão do sistema (o navegador, para .htm).
+fn abrir_no_sistema(arquivo: &std::path::Path) -> std::io::Result<()> {
+    #[cfg(windows)]
+    let mut cmd = {
+        use std::os::windows::process::CommandExt;
+        let mut c = std::process::Command::new("cmd");
+        // CREATE_NO_WINDOW: sem a janela preta do cmd piscando
+        c.args(["/C", "start", ""])
+            .arg(arquivo)
+            .creation_flags(0x0800_0000);
+        c
+    };
+    #[cfg(not(windows))]
+    let mut cmd = {
+        let mut c = std::process::Command::new("xdg-open");
+        c.arg(arquivo);
+        c
+    };
+    cmd.spawn().map(|_| ())
+}
 
 /// Junta o resultado do EnergyPlus com os picos do programa, zona a zona.
 fn comparar(resultado: ResultadoSimulacao, r: &hvac_calc::ResultadoProjeto) -> SimulacaoComparada {
@@ -152,6 +194,23 @@ fn comparar(resultado: ResultadoSimulacao, r: &hvac_calc::ResultadoProjeto) -> S
                 .and_then(|a| a.carga.as_ref())
                 .map(|c| (c.pico.total_kcal_h, c.pico.hora as u32));
             let (programa_kcal_h, programa_hora) = pico.unwrap_or((0.0, 0));
+            let programa_24h_kcal = r
+                .ambientes
+                .iter()
+                .find(|a| a.id == z.ambiente)
+                .and_then(|a| a.carga.as_ref())
+                .map_or_else(Vec::new, |c| c.total.clone());
+            // a hora "h" do programa é a carga às h horas; no EnergyPlus é a hora que termina às h
+            let energyplus_24h_kcal = hvac_model::HORAS
+                .iter()
+                .map(|&h| {
+                    z.horas_w
+                        .get((h as usize + 23) % 24)
+                        .copied()
+                        .unwrap_or(0.0)
+                        * hvac_sim::KCAL_H_POR_W
+                })
+                .collect();
             let diferenca_pct = if programa_kcal_h > 0.0 {
                 (z.pico_kcal_h - programa_kcal_h) / programa_kcal_h * 100.0
             } else {
@@ -162,11 +221,14 @@ fn comparar(resultado: ResultadoSimulacao, r: &hvac_calc::ResultadoProjeto) -> S
                 programa_kcal_h,
                 programa_hora,
                 diferenca_pct,
+                programa_24h_kcal,
+                energyplus_24h_kcal,
             }
         })
         .collect();
     SimulacaoComparada {
         resultado,
         comparacao,
+        vista_svg: String::new(),
     }
 }

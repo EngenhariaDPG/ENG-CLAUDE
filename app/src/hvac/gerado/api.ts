@@ -401,7 +401,15 @@ programa_hora: number,
 /**
  * (EnergyPlus − programa) / programa, em %.
  */
-diferenca_pct: number, };
+diferenca_pct: number, 
+/**
+ * Carga do programa nas 24 horas (kcal/h), na ordem de `HORAS` (6 h a 5 h).
+ */
+programa_24h_kcal: Array<number>, 
+/**
+ * Carga do EnergyPlus nas mesmas horas (kcal/h), para o gráfico lado a lado.
+ */
+energyplus_24h_kcal: Array<number>, };
 
 export type Componente = { 
 /**
@@ -664,6 +672,8 @@ export type HvacAbrir = {
  * Caminho do arquivo.
  */
 caminho: string, };
+
+export type HvacAbrirRelatorio = Record<symbol, never>;
 
 export type HvacAdicionarAbertura = { 
 /**
@@ -2237,7 +2247,11 @@ resultado: ResultadoSimulacao,
 /**
  * Zona a zona.
  */
-comparacao: Array<Comparacao>, };
+comparacao: Array<Comparacao>, 
+/**
+ * Vista 3D (SVG) do modelo mandado ao EnergyPlus.
+ */
+vista_svg: string, };
 
 export type Simultaneo = { 
 /**
@@ -2437,11 +2451,16 @@ hora: number,
 /**
  * Energia de resfriamento no ano (kWh), quando há arquivo climático.
  */
-anual_kwh: number | null, };
+anual_kwh: number | null, 
+/**
+ * Carga de resfriamento de cada hora do dia de projeto (W), da hora 1 (0 h a 1 h) à 24.
+ */
+horas_w: Array<number>, };
 
 /** Cada comando tipado: o que a tela manda e o que volta. */
 export interface Comandos {
   hvac_abrir: { entrada: HvacAbrir; saida: Painel };
+  hvac_abrir_relatorio: { entrada: HvacAbrirRelatorio; saida: string };
   hvac_adicionar_abertura: { entrada: HvacAdicionarAbertura; saida: Painel };
   hvac_adicionar_terminal: { entrada: HvacAdicionarTerminal; saida: Painel };
   hvac_alterar_ambiente: { entrada: HvacAlterarAmbiente; saida: Painel };
