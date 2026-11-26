@@ -1,6 +1,7 @@
 /target
 /dist-windows
 /dist-windows-erp
+/dist-android
 /app/node_modules
 /app/dist
 /app/dist-erp

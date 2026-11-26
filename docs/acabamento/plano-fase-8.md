@@ -208,7 +208,10 @@ Passos:
     "compartilhar" que só registra o pedido; o PDF de verdade é testado em Rust (`pdf/testes.rs`) e no APK.
   - Pareamento: ler o QR com o `tauri-plugin-barcode-scanner`; no navegador (e como reserva no celular), colar o
     texto do QR.
-- **E4 — o APK (em andamento, 26/11).** Ambiente montado: Android SDK em `/home/claude/android` (cmdline-tools,
+- **E4 — o APK (feito, 26/11: `dist-android/EngCampo-1.0.0.apk`, 11,6 MB, arm64, assinado pela chave do Eng Campo,
+  SHA-256 do certificado 832c1407…adbb1, HTTP na rede local liberado; a chave não está dentro).** Tropeços resolvidos:
+  o Maven Central devolvia 429 → espelho do Google no Gradle; o Gradle chama `node tauri` na pasta do app →
+  atalho `erp/apps/campo/tauri`. O AGP instalou sozinho as platforms 36/37 e o build-tools 36. Ambiente montado: Android SDK em `/home/claude/android` (cmdline-tools,
   platform-tools, platforms;android-34, build-tools;34.0.0, ndk;27.2.12479018 — 2,4 GB), alvos Rust do Android,
   `@tauri-apps/cli` 2.12 no `app/`. Projeto Android gerado por `tauri android init --ci` em
   `erp/apps/campo/gen/android` (versionado; as saídas de build no `.gitignore`). No `app/build.gradle.kts`: HTTP
@@ -220,9 +223,10 @@ Passos:
   (cd app && pnpm build:campo)
   cd erp/apps/campo && ANDROID_HOME=/home/claude/android NDK_HOME=/home/claude/android/ndk/27.2.12479018 \
     CARGO_TARGET_DIR=/home/claude/src/target-android ENG_CAMPO_ASSINATURA=/tmp/claude-0/segredos/eng-campo.properties \
-    ../../../app/node_modules/.bin/tauri android build --apk --target aarch64 --ci
+    node tauri android build --apk --target aarch64 --ci
   ```
-- **E5 — conferir.** Testes Rust da fila e da sincronia (`[F8-R07]`), `fase8.py` com a casca do Eng Campo no navegador
+- **E5 — conferir.** Aqui não há emulador (sem `/dev/kvm`): o APK vai para o celular do Denys conferir a câmera do
+  QR, o PDF e o compartilhar de verdade. Testes Rust da fila e da sincronia (`[F8-R07]`), `fase8.py` com a casca do Eng Campo no navegador
   em tamanho de celular, sem rede (`[F8-R06]` o PDF gerado no celular abre e tem as páginas; `[F8-R07]` a inspeção
   feita sem rede chega ao ERP uma vez só).
 
