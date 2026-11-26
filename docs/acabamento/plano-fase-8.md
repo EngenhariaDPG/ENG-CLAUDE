@@ -208,10 +208,20 @@ Passos:
     "compartilhar" que só registra o pedido; o PDF de verdade é testado em Rust (`pdf/testes.rs`) e no APK.
   - Pareamento: ler o QR com o `tauri-plugin-barcode-scanner`; no navegador (e como reserva no celular), colar o
     texto do QR.
-- **E4 — o APK.** Android SDK (cmdline-tools, platform 34, build-tools) e NDK em `/home/claude/android`;
-  `rustup target add aarch64-linux-android`; `pnpm tauri android build --apk --target aarch64`. A chave de assinatura
-  fica fora do repositório (`/tmp/claude-0/segredos/eng-campo.jks`, como a dos complementos), lida por variável de
-  ambiente no build.
+- **E4 — o APK (em andamento, 26/11).** Ambiente montado: Android SDK em `/home/claude/android` (cmdline-tools,
+  platform-tools, platforms;android-34, build-tools;34.0.0, ndk;27.2.12479018 — 2,4 GB), alvos Rust do Android,
+  `@tauri-apps/cli` 2.12 no `app/`. Projeto Android gerado por `tauri android init --ci` em
+  `erp/apps/campo/gen/android` (versionado; as saídas de build no `.gitignore`). No `app/build.gradle.kts`: HTTP
+  sem TLS liberado (a sincronia é na rede local) e a assinatura lida do arquivo apontado por
+  `ENG_CAMPO_ASSINATURA` (fora do repositório; a chave de agora está em `/tmp/claude-0/segredos/eng-campo.jks` +
+  `eng-campo.properties` — **guardar uma cópia fora deste ambiente**: sem ela, o próximo APK não instala por cima).
+  Comando:
+  ```bash
+  (cd app && pnpm build:campo)
+  cd erp/apps/campo && ANDROID_HOME=/home/claude/android NDK_HOME=/home/claude/android/ndk/27.2.12479018 \
+    CARGO_TARGET_DIR=/home/claude/src/target-android ENG_CAMPO_ASSINATURA=/tmp/claude-0/segredos/eng-campo.properties \
+    ../../../app/node_modules/.bin/tauri android build --apk --target aarch64 --ci
+  ```
 - **E5 — conferir.** Testes Rust da fila e da sincronia (`[F8-R07]`), `fase8.py` com a casca do Eng Campo no navegador
   em tamanho de celular, sem rede (`[F8-R06]` o PDF gerado no celular abre e tem as páginas; `[F8-R07]` a inspeção
   feita sem rede chega ao ERP uma vez só).
