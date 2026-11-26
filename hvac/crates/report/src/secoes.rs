@@ -87,6 +87,17 @@ pub fn condicoes(h: &mut String, p: &Projeto) {
         linha(h, &[(k, false), (&br(t, 1), true), (&br(u, 0), true)]);
     }
     h.push_str("</tbody></table>");
+    // a condição interna contra a zona de conforto de verão da NBR 16401-2:2008
+    h.push_str(&match hvac_norms::conforto::faixa_verao(c.ur_int) {
+        Some((a, b)) if (a..=b).contains(&c.tbs_int) => format!(
+            "<p>A condição interna está na zona de conforto de verão da ABNT NBR 16401-2:2008 (5.1): de {} °C a {} °C com {} % \
+             de umidade relativa, velocidade média do ar na zona de ocupação até 0,20 m/s (distribuição convencional).</p>",
+            br(a, 1), br(b, 1), br(c.ur_int, 0)
+        ),
+        _ => "<p class=\"erro\">A condição interna está fora da zona de conforto de verão da ABNT NBR 16401-2:2008 (5.1); \
+              justificar (ambiente de processo ou requisito do cliente).</p>"
+            .to_string(),
+    });
     cabecalho(h, &[("Construção", false), ("U (kcal/h·m²·°C)", true)]);
     for (k, u) in [
         ("Parede externa", m.u_parede_externa),

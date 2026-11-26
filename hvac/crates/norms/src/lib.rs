@@ -8,6 +8,7 @@
 //! `hvac-air` (vazões) e o `hvac-calc` (lista de não conformidades).
 
 pub mod clima;
+pub mod conforto;
 
 use hvac_model::CategoriaUso;
 use serde::{Deserialize, Serialize};
@@ -119,10 +120,25 @@ mod testes {
         }
     }
 
+    /// Só vem conferido o que foi transcrito do texto da norma (NBR 16401-3:2008, Tabelas 1 e 5,
+    /// do PDF fornecido pelo responsável técnico); o resto espera a conferência dele.
     #[test]
-    fn nada_vem_marcado_como_conferido() {
-        // quem confere é o responsável técnico, não o programa
-        assert!(biblioteca().categorias.iter().all(|c| !c.conferido));
+    fn so_o_transcrito_da_norma_vem_conferido() {
+        for c in &biblioteca().categorias {
+            if c.conferido {
+                assert!(c.fonte.contains("NBR 16401-3:2008, Tabela 1"), "{}", c.id);
+            }
+        }
+        let escritorio = biblioteca()
+            .categorias
+            .iter()
+            .find(|c| c.id == "escritorio")
+            .unwrap();
+        assert_eq!(
+            (escritorio.fp_l_s_pessoa[0], escritorio.fa_l_s_m2[0]),
+            (2.5, 0.3)
+        );
+        assert_eq!(escritorio.filtragem, "F5");
     }
     #[test]
     fn tipo_de_uso_pelo_nome() {

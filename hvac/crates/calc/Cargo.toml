@@ -15,11 +15,9 @@ hvac-units.workspace = true
 hvac-ducts.workspace = true
 hvac-select.workspace = true
 hvac-refrig.workspace = true
+hvac-norms.workspace = true
 serde.workspace = true
 ts-rs.workspace = true
-
-[dev-dependencies]
-hvac-norms.workspace = true
 
 [lints]
 workspace = true

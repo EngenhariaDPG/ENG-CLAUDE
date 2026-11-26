@@ -333,6 +333,13 @@ pub fn calcular(p: &Projeto, cadastro: &Cadastro) -> ResultadoProjeto {
     let coifas: Vec<_> = p.coifas.iter().map(hvac_air::exaurir).collect();
     alertas.extend(especiais(p, &escadas, &coifas));
     alertas.extend(regras_nao_conferidas(p));
+    alertas.extend(
+        hvac_norms::conforto::aviso_verao(p.clima.tbs_int, p.clima.ur_int).map(|mensagem| Alerta {
+            gravidade: Gravidade::Aviso,
+            ambiente: None,
+            mensagem,
+        }),
+    );
     if p.metodo == MetodoCarga::Rts && !p.rts.conferido {
         alertas.push(Alerta {
             gravidade: Gravidade::Aviso,

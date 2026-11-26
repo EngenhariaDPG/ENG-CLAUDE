@@ -169,7 +169,8 @@ impl Default for Clima {
             latitude: "20S".into(),
             tbs_ext: 35.0,
             ur_ext: 35.0,
-            tbs_int: 22.0,
+            // centro da zona de conforto de verão da NBR 16401-2:2008 (5.1)
+            tbs_int: 24.0,
             ur_int: 50.0,
             tbs_insuflamento: 11.0,
             ur_insuflamento: 55.0,

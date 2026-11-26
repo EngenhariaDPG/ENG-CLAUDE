@@ -34,8 +34,8 @@ async fn criar_desfazer_refazer() {
     .await;
     let a = &p.projeto.ambientes[0];
     assert_eq!(a.paredes.len(), 4);
-    // 20 m² ÷ 10 m²/pessoa = 2 pessoas sugeridas pela regra do escritório
-    assert_eq!(a.pessoas.quantidade, 2.0);
+    // densidade da NBR 16401-3 (escritório de média densidade, 14 pessoas/100 m²): 20 m² → 2,8 → 3
+    assert_eq!(a.pessoas.quantidade, 3.0);
     assert!(p.resultado.ambientes[0].carga.is_some());
     assert_eq!(p.desfazer.as_deref(), Some("Criar Sala 1"));
     let p = chamar(&h, "hvac_desfazer", json!({})).await;
