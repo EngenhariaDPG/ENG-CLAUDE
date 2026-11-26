@@ -15,7 +15,9 @@ val tauriProperties = Properties().apply {
 }
 
 android {
-    compileSdk = 37
+    // Android 15 (API 35): o gerador do Tauri pôs 37 (o mais novo do SDK). O APK feito com 37 não instalou no Galaxy M52
+    // do Denys ("erro ao analisar o pacote", 26/11); o 35 é o que os celulares de hoje conhecem (suspeita, não certeza)
+    compileSdk = 35
     namespace = "br.com.dpgengenharia.eng.campo"
     // Eng Campo (fase 8): a sincronia fala com o servidor de campo do Eng ERP por HTTP na rede local do
     // escritório (http://192.168.x.x:8797, com a chave do pareamento), então o HTTP sem TLS fica liberado
@@ -24,7 +26,7 @@ android {
         manifestPlaceholders["usesCleartextTraffic"] = "true"
         applicationId = "br.com.dpgengenharia.eng.campo"
         minSdk = 24
-        targetSdk = 37
+        targetSdk = 35
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
     }
@@ -41,6 +43,9 @@ android {
                 storePassword = assinatura.getProperty("storePassword")
                 keyAlias = assinatura.getProperty("keyAlias")
                 keyPassword = assinatura.getProperty("keyPassword")
+                // as assinaturas v1 e v2: o instalador de qualquer Android 7+ aceita
+                enableV1Signing = true
+                enableV2Signing = true
             }
         }
     }
