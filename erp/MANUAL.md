@@ -35,6 +35,37 @@ e três números do mês (cada um abre a lista dele). O **sininho** mostra quant
 **Tela inicial:** em Configurações → Tela inicial, escolha o que abre primeiro neste computador: Hoje, Projetos, o
 mapa dos projetos ou o último projeto aberto (se ele foi arquivado, abre a lista de projetos).
 
+## Inspeção de equipamentos em obra (1.9)
+
+Para quem é RT de uma locadora (elevadores cremalheira, balancins, gruas): o equipamento é da locadora e fica na
+obra da construtora que alugou. O ERP marca as inspeções e o celular faz o resto, sem internet.
+
+1. **Configurações → Inspeções:** confira o tipo "Elevador cremalheira" (ou crie os seus): os campos próprios (texto,
+   número, data ou escolha), o checklist modelo e a periodicidade padrão. Ali ficam também o aviso (7 dias) e o
+   título, o rodapé e o logotipo do relatório.
+2. **Equipamentos → Obras → Nova obra:** o nome, a construtora e o contato no canteiro.
+3. **Equipamentos → Novo equipamento:** a locadora, o tipo e como chamar ("Elevador 3"). Na ficha, complete os dados
+   e use **Levar a uma obra** com a data da **liberação inicial** e a periodicidade ("a cada 1 mês", "a cada 15
+   dias"). A próxima inspeção é a última feita (ou a liberação) mais o período. **Marcar a saída** para as inspeções;
+   levar a outra obra fecha a anterior. O histórico das obras fica na ficha.
+4. **O prazo:** a lista, o **Calendário** e o Hoje mostram em vermelho a atrasada e em amarelo a que vence nos
+   próximos dias. "Baixar o calendário (.ics)" leva as inspeções para o Mitra, o Google Agenda ou o Outlook.
+5. **A inspeção:** pelo celular (Eng Campo, abaixo) ou na ficha, em **Fazer a inspeção**: responda cada item
+   (conforme, não conforme, não se aplica), anote, fotografe, acrescente ou tire itens. As pendências abertas aparecem
+   no começo, para "Corrigido" ou "Ainda pendente". Ao concluir, o ERP gera o **relatório em PDF** e guarda nos
+   documentos da locadora; a ficha do equipamento lista as inspeções, as fotos e o PDF.
+
+### O Eng Campo (o celular Android)
+
+1. Instale o **Eng Campo** pelo arquivo `.apk` (o Android pede para permitir "instalar apps desconhecidos").
+2. No computador: **Configurações → Eng Campo (celular) → Ligar o servidor de campo.** Aparece um código QR. O celular
+   e o computador precisam estar no mesmo Wi-Fi; se o Windows perguntar, deixe o Eng ERP usar a rede privada.
+3. No celular: **Parear → Ler o código QR.** Os equipamentos em obra vão para o celular.
+4. Na obra, sem internet: escolha o equipamento, faça a inspeção e conclua. Em **Para enviar**, "Relatório em PDF e
+   compartilhar" abre o menu do Android (e-mail, WhatsApp).
+5. No escritório: **Sincronizar.** As inspeções vão para o ERP (a mesma não entra duas vezes) e o celular recebe os
+   prazos e as pendências atualizados. "Trocar a chave" no computador desliga um celular perdido.
+
 ## A primeira abertura (1.8)
 
 Na primeira vez, um assistente de cinco passos prepara o programa: a empresa (com o Eng CRM ligado, os dados de lá

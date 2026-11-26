@@ -1,5 +1,31 @@
 # Changelog do Eng ERP
 
+## 1.9.0 — a publicar
+
+**Fase 8: inspeção de equipamentos em obra, pelo celular** (`docs/acabamento/fase-8.md`). Migrações 0010 a 0012
+(schema novo `equipamento`); nada do que existe muda.
+
+- **Equipamentos e obras:** o equipamento é da locadora (o cliente), tem o tipo, os dados de placa e os campos
+  próprios do tipo, e passa por uma obra de cada vez, com o histórico (entrada, liberação inicial, saída). A obra tem a
+  construtora e o contato no canteiro. A ficha do cliente ganha a aba Equipamentos.
+- **Periodicidade livre** ("a cada N dias, semanas ou meses", 1 mês por padrão), contada da liberação inicial e da
+  última inspeção feita; para quando o equipamento sai da obra.
+- **Calendário das inspeções** do mês, agrupado por obra, nas cores de situação; a atrasada aparece hoje. O Hoje e o
+  sininho avisam as atrasadas e as que vencem nos próximos 7 dias (o número muda nas Configurações). O calendário sai
+  também em iCalendar (.ics): "Baixar o calendário" e o link para o Mitra, o Google Agenda ou o Outlook assinarem.
+- **A inspeção:** o checklist (o do equipamento ou, na primeira vez, o modelo do tipo) com conforme / não conforme /
+  não se aplica, observação, fotos, acrescentar, mudar de ordem e tirar itens. O item não conforme vira **pendência**,
+  que volta em cada inspeção até "Corrigido". A tela é a mesma no computador e no celular.
+- **Relatório em PDF** de cada inspeção, um por equipamento, com a locadora, a obra, a construtora, o equipamento, o RT
+  com o CREA, cada item com as fotos e as pendências; vai sozinho para os documentos da locadora. Título, rodapé e
+  logotipo nas Configurações → Inspeções.
+- **Personalização:** os tipos de equipamento (campos próprios de texto, número, data ou escolha; checklist modelo;
+  periodicidade padrão) e o checklist montado no equipamento guardado como modelo do tipo.
+- **Eng Campo (novo, Android):** o aplicativo do celular do RT. Pareia pelo código QR (Configurações → Eng Campo
+  (celular)), leva os equipamentos para a obra, faz a inspeção sem internet, gera o PDF no celular e compartilha por
+  e-mail ou WhatsApp; no Wi-Fi do escritório, manda as inspeções (uma vez só, mesmo se mandar de novo).
+- Correção: a tela do documento com arquivo tinha duas ações principais.
+
 ## 1.8.0 — 2026-11-21
 
 **Banho de loja, fase 7: instalador e primeira abertura** (ADR 0049, `docs/acabamento/fase-7.md`). Nenhum dado muda.
