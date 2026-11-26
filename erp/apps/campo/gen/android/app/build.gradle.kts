@@ -15,9 +15,10 @@ val tauriProperties = Properties().apply {
 }
 
 android {
-    // Android 15 (API 35): o gerador do Tauri pôs 37 (o mais novo do SDK). O APK feito com 37 não instalou no Galaxy M52
-    // do Denys ("erro ao analisar o pacote", 26/11); o 35 é o que os celulares de hoje conhecem (suspeita, não certeza)
-    compileSdk = 35
+    // compilar com o SDK 37 (os plugins sharekit e barcode-scanner exigem); o alvo (targetSdk, abaixo) é o
+    // Android 15 (API 35), que os celulares de hoje conhecem — o primeiro APK, com alvo 37, não instalou no
+    // Galaxy M52 do Denys ("erro ao analisar o pacote", 26/11; a causa não está confirmada)
+    compileSdk = 37
     namespace = "br.com.dpgengenharia.eng.campo"
     // Eng Campo (fase 8): a sincronia fala com o servidor de campo do Eng ERP por HTTP na rede local do
     // escritório (http://192.168.x.x:8797, com a chave do pareamento), então o HTTP sem TLS fica liberado
