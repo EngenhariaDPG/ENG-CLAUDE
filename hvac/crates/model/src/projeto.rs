@@ -45,12 +45,12 @@ pub struct Projeto {
     pub escadas: Vec<Escada>,
     /// Coifas de cozinha profissional.
     pub coifas: Vec<Coifa>,
-    /// Regras de dreno e de frigorígena (editáveis).
-    pub instalacao: RegrasInstalacao,
     /// Folhas de desenho: formato, escala, carimbo e camadas.
     pub folhas: ConfigFolhas,
     /// Simulação no EnergyPlus.
     pub simulacao: ConfigSimulacao,
+    /// Onde fica a obra (município, coordenadas, altitude, fuso).
+    pub local: LocalObra,
     /// Próximo id livre (ambientes, aberturas, redes, trechos, terminais). Nunca volta para trás.
     pub proximo_id: u64,
 }
@@ -74,9 +74,9 @@ impl Default for Projeto {
             redes: Vec::new(),
             escadas: Vec::new(),
             coifas: Vec::new(),
-            instalacao: RegrasInstalacao::default(),
             folhas: ConfigFolhas::default(),
             simulacao: ConfigSimulacao::default(),
+            local: LocalObra::default(),
             proximo_id: 1,
         }
     }
@@ -153,6 +153,13 @@ pub struct Clima {
     pub tbs_insuflamento: f64,
     /// Umidade relativa do ar insuflado (%).
     pub ur_insuflamento: f64,
+    /// Pressão atmosférica do local (Pa). A planilha usa 103 300 Pa; com uma cidade da norma, a da
+    /// tabela A.2 (Brasília, 89,22 kPa).
+    pub pressao_pa: f64,
+    /// Cidade da NBR 16401-1 de onde vieram as condições externas ("" = digitadas).
+    pub cidade: String,
+    /// Frequência anual de ocorrência adotada (0,4, 1 ou 2 %), quando veio de uma cidade.
+    pub frequencia_pct: f64,
 }
 
 impl Default for Clima {
@@ -166,6 +173,9 @@ impl Default for Clima {
             ur_int: 50.0,
             tbs_insuflamento: 11.0,
             ur_insuflamento: 55.0,
+            pressao_pa: 103_300.0,
+            cidade: String::new(),
+            frequencia_pct: 1.0,
         }
     }
 }
@@ -250,63 +260,50 @@ pub struct Planta {
     pub camadas_ocultas: Vec<String>,
 }
 
-/// Uma faixa da regra de dreno: até esta capacidade, este diâmetro.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
-pub struct FaixaDreno {
-    /// Capacidade máxima da faixa (TR).
-    pub ate_tr: f64,
-    /// Diâmetro nominal do dreno ("3/4\"", "1\"").
-    pub diametro: String,
-}
-
-/// Regras de dreno e de linha frigorígena que o projeto usa (editáveis e a conferir).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
-#[serde(default)]
-pub struct RegrasInstalacao {
-    /// Faixas de diâmetro do dreno por capacidade, da menor para a maior.
-    pub dreno: Vec<FaixaDreno>,
-    /// Inclinação mínima do dreno (%).
-    pub inclinacao_dreno_pct: f64,
-    /// As regras foram conferidas pelo responsável técnico?
-    pub conferido: bool,
-}
-
-impl Default for RegrasInstalacao {
-    /// Prática usual de instalação (a conferir com o manual do fabricante do equipamento).
-    fn default() -> Self {
-        let f = |ate_tr: f64, d: &str| FaixaDreno {
-            ate_tr,
-            diametro: d.into(),
-        };
-        RegrasInstalacao {
-            dreno: vec![
-                f(5.0, "3/4\""),
-                f(20.0, "1\""),
-                f(50.0, "1 1/4\""),
-                f(1e9, "1 1/2\""),
-            ],
-            inclinacao_dreno_pct: 1.0,
-            conferido: false,
-        }
-    }
-}
-
 /// O que a simulação no EnergyPlus precisa além do resto do projeto.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(default)]
 pub struct ConfigSimulacao {
     /// Arquivo climático (.epw) para a simulação anual. Vazio = só o dia de projeto.
     pub epw: String,
-    /// Longitude (graus; oeste negativo).
-    pub longitude_graus: f64,
-    /// Fuso horário (horas em relação ao UTC).
-    pub fuso_h: f64,
-    /// Altitude do local (m).
-    pub altitude_m: f64,
     /// A última simulação feita (vai para o memorial); vazia = nunca simulado.
     pub ultima: Vec<PicoSimulado>,
     /// Quando foi a última simulação (dd/mm/aaaa hh:mm).
     pub data_ultima: String,
+}
+
+/// A localização da obra: escolhida pelo município (lista do IBGE), dá as coordenadas e a
+/// altitude da sede, o fuso e a cidade da NBR 16401-1 mais parecida. Alimenta o clima de projeto,
+/// o sol do RTS e o EnergyPlus.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(default)]
+pub struct LocalObra {
+    /// Município ("" = não escolhido).
+    pub municipio: String,
+    /// Estado.
+    pub uf: String,
+    /// Latitude (graus; sul negativo).
+    pub latitude: f64,
+    /// Longitude (graus; oeste negativo).
+    pub longitude: f64,
+    /// Altitude da sede (m).
+    pub altitude_m: f64,
+    /// Fuso horário (h).
+    pub fuso_h: f64,
+}
+
+impl Default for LocalObra {
+    /// Juiz de Fora (MG), até o usuário escolher o município.
+    fn default() -> Self {
+        LocalObra {
+            municipio: String::new(),
+            uf: String::new(),
+            latitude: -21.7609,
+            longitude: -43.3488,
+            altitude_m: 695.0,
+            fuso_h: -3.0,
+        }
+    }
 }
 
 /// O pico de uma zona na última simulação no EnergyPlus.
@@ -330,9 +327,6 @@ impl Default for ConfigSimulacao {
     fn default() -> Self {
         ConfigSimulacao {
             epw: String::new(),
-            longitude_graus: -43.35,
-            fuso_h: -3.0,
-            altitude_m: 678.0,
             ultima: Vec::new(),
             data_ultima: String::new(),
         }

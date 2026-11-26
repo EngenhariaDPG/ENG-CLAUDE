@@ -11,6 +11,7 @@
   const a = $derived(ambientePorId(estado.selecionado));
   const r = $derived(resultado(estado.selecionado));
   const categorias = $derived(estado.painel!.projeto.categorias);
+  const materiais = $derived(estado.painel!.projeto.materiais);
   const camadas = $derived([...new Set(estado.planta?.camadas ?? [])].sort());
   const ocultas = $derived(new Set(estado.planta?.camadas_ocultas ?? []));
 
@@ -57,7 +58,7 @@
       <div>
         <span class="rotulo">Paredes (lado do contorno)</span>
         <table class="tabela">
-          <thead><tr><th>#</th><th class="num">m</th><th>Tipo</th><th>Rumo</th><th class="num">U</th></tr></thead>
+          <thead><tr><th>#</th><th class="num">m</th><th>Tipo</th><th>Rumo</th><th class="num" title="Coeficiente global de transmissão de calor (kcal/h·m²·°C): calor que passa por m² e por °C de diferença">U</th></tr></thead>
           <tbody>
             {#each a.paredes as w, i}
               {@const lev = r?.levantamento.paredes[i]}
@@ -65,12 +66,23 @@
                 <td>{i + 1}</td>
                 <td class="num">{br(lev?.comprimento_m, 2)}</td>
                 <td>
-                  <select class="input h-7 px-1" value={w.tipo} onchange={(e) => parede(i, e.currentTarget.value as TipoParede, w.u)}>
+                  <select class="input h-7 min-w-24 px-1" value={w.tipo} onchange={(e) => parede(i, e.currentTarget.value as TipoParede, w.u)}>
                     <option value="externa">externa</option><option value="interna">interna</option><option value="adiabatica">sem troca</option>
                   </select>
                 </td>
                 <td class="t-legenda">{lev?.rumo ?? ''}</td>
-                <td class="w-16"><CampoNumero valor={w.u} vazio min={0} classe="h-7 px-1" titulo="Vazio = U padrão do projeto" aoMudar={(v) => parede(i, w.tipo, v)} /></td>
+                <td class="w-16">
+                  <!-- vazio = U padrão dos materiais do projeto (tela Projeto), mostrado em cinza -->
+                  <CampoNumero
+                    valor={w.u}
+                    vazio
+                    min={0}
+                    classe="h-7 px-1"
+                    dica={w.tipo === 'adiabatica' ? '—' : br(w.tipo === 'externa' ? materiais.u_parede_externa : materiais.u_parede_interna, 2)}
+                    titulo="U da parede (kcal/h·m²·°C). Vazio = o padrão dos materiais do projeto, em cinza; digite para esta parede ter outro"
+                    aoMudar={(v) => parede(i, w.tipo, v)}
+                  />
+                </td>
               </tr>
             {/each}
           </tbody>

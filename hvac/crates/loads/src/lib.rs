@@ -35,7 +35,7 @@ pub use solar::{irradiancia, posicao_sol, temperatura_externa, Irradiancia, Sol}
 pub use tabelas::{latitudes, tabelas, TabelasCarrier};
 
 use hvac_model::{Clima, FatoresVidro, Perfil, Rumo, HORAS};
-use hvac_psy::{estado, EstadoAr};
+use hvac_psy::{estado_em, EstadoAr};
 use hvac_units::{KCAL_H_POR_TR, KCAL_H_POR_W, KCAL_H_POR_W_EXATO};
 use serde::Serialize;
 use ts_rs::TS;
@@ -278,7 +278,10 @@ fn internas(e: &EntradaCarga, ext: &EstadoAr, int: &EstadoAr) -> Vec<Componente>
 /// A carga térmica do ambiente pelo método Carrier.
 pub fn carga_carrier(e: &EntradaCarga, t: &TabelasCarrier) -> ResultadoCarga {
     let c = &e.clima;
-    let (ext, int) = (estado(c.tbs_ext, c.ur_ext), estado(c.tbs_int, c.ur_int));
+    let (ext, int) = (
+        estado_em(c.tbs_ext, c.ur_ext, c.pressao_pa),
+        estado_em(c.tbs_int, c.ur_int, c.pressao_pa),
+    );
     let mut componentes = envoltoria(e, t);
     componentes.extend(superficies(e, t));
     componentes.extend(internas(e, &ext, &int));
@@ -289,8 +292,11 @@ pub fn carga_carrier(e: &EntradaCarga, t: &TabelasCarrier) -> ResultadoCarga {
 /// latente, sensível, insuflamento e pico. Comum ao Carrier e ao RTS.
 pub(crate) fn finalizar(e: &EntradaCarga, mut componentes: Vec<Componente>) -> ResultadoCarga {
     let c = &e.clima;
-    let (ext, int) = (estado(c.tbs_ext, c.ur_ext), estado(c.tbs_int, c.ur_int));
-    let ins = estado(c.tbs_insuflamento, c.ur_insuflamento);
+    let (ext, int) = (
+        estado_em(c.tbs_ext, c.ur_ext, c.pressao_pa),
+        estado_em(c.tbs_int, c.ur_int, c.pressao_pa),
+    );
+    let ins = estado_em(c.tbs_insuflamento, c.ur_insuflamento, c.pressao_pa);
     let fs = 1.0 + e.fator_seguranca_pct / 100.0;
     for comp in &mut componentes {
         comp.kcal_h.iter_mut().for_each(|v| *v *= fs);

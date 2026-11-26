@@ -8,10 +8,10 @@
   import { tratarErro } from '$lib/canal';
   import { toast } from '$lib/toast.svelte';
   import { br } from '../formato';
-  import CampoNumero from '../ui/CampoNumero.svelte';
 
   const cfg = $derived(estado.painel!.projeto.simulacao);
-  let energyplus = $state<string | null>(null);
+  // undefined = ainda procurando; null = não achado (instalação incompleta)
+  let energyplus = $state<string | null | undefined>(undefined);
   let rodando = $state(false);
   let res = $state<SimulacaoComparada | null>(null);
 
@@ -22,16 +22,6 @@
     const c = copia(cfg);
     f(c);
     alterar('hvac_definir_simulacao', { config: c });
-  }
-
-  async function escolherEnergyplus() {
-    const caminho = await escolherArquivo('Onde está o energyplus.exe?', { nome: 'EnergyPlus', extensoes: ['exe'] });
-    if (!caminho) return;
-    try {
-      energyplus = await chamar('hvac_definir_energyplus', { caminho });
-    } catch (e) {
-      tratarErro(e);
-    }
   }
 
   async function escolherEpw() {
@@ -68,17 +58,9 @@
 
 <div class="flex h-full">
   <aside class="flex w-96 shrink-0 flex-col gap-4 overflow-y-auto border-r border-borda bg-superficie p-4">
-    <div>
-      <span class="rotulo">EnergyPlus desta máquina</span>
-      <p class="t-legenda break-all {energyplus ? 'text-texto-2' : 'text-alerta'}">{energyplus ?? 'Não achado. Ele vem com o instalador do Eng HVAC: reinstale, ou aponte outro energyplus.exe.'}</p>
-      <button class="btn btn-sm mt-1" onclick={escolherEnergyplus}>Usar outro energyplus.exe</button>
-    </div>
-    <div class="grid grid-cols-3 gap-3">
-      <label><span class="rotulo">Longitude (°)</span><CampoNumero valor={cfg.longitude_graus} casas={2} aoMudar={(v) => v !== null && mudar((c) => (c.longitude_graus = v))} /></label>
-      <label><span class="rotulo">Fuso (h)</span><CampoNumero valor={cfg.fuso_h} casas={1} aoMudar={(v) => v !== null && mudar((c) => (c.fuso_h = v))} /></label>
-      <label><span class="rotulo">Altitude (m)</span><CampoNumero valor={cfg.altitude_m} casas={0} aoMudar={(v) => v !== null && mudar((c) => (c.altitude_m = v))} /></label>
-    </div>
-    <p class="t-legenda text-texto-3">A latitude e o mês vêm dos parâmetros do RTS (tela Projeto); as temperaturas, das condições de projeto.</p>
+    <p class="t-legenda text-texto-3">
+      Local, sol e temperaturas vêm da tela Projeto ({estado.painel!.projeto.local.municipio || 'município não escolhido'}).
+    </p>
     <div>
       <span class="rotulo">Arquivo climático (.epw), para a energia do ano</span>
       <p class="t-legenda break-all text-texto-2">{cfg.epw || 'Nenhum: só o dia de projeto.'}</p>
@@ -87,6 +69,7 @@
         {#if cfg.epw}<button class="btn btn-sm btn-fantasma" onclick={() => mudar((c) => (c.epw = ''))}>Tirar</button>{/if}
       </div>
     </div>
+    {#if energyplus === null}<p class="t-legenda text-alerta">O EnergyPlus não está na pasta do programa: reinstale o Eng HVAC.</p>{/if}
     <div class="flex gap-2">
       <button class="btn btn-primario" disabled={!energyplus || rodando} onclick={simular}>{rodando ? 'Simulando…' : 'Simular'}</button>
       <button class="btn" onclick={gravarIdf}>Salvar IDF</button>

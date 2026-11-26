@@ -49,6 +49,7 @@ fn entrada(a: &Value) -> EntradaCarga {
             ur_int: f(c, "ur_int"),
             tbs_insuflamento: f(c, "tbs_insuflamento"),
             ur_insuflamento: 55.0,
+            ..Clima::default()
         },
         vidro: FatoresVidro {
             persiana: f(fa, "persiana"),

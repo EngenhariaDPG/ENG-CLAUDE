@@ -7,6 +7,8 @@
 //! Este crate só **guarda e entrega** as regras. Quem aplica as regras a um ambiente é o
 //! `hvac-air` (vazões) e o `hvac-calc` (lista de não conformidades).
 
+pub mod clima;
+
 use hvac_model::CategoriaUso;
 use serde::{Deserialize, Serialize};
 use std::sync::OnceLock;

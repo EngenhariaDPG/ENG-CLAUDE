@@ -131,11 +131,37 @@ pub fn normas(h: &mut String, p: &Projeto) {
     h.push_str("</tbody></table>");
 }
 
+/// O local da obra e de onde vieram as condições externas (a NBR 16401-1, 5.1.3, pede a fonte e
+/// o critério no projeto).
+fn fonte_do_clima(p: &Projeto) -> String {
+    let (l, c) = (&p.local, &p.clima);
+    let local = if l.municipio.is_empty() {
+        String::new()
+    } else {
+        format!(
+            "Obra em {}/{} (latitude {}°, longitude {}°, altitude {} m, pressão atmosférica {} kPa). ",
+            esc(&l.municipio), esc(&l.uf), br(l.latitude, 2), br(l.longitude, 2), br(l.altitude_m, 0), br(c.pressao_pa / 1000.0, 2)
+        )
+    };
+    let fonte = if c.cidade.is_empty() {
+        "Condições externas informadas pelo projetista.".to_string()
+    } else {
+        format!(
+            "Condições externas de verão da ABNT NBR 16401-1:2024, Anexo A, cidade de referência {} (a de clima mais \
+             parecido com o local, pela distância e pela altitude, conforme 5.1.1.3), frequência anual de {} % \
+             (bulbo seco máximo e bulbo úmido coincidente; umidade relativa calculada na pressão do local).",
+            esc(&c.cidade), br(c.frequencia_pct, 1)
+        )
+    };
+    format!("<p>{local}{fonte}</p>")
+}
+
 /// 3. Condições de projeto, materiais e método.
 pub fn condicoes(h: &mut String, p: &Projeto) {
     let c = &p.clima;
     let m = &p.materiais;
     h.push_str("<h2>2. Condições de projeto</h2>");
+    h.push_str(&fonte_do_clima(p));
     match p.metodo {
         hvac_model::MetodoCarga::Carrier => h.push_str(&format!(
             "<p>Método de carga térmica: Carrier, tabelas de insolação e de diferença de temperatura equivalente para \

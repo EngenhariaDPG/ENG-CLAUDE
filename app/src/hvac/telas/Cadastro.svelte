@@ -13,7 +13,7 @@
     ['evaporadora', 'Evaporadora'], ['condensadora', 'Condensadora'], ['difusor', 'Difusor'], ['grelha', 'Grelha'],
     ['veneziana', 'Veneziana'], ['filtro', 'Filtro'], ['ventilador', 'Ventilador'], ['exaustor', 'Exaustor'],
   ];
-  const vazio = (): ItemCadastro => ({ id: 0, tipo: 'evaporadora', fabricante: '', modelo: '', capacidade_kcal_h: 0, vazao_m3_h: 0, potencia_w: 0, pressao_pa: 0, observacao: '', tubo_liquido: '', tubo_succao: '', comprimento_max_m: 0, desnivel_max_m: 0, comprimento_com_carga_m: 0, carga_adicional_g_m: 0 });
+  const vazio = (): ItemCadastro => ({ id: 0, tipo: 'evaporadora', fabricante: '', modelo: '', capacidade_kcal_h: 0, vazao_m3_h: 0, potencia_w: 0, pressao_pa: 0, observacao: '', tubo_liquido: '', tubo_succao: '', comprimento_max_m: 0, desnivel_max_m: 0, comprimento_com_carga_m: 0, carga_adicional_g_m: 0, dreno: '', inclinacao_dreno_pct: 1 });
 
   let cadastro = $state<Cadastro>({ itens: [], proximo_id: 1 });
   let item = $state<ItemCadastro>(vazio());
@@ -95,6 +95,11 @@
         <label><span class="rotulo">Desnível máximo (m)</span><CampoNumero valor={item.desnivel_max_m} casas={1} min={0} aoMudar={(v) => (item.desnivel_max_m = v ?? 0)} /></label>
         <label><span class="rotulo">Comprimento com carga de fábrica (m)</span><CampoNumero valor={item.comprimento_com_carga_m} casas={1} min={0} aoMudar={(v) => (item.comprimento_com_carga_m = v ?? 0)} /></label>
         <label><span class="rotulo">Carga adicional (g/m)</span><CampoNumero valor={item.carga_adicional_g_m} casas={0} min={0} aoMudar={(v) => (item.carga_adicional_g_m = v ?? 0)} /></label>
+      {/if}
+      {#if item.tipo === 'evaporadora'}
+        <span class="col-span-2 rotulo mt-2">Dreno (manual do fabricante)</span>
+        <label><span class="rotulo">Diâmetro da conexão</span><input class="input" placeholder={'3/4"'} bind:value={item.dreno} /></label>
+        <label><span class="rotulo">Inclinação mínima (%)</span><CampoNumero valor={item.inclinacao_dreno_pct} casas={1} min={0} aoMudar={(v) => (item.inclinacao_dreno_pct = v ?? 1)} /></label>
       {/if}
       <div class="col-span-2 flex justify-end gap-2">
         {#if item.id}<button type="button" class="btn" onclick={() => (item = vazio())}>Novo</button>{/if}

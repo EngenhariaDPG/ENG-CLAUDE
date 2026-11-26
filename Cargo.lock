@@ -2991,6 +2991,7 @@ name = "hvac-norms"
 version = "0.9.1"
 dependencies = [
  "hvac-model",
+ "hvac-psy",
  "serde",
  "serde_json",
  "ts-rs",

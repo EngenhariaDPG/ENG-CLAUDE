@@ -62,15 +62,11 @@ pub fn equipamentos(h: &mut String, p: &Projeto, r: &ResultadoProjeto) {
         );
     }
     h.push_str("</tbody></table>");
-    instalacao(h, p, &com);
+    instalacao(h, &com);
 }
 
 /// A tabela da linha frigorígena e do dreno.
-fn instalacao(
-    h: &mut String,
-    p: &Projeto,
-    com: &[(&hvac_model::Ambiente, &hvac_calc::ResultadoAmbiente)],
-) {
+fn instalacao(h: &mut String, com: &[(&hvac_model::Ambiente, &hvac_calc::ResultadoAmbiente)]) {
     h.push_str("<h3>Linha frigorígena e dreno</h3>");
     cabecalho(
         h,
@@ -103,10 +99,9 @@ fn instalacao(
         }
     }
     h.push_str("</tbody></table>");
-    h.push_str(&format!(
-        "<p class=\"nota\">Dreno com inclinação mínima de {} %. Diâmetros dos tubos, limites de comprimento e desnível e carga de fluido conforme o manual do fabricante de cada modelo (cadastro).</p>",
-        br(p.instalacao.inclinacao_dreno_pct, 1)
-    ));
+    h.push_str(
+        "<p class=\"nota\">Diâmetros dos tubos e do dreno, inclinação mínima do dreno, limites de comprimento e desnível e carga de fluido conforme o manual do fabricante de cada modelo (cadastro).</p>",
+    );
 }
 
 /// 5. Redes de dutos.

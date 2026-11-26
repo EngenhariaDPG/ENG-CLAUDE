@@ -13,6 +13,7 @@
     aoMudar,
     titulo = '',
     classe = '',
+    dica = '',
   }: {
     valor: number | null;
     casas?: number;
@@ -23,6 +24,8 @@
     aoMudar: (v: number | null) => void;
     titulo?: string;
     classe?: string;
+    /** Texto cinza mostrado com o campo vazio (o valor que vale quando nada é digitado). */
+    dica?: string;
   } = $props();
 
   let texto = $state('');
@@ -48,6 +51,7 @@
 <input
   class="input num {classe}"
   title={titulo}
+  placeholder={dica}
   bind:value={texto}
   onfocus={() => (editando = true)}
   onblur={confirmar}

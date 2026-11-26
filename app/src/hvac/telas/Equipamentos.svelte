@@ -1,5 +1,5 @@
 <!-- Tela 4 — Equipamentos: para cada ambiente climatizado, a carga, o modelo sugerido pelo cadastro
-     (ou o escolhido), a linha frigorígena e o dreno. Embaixo, as regras de dreno do projeto. -->
+     (ou o escolhido), a linha frigorígena e o dreno (diâmetros e inclinação do cadastro do modelo). -->
 <script lang="ts">
   import type { LinhaFrigorigena } from '../gerado/api';
   import { estado, alterar, copia } from '../estado.svelte';
@@ -28,12 +28,6 @@
     alterar('hvac_definir_frigorigena', { id, linha: l });
   }
 
-  function regraDreno(i: number, campo: 'ate_tr' | 'diametro', v: number | string) {
-    const regras = copia(p.instalacao);
-    if (campo === 'ate_tr') regras.dreno[i].ate_tr = Number(v);
-    else regras.dreno[i].diametro = String(v);
-    alterar('hvac_definir_regras_instalacao', { regras });
-  }
 </script>
 
 <div class="h-full overflow-y-auto p-5">
@@ -85,29 +79,4 @@
     </table>
   </section>
 
-  <section class="card mt-4 max-w-2xl">
-    <div class="card-titulo">
-      <span>Regras de dreno</span>
-      <label class="flex items-center gap-2 t-legenda">
-        <input type="checkbox" checked={p.instalacao.conferido} onchange={(e) => alterar('hvac_definir_regras_instalacao', { regras: { ...copia(p.instalacao), conferido: e.currentTarget.checked } })} /> conferidas
-      </label>
-    </div>
-    <div class="p-4">
-      <table class="tabela">
-        <thead><tr><th class="num">Até (TR)</th><th>Diâmetro</th></tr></thead>
-        <tbody>
-          {#each p.instalacao.dreno as f, i}
-            <tr>
-              <td class="w-32"><CampoNumero valor={f.ate_tr} casas={1} min={0} classe="h-7" aoMudar={(v) => v !== null && regraDreno(i, 'ate_tr', v)} /></td>
-              <td><input class="input h-7" value={f.diametro} onchange={(e) => regraDreno(i, 'diametro', e.currentTarget.value)} /></td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
-      <label class="mt-3 block w-48"><span class="rotulo">Inclinação mínima (%)</span>
-        <CampoNumero valor={p.instalacao.inclinacao_dreno_pct} casas={1} min={0} aoMudar={(v) => alterar('hvac_definir_regras_instalacao', { regras: { ...copia(p.instalacao), inclinacao_dreno_pct: v ?? 1 } })} />
-      </label>
-      <p class="mt-2 t-legenda text-texto-3">Valores de partida da prática de instalação; confira com o manual do fabricante e marque como conferidas.</p>
-    </div>
-  </section>
 </div>

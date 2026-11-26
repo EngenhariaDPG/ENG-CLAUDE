@@ -314,7 +314,20 @@ tbs_insuflamento: number,
 /**
  * Umidade relativa do ar insuflado (%).
  */
-ur_insuflamento: number, };
+ur_insuflamento: number, 
+/**
+ * Pressão atmosférica do local (Pa). A planilha usa 103 300 Pa; com uma cidade da norma, a da
+ * tabela A.2 (Brasília, 89,22 kPa).
+ */
+pressao_pa: number, 
+/**
+ * Cidade da NBR 16401-1 de onde vieram as condições externas ("" = digitadas).
+ */
+cidade: string, 
+/**
+ * Frequência anual de ocorrência adotada (0,4, 1 ou 2 %), quando veio de uma cidade.
+ */
+frequencia_pct: number, };
 
 export type Cobertura = { 
 /**
@@ -435,18 +448,6 @@ export type ConfigSimulacao = {
  * Arquivo climático (.epw) para a simulação anual. Vazio = só o dia de projeto.
  */
 epw: string, 
-/**
- * Longitude (graus; oeste negativo).
- */
-longitude_graus: number, 
-/**
- * Fuso horário (horas em relação ao UTC).
- */
-fuso_h: number, 
-/**
- * Altitude do local (m).
- */
-altitude_m: number, 
 /**
  * A última simulação feita (vai para o memorial); vazia = nunca simulado.
  */
@@ -620,16 +621,6 @@ alvenaria_m2: number,
  */
 vidro_m2: number, };
 
-export type FaixaDreno = { 
-/**
- * Capacidade máxima da faixa (TR).
- */
-ate_tr: number, 
-/**
- * Diâmetro nominal do dreno ("3/4\"", "1\"").
- */
-diametro: string, };
-
 export type FatoresVidro = { 
 /**
  * Proteção (persiana, película…).
@@ -720,6 +711,16 @@ rede: number,
  */
 trecho: Trecho, };
 
+export type HvacAplicarCidade = { 
+/**
+ * Nome da cidade da norma.
+ */
+cidade: string, 
+/**
+ * Frequência anual (%).
+ */
+frequencia_pct: number, };
+
 export type HvacCadastro = Record<symbol, never>;
 
 export type HvacCamadasOcultas = { 
@@ -727,6 +728,8 @@ export type HvacCamadasOcultas = {
  * Camadas escondidas.
  */
 camadas: Array<string>, };
+
+export type HvacCidadesClima = Record<symbol, never>;
 
 export type HvacCriarAmbiente = { 
 /**
@@ -804,6 +807,20 @@ id: number,
  */
 linha: LinhaFrigorigena, };
 
+export type HvacDefinirLocal = { 
+/**
+ * Município.
+ */
+municipio: string, 
+/**
+ * Estado.
+ */
+uf: string, 
+/**
+ * Altitude digitada (m), para corrigir a da base.
+ */
+altitude_m: number | null, };
+
 export type HvacDefinirMateriais = { 
 /**
  * Transmitâncias padrão.
@@ -857,12 +874,6 @@ indice: number,
  * A parede.
  */
 parede: Parede, };
-
-export type HvacDefinirRegrasInstalacao = { 
-/**
- * As regras.
- */
-regras: RegrasInstalacao, };
 
 export type HvacDefinirSimulacao = { 
 /**
@@ -1024,6 +1035,8 @@ caminho: string, };
 
 export type HvacMemorial = Record<symbol, never>;
 
+export type HvacMunicipios = Record<symbol, never>;
+
 export type HvacNormas = Record<symbol, never>;
 
 export type HvacNovo = Record<symbol, never>;
@@ -1146,7 +1159,15 @@ comprimento_com_carga_m: number,
 /**
  * Carga adicional de fluido por metro além do de fábrica (g/m).
  */
-carga_adicional_g_m: number, };
+carga_adicional_g_m: number, 
+/**
+ * Diâmetro da conexão do dreno ("3/4\""), do manual do fabricante. Vazio = não informado.
+ */
+dreno: string, 
+/**
+ * Inclinação mínima do dreno (%), do manual do fabricante.
+ */
+inclinacao_dreno_pct: number, };
 
 export type Levantamento = { 
 /**
@@ -1207,6 +1228,32 @@ comprimento_dreno_m: number,
  * Percurso da linha desenhado na planta (m). Com ele, o comprimento sai do desenho.
  */
 percurso: Array<Ponto>, };
+
+export type LocalObra = { 
+/**
+ * Município ("" = não escolhido).
+ */
+municipio: string, 
+/**
+ * Estado.
+ */
+uf: string, 
+/**
+ * Latitude (graus; sul negativo).
+ */
+latitude: number, 
+/**
+ * Longitude (graus; oeste negativo).
+ */
+longitude: number, 
+/**
+ * Altitude da sede (m).
+ */
+altitude_m: number, 
+/**
+ * Fuso horário (h).
+ */
+fuso_h: number, };
 
 export type Materiais = { 
 /**
@@ -1273,6 +1320,40 @@ titulo: string,
 uso: string, };
 
 export type NormaChapa = "abnt" | "smacna";
+
+export type OpcaoCidade = { 
+/**
+ * Nome (chave para [`HvacAplicarCidade`]).
+ */
+nome: string, 
+/**
+ * Estado.
+ */
+uf: string, 
+/**
+ * Distância até a obra (km).
+ */
+distancia_km: number, 
+/**
+ * Altitude da cidade menos a da obra (m).
+ */
+diferenca_altitude_m: number, 
+/**
+ * A sugerida pelo programa.
+ */
+sugerida: boolean, 
+/**
+ * Bulbo seco máximo e úmido coincidente nas frequências 0,4, 1 e 2 % (°C).
+ */
+tbs_tbuc: [[number, number], [number, number], [number, number]], 
+/**
+ * Pressão atmosférica (kPa).
+ */
+pressao_kpa: number, 
+/**
+ * Observação sobre o dado.
+ */
+nota: string, };
 
 export type Painel = { 
 /**
@@ -1622,10 +1703,6 @@ escadas: Array<Escada>,
  */
 coifas: Array<Coifa>, 
 /**
- * Regras de dreno e de frigorígena (editáveis).
- */
-instalacao: RegrasInstalacao, 
-/**
  * Folhas de desenho: formato, escala, carimbo e camadas.
  */
 folhas: ConfigFolhas, 
@@ -1633,6 +1710,10 @@ folhas: ConfigFolhas,
  * Simulação no EnergyPlus.
  */
 simulacao: ConfigSimulacao, 
+/**
+ * Onde fica a obra (município, coordenadas, altitude, fuso).
+ */
+local: LocalObra, 
 /**
  * Próximo id livre (ambientes, aberturas, redes, trechos, terminais). Nunca volta para trás.
  */
@@ -1671,20 +1752,6 @@ margem_pct: number,
  * Trechos (a ordem é a da tabela; a ligação é pelo `pai`).
  */
 trechos: Array<Trecho>, };
-
-export type RegrasInstalacao = { 
-/**
- * Faixas de diâmetro do dreno por capacidade, da menor para a maior.
- */
-dreno: Array<FaixaDreno>, 
-/**
- * Inclinação mínima do dreno (%).
- */
-inclinacao_dreno_pct: number, 
-/**
- * As regras foram conferidas pelo responsável técnico?
- */
-conferido: boolean, };
 
 export type ResultadoAmbiente = { 
 /**
@@ -1881,6 +1948,10 @@ carga_adicional_g: number,
  * Diâmetro do dreno.
  */
 dreno: string, 
+/**
+ * Inclinação mínima do dreno (%).
+ */
+inclinacao_dreno_pct: number, 
 /**
  * Queda mínima do dreno (m).
  */
@@ -2348,8 +2419,10 @@ export interface Comandos {
   hvac_alterar_ambiente: { entrada: HvacAlterarAmbiente; saida: Painel };
   hvac_alterar_rede: { entrada: HvacAlterarRede; saida: Painel };
   hvac_alterar_trecho: { entrada: HvacAlterarTrecho; saida: Painel };
+  hvac_aplicar_cidade: { entrada: HvacAplicarCidade; saida: Painel };
   hvac_cadastro: { entrada: HvacCadastro; saida: Cadastro };
   hvac_camadas_ocultas: { entrada: HvacCamadasOcultas; saida: Painel };
+  hvac_cidades_clima: { entrada: HvacCidadesClima; saida: Array<OpcaoCidade> };
   hvac_criar_ambiente: { entrada: HvacCriarAmbiente; saida: Painel };
   hvac_criar_rede: { entrada: HvacCriarRede; saida: Painel };
   hvac_criar_trecho: { entrada: HvacCriarTrecho; saida: Painel };
@@ -2358,12 +2431,12 @@ export interface Comandos {
   hvac_definir_energyplus: { entrada: HvacDefinirEnergyplus; saida: string };
   hvac_definir_folhas: { entrada: HvacDefinirFolhas; saida: Painel };
   hvac_definir_frigorigena: { entrada: HvacDefinirFrigorigena; saida: Painel };
+  hvac_definir_local: { entrada: HvacDefinirLocal; saida: Painel };
   hvac_definir_materiais: { entrada: HvacDefinirMateriais; saida: Painel };
   hvac_definir_metodo: { entrada: HvacDefinirMetodo; saida: Painel };
   hvac_definir_obra: { entrada: HvacDefinirObra; saida: Painel };
   hvac_definir_opcoes: { entrada: HvacDefinirOpcoes; saida: Painel };
   hvac_definir_parede: { entrada: HvacDefinirParede; saida: Painel };
-  hvac_definir_regras_instalacao: { entrada: HvacDefinirRegrasInstalacao; saida: Painel };
   hvac_definir_simulacao: { entrada: HvacDefinirSimulacao; saida: Painel };
   hvac_desfazer: { entrada: HvacDesfazer; saida: Painel };
   hvac_duplicar_ambiente: { entrada: HvacDuplicarAmbiente; saida: Painel };
@@ -2388,6 +2461,7 @@ export interface Comandos {
   hvac_importar_planilha: { entrada: HvacImportarPlanilha; saida: Painel };
   hvac_ler_ifc: { entrada: HvacLerIfc; saida: ResumoIfc };
   hvac_memorial: { entrada: HvacMemorial; saida: string };
+  hvac_municipios: { entrada: HvacMunicipios; saida: Array<string> };
   hvac_normas: { entrada: HvacNormas; saida: Biblioteca };
   hvac_novo: { entrada: HvacNovo; saida: Painel };
   hvac_painel: { entrada: HvacPainel; saida: Painel };

@@ -63,6 +63,10 @@ pub struct ItemCadastro {
     pub comprimento_com_carga_m: f64,
     /// Carga adicional de fluido por metro além do de fábrica (g/m).
     pub carga_adicional_g_m: f64,
+    /// Diâmetro da conexão do dreno ("3/4\""), do manual do fabricante. Vazio = não informado.
+    pub dreno: String,
+    /// Inclinação mínima do dreno (%), do manual do fabricante.
+    pub inclinacao_dreno_pct: f64,
 }
 
 impl Default for ItemCadastro {
@@ -83,6 +87,8 @@ impl Default for ItemCadastro {
             desnivel_max_m: 0.0,
             comprimento_com_carga_m: 0.0,
             carga_adicional_g_m: 0.0,
+            dreno: String::new(),
+            inclinacao_dreno_pct: 1.0,
         }
     }
 }

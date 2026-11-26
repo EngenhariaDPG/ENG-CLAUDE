@@ -353,3 +353,39 @@ async fn escada_e_coifa() {
     assert!(p.projeto.coifas.is_empty());
     let _ = std::fs::remove_dir_all(pasta);
 }
+
+/// Município da obra → cidade da norma sugerida → clima aplicado; troca de frequência.
+#[tokio::test]
+async fn local_e_clima_da_norma() {
+    let (h, pasta) = hvac("local");
+    let p = chamar(
+        &h,
+        "hvac_definir_local",
+        json!({"municipio": "Juiz de Fora", "uf": "MG", "altitude_m": null}),
+    )
+    .await;
+    assert_eq!(p.projeto.local.municipio, "Juiz de Fora");
+    assert_eq!(p.projeto.clima.cidade, "Belo Horizonte");
+    assert_eq!(p.projeto.clima.tbs_ext, 31.9);
+    assert_eq!(p.projeto.rts.mes, 2);
+    let v = h.chamar("hvac_cidades_clima", json!({})).await.unwrap();
+    assert!(
+        v[0]["nome"].as_str().unwrap().starts_with("Rio de Janeiro")
+            || v[0]["nome"] == "Santa Cruz"
+    );
+    let p = chamar(
+        &h,
+        "hvac_aplicar_cidade",
+        json!({"cidade": "Belo Horizonte", "frequencia_pct": 0.4}),
+    )
+    .await;
+    assert_eq!(p.projeto.clima.tbs_ext, 32.9);
+    assert!(h
+        .chamar(
+            "hvac_definir_local",
+            json!({"municipio": "Xyz", "uf": "MG", "altitude_m": null})
+        )
+        .await
+        .is_err());
+    let _ = std::fs::remove_dir_all(pasta);
+}

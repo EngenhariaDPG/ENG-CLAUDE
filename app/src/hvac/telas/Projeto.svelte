@@ -1,24 +1,19 @@
 <!-- Tela 1 — Projeto e normas: dados da obra, condições de projeto, materiais, opções e as regras
      normativas por tipo de uso (editáveis, com a marcação de "conferida"). -->
 <script lang="ts">
-  import type { Biblioteca, CategoriaUso, DadosObra } from '../gerado/api';
+  import type { CategoriaUso, DadosObra } from '../gerado/api';
   import { estado, alterar, copia } from '../estado.svelte';
-  import { chamar } from '../api';
   import { br } from '../formato';
   import CampoNumero from '../ui/CampoNumero.svelte';
   import EditarRegra from '../ui/EditarRegra.svelte';
   import MetodoCarga from '../ui/MetodoCarga.svelte';
+  import LocalObra from '../ui/LocalObra.svelte';
 
   const p = $derived(estado.painel!.projeto);
-  let biblioteca = $state<Biblioteca | null>(null);
   let regra = $state<CategoriaUso | null>(null);
 
-  $effect(() => {
-    chamar('hvac_normas').then((b) => (biblioteca = b)).catch(() => {});
-  });
-
   const camposObra: [keyof DadosObra, string][] = [
-    ['obra', 'Obra'], ['cliente', 'Cliente'], ['endereco', 'Endereço'], ['cidade', 'Cidade'], ['uf', 'UF'],
+    ['obra', 'Obra'], ['cliente', 'Cliente'], ['endereco', 'Endereço'],
     ['responsavel', 'Responsável técnico'], ['crea', 'CREA'], ['art', 'ART'], ['revisao', 'Revisão'],
   ];
 
@@ -31,7 +26,8 @@
 
   function clima(campo: 'tbs_ext' | 'ur_ext' | 'tbs_int' | 'ur_int' | 'tbs_insuflamento' | 'ur_insuflamento', v: number | null) {
     if (v === null) return;
-    alterar('hvac_definir_clima', { clima: { ...copia(p.clima), [campo]: v } });
+    const externa = campo === 'tbs_ext' || campo === 'ur_ext';
+    alterar('hvac_definir_clima', { clima: { ...copia(p.clima), [campo]: v, cidade: externa ? '' : p.clima.cidade } });
   }
 
   type CampoU = 'u_parede_externa' | 'u_parede_interna' | 'u_vidro' | 'u_piso' | 'u_teto' | 'u_telhado' | 'u_porta';
@@ -118,19 +114,7 @@
       </div>
     </section>
 
-    <section class="card">
-      <div class="card-titulo">Normas</div>
-      <div class="max-h-80 overflow-y-auto">
-        <table class="tabela">
-          <thead><tr><th>Norma</th><th>Para quê</th></tr></thead>
-          <tbody>
-            {#each biblioteca?.normas ?? [] as n}
-              <tr title={n.titulo}><td class="whitespace-nowrap">{n.codigo}</td><td class="t-legenda text-texto-2">{n.uso}</td></tr>
-            {/each}
-          </tbody>
-        </table>
-      </div>
-    </section>
+    <LocalObra />
 
     <MetodoCarga />
 

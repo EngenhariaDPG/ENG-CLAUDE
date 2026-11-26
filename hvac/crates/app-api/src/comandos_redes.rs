@@ -7,7 +7,7 @@ use eng_plataforma::comando::Registro;
 use eng_plataforma::erro::{Erro, Resultado};
 use hvac_model::{
     ConfigFolhas, Escolha, LinhaFrigorigena, MetodoCarga, ParametrosRts, Ponto, Projeto, Rede,
-    RegrasInstalacao, Terminal, TipoRede, Trecho,
+    Terminal, TipoRede, Trecho,
 };
 use serde::Serialize;
 use ts_rs::TS;
@@ -24,7 +24,6 @@ pub fn registrar(r: &mut Registro<Hvac>, modulo: &'static str) {
         .registrar::<HvacExcluirTerminal>(modulo)
         .registrar::<HvacEscolherEquipamento>(modulo)
         .registrar::<HvacDefinirFrigorigena>(modulo)
-        .registrar::<HvacDefinirRegrasInstalacao>(modulo)
         .registrar::<HvacDefinirMetodo>(modulo)
         .registrar::<HvacDefinirFolhas>(modulo)
         .registrar::<HvacFolha>(modulo)
@@ -230,16 +229,6 @@ comando!(
         linha: LinhaFrigorigena,
     }, |s, h| h.alterar("Alterar linha frigorígena", |p| {
         amb_mut(p, s.id)?.frigorigena = s.linha;
-        Ok(())
-    })
-);
-comando!(
-    /// Regras de dreno do projeto.
-    HvacDefinirRegrasInstalacao, "hvac_definir_regras_instalacao", Painel, {
-        /// As regras.
-        regras: RegrasInstalacao,
-    }, |s, h| h.alterar("Alterar regras de dreno", |p| {
-        p.instalacao = s.regras;
         Ok(())
     })
 );

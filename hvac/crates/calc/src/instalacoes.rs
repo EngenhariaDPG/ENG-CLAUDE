@@ -4,7 +4,6 @@ use crate::{Alerta, Gravidade, ResultadoAmbiente};
 use hvac_ducts::ResultadoRede;
 use hvac_model::{Cadastro, Projeto, TipoItem, TipoRede};
 use hvac_select::Selecao;
-use hvac_units::KCAL_H_POR_TR;
 use serde::Serialize;
 use std::collections::HashMap;
 use ts_rs::TS;
@@ -71,15 +70,7 @@ pub fn selecionar(
             alertar(alertas, Some(a.id), &s.alertas);
         }
         if let Some(item) = &s.item {
-            let tr = s.oferecido / KCAL_H_POR_TR;
-            let inst = hvac_refrig::instalacao(
-                &a.nome,
-                item,
-                s.quantidade,
-                tr,
-                &a.frigorigena,
-                &p.instalacao,
-            );
+            let inst = hvac_refrig::instalacao(&a.nome, item, s.quantidade, &a.frigorigena);
             if a.frigorigena.comprimento() > 0.0
                 || !inst
                     .alertas

@@ -17,7 +17,7 @@ use crate::{
     finalizar, p, serie, Componente, EntradaCarga, ResultadoCarga, LATENTE_POR_PESSOA_KCAL_H,
 };
 use hvac_model::{ParametrosRts, Rumo, HORAS};
-use hvac_psy::estado;
+use hvac_psy::estado_em;
 use hvac_units::{KCAL_H_POR_W, KCAL_H_POR_W_EXATO};
 
 /// Coeficiente externo de troca de calor (W/m²·K).
@@ -184,7 +184,10 @@ impl Ctx<'_> {
         let e = self.e;
         let sd = |s: &crate::SuperficieDt| s.area_m2 * s.u * s.dt;
         let c = &e.clima;
-        let (ext, int) = (estado(c.tbs_ext, c.ur_ext), estado(c.tbs_int, c.ur_int));
+        let (ext, int) = (
+            estado_em(c.tbs_ext, c.ur_ext, c.pressao_pa),
+            estado_em(c.tbs_int, c.ur_int, c.pressao_pa),
+        );
         let vent = (ext.entalpia - int.entalpia) * (ext.densidade + int.densidade) / 2.0;
         let k = |nome: &str, v: f64| Componente {
             nome: nome.into(),

@@ -167,7 +167,6 @@ fn agenda(o: &mut String, nome: &str, perfil: &[f64], limite: &str) {
 
 /// Versão, controle da simulação, prédio e local.
 fn controle(o: &mut String, p: &Projeto, anual: bool) {
-    let s = &p.simulacao;
     obj(o, "Version", &campos!["24.1"]);
     let periodo = if anual { "Yes" } else { "No" };
     obj(
@@ -199,7 +198,7 @@ fn controle(o: &mut String, p: &Projeto, anual: bool) {
     obj(o, "Timestep", &campos![4]);
     let (lat, lon) = (
         format!("{:.4}", p.rts.latitude_graus),
-        format!("{:.4}", s.longitude_graus),
+        format!("{:.4}", p.local.longitude),
     );
     obj(
         o,
@@ -208,8 +207,8 @@ fn controle(o: &mut String, p: &Projeto, anual: bool) {
             "Local do projeto",
             lat,
             lon,
-            format!("{:.1}", s.fuso_h),
-            format!("{:.1}", s.altitude_m)
+            format!("{:.1}", p.local.fuso_h),
+            format!("{:.1}", p.local.altitude_m)
         ],
     );
 }
@@ -217,7 +216,7 @@ fn controle(o: &mut String, p: &Projeto, anual: bool) {
 /// O dia de projeto (temperatura externa, amplitude, umidade, céu claro) e, com o ano, o período.
 fn dia_de_projeto(o: &mut String, p: &Projeto, anual: bool) {
     let c = &p.clima;
-    let w = hvac_psy::estado(c.tbs_ext, c.ur_ext).w;
+    let w = hvac_psy::estado_em(c.tbs_ext, c.ur_ext, c.pressao_pa).w;
     let (tbs, amplitude) = (
         format!("{:.2}", c.tbs_ext),
         format!("{:.2}", p.rts.amplitude_c),

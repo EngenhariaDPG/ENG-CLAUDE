@@ -2,10 +2,10 @@
 //!
 //! Os diâmetros dos tubos e os limites vêm do **cadastro** (manual do fabricante: cada modelo tem
 //! os seus). O programa confere comprimento e desnível contra os máximos e calcula a carga
-//! adicional de fluido: `(L − L de fábrica) × g/m × unidades`. O dreno sai das faixas por
-//! capacidade das regras do projeto (editáveis) e a queda é `comprimento × inclinação`.
+//! adicional de fluido: `(L − L de fábrica) × g/m × unidades`. O dreno também é do modelo
+//! (diâmetro e inclinação mínima do manual) e a queda é `comprimento × inclinação`.
 
-use hvac_model::{ItemCadastro, LinhaFrigorigena, RegrasInstalacao};
+use hvac_model::{ItemCadastro, LinhaFrigorigena};
 use serde::Serialize;
 use ts_rs::TS;
 
@@ -24,30 +24,20 @@ pub struct ResultadoInstalacao {
     pub carga_adicional_g: f64,
     /// Diâmetro do dreno.
     pub dreno: String,
+    /// Inclinação mínima do dreno (%).
+    pub inclinacao_dreno_pct: f64,
     /// Queda mínima do dreno (m).
     pub queda_dreno_m: f64,
     /// Avisos.
     pub alertas: Vec<String>,
 }
 
-/// Diâmetro do dreno para a capacidade `tr` pelas faixas das regras.
-pub fn dreno(regras: &RegrasInstalacao, tr: f64) -> String {
-    regras
-        .dreno
-        .iter()
-        .find(|f| tr <= f.ate_tr)
-        .or(regras.dreno.last())
-        .map_or_else(String::new, |f| f.diametro.clone())
-}
-
-/// A instalação do equipamento `item` (× `unidades`) de capacidade total `tr` no ambiente `nome`.
+/// A instalação do equipamento `item` (× `unidades`) no ambiente `nome`.
 pub fn instalacao(
     nome: &str,
     item: &ItemCadastro,
     unidades: u32,
-    tr: f64,
     linha: &LinhaFrigorigena,
-    regras: &RegrasInstalacao,
 ) -> ResultadoInstalacao {
     let l = linha.comprimento();
     let mut alertas = Vec::new();
@@ -70,6 +60,12 @@ pub fn instalacao(
             item.modelo
         ));
     }
+    if item.dreno.trim().is_empty() {
+        alertas.push(format!(
+            "{nome}: o modelo {} não tem o diâmetro do dreno no cadastro",
+            item.modelo
+        ));
+    }
     if l <= 0.0 {
         alertas.push(format!(
             "{nome}: digite ou desenhe o comprimento da linha frigorígena"
@@ -83,8 +79,9 @@ pub fn instalacao(
         carga_adicional_g: (l - item.comprimento_com_carga_m).max(0.0)
             * item.carga_adicional_g_m
             * unidades as f64,
-        dreno: dreno(regras, tr),
-        queda_dreno_m: linha.comprimento_dreno_m.max(0.0) * regras.inclinacao_dreno_pct / 100.0,
+        dreno: item.dreno.clone(),
+        inclinacao_dreno_pct: item.inclinacao_dreno_pct,
+        queda_dreno_m: linha.comprimento_dreno_m.max(0.0) * item.inclinacao_dreno_pct / 100.0,
         alertas,
     }
 }
@@ -103,6 +100,7 @@ mod testes {
             desnivel_max_m: 7.0,
             comprimento_com_carga_m: 5.0,
             carga_adicional_g_m: 20.0,
+            dreno: "3/4\"".into(),
             ..ItemCadastro::default()
         };
         let linha = LinhaFrigorigena {
@@ -111,7 +109,7 @@ mod testes {
             comprimento_dreno_m: 10.0,
             ..LinhaFrigorigena::default()
         };
-        let r = instalacao("Sala", &item, 2, 3.0, &linha, &RegrasInstalacao::default());
+        let r = instalacao("Sala", &item, 2, &linha);
         assert!((r.carga_adicional_g - 280.0).abs() < 1e-9); // (12 − 5) × 20 × 2
         assert_eq!(r.dreno, "3/4\"");
         assert!((r.queda_dreno_m - 0.1).abs() < 1e-12);
@@ -121,18 +119,22 @@ mod testes {
             desnivel_m: -8.0,
             ..linha
         };
-        assert_eq!(
-            instalacao("Sala", &item, 1, 3.0, &longe, &RegrasInstalacao::default())
-                .alertas
-                .len(),
-            2
-        );
+        assert_eq!(instalacao("Sala", &item, 1, &longe).alertas.len(), 2);
     }
 
     #[test]
-    fn faixas_de_dreno() {
-        let r = RegrasInstalacao::default();
-        assert_eq!(dreno(&r, 10.0), "1\"");
-        assert_eq!(dreno(&r, 1000.0), "1 1/2\"");
+    fn sem_dreno_no_cadastro_avisa() {
+        let item = ItemCadastro {
+            modelo: "Y".into(),
+            tubo_liquido: "1/4\"".into(),
+            tubo_succao: "3/8\"".into(),
+            ..ItemCadastro::default()
+        };
+        let linha = LinhaFrigorigena {
+            comprimento_m: 5.0,
+            ..LinhaFrigorigena::default()
+        };
+        let r = instalacao("Sala", &item, 1, &linha);
+        assert!(r.alertas.iter().any(|a| a.contains("dreno")));
     }
 }

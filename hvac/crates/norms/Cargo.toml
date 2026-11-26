@@ -8,6 +8,7 @@ description = "Eng HVAC — biblioteca normativa: quadro de normas e exigências
 
 [dependencies]
 hvac-model.workspace = true
+hvac-psy.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 ts-rs.workspace = true
