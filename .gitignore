@@ -19,6 +19,7 @@ android/.gradle/
 
 # saídas de build do Eng Campo Android (fase 8; o projeto em erp/apps/campo/gen/android é versionado)
 /erp/apps/campo/gen/android/**/build/
+/erp/apps/campo/gen/android/.kotlin/
 /erp/apps/campo/gen/android/app/src/main/jniLibs/
 /erp/apps/campo/gen/android/app/src/main/assets/
 /erp/apps/campo/gen/android/app/tauri.properties
