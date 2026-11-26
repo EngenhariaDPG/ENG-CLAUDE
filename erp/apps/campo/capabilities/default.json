@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "default",
+  "description": "Permissões do Eng Campo: a janela, compartilhar o PDF e (no celular) ler o código QR",
+  "windows": ["main"],
+  "permissions": ["core:default", "sharekit:default"],
+  "platforms": ["linux", "windows", "macOS"]
+}

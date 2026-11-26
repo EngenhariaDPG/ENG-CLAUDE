@@ -33,6 +33,7 @@ members = [
     "erp/crates/nucleo",
     "erp/crates/servidor",
     "erp/apps/desktop",
+    "erp/apps/campo",
 ]
 
 [workspace.package]

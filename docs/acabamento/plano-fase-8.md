@@ -185,7 +185,12 @@ Passos:
 - **E3 — o app Eng Campo (desenho revisto em 25/11). Front feito: `app/campo.html`, `app/src/campo/{main.ts,
   App.svelte, armazem.ts, nucleo.svelte.ts, relatorio.ts, nativo.ts}`, `pnpm build:campo`; o `fase8.py` serve o
   `app/dist-campo` na porta 8796 e confere pareamento, inspeção sem rede, relatório, compartilhar e sincronia
-  [F8-R06] [F8-R07]. Falta o lado nativo (`campo/src-tauri`: `gerar_pdf`, `compartilhar`, leitor de QR).**
+  [F8-R06] [F8-R07]. Lado nativo feito em `erp/apps/campo` (crate `eng-campo`, lib
+  `eng_campo_lib`): `gerar_pdf` (o relatório da tela → `DadosRelatorio` → PDF na pasta de cache do app), o
+  compartilhar pelo plugin `tauri-plugin-sharekit` (MIT; JS `@choochmeque/tauri-plugin-sharekit-api`) e o QR pelo
+  `tauri-plugin-barcode-scanner` (só no celular); ícone por `gerar_icone.py`; compila e testa no Linux.**
+  Histórico: houve um "Eng Campo" antigo no CRM, tirado pela ADR 0025 (a pasta `android/` da raiz é resto dele);
+  o de agora é outro, do Eng ERP.
   - Front: `app/campo.html` + `app/src/campo/` (vite `--mode campo` → `app/dist-campo`), casca própria de celular
     (sem o menu do ERP): Parear → Equipamentos → Inspeção (`FazerInspecao` com o `servicoDoCampo`) → Relatório
     (PDF e compartilhar) → Para enviar / Sincronizar.

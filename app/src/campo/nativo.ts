@@ -1,5 +1,5 @@
-// O que só o aparelho faz (fase 8, F8-R06 e F8-R07): gerar o PDF (Rust, `eng-erp-inspecao-base::pdf`),
-// abrir o compartilhar do Android (e-mail, WhatsApp…) e ler o código QR com a câmera. No Eng Campo
+// O que só o aparelho faz (fase 8, F8-R06 e F8-R07): gerar o PDF (Rust, `erp/apps/campo`, com o
+// `eng-erp-inspecao-base::pdf`), abrir o compartilhar do Android (e-mail, WhatsApp…) e ler o código QR com a câmera. No Eng Campo
 // instalado vai pelo Tauri (`invoke`); no navegador dos testes (sem o Tauri), cada função faz uma
 // versão simulada e anota o pedido em `window.__campo` para o `fase8.py` conferir.
 
@@ -33,7 +33,11 @@ export async function gerarPdf(nome: string, r: RelatorioCampo): Promise<string>
 
 /** Abre o compartilhar do Android com o PDF. */
 export async function compartilhar(caminho: string): Promise<void> {
-  if (noAparelho) return invocar<void>('compartilhar', { caminho });
+  if (noAparelho) {
+    // o plugin `sharekit` abre o menu do Android (e-mail, WhatsApp…) com o arquivo
+    const { shareFile } = await import('@choochmeque/tauri-plugin-sharekit-api');
+    return shareFile(`file://${caminho}`, { mimeType: 'application/pdf', title: 'Relatório de inspeção' });
+  }
   anotacoes().compartilhados.push(caminho);
 }
 

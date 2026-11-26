@@ -13,6 +13,7 @@
     "build:campo": "vite build --mode campo"
   },
   "devDependencies": {
+    "@choochmeque/tauri-plugin-sharekit-api": "0.4.0-rc.8",
     "@sveltejs/vite-plugin-svelte": "^5.1.1",
     "@tailwindcss/vite": "^4.3.3",
     "@tauri-apps/api": "^2.12.3",
