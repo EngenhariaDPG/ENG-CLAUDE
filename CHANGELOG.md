@@ -1,5 +1,22 @@
 # Changelog
 
+## Eng HVAC 0.10.0 — 2026-11-26
+
+**Normas transcritas, local da obra, memorial completo** (ADR 0050, `hvac/`), com instalador.
+
+- Local da obra pelo município (5.570 do IBGE, com altitude da sede); cidade de referência da NBR 16401-1:2024
+  (Anexo A, 51 cidades) sugerida pela distância e pela altitude; condições externas pela frequência (0,4, 1 ou 2 %),
+  umidade pelo bulbo úmido coincidente (Hyland-Wexler) na pressão do local.
+- NBR 16401-3:2008: Tabela 1 inteira (53 tipos de uso, três níveis, exaustão) e Tabela 5 (filtragem); NBR 16401-2:2008:
+  zona de conforto de verão (aviso e declaração no memorial).
+- RTS com as séries do ASHRAE Fundamentals 2001 (Tabelas 20, 21, 24 e 25): parede e cobertura escolhíveis.
+- Memorial de cálculo completo, com a memória de cada componente (fórmula e valores substituídos) e a carta
+  psicrométrica; a memória e a carta também na tela Resultados.
+- Dreno (diâmetro e inclinação) no cadastro de cada evaporadora.
+- Biblioteca de detalhes típicos importados de DXF; folhas de detalhes quantas forem precisas.
+- Simulação: gráfico de 24 h programa × EnergyPlus, vista 3D do modelo, relatório do EnergyPlus.
+- Correção: o leitor de DXF não lia o `$INSUNITS` (a unidade vinha só pela extensão do desenho).
+
 ## Eng HVAC 0.9.1 — 2026-11-21
 
 **Tudo no instalador** (ADR 0050, `hvac/`): pedido do Denys, o que o programa usa vai junto em

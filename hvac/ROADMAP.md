@@ -19,6 +19,7 @@ validar, feito.
 | Data | O que mudou |
 | --- | --- |
 | 20/11/2026 | Especificação e documentação técnica trazidas para `hvac/docs`; ADR 0050 proposta |
+| 26/11/2026 | 0.10.0: NBR 16401-1:2024 (clima das cidades), 16401-2 e 16401-3:2008 transcritas, RTS do ASHRAE 2001, local da obra, memorial completo, carta psicrométrica, detalhes do usuário, visual da simulação (com instalador) |
 | 21/11/2026 | 0.9.1: EnergyPlus e WebView2 dentro do instalador (nada baixado na instalação) |
 | 21/11/2026 | 0.9.0: revisão geral e o terceiro instalador (`EngHVAC-0.9.0-setup.exe`) |
 | 21/11/2026 | 0.8.0: pressurização de escadas (NBR 14880) e exaustão de cozinhas (NBR 14518), parâmetros editáveis a conferir |
