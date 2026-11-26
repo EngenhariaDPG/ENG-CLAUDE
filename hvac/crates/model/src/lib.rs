@@ -19,6 +19,7 @@ mod projeto;
 mod rede;
 mod regras;
 mod rts;
+pub mod rts_ashrae;
 
 pub use ambiente::*;
 pub use cadastro::*;

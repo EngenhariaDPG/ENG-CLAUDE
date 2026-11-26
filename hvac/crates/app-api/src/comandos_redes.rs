@@ -25,6 +25,7 @@ pub fn registrar(r: &mut Registro<Hvac>, modulo: &'static str) {
         .registrar::<HvacEscolherEquipamento>(modulo)
         .registrar::<HvacDefinirFrigorigena>(modulo)
         .registrar::<HvacDefinirMetodo>(modulo)
+        .registrar::<HvacSeriesRts>(modulo)
         .registrar::<HvacDefinirFolhas>(modulo)
         .registrar::<HvacFolha>(modulo)
         .registrar::<HvacExportarFolha>(modulo)
@@ -231,6 +232,69 @@ comando!(
         amb_mut(p, s.id)?.frigorigena = s.linha;
         Ok(())
     })
+);
+/// Uma construção das Tabelas 20 e 21 do ASHRAE, para a escolha na tela.
+#[derive(Debug, Clone, serde::Serialize, ts_rs::TS)]
+pub struct ConstrucaoRts {
+    /// Número na tabela.
+    pub numero: u8,
+    /// Descrição (de fora para dentro).
+    pub descricao: String,
+    /// U (W/m²·K).
+    pub u_w_m2k: f64,
+    /// Massa (kg/m²).
+    pub massa_kg_m2: f64,
+}
+
+/// As séries do RTS em uso e as construções para escolher.
+#[derive(Debug, Clone, serde::Serialize, ts_rs::TS)]
+pub struct SeriesRts {
+    /// RTS não solar em uso.
+    pub rts_nao_solar: Vec<f64>,
+    /// RTS solar em uso.
+    pub rts_solar: Vec<f64>,
+    /// CTS da parede em uso.
+    pub cts_parede: Vec<f64>,
+    /// CTS da cobertura em uso.
+    pub cts_cobertura: Vec<f64>,
+    /// Parede e cobertura em uso (números das tabelas).
+    pub parede: u8,
+    /// Cobertura em uso.
+    pub cobertura: u8,
+    /// Paredes da Tabela 20.
+    pub paredes: Vec<ConstrucaoRts>,
+    /// Coberturas da Tabela 21.
+    pub coberturas: Vec<ConstrucaoRts>,
+}
+
+fn lista_construcoes(l: &[hvac_model::rts_ashrae::Construcao]) -> Vec<ConstrucaoRts> {
+    l.iter()
+        .enumerate()
+        .map(|(i, c)| ConstrucaoRts {
+            numero: i as u8 + 1,
+            descricao: c.0.to_string(),
+            u_w_m2k: c.1,
+            massa_kg_m2: c.2,
+        })
+        .collect()
+}
+
+comando!(
+    /// As séries do RTS em uso no projeto e as construções das tabelas do ASHRAE.
+    HvacSeriesRts, "hvac_series_rts", SeriesRts, {}, |s, h| {
+        let r = h.projeto().rts;
+        let (parede, cobertura) = r.construcoes();
+        Ok(SeriesRts {
+            rts_nao_solar: r.rts_nao_solar_efetiva(),
+            rts_solar: r.rts_solar_efetiva(),
+            cts_parede: r.cts_parede_efetiva(),
+            cts_cobertura: r.cts_cobertura_efetiva(),
+            parede,
+            cobertura,
+            paredes: lista_construcoes(&hvac_model::rts_ashrae::PAREDES),
+            coberturas: lista_construcoes(&hvac_model::rts_ashrae::COBERTURAS),
+        })
+    }
 );
 comando!(
     /// Método de carga térmica (Carrier ou RTS) e os parâmetros do RTS.

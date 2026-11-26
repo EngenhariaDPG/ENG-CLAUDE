@@ -65,12 +65,20 @@ pub fn condicoes(h: &mut String, p: &Projeto) {
         )),
         hvac_model::MetodoCarga::Rts => {
             let r = &p.rts;
+            let (np, nc) = r.construcoes();
+            let digitadas = [&r.rts_nao_solar, &r.rts_solar, &r.cts_parede, &r.cts_cobertura].iter().any(|s| s.len() == 24);
+            let peso = format!("{:?}", r.peso).to_lowercase().replace("media", "média");
             h.push_str(&format!(
                 "<p>Método de carga térmica: RTS (Radiant Time Series, ASHRAE). Dia de projeto: 21 do mês {}, latitude {}°, \
-                 céu claro ASHRAE (claridade {}), amplitude diária {} °C a partir da máxima externa. Construção {:?}; \
-                 séries RTS e CTS {}. Absortância das paredes {} e das coberturas {}. 1 TR = 3.024 kcal/h.</p>",
-                r.mes, br(r.latitude_graus, 2), br(r.claridade, 2), br(r.amplitude_c, 1), r.peso,
-                if r.conferido { "conferidas pelo responsável técnico" } else { "geradas pelo programa (aproximação, a conferir)" },
+                 céu claro ASHRAE (claridade {}), amplitude diária {} °C a partir da máxima externa. Séries do ASHRAE \
+                 Handbook — Fundamentals 2001, cap. 29: RTS das Tabelas 24 e 25 (construção {peso}, {} carpete, {} % de \
+                 vidro); CTS da parede {np} da Tabela 20 ({}) e da cobertura {nc} da Tabela 21 ({}){}. Absortância das \
+                 paredes {} e das coberturas {}. 1 TR = 3.024 kcal/h.</p>",
+                r.mes, br(r.latitude_graus, 2), br(r.claridade, 2), br(r.amplitude_c, 1),
+                if r.carpete { "com" } else { "sem" }, r.vidro_pct,
+                esc(hvac_model::rts_ashrae::PAREDES[(np.max(1) - 1) as usize].0),
+                esc(hvac_model::rts_ashrae::COBERTURAS[(nc.max(1) - 1) as usize].0),
+                if digitadas { "; há séries digitadas pelo projetista no lugar das tabeladas" } else { "" },
                 br(r.absortancia_parede, 2), br(r.absortancia_cobertura, 2)
             ));
         }

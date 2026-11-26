@@ -473,6 +473,24 @@ ultima: Array<PicoSimulado>,
  */
 data_ultima: string, };
 
+export type ConstrucaoRts = { 
+/**
+ * Número na tabela.
+ */
+numero: number, 
+/**
+ * Descrição (de fora para dentro).
+ */
+descricao: string, 
+/**
+ * U (W/m²·K).
+ */
+u_w_m2k: number, 
+/**
+ * Massa (kg/m²).
+ */
+massa_kg_m2: number, };
+
 export type DadosObra = { 
 /**
  * Nome da obra.
@@ -1151,6 +1169,8 @@ export type HvacSalvarItem = {
  */
 item: ItemCadastro, };
 
+export type HvacSeriesRts = Record<symbol, never>;
+
 export type HvacSimular = Record<symbol, never>;
 
 export type HvacVersao = Record<symbol, never>;
@@ -1507,9 +1527,25 @@ absortancia_cobertura: number,
  */
 shgc: number | null, 
 /**
- * Peso da construção (séries de fábrica).
+ * Peso da construção (escolhe a coluna da RTS e, sem escolha, a parede e a cobertura).
  */
 peso: PesoConstrucao, 
+/**
+ * Piso com carpete (coluna da RTS).
+ */
+carpete: boolean, 
+/**
+ * Porcentagem de vidro das fachadas (10, 50 ou 90 %: a coluna mais próxima da RTS).
+ */
+vidro_pct: number, 
+/**
+ * Parede da Tabela 20 (1 a 35); 0 = a do peso.
+ */
+parede_ashrae: number, 
+/**
+ * Cobertura da Tabela 21 (1 a 19); 0 = a do peso.
+ */
+cobertura_ashrae: number, 
 /**
  * Série RTS não solar (24 valores somando 1). Vazia = a de fábrica do peso.
  */
@@ -2295,6 +2331,40 @@ automatica: boolean,
  */
 alertas: Array<string>, };
 
+export type SeriesRts = { 
+/**
+ * RTS não solar em uso.
+ */
+rts_nao_solar: Array<number>, 
+/**
+ * RTS solar em uso.
+ */
+rts_solar: Array<number>, 
+/**
+ * CTS da parede em uso.
+ */
+cts_parede: Array<number>, 
+/**
+ * CTS da cobertura em uso.
+ */
+cts_cobertura: Array<number>, 
+/**
+ * Parede e cobertura em uso (números das tabelas).
+ */
+parede: number, 
+/**
+ * Cobertura em uso.
+ */
+cobertura: number, 
+/**
+ * Paredes da Tabela 20.
+ */
+paredes: Array<ConstrucaoRts>, 
+/**
+ * Coberturas da Tabela 21.
+ */
+coberturas: Array<ConstrucaoRts>, };
+
 export type ServicoCoifa = "leve" | "medio" | "pesado" | "extra_pesado";
 
 export type SimulacaoComparada = { 
@@ -2605,6 +2675,7 @@ export interface Comandos {
   hvac_salvar_coifa: { entrada: HvacSalvarCoifa; saida: Painel };
   hvac_salvar_escada: { entrada: HvacSalvarEscada; saida: Painel };
   hvac_salvar_item: { entrada: HvacSalvarItem; saida: Cadastro };
+  hvac_series_rts: { entrada: HvacSeriesRts; saida: SeriesRts };
   hvac_simular: { entrada: HvacSimular; saida: SimulacaoComparada };
   hvac_versao: { entrada: HvacVersao; saida: string };
 }

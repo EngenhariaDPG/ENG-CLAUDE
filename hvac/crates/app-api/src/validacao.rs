@@ -265,6 +265,12 @@ pub fn rts(r: &hvac_model::ParametrosRts) -> Resultado<()> {
     }
     numero("amplitude_c", r.amplitude_c, 0.0, 30.0)?;
     numero("claridade", r.claridade, 0.5, 1.5)?;
+    if r.parede_ashrae > 35 || r.cobertura_ashrae > 19 {
+        return Err(invalido(
+            "parede_ashrae",
+            "Parede de 1 a 35 e cobertura de 1 a 19 (tabelas do ASHRAE)",
+        ));
+    }
     for (k, v) in [
         ("refletancia_solo", r.refletancia_solo),
         ("absortancia_parede", r.absortancia_parede),

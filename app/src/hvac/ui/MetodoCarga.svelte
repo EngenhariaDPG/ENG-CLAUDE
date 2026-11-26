@@ -1,6 +1,7 @@
 <!-- Escolha do método de carga (Carrier ou RTS) e os parâmetros do RTS, com as séries em uso. -->
 <script lang="ts">
-  import type { MetodoCarga, ParametrosRts, PesoConstrucao } from '../gerado/api';
+  import type { MetodoCarga, ParametrosRts, PesoConstrucao, SeriesRts } from '../gerado/api';
+  import { chamar } from '../api';
   import { estado, alterar, copia } from '../estado.svelte';
   import { br } from '../formato';
   import CampoNumero from './CampoNumero.svelte';
@@ -14,22 +15,15 @@
     alterar('hvac_definir_metodo', { metodo, rts: c });
   }
 
-  // séries de fábrica, iguais às do motor (`hvac-model/src/rts.rs`), só para mostrar
-  function serieRts(peso: PesoConstrucao): number[] {
-    const [f0, a] = peso === 'leve' ? [0.53, 0.5] : peso === 'media' ? [0.45, 0.65] : [0.35, 0.82];
-    const resto = Array.from({ length: 23 }, (_, n) => a ** n);
-    const s = resto.reduce((x, y) => x + y, 0);
-    return [f0, ...resto.map((x) => ((1 - f0) * x) / s)];
-  }
-  function serieCts(peso: PesoConstrucao): number[] {
-    const [k, tau] = peso === 'leve' ? [1, 1] : peso === 'media' ? [2, 2.5] : [3, 3.5];
-    const v = Array.from({ length: 24 }, (_, n) => (n + 0.3) ** k * Math.exp(-n / tau));
-    const s = v.reduce((x, y) => x + y, 0);
-    return v.map((x) => x / s);
-  }
-  const rts = $derived(r.rts_nao_solar.length === 24 ? r.rts_nao_solar : serieRts(r.peso));
-  const cts = $derived(r.cts_parede.length === 24 ? r.cts_parede : serieCts(r.peso));
-  const series = $derived<[string, number[]][]>([['RTS não solar (24 h)', rts], ['CTS das paredes (24 h)', cts]]);
+  // as séries em uso e as construções das tabelas do ASHRAE vêm do núcleo (uma fonte só)
+  let series = $state<SeriesRts | null>(null);
+  $effect(() => {
+    void r;
+    chamar('hvac_series_rts').then((x) => (series = x)).catch(() => (series = null));
+  });
+  const graficos = $derived<[string, number[]][]>(
+    series ? [['RTS não solar (24 h)', series.rts_nao_solar], ['RTS solar (24 h)', series.rts_solar], ['CTS da parede (24 h)', series.cts_parede], ['CTS da cobertura (24 h)', series.cts_cobertura]] : [],
+  );
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 </script>
 
@@ -58,10 +52,27 @@
       <label><span class="rotulo">Radiante: pessoas</span><CampoNumero valor={r.radiante_pessoas} min={0} max={1} aoMudar={(v) => v !== null && mudar('rts', (c) => (c.radiante_pessoas = v))} /></label>
       <label><span class="rotulo">Radiante: iluminação</span><CampoNumero valor={r.radiante_iluminacao} min={0} max={1} aoMudar={(v) => v !== null && mudar('rts', (c) => (c.radiante_iluminacao = v))} /></label>
       <label><span class="rotulo">Radiante: equipamentos</span><CampoNumero valor={r.radiante_equipamentos} min={0} max={1} aoMudar={(v) => v !== null && mudar('rts', (c) => (c.radiante_equipamentos = v))} /></label>
-      <label class="flex items-end gap-2 pb-2 t-texto"><input type="checkbox" checked={r.conferido} onchange={(e) => mudar('rts', (c) => (c.conferido = e.currentTarget.checked))} /> Séries conferidas</label>
+      <label class="flex items-end gap-2 pb-2 t-texto"><input type="checkbox" checked={r.carpete} onchange={(e) => mudar('rts', (c) => (c.carpete = e.currentTarget.checked))} /> Piso com carpete</label>
+      <label><span class="rotulo">Vidro nas fachadas</span>
+        <select class="input" value={r.vidro_pct} onchange={(e) => mudar('rts', (c) => (c.vidro_pct = Number(e.currentTarget.value)))}>{#each [10, 50, 90] as v}<option value={v}>{v} %</option>{/each}</select>
+      </label>
+      {#if series}
+        <label class="col-span-3"><span class="rotulo">Parede (ASHRAE 2001, Tabela 20)</span>
+          <select class="input" value={r.parede_ashrae} onchange={(e) => mudar('rts', (c) => (c.parede_ashrae = Number(e.currentTarget.value)))}>
+            <option value={0}>a da construção escolhida ({series.parede})</option>
+            {#each series.paredes as c}<option value={c.numero}>{c.numero}. {c.descricao} · U {br(c.u_w_m2k, 2)} · {br(c.massa_kg_m2, 0)} kg/m²</option>{/each}
+          </select>
+        </label>
+        <label class="col-span-3"><span class="rotulo">Cobertura (ASHRAE 2001, Tabela 21)</span>
+          <select class="input" value={r.cobertura_ashrae} onchange={(e) => mudar('rts', (c) => (c.cobertura_ashrae = Number(e.currentTarget.value)))}>
+            <option value={0}>a da construção escolhida ({series.cobertura})</option>
+            {#each series.coberturas as c}<option value={c.numero}>{c.numero}. {c.descricao} · U {br(c.u_w_m2k, 2)} · {br(c.massa_kg_m2, 0)} kg/m²</option>{/each}
+          </select>
+        </label>
+      {/if}
     </div>
-    <div class="grid grid-cols-2 gap-4 px-4 pb-4">
-      {#each series as [nome, serie]}
+    <div class="grid grid-cols-4 gap-4 px-4 pb-4">
+      {#each graficos as [nome, serie]}
         <div>
           <span class="rotulo">{nome}</span>
           <div class="flex h-16 items-end gap-0.5">
@@ -70,6 +81,6 @@
         </div>
       {/each}
     </div>
-    <p class="px-4 pb-4 t-legenda text-texto-3">As séries de fábrica são geradas pelo programa (aproximação das tabelas da ASHRAE para construção leve, média e pesada). Confira antes de usar no projeto.</p>
+    <p class="px-4 pb-4 t-legenda text-texto-3">Séries das tabelas do ASHRAE Handbook — Fundamentals 2001, cap. 29. A parede e a cobertura escolhem só o atraso da condução (CTS); o U continua o dos materiais do projeto.</p>
   {/if}
 </section>

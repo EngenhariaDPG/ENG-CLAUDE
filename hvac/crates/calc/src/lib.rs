@@ -344,7 +344,7 @@ pub fn calcular(p: &Projeto, cadastro: &Cadastro) -> ResultadoProjeto {
         alertas.push(Alerta {
             gravidade: Gravidade::Aviso,
             ambiente: None,
-            mensagem: "RTS com as séries geradas pelo programa (aproximação): confira ou digite as séries da ASHRAE para a construção da obra e marque como conferidas".into(),
+            mensagem: "RTS: parâmetros marcados como não conferidos; confira a construção (parede, cobertura, carpete, vidro) e as séries".into(),
         });
     }
     ResultadoProjeto {

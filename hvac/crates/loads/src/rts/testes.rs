@@ -63,7 +63,7 @@ fn rts_conserva_a_energia_do_dia() {
         PesoConstrucao::Media,
         PesoConstrucao::Pesada,
     ] {
-        let c = carga(&ganho, 0.6, &hvac_model::serie_rts(peso));
+        let c = carga(&ganho, 0.6, &hvac_model::serie_rts(peso, false, 50, false));
         assert!((c.iter().sum::<f64>() - ganho.iter().sum::<f64>()).abs() < 1e-6);
     }
 }

@@ -112,5 +112,10 @@ fn rts_troca_so_o_metodo() {
     );
     assert_ne!(c.total, r.total);
     assert!(r.pico.tr > 0.0);
+    // com as séries tabeladas do ASHRAE (padrão), o RTS não pede conferência; com conferido
+    // desmarcado, pede
+    assert!(!rts.alertas.iter().any(|a| a.mensagem.starts_with("RTS")));
+    p.rts.conferido = false;
+    let rts = calcular(&p, &Cadastro::default());
     assert!(rts.alertas.iter().any(|a| a.mensagem.starts_with("RTS")));
 }
