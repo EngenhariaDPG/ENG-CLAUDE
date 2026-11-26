@@ -1,9 +1,8 @@
 //! As seções do memorial, uma função por seção. Cada uma escreve direto no `String` do memorial.
 
 use crate::formato::{br, esc};
-use hvac_calc::{Gravidade, ResultadoAmbiente, ResultadoProjeto};
-use hvac_loads::ResultadoCarga;
-use hvac_model::{Ambiente, Projeto, HORAS};
+use hvac_calc::{Gravidade, ResultadoProjeto};
+use hvac_model::Projeto;
 use hvac_units::kcal_h_para_btu_h;
 
 /// Uma linha de tabela com as células já formatadas; `n` marca as colunas numéricas.
@@ -26,109 +25,6 @@ pub(crate) fn cabecalho(h: &mut String, colunas: &[(&str, bool)]) {
         h.push_str("</th>");
     }
     h.push_str("</tr></thead><tbody>");
-}
-
-/// 1. Identificação da obra e do responsável.
-pub fn identificacao(h: &mut String, p: &Projeto) {
-    let o = &p.obra;
-    h.push_str("<h1>Memorial de cálculo — climatização</h1><table class=\"ident\"><tbody>");
-    let local = [o.cidade.as_str(), o.uf.as_str()]
-        .iter()
-        .filter(|s| !s.is_empty())
-        .copied()
-        .collect::<Vec<_>>()
-        .join(" / ");
-    let data = chrono::Local::now().format("%d/%m/%Y").to_string();
-    for (k, v) in [
-        ("Obra", o.obra.as_str()),
-        ("Cliente", &o.cliente),
-        ("Endereço", &o.endereco),
-        ("Cidade / UF", &local),
-        ("Responsável técnico", &o.responsavel),
-        ("CREA", &o.crea),
-        ("ART", &o.art),
-        ("Revisão", &o.revisao),
-        ("Data", &data),
-    ] {
-        linha(h, &[(k, false), (&esc(v), false)]);
-    }
-    h.push_str("</tbody></table>");
-}
-
-/// 2. Normas citadas e regras por tipo de uso usadas no projeto.
-pub fn normas(h: &mut String, p: &Projeto) {
-    h.push_str("<h2>1. Normas</h2>");
-    cabecalho(
-        h,
-        &[
-            ("Norma", false),
-            ("Título", false),
-            ("Uso neste projeto", false),
-        ],
-    );
-    for n in &hvac_norms::biblioteca().normas {
-        linha(
-            h,
-            &[
-                (&esc(&n.codigo), false),
-                (&esc(&n.titulo), false),
-                (&esc(&n.uso), false),
-            ],
-        );
-    }
-    h.push_str("</tbody></table><h3>Regras por tipo de uso</h3>");
-    cabecalho(
-        h,
-        &[
-            ("Tipo de uso", false),
-            ("Ar externo", false),
-            ("Pressão", false),
-            ("Filtragem", false),
-            ("Fonte", false),
-            ("Conferida", false),
-        ],
-    );
-    let mut usados: Vec<&str> = p.ambientes.iter().map(|a| a.tipo_uso.as_str()).collect();
-    usados.sort();
-    usados.dedup();
-    for c in usados.iter().filter_map(|id| p.categoria(id)) {
-        let mut ar = Vec::new();
-        if let (Some(fp), Some(fa)) = (c.fp_l_s_pessoa.first(), c.fa_l_s_m2.first()) {
-            let i = (p.nivel_ar_externo.clamp(1, 3) - 1) as usize;
-            ar.push(format!(
-                "Fp {} L/s·pessoa, Fa {} L/s·m² (nível {})",
-                br(*c.fp_l_s_pessoa.get(i).unwrap_or(fp), 1),
-                br(*c.fa_l_s_m2.get(i).unwrap_or(fa), 2),
-                p.nivel_ar_externo
-            ));
-        }
-        if let Some(m) = c.ar_minimo_m3h_pessoa {
-            ar.push(format!("mín. {} m³/h·pessoa", br(m, 0)));
-        }
-        if let Some(m) = c.ar_externo_m3h_m2 {
-            ar.push(format!("mín. {} m³/h·m²", br(m, 0)));
-        }
-        let pressao = format!("{:?}", c.pressao).to_lowercase();
-        linha(
-            h,
-            &[
-                (&esc(&c.nome), false),
-                (&esc(&ar.join("; ")), false),
-                (&pressao, false),
-                (&esc(&c.filtragem), false),
-                (&esc(&c.fonte), false),
-                (
-                    if c.conferido {
-                        "sim"
-                    } else {
-                        "<span class=\"erro\">não</span>"
-                    },
-                    false,
-                ),
-            ],
-        );
-    }
-    h.push_str("</tbody></table>");
 }
 
 /// O local da obra e de onde vieram as condições externas (a NBR 16401-1, 5.1.3, pede a fonte e
@@ -160,7 +56,6 @@ fn fonte_do_clima(p: &Projeto) -> String {
 pub fn condicoes(h: &mut String, p: &Projeto) {
     let c = &p.clima;
     let m = &p.materiais;
-    h.push_str("<h2>2. Condições de projeto</h2>");
     h.push_str(&fonte_do_clima(p));
     match p.metodo {
         hvac_model::MetodoCarga::Carrier => h.push_str(&format!(
@@ -214,7 +109,6 @@ pub fn condicoes(h: &mut String, p: &Projeto) {
 
 /// 4. Resumo por ambiente e totais.
 pub fn resumo(h: &mut String, r: &ResultadoProjeto) {
-    h.push_str("<h2>3. Resumo</h2>");
     cabecalho(
         h,
         &[
@@ -281,132 +175,8 @@ pub fn resumo(h: &mut String, r: &ResultadoProjeto) {
     ));
 }
 
-/// As áreas do ambiente (fachadas com área, paredes internas, portas).
-fn areas(h: &mut String, ra: &ResultadoAmbiente) {
-    let l = &ra.levantamento;
-    h.push_str(&format!(
-        "<p>Área de piso {} m²; volume {} m³; paredes internas {} m² (U {}); vidro interno {} m²; portas {} m².</p>",
-        br(l.area_piso_m2, 2), br(l.volume_m3, 1), br(l.interna_alvenaria_m2, 2), br(l.u_interna, 2), br(l.interna_vidro_m2, 2), br(l.portas_m2, 2)
-    ));
-    let com_area: Vec<_> = l
-        .fachadas
-        .iter()
-        .filter(|f| f.alvenaria_m2 + f.vidro_m2 > 0.0)
-        .collect();
-    if com_area.is_empty() {
-        h.push_str("<p class=\"nota\">Sem fachadas externas.</p>");
-        return;
-    }
-    cabecalho(
-        h,
-        &[
-            ("Fachada", false),
-            ("Alvenaria (m²)", true),
-            ("U", true),
-            ("Vidro (m²)", true),
-        ],
-    );
-    for f in com_area {
-        linha(
-            h,
-            &[
-                (f.rumo.nome(), false),
-                (&br(f.alvenaria_m2, 2), true),
-                (&br(f.u_alvenaria, 2), true),
-                (&br(f.vidro_m2, 2), true),
-            ],
-        );
-    }
-    h.push_str("</tbody></table>");
-}
-
-/// Componentes no pico e as 24 horas do total.
-fn carga(h: &mut String, c: &ResultadoCarga) {
-    let i = c.pico.indice;
-    h.push_str(&format!(
-        "<h3>Carga térmica (pico às {} h)</h3>",
-        c.pico.hora
-    ));
-    cabecalho(
-        h,
-        &[
-            ("Componente", false),
-            ("No pico (kcal/h)", true),
-            ("Máximo do dia (kcal/h)", true),
-        ],
-    );
-    for comp in c.componentes.iter().filter(|c| c.maximo() > 0.0) {
-        linha(
-            h,
-            &[
-                (&esc(&comp.nome), false),
-                (&br(comp.kcal_h[i], 0), true),
-                (&br(comp.maximo(), 0), true),
-            ],
-        );
-    }
-    let p = &c.pico;
-    linha(
-        h,
-        &[
-            ("<b>Total</b>", false),
-            (&format!("<b>{}</b>", br(p.total_kcal_h, 0)), true),
-            ("", true),
-        ],
-    );
-    h.push_str("</tbody></table>");
-    h.push_str(&format!(
-        "<p>Sensível máximo {} kcal/h; latente máximo {} kcal/h; fator de calor sensível {}; insuflamento {} m³/h; ar externo {} m³/h.</p>",
-        br(p.sensivel_max_kcal_h, 0), br(p.latente_max_kcal_h, 0), br(p.fcs, 3), br(p.insuflamento_max_m3h, 0), br(p.ar_externo_max_m3h, 0)
-    ));
-    h.push_str("<table><thead><tr><th>Hora</th>");
-    for hr in HORAS {
-        h.push_str(&format!("<th class=\"n\">{hr}</th>"));
-    }
-    h.push_str("</tr></thead><tbody><tr><td>kcal/h</td>");
-    for v in &c.total {
-        h.push_str(&format!("<td class=\"n\">{}</td>", br(*v, 0)));
-    }
-    h.push_str("</tr></tbody></table>");
-}
-
-/// 5. Um capítulo por ambiente.
-pub fn ambiente(h: &mut String, a: &Ambiente, ra: &ResultadoAmbiente) {
-    h.push_str(&format!("<h2 class=\"capitulo\">{}</h2>", esc(&a.nome)));
-    let cl = &a.classificacao;
-    let sim = |b: bool| if b { "sim" } else { "não" };
-    h.push_str(&format!(
-        "<p>Tipo de uso: {}. Climatização: {}; renovação: {}; exaustão: {}. {}</p>",
-        esc(&a.tipo_uso),
-        sim(cl.climatizacao),
-        sim(cl.renovacao),
-        sim(cl.exaustao),
-        esc(&cl.observacao)
-    ));
-    areas(h, ra);
-    if !ra.ar.parcelas.is_empty() {
-        h.push_str("<h3>Ar externo</h3>");
-        cabecalho(h, &[("Regra", false), ("m³/h", true)]);
-        for pa in &ra.ar.parcelas {
-            linha(h, &[(&esc(&pa.descricao), false), (&br(pa.m3h, 1), true)]);
-        }
-        linha(
-            h,
-            &[
-                ("<b>Adotado</b>", false),
-                (&format!("<b>{}</b>", br(ra.ar.adotado_m3h, 1)), true),
-            ],
-        );
-        h.push_str("</tbody></table>");
-    }
-    if let Some(c) = &ra.carga {
-        carga(h, c);
-    }
-}
-
 /// 6. Alertas em aberto.
 pub fn alertas(h: &mut String, r: &ResultadoProjeto) {
-    h.push_str("<h2 class=\"capitulo\">Alertas em aberto</h2>");
     if r.alertas.is_empty() {
         h.push_str("<p>Nenhum.</p>");
         return;

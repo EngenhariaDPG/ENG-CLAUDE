@@ -26,7 +26,6 @@ pub fn equipamentos(h: &mut String, p: &Projeto, r: &ResultadoProjeto) {
     if com.is_empty() {
         return;
     }
-    h.push_str("<h2 class=\"capitulo\">4. Equipamentos</h2>");
     cabecalho(
         h,
         &[
@@ -67,6 +66,10 @@ pub fn equipamentos(h: &mut String, p: &Projeto, r: &ResultadoProjeto) {
 
 /// A tabela da linha frigorígena e do dreno.
 fn instalacao(h: &mut String, com: &[(&hvac_model::Ambiente, &hvac_calc::ResultadoAmbiente)]) {
+    // só os ambientes com a linha calculada (modelo escolhido no cadastro)
+    if com.iter().all(|(_, ra)| ra.instalacao.is_none()) {
+        return;
+    }
     h.push_str("<h3>Linha frigorígena e dreno</h3>");
     cabecalho(
         h,
@@ -109,7 +112,6 @@ pub fn redes(h: &mut String, p: &Projeto, r: &ResultadoProjeto) {
     if r.redes.is_empty() {
         return;
     }
-    h.push_str("<h2 class=\"capitulo\">5. Redes de dutos</h2>");
     h.push_str("<p>Método de igual perda de carga. Diâmetro equivalente de Huebscher; atrito de Altshul-Tsal (rugosidade 0,15 mm); pressão dinâmica (v/1,3)²/10 mmca. A pressão do ventilador é a perda do caminho crítico mais a margem da rede.</p>");
     for (rede, rr) in p.redes.iter().zip(&r.redes) {
         uma_rede(h, rede, rr, r);
@@ -233,7 +235,6 @@ pub fn simulacao(h: &mut String, p: &Projeto) {
     if s.ultima.is_empty() {
         return;
     }
-    h.push_str("<h2 class=\"capitulo\">8. Conferência por simulação (EnergyPlus)</h2>");
     h.push_str(&format!(
         "<p>Simulação horária do dia de projeto no EnergyPlus (DOE/EUA), feita em {}{}. Modelo \
          simplificado gerado pelo programa: superfícies pelo coeficiente U (sem massa térmica), \

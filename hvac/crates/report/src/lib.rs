@@ -5,10 +5,13 @@
 //! programa de PDF a instalar, e o mesmo HTML serve de base para o `.tex` do Eng LaTeX e o
 //! `.docx` das próximas fases.
 //!
-//! Seções do memorial ([`memorial`]): identificação, normas, condições de projeto, resumo por
-//! ambiente, equipamentos e instalação, redes de dutos com a lista de material, um capítulo por ambiente (áreas, ar externo, componentes no pico, as 24 horas) e os
-//! alertas que ficaram em aberto.
+//! O memorial ([`memorial`]) é um documento técnico completo: capa, sumário, objetivo, normas
+//! usadas, premissas, metodologia com as equações, o cálculo de cada ambiente com a memória
+//! (fórmula e valores substituídos de cada componente no pico), resumo, equipamentos, dutos,
+//! sistemas especiais, pendências, conclusão e assinatura.
 
+mod ambiente;
+mod capa;
 mod formato;
 mod secoes;
 mod secoes_especiais;
@@ -19,51 +22,131 @@ pub use formato::{br, esc};
 use hvac_calc::ResultadoProjeto;
 use hvac_model::Projeto;
 
-/// Estilo do memorial (A4, sem cores fortes, tabelas legíveis impressas em preto e branco).
+/// Estilo do memorial: A4, tipografia de documento técnico, numeração de páginas no rodapé
+/// (caixas de margem do `@page`, que o WebView2 imprime) e tabelas legíveis em preto e branco.
 const ESTILO: &str = "
-@page { size: A4; margin: 18mm 16mm; }
-body { font-family: 'IBM Plex Sans', Arial, sans-serif; font-size: 10.5pt; color: #111; margin: 0; }
-h1 { font-size: 17pt; margin: 0 0 4mm; }
-h2 { font-size: 13pt; margin: 8mm 0 3mm; border-bottom: 1px solid #999; padding-bottom: 1mm; }
-h3 { font-size: 11pt; margin: 5mm 0 2mm; }
-table { border-collapse: collapse; width: 100%; margin: 2mm 0 4mm; font-size: 9pt; }
-th, td { border: 1px solid #bbb; padding: 1.2mm 1.6mm; text-align: left; vertical-align: top; }
-th { background: #eee; }
+@page { size: A4; margin: 20mm 18mm 22mm 22mm;
+  @bottom-left { content: var(--rodape); font: 8pt 'Segoe UI', Arial, sans-serif; color: #555; }
+  @bottom-right { content: 'Página ' counter(page) ' de ' counter(pages); font: 8pt 'Segoe UI', Arial, sans-serif; color: #555; } }
+@page :first { @bottom-left { content: none; } @bottom-right { content: none; } }
+body { font-family: Cambria, 'Times New Roman', serif; font-size: 11pt; line-height: 1.45; color: #111; margin: 0; }
+h1, h2, h3, h4, th, .capa-topo, .capa-obra { font-family: 'Segoe UI', Arial, sans-serif; }
+h2 { font-size: 14pt; margin: 0 0 4mm; padding-bottom: 1.5mm; border-bottom: 1.5px solid #222; break-before: page; break-after: avoid; }
+h3 { font-size: 12pt; margin: 6mm 0 2mm; break-after: avoid; }
+h3.ambiente { break-before: page; border-bottom: 1px solid #999; padding-bottom: 1mm; }
+h3.ambiente.primeiro { break-before: auto; }
+h4 { font-size: 10.5pt; margin: 4mm 0 1.5mm; break-after: avoid; }
+p { margin: 0 0 2.5mm; text-align: justify; }
+table { border-collapse: collapse; width: 100%; margin: 1.5mm 0 4mm; font-size: 9pt; line-height: 1.3; }
+th, td { border: 0.6px solid #888; padding: 1.1mm 1.6mm; text-align: left; vertical-align: top; }
+th { background: #e9e9e9; font-weight: 600; font-size: 8.5pt; }
+tr { break-inside: avoid; }
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.capitulo { page-break-before: always; }
+table.horas { font-size: 7pt; } table.horas td, table.horas th { padding: 0.8mm 0.6mm; }
+td.pico { font-weight: 700; background: #f3f3f3; }
+.eq { font-family: Cambria Math, Cambria, serif; margin: 1.5mm 0 1.5mm 8mm; }
 .nota { color: #444; font-size: 9pt; }
 .erro { color: #a00; }
-.ident td:first-child { width: 32%; color: #444; }
+.capa { height: 245mm; display: flex; flex-direction: column; justify-content: center; }
+.capa-topo { letter-spacing: 3px; font-size: 10pt; color: #555; }
+.capa h1 { font-size: 26pt; margin: 2mm 0 6mm; }
+.capa-obra { font-size: 15pt; margin-bottom: 14mm; }
+.ident td { border: none; border-bottom: 0.6px solid #ccc; padding: 2mm 1mm; font-size: 10.5pt; }
+.ident td:first-child { width: 35%; color: #555; }
+.sumario { break-before: page; } .sumario ul { list-style: none; padding: 0; line-height: 2; font-size: 11pt; } .sumario a { color: #111; text-decoration: none; }
+h2.sem-numero { break-before: auto; }
+.assinatura { margin-top: 25mm; text-align: center; break-inside: avoid; }
+.linha-assinatura { width: 90mm; margin: 22mm auto 2mm; border-top: 0.8px solid #111; }
 ";
 
+/// Uma seção numerada do memorial: o título e o corpo (vazio = a seção não entra).
+type Secao = (String, String);
+
+/// Escreve uma seção com `f` num texto à parte; devolve-a só se tiver conteúdo.
+fn secao(titulo: &str, f: impl FnOnce(&mut String)) -> Option<Secao> {
+    let mut corpo = String::new();
+    f(&mut corpo);
+    (!corpo.is_empty()).then(|| (titulo.to_string(), corpo))
+}
+
 /// O memorial de cálculo completo, em HTML.
+///
+/// Ordem: capa, sumário, objetivo, normas, premissas, metodologia, cálculo por ambiente, resumo,
+/// equipamentos, dutos, escadas, cozinhas, conferência no EnergyPlus, pendências e conclusão. As
+/// seções sem conteúdo (sem dutos, sem escada…) não entram e a numeração se ajusta.
 pub fn memorial(p: &Projeto, r: &ResultadoProjeto) -> String {
-    let mut h = String::with_capacity(64 * 1024);
     let titulo = if p.obra.obra.is_empty() {
         "Projeto sem nome"
     } else {
         &p.obra.obra
     };
+    let secoes: Vec<Secao> = [
+        secao("Objetivo e escopo", |h| capa::objetivo(h, p, r)),
+        secao("Normas e referências", |h| capa::normas(h, p)),
+        secao("Premissas de projeto", |h| secoes::condicoes(h, p)),
+        secao("Metodologia", |h| capa::metodologia(h, p)),
+        secao("Cálculo por ambiente", |_| {}),
+        secao("Resumo das cargas", |h| secoes::resumo(h, r)),
+        secao("Equipamentos, linha frigorígena e dreno", |h| {
+            secoes_redes::equipamentos(h, p, r)
+        }),
+        secao("Redes de dutos", |h| secoes_redes::redes(h, p, r)),
+        secao("Pressurização de escadas de segurança", |h| {
+            secoes_especiais::escadas(h, p, r)
+        }),
+        secao("Exaustão de cozinhas profissionais", |h| {
+            secoes_especiais::coifas(h, p, r)
+        }),
+        secao("Conferência por simulação (EnergyPlus)", |h| {
+            secoes_redes::simulacao(h, p)
+        }),
+        secao("Pendências", |h| secoes::alertas(h, r)),
+        secao("Conclusão", |h| capa::encerramento(h, p, r)),
+    ]
+    .into_iter()
+    .enumerate()
+    .filter_map(|(i, s)| {
+        // o cálculo por ambiente é montado à parte (precisa do número da seção)
+        if i == 4 {
+            Some(("Cálculo por ambiente".to_string(), String::new()))
+        } else {
+            s
+        }
+    })
+    .collect();
+    let mut h = String::with_capacity(128 * 1024);
     h.push_str(
         "<!DOCTYPE html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><title>Memorial — ",
     );
     h.push_str(&esc(titulo));
-    h.push_str("</title><style>");
-    h.push_str(ESTILO);
-    h.push_str("</style></head><body>");
-    secoes::identificacao(&mut h, p);
-    secoes::normas(&mut h, p);
-    secoes::condicoes(&mut h, p);
-    secoes::resumo(&mut h, r);
-    secoes_redes::equipamentos(&mut h, p, r);
-    secoes_redes::redes(&mut h, p, r);
-    secoes_especiais::escadas(&mut h, p, r);
-    secoes_especiais::coifas(&mut h, p, r);
-    secoes_redes::simulacao(&mut h, p);
-    for (a, ra) in p.ambientes.iter().zip(&r.ambientes) {
-        secoes::ambiente(&mut h, a, ra);
+    // o rodapé leva o nome da obra (variável CSS lida pelas caixas de margem da página)
+    let rodape = esc(titulo).replace('\'', "’");
+    h.push_str(&format!("</title><style>:root {{ --rodape: 'Memorial de cálculo — {rodape}'; }}{ESTILO}</style></head><body>"));
+    capa::capa(&mut h, p);
+    let titulos: Vec<String> = secoes
+        .iter()
+        .enumerate()
+        .map(|(i, (t, _))| format!("{}. {t}", i + 1))
+        .collect();
+    capa::sumario(&mut h, &titulos);
+    for (i, (t, corpo)) in secoes.iter().enumerate() {
+        h.push_str(&format!("<h2 id=\"s{}\">{}. {}</h2>", i + 1, i + 1, esc(t)));
+        if t == "Cálculo por ambiente" {
+            for (k, (a, ra)) in p.ambientes.iter().zip(&r.ambientes).enumerate() {
+                ambiente::ambiente(
+                    &mut h,
+                    &format!("{}.{}", i + 1, k + 1),
+                    k == 0,
+                    p.categoria(&a.tipo_uso)
+                        .map_or(a.tipo_uso.as_str(), |c| c.nome.as_str()),
+                    a,
+                    ra,
+                );
+            }
+        } else {
+            h.push_str(corpo);
+        }
     }
-    secoes::alertas(&mut h, r);
     h.push_str("</body></html>");
     h
 }
@@ -100,129 +183,4 @@ pub fn resumo_csv(p: &Projeto, r: &ResultadoProjeto) -> String {
 }
 
 #[cfg(test)]
-mod testes {
-    use super::*;
-    use hvac_model::{Ambiente, Ponto};
-
-    fn exemplo() -> (Projeto, ResultadoProjeto) {
-        let mut p = Projeto {
-            categorias: hvac_norms::categorias_padrao(),
-            ..Projeto::default()
-        };
-        p.obra.obra = "Obra <teste> & cia".into();
-        let pt = |x, y| Ponto { x, y };
-        let mut a = Ambiente {
-            id: p.novo_id(),
-            nome: "Sala; 1".into(),
-            contorno: vec![pt(0.0, 0.0), pt(4.0, 0.0), pt(4.0, 4.0), pt(0.0, 4.0)],
-            ..Ambiente::default()
-        };
-        a.pessoas.quantidade = 3.0;
-        a.ajustar_paredes();
-        p.ambientes.push(a);
-        let r = hvac_calc::calcular(&p, &hvac_model::Cadastro::default());
-        (p, r)
-    }
-
-    #[test]
-    fn memorial_tem_as_secoes_e_escapa_o_texto() {
-        let (p, r) = exemplo();
-        let h = memorial(&p, &r);
-        assert!(h.contains("Obra &lt;teste&gt; &amp; cia"));
-        for s in [
-            "Normas",
-            "Condições de projeto",
-            "Resumo",
-            "Sala; 1",
-            "VENTILAÇÃO",
-        ] {
-            assert!(h.contains(s), "falta {s}");
-        }
-        assert!(!h.contains("<teste>"));
-    }
-
-    #[test]
-    fn memorial_com_rede_tem_trechos_e_material() {
-        let (mut p, _) = exemplo();
-        let id = p.novo_id();
-        let t = p.novo_id();
-        p.redes.push(hvac_model::Rede {
-            id,
-            nome: "Renovação 1".into(),
-            tipo: hvac_model::TipoRede::ArExterno,
-            trechos: vec![hvac_model::Trecho {
-                id: t,
-                nome: "T1".into(),
-                vazao_m3h: Some(500.0),
-                altura_cm: 20.0,
-                comprimento_m: 6.0,
-                ..Default::default()
-            }],
-            ..Default::default()
-        });
-        let r = hvac_calc::calcular(&p, &hvac_model::Cadastro::default());
-        let h = memorial(&p, &r);
-        for s in ["Redes de dutos", "Renovação 1", "T1", "Chapa galvanizada"] {
-            assert!(h.contains(s), "falta {s}");
-        }
-    }
-
-    #[test]
-    fn memorial_com_simulacao() {
-        let (mut p, r) = exemplo();
-        assert!(!memorial(&p, &r).contains("EnergyPlus"));
-        let id = p.ambientes[0].id;
-        p.simulacao.data_ultima = "21/11/2026 10:00".into();
-        p.simulacao.ultima.push(hvac_model::PicoSimulado {
-            ambiente: id,
-            pico_kcal_h: 900.0,
-            hora: 15,
-            programa_kcal_h: 1000.0,
-            anual_kwh: None,
-        });
-        let h = memorial(&p, &r);
-        for s in [
-            "Conferência por simulação",
-            "21/11/2026",
-            "-10,0%",
-            "Sala; 1",
-        ] {
-            assert!(h.contains(s), "falta {s}");
-        }
-    }
-
-    #[test]
-    fn memorial_com_escada_e_coifa() {
-        let (mut p, _) = exemplo();
-        p.escadas.push(hvac_model::Escada {
-            id: 50,
-            ..Default::default()
-        });
-        p.coifas.push(hvac_model::Coifa {
-            id: 51,
-            ambiente: Some(p.ambientes[0].id),
-            ..Default::default()
-        });
-        let r = hvac_calc::calcular(&p, &hvac_model::Cadastro::default());
-        let h = memorial(&p, &r);
-        for s in [
-            "6. Pressurização",
-            "NBR 14880",
-            "7. Exaustão de cozinhas",
-            "parede, médio",
-            "Q = 0,827 × 0,050",
-        ] {
-            assert!(h.contains(s), "falta {s}");
-        }
-    }
-
-    #[test]
-    fn csv_uma_linha_por_ambiente() {
-        let (p, r) = exemplo();
-        let c = resumo_csv(&p, &r);
-        assert_eq!(c.lines().count(), 2);
-        // o ponto e vírgula do nome não quebra as colunas
-        assert_eq!(c.lines().nth(1).unwrap().split(';').count(), 11);
-        assert!(c.contains("16,00"));
-    }
-}
+mod testes;

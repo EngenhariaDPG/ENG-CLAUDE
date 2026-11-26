@@ -245,7 +245,11 @@ pub fn carga_rts(e: &EntradaCarga, par: &ParametrosRts) -> ResultadoCarga {
     comps.extend(resto);
     comps.extend(ctx.internas());
     comps.push(vent);
-    finalizar(e, comps)
+    let mut r = finalizar(e, comps);
+    let fs = 1.0 + e.fator_seguranca_pct / 100.0;
+    r.memoria = crate::memoria::rts(e, &r, fs, r.pico.indice);
+    r.fechamento = crate::memoria::fechamento(e, &r.memoria, &r);
+    r
 }
 
 #[cfg(test)]

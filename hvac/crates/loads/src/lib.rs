@@ -25,10 +25,12 @@
 //! O teste `tests/referencia.rs` confere estas contas contra os 26 ambientes do Laboratório
 //! Veterinário, componente a componente.
 
+pub mod memoria;
 mod rts;
 mod solar;
 mod tabelas;
 
+pub use memoria::LinhaMemoria;
 pub use rts::carga_rts;
 pub use solar::{irradiancia, posicao_sol, temperatura_externa, Irradiancia, Sol};
 
@@ -183,6 +185,10 @@ pub struct ResultadoCarga {
     pub ar_externo: Vec<f64>,
     /// O pico.
     pub pico: Pico,
+    /// Memória de cálculo de cada componente na hora do pico (sem o fator de segurança).
+    pub memoria: Vec<LinhaMemoria>,
+    /// Fechamento no pico: soma, fator de segurança, latente, sensível, insuflamento e TR.
+    pub fechamento: Vec<LinhaMemoria>,
 }
 
 /// Uma série de 24 horas a partir de uma função da hora.
@@ -285,7 +291,10 @@ pub fn carga_carrier(e: &EntradaCarga, t: &TabelasCarrier) -> ResultadoCarga {
     let mut componentes = envoltoria(e, t);
     componentes.extend(superficies(e, t));
     componentes.extend(internas(e, &ext, &int));
-    finalizar(e, componentes)
+    let mut r = finalizar(e, componentes);
+    r.memoria = memoria::carrier(e, t, r.pico.indice);
+    r.fechamento = memoria::fechamento(e, &r.memoria, &r);
+    r
 }
 
 /// Do conjunto de componentes (sem fator de segurança) ao resultado: fator de segurança, total,
@@ -328,6 +337,8 @@ pub(crate) fn finalizar(e: &EntradaCarga, mut componentes: Vec<Componente>) -> R
         insuflamento,
         ar_externo,
         pico,
+        memoria: Vec::new(),
+        fechamento: Vec::new(),
     }
 }
 

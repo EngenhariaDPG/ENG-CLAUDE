@@ -1229,6 +1229,24 @@ comprimento_dreno_m: number,
  */
 percurso: Array<Ponto>, };
 
+export type LinhaMemoria = { 
+/**
+ * Componente ("NORTE (VIDROS)", "PESSOAS"…), o mesmo nome da tabela de componentes.
+ */
+componente: string, 
+/**
+ * Fórmula ("Q = A × U × ΔTe").
+ */
+formula: string, 
+/**
+ * A fórmula com os valores ("12,40 m² × 2,00 × 8,2 °C").
+ */
+valores: string, 
+/**
+ * Resultado (kcal/h), sem o fator de segurança.
+ */
+kcal_h: number, };
+
 export type LocalObra = { 
 /**
  * Município ("" = não escolhido).
@@ -1841,7 +1859,15 @@ ar_externo: Array<number>,
 /**
  * O pico.
  */
-pico: Pico, };
+pico: Pico, 
+/**
+ * Memória de cálculo de cada componente na hora do pico (sem o fator de segurança).
+ */
+memoria: Array<LinhaMemoria>, 
+/**
+ * Fechamento no pico: soma, fator de segurança, latente, sensível, insuflamento e TR.
+ */
+fechamento: Array<LinhaMemoria>, };
 
 export type ResultadoCoifa = { 
 /**

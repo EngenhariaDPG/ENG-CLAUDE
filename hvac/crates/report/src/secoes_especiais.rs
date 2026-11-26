@@ -19,7 +19,6 @@ pub fn escadas(h: &mut String, p: &Projeto, r: &ResultadoProjeto) {
     if p.escadas.is_empty() {
         return;
     }
-    h.push_str("<h2 class=\"capitulo\">6. Pressurização de escadas de segurança</h2>");
     h.push_str(
         "<p class=\"nota\">ABNT NBR 14880 e instrução técnica do Corpo de Bombeiros do estado \
          (IT 10 do CBMMG em Minas Gerais). Vazão pelas frestas com as portas fechadas \
@@ -91,7 +90,6 @@ pub fn coifas(h: &mut String, p: &Projeto, r: &ResultadoProjeto) {
     if p.coifas.is_empty() {
         return;
     }
-    h.push_str("<h2 class=\"capitulo\">7. Exaustão de cozinhas profissionais</h2>");
     h.push_str(
         "<p class=\"nota\">ABNT NBR 14518. Vazão de exaustão pelo comprimento da coifa e pelo regime \
          dos equipamentos de cocção; ar de reposição em fração da exaustão (a cozinha fica em leve \
