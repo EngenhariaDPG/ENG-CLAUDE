@@ -35,7 +35,7 @@ e três números do mês (cada um abre a lista dele). O **sininho** mostra quant
 **Tela inicial:** em Configurações → Tela inicial, escolha o que abre primeiro neste computador: Hoje, Projetos, o
 mapa dos projetos ou o último projeto aberto (se ele foi arquivado, abre a lista de projetos).
 
-## Inspeção de equipamentos em obra (1.9)
+## Inspeções em obra (1.9)
 
 Para quem é RT de uma locadora (elevadores cremalheira, balancins, gruas): o equipamento é da locadora e fica na
 obra da construtora que alugou. O ERP marca as inspeções e o celular faz o resto, sem internet.

@@ -51,7 +51,9 @@ def ordem(pg, cliente, titulo, relato=None):
 
 def preparar(pg):
     st = api(pg, 'complemento_status', {})
-    assert st['ligado'] and st['versao'] == '1.4.0', st
+    # a versão do Financeiro é a do Cargo.toml dele (era fixa em 1.4.0 e envelheceu na fase 7)
+    vfin = re.search(r'^version = "([^"]+)"', open('erp/complementos/financeiro/Cargo.toml').read(), re.M).group(1)
+    assert st['ligado'] and st['versao'] == vfin, st
     api(pg, 'empresa_salvar', {'dados': {'razao_social': 'Engenharia Exemplo Ltda'}})
     c = api(pg, 'parceiro_salvar', {'dados': {'nome': 'Condomínio Exemplo', 'cliente': True, 'tipo_pessoa': 'pj', 'documento': CNPJ,
                                               'telefone': '(32) 99999-0000', 'cidade': 'Juiz de Fora', 'uf': 'MG',
