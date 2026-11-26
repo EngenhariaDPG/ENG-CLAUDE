@@ -126,6 +126,21 @@ seguir o que está estabelecido na etapa". Decisão:
    Eng ERP e as camadas verdes no Financeiro); o "cubo da marca" do F7-R01 é lido assim.
 3. **A abertura** tem o nome, a marca, a cor e o texto da etapa em `$lib/abertura.ts`.
 
+## O que entrou no ERP 1.9 e no Eng Campo 1.0 (fase 8, 26/11)
+
+1. **Um módulo novo, `equipamento`** (`eng-erp-equipamentos`, migrações 0010 a 0012): tipo, equipamento, obra, estadia
+   (o equipamento numa obra, com a liberação inicial e a periodicidade), inspeção, pendência e os ajustes. A próxima
+   inspeção é a última feita (ou a liberação) mais o período; o calendário projeta os ciclos seguintes.
+2. **O que roda no celular não tem banco** (`eng-erp-inspecao-base`): a periodicidade, as regras das pendências, o
+   gerador de PDF (Rust puro, Helvetica WinAnsi, fotos JPEG/PNG) e o iCalendar. O ERP e o Eng Campo geram o mesmo PDF.
+3. **O servidor de campo** (`eng-erp-campo`) é a primeira porta de rede do Eng ERP: desligado até o RT ligar, com a
+   chave do código QR, CORS aberto (a segurança é a chave), e a inspeção entra uma vez só pelo `uuid` do celular.
+4. **O Eng Campo** (`erp/apps/campo`, Tauri 2 Android) usa a mesma tela da inspeção do ERP (`FazerInspecao` com um
+   `ServicoInspecao` trocável); os dados e a fila ficam no IndexedDB do aparelho; a chave do APK fica fora do
+   repositório.
+5. **O calendário do Mitra (F8-R10):** o Denys aceitou o código AGPL-3.0 no Eng ERP; o `.ics` (baixar e o link ao
+   vivo) está feito; trazer as vistas do Mitra para dentro ou rodar o Mitra ao lado ficou para o Denys decidir.
+
 ## Fases seguintes
 
-Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5), CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6) e CRM 2.46 + ERP 1.8 + Financeiro 1.6 (fase 7). As sete fases do acabamento estão feitas; o que vier depois entra como fase nova em `docs/acabamento/`.
+Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5), CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6), CRM 2.46 + ERP 1.8 + Financeiro 1.6 (fase 7) e ERP 1.9 + Eng Campo 1.0 (fase 8). O que vier depois entra como fase nova em `docs/acabamento/`.

@@ -1,6 +1,6 @@
 # Changelog do Eng ERP
 
-## 1.9.0 — a publicar
+## 1.9.0 — 2026-11-26
 
 **Fase 8: inspeção de equipamentos em obra, pelo celular** (`docs/acabamento/fase-8.md`). Migrações 0010 a 0012
 (schema novo `equipamento`); nada do que existe muda.
