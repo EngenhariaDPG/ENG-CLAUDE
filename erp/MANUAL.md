@@ -63,7 +63,10 @@ obra da construtora que alugou. O ERP marca as inspeções e o celular faz o res
 3. No celular: **Parear → Ler o código QR.** Na primeira vez, o Android pergunta se o Eng Campo pode usar a câmera:
    toque em **Permitir**. Aponte para o código; **Cancelar** volta sem ler. Os equipamentos em obra vão para o
    celular. Se a câmera foi negada, o Eng Campo abre as configurações do aplicativo: em **Permissões → Câmera**,
-   permita e leia de novo.
+   permita e leia de novo. Depois de ler, aparece "Conectando ao Eng ERP…". Se não conectar, o Eng Campo mostra o
+   que conferir; o teste mais rápido: abra no navegador do celular o endereço que ele mostra, terminado em
+   `/campo/dados`. Se aparecer "Celular não pareado…", a rede está boa; se não abrir, é o Wi-Fi ou o firewall do
+   Windows (permita o Eng ERP e deixe a rede do escritório como "Privada").
 4. Na obra, sem internet: escolha o equipamento, faça a inspeção e conclua. Em **Para enviar**, "Relatório em PDF e
    compartilhar" abre o menu do Android (e-mail, WhatsApp).
 5. No escritório: **Sincronizar.** As inspeções vão para o ERP (a mesma não entra duas vezes) e o celular recebe os

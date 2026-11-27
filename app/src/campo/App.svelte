@@ -13,7 +13,7 @@
   import FazerInspecao from '../erp/ui/inspecao/FazerInspecao.svelte';
   import { SITUACAO } from '../erp/telas/equipamentos/comum';
   import { cancelarLeitura, compartilhar, gerarPdf, lerQrPelaCamera, noAparelho, textoDoErro } from './nativo';
-  import { campo, carregar, parear, sincronizar, servicoDoCampo, type NaFila } from './nucleo.svelte';
+  import { campo, carregar, lerQr, parear, sincronizar, servicoDoCampo, type NaFila } from './nucleo.svelte';
   import { montarRelatorio } from './relatorio';
 
   let tela = $state<'lista' | 'parear' | 'inspecao' | 'fila'>('lista');
@@ -22,6 +22,12 @@
   let ocupado = $state(false);
   /** a câmera está aberta (a página fica transparente e mostra só a moldura e o Cancelar) */
   let lendoQr = $state(false);
+  /**
+   * O pareamento na tela (1.0.3): "conectando" enquanto o celular chama o ERP (até 20 s) e o erro
+   * fixo, com o que conferir. Na 1.0.2 a câmera fechava ao ler o código e, sem aviso nenhum, o
+   * celular esperava o ERP; a falha vinha num aviso que some em 7 segundos.
+   */
+  let pareando = $state<{ tipo: 'conectando' | 'erro'; texto: string; url: string } | null>(null);
 
   onMount(async () => {
     await carregar();
@@ -37,7 +43,10 @@
     try {
       const t = await lerQrPelaCamera();
       lendoQr = false;
-      if (t) await confirmarPareamento(t); // `null` = cancelada: volta à tela sem aviso
+      if (t === null) return; // cancelada: volta à tela sem aviso
+      textoQr = t; // o texto lido fica à vista (e serve para o "Tentar de novo")
+      if (!t.trim()) throw new Error('A câmera fechou sem ler o código: tente de novo, com o código QR inteiro na moldura');
+      await confirmarPareamento(t);
     } catch (e) {
       erro(e);
     } finally {
@@ -45,13 +54,22 @@
     }
   }
   async function confirmarPareamento(t: string) {
+    let url = '';
+    try {
+      url = lerQr(t).url;
+    } catch (e) {
+      pareando = { tipo: 'erro', texto: textoDoErro(e), url: '' };
+      return;
+    }
     ocupado = true;
+    pareando = { tipo: 'conectando', texto: `Código lido. Conectando ao Eng ERP em ${url}…`, url };
     try {
       await parear(t);
+      pareando = null;
       toast.ok(`Pareado: ${campo.dados?.equipamentos.length ?? 0} equipamento(s) no celular`);
       tela = 'lista';
     } catch (e) {
-      erro(e);
+      pareando = { tipo: 'erro', texto: textoDoErro(e), url };
     } finally {
       ocupado = false;
     }
@@ -97,6 +115,23 @@
         <button class="btn btn-primario min-h-12 w-full justify-center" onclick={lerCamera} disabled={ocupado}>Ler o código QR</button>
         <textarea class="input w-full font-mono t-legenda" rows="3" placeholder="Ou cole aqui o texto do código" bind:value={textoQr} data-texto-qr></textarea>
         <button class="btn min-h-11 w-full justify-center" disabled={!textoQr.trim() || ocupado} onclick={() => confirmarPareamento(textoQr)} data-parear-texto>Parear com o texto</button>
+        {#if pareando?.tipo === 'conectando'}
+          <p class="t-cartao t-texto" role="status" data-pareando>{pareando.texto} <span class="text-texto-3">(até 20 segundos)</span></p>
+        {:else if pareando?.tipo === 'erro'}
+          <!-- o erro fica na tela (não some), com o que conferir: quase sempre é a rede ou o firewall do Windows -->
+          <div class="t-cartao space-y-2 border-perigo" role="alert" data-erro-pareamento>
+            <p class="t-texto font-medium text-perigo">{pareando.texto}</p>
+            {#if pareando.url}
+              <ul class="list-disc space-y-1 pl-5 t-legenda text-texto-2">
+                <li>O celular no mesmo Wi-Fi do computador (não nos dados móveis).</li>
+                <li>No computador: o Eng ERP aberto, em Configurações → Eng Campo, com o servidor de campo ligado.</li>
+                <li>Firewall do Windows: permita o Eng ERP. Se a rede do escritório estiver como "Pública", mude para "Privada".</li>
+                <li>Teste: abra <span class="font-mono">{pareando.url}/campo/dados</span> no navegador do celular. Se aparecer "Celular não pareado…", a rede está boa.</li>
+              </ul>
+              <button class="btn min-h-11 w-full justify-center" disabled={ocupado} onclick={() => confirmarPareamento(textoQr)} data-tentar-de-novo>Tentar de novo</button>
+            {/if}
+          </div>
+        {/if}
       </section>
     {:else if tela === 'inspecao' && equipamentoAberto}
       <button class="mb-2 t-legenda text-texto-3" onclick={() => (tela = 'lista')}>‹ Equipamentos</button>

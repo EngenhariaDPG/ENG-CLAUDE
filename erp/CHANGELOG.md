@@ -1,5 +1,12 @@
 # Changelog do Eng ERP
 
+## Eng Campo 1.0.3 — 2026-11-27 (só o aplicativo do celular; o Eng ERP fica 1.9.0)
+
+- O pareamento mostra o que acontece depois da câmera: "Código lido. Conectando ao Eng ERP em …" (até 20 s) e, se
+  o celular não alcança o ERP, o erro fica na tela (não some), com o que conferir: o mesmo Wi-Fi, o servidor de campo
+  ligado, o firewall do Windows (rede "Privada") e o teste pelo navegador do celular; botão **Tentar de novo**.
+- O texto lido pela câmera aparece no campo do código.
+
 ## Eng Campo 1.0.2 — 2026-11-27 (só o aplicativo do celular; o Eng ERP fica 1.9.0)
 
 - Correção: "Ler o código QR" dava o aviso "[object Object]" e a câmera não abria. O Eng Campo agora pede a

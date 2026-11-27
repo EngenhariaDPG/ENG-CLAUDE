@@ -17,7 +17,7 @@ etapas a cada commit da fase.
 | D | Telas do ERP: lista e ficha de equipamento e obra, calendário do mês, Hoje e sininho, Configurações (tipos e ajustes), inspeções na ficha; `fase8.py` | F8-R01, F8-R03, F8-R05.4, F8-R08, F8-R09 | **feita** | 66e241b, 6146dd4, 6c3cf8f, b9ea205, 43f75e4 |
 | E | Eng Campo (Tauri 2 Android): APK, dados no celular, pareamento por QR, sincronia no Wi-Fi, checklist e fotos na tela de celular, PDF e compartilhar | F8-R04, F8-R06, F8-R07 | **feita** (falta o Denys conferir no celular) | 86ba6d9…2686881 |
 | D2 | Calendário no estilo do Mitra (vistas semana, mês, ano e tabela) e o endereço iCalendar das inspeções | F8-R10 | parte feita (o .ics, 184c5eb, c8ccc4f); (a) ou (b): o Denys decide depois | — |
-| F | Entrega: versões, CHANGELOGs, MANUAL, ADR, `rastreio --entrega 8`, instaladores no Wine, APK, publicar, mandar ao Denys | todos | **feita** (26/11: ERP 1.9.0, Financeiro 1.6.0, Eng Campo 1.0.1 publicados; 27/11: Eng Campo 1.0.2, a câmera do QR) | e5aef60, este |
+| F | Entrega: versões, CHANGELOGs, MANUAL, ADR, `rastreio --entrega 8`, instaladores no Wine, APK, publicar, mandar ao Denys | todos | **feita** (26/11: ERP 1.9.0, Financeiro 1.6.0, Eng Campo 1.0.1 publicados; 27/11: Eng Campo 1.0.2, a câmera do QR; 1.0.3, o pareamento mostra o erro) | e5aef60, este |
 
 Ordem: A → B → C → D → E → F. A etapa D pode começar depois da B (o calendário precisa da última inspeção).
 
@@ -248,6 +248,13 @@ Causa: o `scan` do plugin `barcode-scanner` (2.5.3) não pede a permissão da c�
 transparente com a classe `lendo-qr` do `campo.html`, com `color-scheme: light`, senão o tema escuro pinta o fundo;
 moldura e **Cancelar** → `cancel()`). Conferido no Chromium com o Tauri simulado (pede, abre, cancela sem aviso,
 negada abre as configurações). O APK 1.0.2 tem a mesma assinatura (atualiza por cima). Falta: o Denys conferir no M52.
+**Eng Campo 1.0.3 (27/11), relato do Denys:** "agora ele abre a camera, mas mesmo assim fecha depois". O plugin
+fecha a câmera sozinho ao ler o código; depois o celular chama o ERP (`GET /campo/dados`, prazo de 20 s) sem nada na
+tela, e a falha vinha num aviso que some em 7 s. Hipótese mais provável: o celular não alcança o ERP (firewall do
+Windows com a rede "Pública", ou outro Wi-Fi). Correção: `pareando` em `App.svelte` ("Código lido. Conectando…" e o
+erro fixo com o que conferir, o teste `<url>/campo/dados` no navegador do celular e **Tentar de novo**); o
+`fase8.py` confere o erro com a porta errada. Se o aplicativo inteiro fechar (travar), é outro problema: pedir ao
+Denys como foi. Sem emulador aqui (sem KVM) para ver o logcat.
 Ideia, não feita (seria requisito novo do ERP): mostrar e copiar o texto do QR em Configurações → Eng Campo, para
 colar no celular sem câmera.
 

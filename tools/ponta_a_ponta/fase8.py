@@ -208,6 +208,14 @@ def eng_campo(b, eid):
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
     cel = ctx.new_page()
     cel.goto(CAMPO)
+    # o ERP fora do alcance (porta errada): o erro fica na tela, com o que conferir e o "Tentar de novo"
+    cel.locator('[data-texto-qr]').fill(json.dumps({'url': 'http://127.0.0.1:1', 'chave': chave.group(1)}))
+    cel.locator('[data-parear-texto]').click()
+    erro = cel.locator('[data-erro-pareamento]')
+    erro.wait_for(timeout=25000)
+    conferir('Firewall do Windows' in erro.inner_text() and erro.locator('[data-tentar-de-novo]').count() == 1,
+             '[F8-R07] o erro do pareamento não ficou na tela com o que conferir')
+    cel.screenshot(path=F + 'f8-5-campo-erro-pareamento.png')
     cel.locator('[data-texto-qr]').fill(qr)
     cel.locator('[data-parear-texto]').click()
     cel.locator(f'[data-equipamento="{eid}"]').wait_for(timeout=15000)
