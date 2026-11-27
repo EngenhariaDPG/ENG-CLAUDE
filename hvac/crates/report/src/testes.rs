@@ -181,8 +181,17 @@ fn grava_exemplo_para_ver() {
         ..Default::default()
     });
     a.iluminacao.w_m2 = 12.0;
+    p.folhas.empresa = "DPG Engenharia Mecânica".into();
     let r = hvac_calc::calcular(&p, &hvac_model::Cadastro::default());
-    std::fs::write(saida, memorial(&p, &r)).unwrap();
+    // um arquivo por tema: <saida>-moderno.html, -classico.html, -corporativo.html
+    for (nome, tema) in [
+        ("moderno", hvac_model::TemaMemorial::Moderno),
+        ("classico", hvac_model::TemaMemorial::Classico),
+        ("corporativo", hvac_model::TemaMemorial::Corporativo),
+    ] {
+        p.memorial.tema = tema;
+        std::fs::write(format!("{saida}-{nome}.html"), memorial(&p, &r)).unwrap();
+    }
 }
 
 /// Os pontos da carta: a mistura fica entre o externo e o interno.

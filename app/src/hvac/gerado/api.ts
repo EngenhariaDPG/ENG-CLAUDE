@@ -459,6 +459,16 @@ quadro_de_cargas: boolean,
  */
 detalhes: Array<DetalheEscolhido>, };
 
+export type ConfigMemorial = { 
+/**
+ * Tema.
+ */
+tema: TemaMemorial, 
+/**
+ * Cor de destaque, em hexadecimal (#0f6e6e).
+ */
+cor: string, };
+
 export type ConfigSimulacao = { 
 /**
  * Arquivo climático (.epw) para a simulação anual. Vazio = só o dia de projeto.
@@ -902,6 +912,12 @@ materiais: Materiais,
  * Fatores do vidro.
  */
 vidro: FatoresVidro, };
+
+export type HvacDefinirMemorial = { 
+/**
+ * A configuração.
+ */
+config: ConfigMemorial, };
 
 export type HvacDefinirMetodo = { 
 /**
@@ -1839,6 +1855,10 @@ simulacao: ConfigSimulacao,
  */
 local: LocalObra, 
 /**
+ * Tema e cor do memorial.
+ */
+memorial: ConfigMemorial, 
+/**
  * Próximo id livre (ambientes, aberturas, redes, trechos, terminais). Nunca volta para trás.
  */
 proximo_id: number, };
@@ -2409,6 +2429,8 @@ coeficiente: number,
  */
 quantidade: number, };
 
+export type TemaMemorial = "moderno" | "classico" | "corporativo";
+
 export type Terminal = { 
 /**
  * Identificador (único no projeto).
@@ -2632,6 +2654,7 @@ export interface Comandos {
   hvac_definir_frigorigena: { entrada: HvacDefinirFrigorigena; saida: Painel };
   hvac_definir_local: { entrada: HvacDefinirLocal; saida: Painel };
   hvac_definir_materiais: { entrada: HvacDefinirMateriais; saida: Painel };
+  hvac_definir_memorial: { entrada: HvacDefinirMemorial; saida: Painel };
   hvac_definir_metodo: { entrada: HvacDefinirMetodo; saida: Painel };
   hvac_definir_obra: { entrada: HvacDefinirObra; saida: Painel };
   hvac_definir_opcoes: { entrada: HvacDefinirOpcoes; saida: Painel };

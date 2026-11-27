@@ -102,6 +102,38 @@ pub struct ConfigFolhas {
     pub detalhes: Vec<DetalheEscolhido>,
 }
 
+/// O visual do memorial de cálculo.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+pub enum TemaMemorial {
+    /// Faixa colorida na capa, títulos na cor de destaque, tabelas com cabeçalho colorido.
+    #[default]
+    Moderno,
+    /// Serifado, preto e cinza, sóbrio (o de relatório técnico tradicional).
+    Classico,
+    /// Capa inteira na cor de destaque, cabeçalhos escuros, faixas alternadas nas tabelas.
+    Corporativo,
+}
+
+/// Configuração do memorial: tema e cor de destaque (a da empresa).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(default)]
+pub struct ConfigMemorial {
+    /// Tema.
+    pub tema: TemaMemorial,
+    /// Cor de destaque, em hexadecimal (#0f6e6e).
+    pub cor: String,
+}
+
+impl Default for ConfigMemorial {
+    fn default() -> Self {
+        ConfigMemorial {
+            tema: TemaMemorial::Moderno,
+            cor: "#0f6e6e".into(),
+        }
+    }
+}
+
 /// Um texto de detalhe típico.
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize, TS)]
 #[serde(default)]

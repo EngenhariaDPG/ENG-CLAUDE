@@ -1,6 +1,8 @@
 //! O projeto inteiro: dados da obra, clima, materiais, planta de fundo e ambientes.
 
-use crate::{Ambiente, CategoriaUso, Coifa, ConfigFolhas, Escada, ParametrosRts, Rede};
+use crate::{
+    Ambiente, CategoriaUso, Coifa, ConfigFolhas, ConfigMemorial, Escada, ParametrosRts, Rede,
+};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -51,6 +53,8 @@ pub struct Projeto {
     pub simulacao: ConfigSimulacao,
     /// Onde fica a obra (município, coordenadas, altitude, fuso).
     pub local: LocalObra,
+    /// Tema e cor do memorial.
+    pub memorial: ConfigMemorial,
     /// Próximo id livre (ambientes, aberturas, redes, trechos, terminais). Nunca volta para trás.
     pub proximo_id: u64,
 }
@@ -77,6 +81,7 @@ impl Default for Projeto {
             folhas: ConfigFolhas::default(),
             simulacao: ConfigSimulacao::default(),
             local: LocalObra::default(),
+            memorial: ConfigMemorial::default(),
             proximo_id: 1,
         }
     }

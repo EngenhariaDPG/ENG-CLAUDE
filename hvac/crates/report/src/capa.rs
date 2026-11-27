@@ -11,7 +11,7 @@ fn hoje() -> String {
     chrono::Local::now().format("%d/%m/%Y").to_string()
 }
 
-/// A capa: título, obra, cliente, local, responsável e revisão, numa página só.
+/// A capa: empresa, título, obra, cliente, local, responsável e revisão, numa página só.
 pub fn capa(h: &mut String, p: &Projeto) {
     let o = &p.obra;
     let local = [o.cidade.as_str(), o.uf.as_str()]
@@ -20,8 +20,13 @@ pub fn capa(h: &mut String, p: &Projeto) {
         .copied()
         .collect::<Vec<_>>()
         .join(" / ");
-    h.push_str("<section class=\"capa\"><div class=\"capa-topo\">MEMORIAL DE CÁLCULO</div>");
-    h.push_str("<h1>Sistema de climatização</h1>");
+    let empresa = if p.folhas.empresa.is_empty() {
+        o.responsavel.as_str()
+    } else {
+        p.folhas.empresa.as_str()
+    };
+    h.push_str(&format!("<section class=\"capa\"><div class=\"capa-faixa\"><div class=\"capa-empresa\">{}</div></div>", esc(empresa)));
+    h.push_str("<div class=\"capa-conteudo\"><div class=\"capa-topo\">MEMORIAL DE CÁLCULO</div><h1>Sistema de climatização</h1>");
     h.push_str(&format!(
         "<div class=\"capa-obra\">{}</div>",
         esc(if o.obra.is_empty() {
@@ -31,6 +36,7 @@ pub fn capa(h: &mut String, p: &Projeto) {
         })
     ));
     h.push_str("<table class=\"ident\"><tbody>");
+    // só as linhas preenchidas (uma capa com campos vazios parece rascunho)
     for (k, v) in [
         ("Cliente", o.cliente.as_str()),
         ("Endereço", &o.endereco),
@@ -39,18 +45,29 @@ pub fn capa(h: &mut String, p: &Projeto) {
         ("CREA", &o.crea),
         ("ART", &o.art),
         ("Revisão", &o.revisao),
-        ("Data de emissão", &hoje()),
-    ] {
+    ]
+    .into_iter()
+    .filter(|(_, v)| !v.trim().is_empty())
+    {
         linha(h, &[(k, false), (&esc(v), false)]);
     }
-    h.push_str("</tbody></table></section>");
+    h.push_str("</tbody></table></div>");
+    h.push_str(&format!(
+        "<div class=\"capa-rodape\"><span>ABNT NBR 16401</span><span>Emitido em {}</span></div></section>",
+        hoje()
+    ));
 }
 
 /// O sumário, com os títulos das seções já numerados.
 pub fn sumario(h: &mut String, titulos: &[String]) {
     h.push_str("<section class=\"sumario\"><h2 class=\"sem-numero\">Sumário</h2><ul>");
     for (i, t) in titulos.iter().enumerate() {
-        h.push_str(&format!("<li><a href=\"#s{}\">{}</a></li>", i + 1, esc(t)));
+        h.push_str(&format!(
+            "<li><span class=\"num\">{}</span><a href=\"#s{}\">{}</a></li>",
+            i + 1,
+            i + 1,
+            esc(t)
+        ));
     }
     h.push_str("</ul></section>");
 }

@@ -77,6 +77,7 @@ impl Modulo<Hvac> for ModuloHvac {
             .registrar::<HvacPlanta>(Self::NOME)
             .registrar::<HvacMemorial>(Self::NOME)
             .registrar::<HvacCarta>(Self::NOME)
+            .registrar::<HvacDefinirMemorial>(Self::NOME)
             .registrar::<HvacExportarMemorial>(Self::NOME)
             .registrar::<HvacExportarCsv>(Self::NOME)
             .registrar::<HvacNormas>(Self::NOME)
@@ -400,6 +401,16 @@ comando!(
         let p = h.projeto();
         Ok(hvac_report::memorial(&p, &hvac_calc::calcular(&p, &h.cadastro())))
     }
+);
+comando!(
+    /// Tema e cor de destaque do memorial.
+    HvacDefinirMemorial, "hvac_definir_memorial", Painel, {
+        /// A configuração.
+        config: hvac_model::ConfigMemorial,
+    }, |s, h| h.alterar("Alterar o visual do memorial", |p| {
+        p.memorial = s.config;
+        Ok(())
+    })
 );
 comando!(
     /// A carta psicrométrica do projeto em SVG (externo, interno, mistura, insuflamento).

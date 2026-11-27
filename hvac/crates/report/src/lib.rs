@@ -13,6 +13,7 @@
 mod ambiente;
 mod capa;
 mod carta;
+mod estilo;
 mod formato;
 mod secoes;
 mod secoes_especiais;
@@ -22,44 +23,6 @@ pub use formato::{br, esc};
 
 use hvac_calc::ResultadoProjeto;
 use hvac_model::Projeto;
-
-/// Estilo do memorial: A4, tipografia de documento técnico, numeração de páginas no rodapé
-/// (caixas de margem do `@page`, que o WebView2 imprime) e tabelas legíveis em preto e branco.
-const ESTILO: &str = "
-@page { size: A4; margin: 20mm 18mm 22mm 22mm;
-  @bottom-left { content: var(--rodape); font: 8pt 'Segoe UI', Arial, sans-serif; color: #555; }
-  @bottom-right { content: 'Página ' counter(page) ' de ' counter(pages); font: 8pt 'Segoe UI', Arial, sans-serif; color: #555; } }
-@page :first { @bottom-left { content: none; } @bottom-right { content: none; } }
-body { font-family: Cambria, 'Times New Roman', serif; font-size: 11pt; line-height: 1.45; color: #111; margin: 0; }
-h1, h2, h3, h4, th, .capa-topo, .capa-obra { font-family: 'Segoe UI', Arial, sans-serif; }
-h2 { font-size: 14pt; margin: 0 0 4mm; padding-bottom: 1.5mm; border-bottom: 1.5px solid #222; break-before: page; break-after: avoid; }
-h3 { font-size: 12pt; margin: 6mm 0 2mm; break-after: avoid; }
-h3.ambiente { break-before: page; border-bottom: 1px solid #999; padding-bottom: 1mm; }
-h3.ambiente.primeiro { break-before: auto; }
-h4 { font-size: 10.5pt; margin: 4mm 0 1.5mm; break-after: avoid; }
-p { margin: 0 0 2.5mm; text-align: justify; }
-table { border-collapse: collapse; width: 100%; margin: 1.5mm 0 4mm; font-size: 9pt; line-height: 1.3; }
-th, td { border: 0.6px solid #888; padding: 1.1mm 1.6mm; text-align: left; vertical-align: top; }
-th { background: #e9e9e9; font-weight: 600; font-size: 8.5pt; }
-tr { break-inside: avoid; }
-td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-table.horas { font-size: 7pt; } table.horas td, table.horas th { padding: 0.8mm 0.6mm; }
-td.pico { font-weight: 700; background: #f3f3f3; }
-.eq { font-family: Cambria Math, Cambria, serif; margin: 1.5mm 0 1.5mm 8mm; }
-.nota { color: #444; font-size: 9pt; }
-.erro { color: #a00; }
-.capa { height: 245mm; display: flex; flex-direction: column; justify-content: center; }
-.capa-topo { letter-spacing: 3px; font-size: 10pt; color: #555; }
-.capa h1 { font-size: 26pt; margin: 2mm 0 6mm; }
-.capa-obra { font-size: 15pt; margin-bottom: 14mm; }
-.ident td { border: none; border-bottom: 0.6px solid #ccc; padding: 2mm 1mm; font-size: 10.5pt; }
-.ident td:first-child { width: 35%; color: #555; }
-.sumario { break-before: page; } .sumario ul { list-style: none; padding: 0; line-height: 2; font-size: 11pt; } .sumario a { color: #111; text-decoration: none; }
-h2.sem-numero { break-before: auto; }
-.carta svg { width: 100%; height: auto; }
-.assinatura { margin-top: 25mm; text-align: center; break-inside: avoid; }
-.linha-assinatura { width: 90mm; margin: 22mm auto 2mm; border-top: 0.8px solid #111; }
-";
 
 /// A carta psicrométrica do projeto em SVG (pontos externo, interno, mistura e insuflamento).
 pub fn carta_psicrometrica(p: &Projeto, r: &ResultadoProjeto) -> String {
@@ -127,15 +90,13 @@ pub fn memorial(p: &Projeto, r: &ResultadoProjeto) -> String {
         "<!DOCTYPE html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><title>Memorial — ",
     );
     h.push_str(&esc(titulo));
-    // o rodapé leva o nome da obra (variável CSS lida pelas caixas de margem da página)
-    let rodape = esc(titulo).replace('\'', "’");
-    h.push_str(&format!("</title><style>:root {{ --rodape: 'Memorial de cálculo — {rodape}'; }}{ESTILO}</style></head><body>"));
+    let css = estilo::css(
+        &p.memorial,
+        &format!("Memorial de cálculo — {}", esc(titulo)),
+    );
+    h.push_str(&format!("</title><style>{css}</style></head><body>"));
     capa::capa(&mut h, p);
-    let titulos: Vec<String> = secoes
-        .iter()
-        .enumerate()
-        .map(|(i, (t, _))| format!("{}. {t}", i + 1))
-        .collect();
+    let titulos: Vec<String> = secoes.iter().map(|(t, _)| t.clone()).collect();
     capa::sumario(&mut h, &titulos);
     for (i, (t, corpo)) in secoes.iter().enumerate() {
         h.push_str(&format!("<h2 id=\"s{}\">{}. {}</h2>", i + 1, i + 1, esc(t)));
