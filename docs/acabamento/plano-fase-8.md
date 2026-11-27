@@ -20,7 +20,7 @@ etapas a cada commit da fase.
 | F | Entrega: versões, CHANGELOGs, MANUAL, ADR, `rastreio --entrega 8`, instaladores no Wine, APK, publicar, mandar ao Denys | todos | **feita** (26/11: ERP 1.9.0, Financeiro 1.6.0, Eng Campo 1.0.1 publicados; 27/11: Eng Campo 1.0.2, a câmera do QR; 1.0.3, o pareamento mostra o erro; 1.0.4, o QR lido pela página; 1.0.5, a tela fora das barras do Android) | e5aef60, este |
 | G1 | ERP: arquivos do equipamento (documentos com o alvo `equipamento`, tipos Livro e Manual, aba Arquivos) | F8-R14 (ERP) | **feita** | este |
 | G2 | ERP: mudanças do celular (migração 0013, lote no servidor de campo, aceitar/recusar/aceitar tudo, inspeção que espera, Hoje) e os dados novos para o celular (clientes, tipos, obras, arquivos, equipamentos fora de obra) | F8-R13 | **feita** | este |
-| G3 | ERP: tela "Vindos do celular" (parecidas, Criar novo / É o mesmo que) | F8-R13 | a fazer | — |
+| G3 | ERP: tela "Vindos do celular" (parecidas, Criar novo / É o mesmo que, Aceitar tudo) e o aviso no Hoje | F8-R13 | **feita** | este |
 | G4 | Eng Campo: criar obra e equipamento, mudar de obra, saída, corrigir, arquivos no celular, inspeção do equipamento novo | F8-R11, F8-R12, F8-R14 | a fazer | — |
 | G5 | Entrega: ERP 1.10.0, Eng Campo 1.1.0, testes, `fase8.py`, instaladores, APK | F8-R11 a F8-R14 | a fazer | — |
 
