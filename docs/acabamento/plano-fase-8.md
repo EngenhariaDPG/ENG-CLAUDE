@@ -17,7 +17,7 @@ etapas a cada commit da fase.
 | D | Telas do ERP: lista e ficha de equipamento e obra, calendário do mês, Hoje e sininho, Configurações (tipos e ajustes), inspeções na ficha; `fase8.py` | F8-R01, F8-R03, F8-R05.4, F8-R08, F8-R09 | **feita** | 66e241b, 6146dd4, 6c3cf8f, b9ea205, 43f75e4 |
 | E | Eng Campo (Tauri 2 Android): APK, dados no celular, pareamento por QR, sincronia no Wi-Fi, checklist e fotos na tela de celular, PDF e compartilhar | F8-R04, F8-R06, F8-R07 | **feita** (falta o Denys conferir no celular) | 86ba6d9…2686881 |
 | D2 | Calendário no estilo do Mitra (vistas semana, mês, ano e tabela) e o endereço iCalendar das inspeções | F8-R10 | parte feita (o .ics, 184c5eb, c8ccc4f); (a) ou (b): o Denys decide depois | — |
-| F | Entrega: versões, CHANGELOGs, MANUAL, ADR, `rastreio --entrega 8`, instaladores no Wine, APK, publicar, mandar ao Denys | todos | **feita** (26/11: ERP 1.9.0, Financeiro 1.6.0, Eng Campo 1.0.1 publicados) | e5aef60, este |
+| F | Entrega: versões, CHANGELOGs, MANUAL, ADR, `rastreio --entrega 8`, instaladores no Wine, APK, publicar, mandar ao Denys | todos | **feita** (26/11: ERP 1.9.0, Financeiro 1.6.0, Eng Campo 1.0.1 publicados; 27/11: Eng Campo 1.0.2, a câmera do QR) | e5aef60, este |
 
 Ordem: A → B → C → D → E → F. A etapa D pode começar depois da B (o calendário precisa da última inspeção).
 
@@ -239,6 +239,17 @@ ERP 1.9.0 por cima do 1.8.0 (`/S`, código 0, registro 1.9.0, `EngERP.exe` igual
 O APK: o 1.0.0 com alvo API 37 deu "erro ao analisar o pacote" no Galaxy M52 → alvo 35; depois tela branca
 ("asset not found: index.html") → a janela abre o `campo.html` (1.0.1). Publicado pelo `publicar-instaladores.sh`,
 que agora aceita o APK como quarto arquivo (`EngCampo.apk` no ramo e na Release).
+
+**Eng Campo 1.0.2 (27/11), relato do Denys:** "da um erro object object e não abre a camera pra escanear o qr".
+Causa: o `scan` do plugin `barcode-scanner` (2.5.3) não pede a permissão da câmera; sem ela, o Kotlin rejeita com
+"No permission to use camera", e a tela mostrava `String(objeto)`. Correção em `app/src/campo/nativo.ts`:
+`garantirCamera()` (`checkPermissions` → `requestPermissions` → negada: `openAppSettings` e aviso em português),
+`textoDoErro()` para todo aviso (teste `nativo.test.ts` `[F8-R07]`), e a leitura no modo `windowed` (a página fica
+transparente com a classe `lendo-qr` do `campo.html`, com `color-scheme: light`, senão o tema escuro pinta o fundo;
+moldura e **Cancelar** → `cancel()`). Conferido no Chromium com o Tauri simulado (pede, abre, cancela sem aviso,
+negada abre as configurações). O APK 1.0.2 tem a mesma assinatura (atualiza por cima). Falta: o Denys conferir no M52.
+Ideia, não feita (seria requisito novo do ERP): mostrar e copiar o texto do QR em Configurações → Eng Campo, para
+colar no celular sem câmera.
 
 O plano original da etapa:
 

@@ -60,7 +60,10 @@ obra da construtora que alugou. O ERP marca as inspeções e o celular faz o res
 1. Instale o **Eng Campo** pelo arquivo `.apk` (o Android pede para permitir "instalar apps desconhecidos").
 2. No computador: **Configurações → Eng Campo (celular) → Ligar o servidor de campo.** Aparece um código QR. O celular
    e o computador precisam estar no mesmo Wi-Fi; se o Windows perguntar, deixe o Eng ERP usar a rede privada.
-3. No celular: **Parear → Ler o código QR.** Os equipamentos em obra vão para o celular.
+3. No celular: **Parear → Ler o código QR.** Na primeira vez, o Android pergunta se o Eng Campo pode usar a câmera:
+   toque em **Permitir**. Aponte para o código; **Cancelar** volta sem ler. Os equipamentos em obra vão para o
+   celular. Se a câmera foi negada, o Eng Campo abre as configurações do aplicativo: em **Permissões → Câmera**,
+   permita e leia de novo.
 4. Na obra, sem internet: escolha o equipamento, faça a inspeção e conclua. Em **Para enviar**, "Relatório em PDF e
    compartilhar" abre o menu do Android (e-mail, WhatsApp).
 5. No escritório: **Sincronizar.** As inspeções vão para o ERP (a mesma não entra duas vezes) e o celular recebe os

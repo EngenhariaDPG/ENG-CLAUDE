@@ -12,7 +12,7 @@
   import Toasts from '$lib/ui/Toasts.svelte';
   import FazerInspecao from '../erp/ui/inspecao/FazerInspecao.svelte';
   import { SITUACAO } from '../erp/telas/equipamentos/comum';
-  import { compartilhar, gerarPdf, lerQrPelaCamera } from './nativo';
+  import { cancelarLeitura, compartilhar, gerarPdf, lerQrPelaCamera, noAparelho, textoDoErro } from './nativo';
   import { campo, carregar, parear, sincronizar, servicoDoCampo, type NaFila } from './nucleo.svelte';
   import { montarRelatorio } from './relatorio';
 
@@ -20,21 +20,28 @@
   let equipamentoAberto = $state<number | null>(null);
   let textoQr = $state('');
   let ocupado = $state(false);
+  /** a câmera está aberta (a página fica transparente e mostra só a moldura e o Cancelar) */
+  let lendoQr = $state(false);
 
   onMount(async () => {
     await carregar();
     if (!campo.pareamento) tela = 'parear';
   });
 
-  const erro = (e: unknown) => toast.erro(e instanceof Error ? e.message : String(e));
+  // `textoDoErro`: os plugins do Tauri rejeitam com objetos; o `String(e)` mostrava "[object Object]"
+  const erro = (e: unknown) => toast.erro(textoDoErro(e));
 
   async function lerCamera() {
+    if (!noAparelho) return toast.erro('Sem câmera aqui: cole o texto do código');
+    lendoQr = true;
     try {
       const t = await lerQrPelaCamera();
-      if (t) await confirmarPareamento(t);
-      else toast.erro('Sem câmera aqui: cole o texto do código');
+      lendoQr = false;
+      if (t) await confirmarPareamento(t); // `null` = cancelada: volta à tela sem aviso
     } catch (e) {
       erro(e);
+    } finally {
+      lendoQr = false;
     }
   }
   async function confirmarPareamento(t: string) {
@@ -137,4 +144,12 @@
     {/if}
   </main>
 </div>
+{#if lendoQr}
+  <!-- a leitura do QR: a câmera aparece atrás da página transparente (`html.lendo-qr`, campo.html) -->
+  <div class="leitura-qr fixed inset-0 z-50 flex flex-col items-center justify-between p-6" data-leitura-qr>
+    <p class="rounded bg-black/70 px-3 py-2 text-center text-white">Aponte para o código QR do Eng ERP</p>
+    <div class="aspect-square w-3/4 max-w-xs rounded-lg border-4 border-white/90 shadow-[0_0_0_2px_rgba(0,0,0,0.5)]"></div>
+    <button class="btn min-h-12 w-full max-w-xs justify-center bg-black/70 text-white" onclick={cancelarLeitura}>Cancelar</button>
+  </div>
+{/if}
 <Toasts />

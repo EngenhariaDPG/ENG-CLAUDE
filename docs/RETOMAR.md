@@ -1,9 +1,10 @@
-# Onde parou (26/11/2026, fase 8 entregue)
+# Onde parou (27/11/2026, fase 8 entregue; Eng Campo 1.0.2)
 
-## Fase 8 — inspeção de equipamentos em obra, pelo celular (entregue 26/11: ERP 1.9.0 + Eng Campo 1.0.1)
+## Fase 8 — inspeção de equipamentos em obra, pelo celular (entregue 26/11: ERP 1.9.0 + Eng Campo 1.0.2 em 27/11)
 - Requisitos: `docs/acabamento/fase-8.md` (F8-R01 a F8-R10, feita). Tudo o que foi feito, as decisões e como retomar:
   **`docs/acabamento/plano-fase-8.md`**.
-- Publicado no ramo `instaladores`: CRM 2.46.0 (sem mudança), ERP 1.9.0, Financeiro 1.6.0 e `EngCampo.apk` 1.0.1.
+- Publicado no ramo `instaladores`: CRM 2.46.0 (sem mudança), ERP 1.9.0, Financeiro 1.6.0 e `EngCampo.apk` 1.0.2 (27/11: a
+  câmera do QR não abria e o aviso dizia "[object Object]" — faltava pedir a permissão; ver o plano, etapa F).
 - Abertos: (1) o Denys conferir o Eng Campo no Galaxy M52 (pareamento, câmera do QR, PDF, compartilhar, sincronia);
   (2) o F8-R10 (Mitra): rodar o Mitra ao lado assinando o link `.ics` ou trazer as vistas dele para dentro — o Denys
   decide; (3) a chave do APK (`/tmp/claude-0/segredos/eng-campo.{jks,properties}`) foi mandada ao Denys para guardar.

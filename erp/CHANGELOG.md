@@ -1,5 +1,13 @@
 # Changelog do Eng ERP
 
+## Eng Campo 1.0.2 — 2026-11-27 (só o aplicativo do celular; o Eng ERP fica 1.9.0)
+
+- Correção: "Ler o código QR" dava o aviso "[object Object]" e a câmera não abria. O Eng Campo agora pede a
+  permissão da câmera ao Android antes de ler; negada de vez, abre as configurações do aplicativo e diz o que fazer.
+- A leitura mostra a moldura e o botão **Cancelar** por cima da câmera (antes não havia como sair sem ler um código).
+- Os avisos de erro dos recursos do celular (câmera, compartilhar) aparecem em texto, nunca "[object Object]".
+- Atualiza por cima do 1.0.1 (a mesma assinatura); os dados guardados no celular continuam.
+
 ## 1.9.0 — 2026-11-26
 
 **Fase 8: inspeção de equipamentos em obra, pelo celular** (`docs/acabamento/fase-8.md`). Migrações 0010 a 0012

@@ -7,6 +7,10 @@
     <title>Eng Campo</title>
     <style>
       html, body { margin: 0; min-height: 100%; background: #1a1c25; }
+      /* a leitura do QR (nativo.ts): a câmera fica atrás da página; só a moldura e o Cancelar aparecem */
+      html.lendo-qr, html.lendo-qr body, html.lendo-qr #app, html.lendo-qr [data-campo] { background: transparent !important; }
+      :root.lendo-qr { color-scheme: light !important; } /* o tema escuro pinta o fundo base da página; a câmera precisa dele vazio */
+      html.lendo-qr [data-campo] { visibility: hidden; }
     </style>
   </head>
   <body>

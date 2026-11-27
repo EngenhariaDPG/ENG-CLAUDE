@@ -41,10 +41,68 @@ export async function compartilhar(caminho: string): Promise<void> {
   anotacoes().compartilhados.push(caminho);
 }
 
-/** Lê um código QR com a câmera; `null` = sem câmera (o RT cola o texto). */
+/**
+ * O texto de um erro para o aviso na tela. Os plugins do Tauri rejeitam com texto puro ou com um
+ * objeto (não com `Error`): o `String(objeto)` mostrava "[object Object]" (1.0.1). Os textos em
+ * inglês conhecidos dos plugins viram português.
+ */
+export function textoDoErro(e: unknown): string {
+  let t: string;
+  if (e instanceof Error) t = e.message;
+  else if (typeof e === 'string') t = e;
+  else if (e && typeof e === 'object' && typeof (e as { message?: unknown }).message === 'string') t = (e as { message: string }).message;
+  else {
+    try {
+      t = JSON.stringify(e) ?? String(e);
+    } catch {
+      t = String(e);
+    }
+  }
+  if (/permission to use camera/i.test(t)) return 'O Eng Campo não tem permissão para usar a câmera: permita nas configurações do Android';
+  return t || 'Erro sem descrição';
+}
+
+/** A leitura foi cancelada pelo botão Cancelar (o plugin rejeita com "cancelled")? */
+const foiCancelada = (e: unknown) => /cancel/i.test(textoDoErro(e));
+
+/**
+ * A permissão da câmera: pergunta ao Android se ainda não tem. Negada de vez ("não perguntar de
+ * novo"), abre as configurações do app e avisa. O `scan` do plugin não pergunta sozinho: sem isto
+ * ele falhava com "No permission to use camera" (o erro da 1.0.1).
+ */
+async function garantirCamera(): Promise<void> {
+  const { checkPermissions, requestPermissions, openAppSettings } = await import('@tauri-apps/plugin-barcode-scanner');
+  if ((await checkPermissions()) === 'granted') return;
+  if ((await requestPermissions()) === 'granted') return;
+  await openAppSettings().catch(() => {});
+  throw new Error('Sem permissão para a câmera: em Permissões, permita a Câmera para o Eng Campo e toque em "Ler o código QR" de novo');
+}
+
+/**
+ * Lê um código QR com a câmera; `null` = sem câmera aqui ou leitura cancelada (o RT cola o texto).
+ * Modo `windowed`: a câmera fica atrás da página (que fica transparente, classe `lendo-qr`), e a
+ * página mostra a moldura e o botão Cancelar (`cancelarLeitura`). No modo tela cheia não havia como
+ * sair sem ler um código.
+ */
 export async function lerQrPelaCamera(): Promise<string | null> {
   if (!noAparelho) return null;
+  await garantirCamera();
   const { scan, Format } = await import('@tauri-apps/plugin-barcode-scanner');
-  const r = await scan({ formats: [Format.QRCode], windowed: false });
-  return r.content;
+  document.documentElement.classList.add('lendo-qr');
+  try {
+    const r = await scan({ formats: [Format.QRCode], windowed: true });
+    return r.content;
+  } catch (e) {
+    if (foiCancelada(e)) return null;
+    throw e;
+  } finally {
+    document.documentElement.classList.remove('lendo-qr');
+  }
+}
+
+/** O botão Cancelar da leitura do QR. */
+export async function cancelarLeitura(): Promise<void> {
+  if (!noAparelho) return;
+  const { cancel } = await import('@tauri-apps/plugin-barcode-scanner');
+  await cancel().catch(() => {});
 }
