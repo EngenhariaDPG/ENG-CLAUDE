@@ -22,7 +22,7 @@ etapas a cada commit da fase.
 | G2 | ERP: mudanças do celular (migração 0013, lote no servidor de campo, aceitar/recusar/aceitar tudo, inspeção que espera, Hoje) e os dados novos para o celular (clientes, tipos, obras, arquivos, equipamentos fora de obra) | F8-R13 | **feita** | este |
 | G3 | ERP: tela "Vindos do celular" (parecidas, Criar novo / É o mesmo que, Aceitar tudo) e o aviso no Hoje | F8-R13 | **feita** | este |
 | G4 | Eng Campo: criar obra e equipamento, mudar de obra, saída, corrigir, arquivos no celular, inspeção do equipamento novo (`visao.ts`, `FichaEquipamento`, `NovoEquipamento`, `FormObra`; `fase8.py` `campo_autonomia`) | F8-R11, F8-R12, F8-R14 | **feita** | este |
-| G5 | Entrega: ERP 1.10.0, Eng Campo 1.1.0 (418 testes do workspace, `fase8.py` com F8-R01 a F8-R14, `revisao.py erp` limpo, `rastreio --entrega 8`), instaladores, APK | F8-R11 a F8-R14 | em andamento | — |
+| G5 | Entrega: ERP 1.10.0, Eng Campo 1.1.0 (418 testes do workspace, `fase8.py` com F8-R01 a F8-R14, `revisao.py erp` limpo, `rastreio --entrega 8`), instaladores, APK | F8-R11 a F8-R14 | **feita** (27/11: ERP 1.10.0 no Wine por cima do 1.9.0, `/S` código 0, registro e `eng-erp --version` 1.10.0; APK 1.1.0 assinado; publicados com CRM 2.46.0 e Financeiro 1.6.0 sem mudança) | este |
 
 Ordem: A → B → C → D → E → F → G (27/11: G1 → G2 → G3 → G4 → G5). A etapa D pode começar depois da B (o calendário precisa da última inspeção).
 
@@ -275,6 +275,10 @@ API 35 deixa o app "edge-to-edge" (o `enableEdgeToEdge()` do modelo do Tauri) e 
 barras. Correção em `gen/android/.../MainActivity.kt`: as barras na cor do fundo (`#1a1c25`, `SystemBarStyle.dark`,
 ícones claros) e o recuo do conteúdo pelo `setOnApplyWindowInsetsListener` (barras, recorte da câmera e teclado,
 para o campo em que se escreve não ficar escondido). Falta o Denys conferir.
+**Etapa G entregue (27/11):** ERP 1.10.0 e Eng Campo 1.1.0 publicados no ramo `instaladores` (00dd4eb). Atenção: o
+`erp/instalador/build-windows.sh` limpa `dist-windows-erp/`; sem a chave dos complementos ele não refaz o Financeiro, e o
+`EngERPFinanceiro-1.6.0-setup.exe` foi trazido de volta do ramo `instaladores` (o mesmo SHA-256). Falta: o Denys
+conferir o Eng Campo 1.1 no M52 (criar na rua, abrir o manual, "Vindos do celular").
 Ideia, não feita (seria requisito novo do ERP): mostrar e copiar o texto do QR em Configurações → Eng Campo, para
 colar no celular sem câmera.
 
