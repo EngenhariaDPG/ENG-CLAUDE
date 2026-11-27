@@ -21,7 +21,7 @@ etapas a cada commit da fase.
 | G1 | ERP: arquivos do equipamento (documentos com o alvo `equipamento`, tipos Livro e Manual, aba Arquivos) | F8-R14 (ERP) | **feita** | este |
 | G2 | ERP: mudanças do celular (migração 0013, lote no servidor de campo, aceitar/recusar/aceitar tudo, inspeção que espera, Hoje) e os dados novos para o celular (clientes, tipos, obras, arquivos, equipamentos fora de obra) | F8-R13 | **feita** | este |
 | G3 | ERP: tela "Vindos do celular" (parecidas, Criar novo / É o mesmo que, Aceitar tudo) e o aviso no Hoje | F8-R13 | **feita** | este |
-| G4 | Eng Campo: criar obra e equipamento, mudar de obra, saída, corrigir, arquivos no celular, inspeção do equipamento novo | F8-R11, F8-R12, F8-R14 | a fazer | — |
+| G4 | Eng Campo: criar obra e equipamento, mudar de obra, saída, corrigir, arquivos no celular, inspeção do equipamento novo (`visao.ts`, `FichaEquipamento`, `NovoEquipamento`, `FormObra`; `fase8.py` `campo_autonomia`) | F8-R11, F8-R12, F8-R14 | **feita** | este |
 | G5 | Entrega: ERP 1.10.0, Eng Campo 1.1.0, testes, `fase8.py`, instaladores, APK | F8-R11 a F8-R14 | a fazer | — |
 
 Ordem: A → B → C → D → E → F → G (27/11: G1 → G2 → G3 → G4 → G5). A etapa D pode começar depois da B (o calendário precisa da última inspeção).

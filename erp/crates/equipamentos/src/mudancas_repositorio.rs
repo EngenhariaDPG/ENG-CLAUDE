@@ -121,4 +121,17 @@ impl Mudancas {
         .fetch_one(db)
         .await?)
     }
+
+    /// A situação das mudanças que o celular ainda pode ter guardadas: as que esperam e as resolvidas nos
+    /// últimos 90 dias (uuid, situação, id provisório, id gravado).
+    pub async fn situacoes_recentes(
+        db: &Db,
+    ) -> Resultado<Vec<(String, String, Option<i64>, Option<i64>)>> {
+        Ok(sqlx::query_as(
+            "SELECT uuid, situacao, local_id, resultado_id FROM equipamento.mudanca_campo \
+             WHERE situacao = 'espera' OR resolvida_em > LOCALTIMESTAMP(3) - INTERVAL '90 days' ORDER BY id",
+        )
+        .fetch_all(db)
+        .await?)
+    }
 }

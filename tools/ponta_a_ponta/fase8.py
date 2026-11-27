@@ -12,6 +12,12 @@
 #            e a fila fica; com rede, a inspeção chega ao ERP uma vez só, com a origem "celular". E pareia
 #            pela câmera (falsa, do Chromium), lendo o código QR de verdade da tela do ERP.
 #            (O PDF de verdade é desenhado pelo Rust no aparelho: `pdf/testes.rs` e o APK.)
+#   [F8-R14] o manual anexado no ERP vai para o celular e abre sem rede; a foto anexada no celular vira
+#            documento do equipamento no ERP.
+#   [F8-R11] sem rede, o celular cria a obra, o cliente e o equipamento novos, com a liberação, e inspeciona.
+#   [F8-R12] sem rede, o celular corrige a obra de um equipamento do ERP.
+#   [F8-R13] a sincronia só guarda; "Vindos do celular" no ERP mostra e "Aceitar tudo" grava; o celular
+#            sincroniza de novo e mostra o equipamento com o código do ERP.
 #
 # Como rodar (o ERP zerado):
 #   (cd app && pnpm build:campo) && bash tools/ponta_a_ponta/so-erp.sh && python3 tools/ponta_a_ponta/fase8.py
@@ -224,6 +230,7 @@ def eng_campo(b, eid):
     # sem rede: a inspeção inteira no aparelho
     ctx.set_offline(True)
     cel.locator(f'[data-equipamento="{eid}"]').click()
+    cel.locator('[data-inspecionar]').click()
     insp = cel.locator('[data-fazer-inspecao]')
     insp.wait_for()
     responder_tudo(insp)
@@ -306,6 +313,110 @@ def campo_pela_camera(p, pg, eid):
     print('Eng Campo pela câmera: leu o código QR do ERP e pareou; o Cancelar fecha a câmera')
 
 
+def parear_texto(b, pg):
+    """Um celular novo (contexto do navegador do tamanho de um celular) pareado pelo texto do QR."""
+    chave = re.search(r'chave=([0-9a-f]+)', api(pg, 'campo_ver').get('link_ics') or '').group(1)
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+    cel = ctx.new_page()
+    cel.goto(CAMPO)
+    cel.locator('[data-texto-qr]').fill(json.dumps({'url': 'http://127.0.0.1:8797', 'chave': chave}))
+    cel.locator('[data-parear-texto]').click()
+    cel.locator('[data-lista]').wait_for(timeout=15000)
+    return ctx, cel
+
+
+def campo_na_rua(cel, eid):
+    """[F8-R11] [F8-R12] [F8-R14] sem rede: a obra, o cliente e o equipamento novos, a inspeção, a correção e o anexo."""
+    cel.locator('[data-novo-equipamento-abrir]').click()
+    f = cel.locator('[data-novo-equipamento]')
+    f.locator('[data-cliente]').select_option('novo')
+    f.locator('[data-cliente-novo]').fill('Locadora da Rua Exemplo')
+    f.locator('[data-identificacao]').fill('Elevador da rua')
+    f.locator('[data-campo-equipamento="numero_serie"]').fill('SN-RUA-1')
+    f.locator('[data-obra-escolha]').select_option('nova')
+    f.locator('[data-obra-nome]').fill('Obra da rua Exemplo')
+    f.locator('[data-obra="construtora"]').fill('Construtora da Rua Exemplo')
+    cel.screenshot(path=F + 'f8-8-campo-novo-equipamento.png', full_page=True)
+    f.locator('[data-salvar-equipamento]').click()
+    ficha = cel.locator('[data-ficha-equipamento]')
+    ficha.wait_for()
+    conferir('Obra da rua Exemplo' in ficha.inner_text(), '[F8-R11] a ficha do equipamento novo não mostra a obra nova')
+    cel.locator('[data-inspecionar]').click()
+    insp = cel.locator('[data-fazer-inspecao]')
+    insp.wait_for()
+    responder_tudo(insp)
+    insp.locator('[data-concluir]').click()
+    cel.locator('[data-fila]').wait_for(timeout=10000)
+    # a correção da obra de um equipamento do ERP e uma foto anexada a ele
+    cel.locator('header button', has_text='Eng Campo').click()
+    cel.locator(f'[data-equipamento="{eid}"]').click()
+    cel.locator('[data-abrir-obra]').click()
+    cel.locator('[data-obra="contato_nome"]').fill('Encarregado Exemplo')
+    cel.locator('[data-salvar-obra]').click()
+    cel.locator('[data-abrir-anexo]').click()
+    cel.locator('[data-anexo-tipo]').select_option('foto')
+    cel.locator('[data-anexo-titulo]').fill('Foto da placa')
+    cel.locator('[data-anexo-arquivo]').set_input_files(FOTO)
+    cel.locator('[data-salvar-anexo]').click()
+    cel.locator('[data-anexo-local]').wait_for()
+    cel.screenshot(path=F + 'f8-9-campo-ficha.png', full_page=True)
+
+
+def campo_autonomia(b, pg, eid):
+    """[F8-R11] a [F8-R14] o celular cria e muda na rua; o ERP importa depois de o RT aceitar."""
+    manual = 'data:application/pdf;base64,JVBERi0xLjQKJSVFT0YK'
+    api(pg, 'documento_anexar', {'dados': {'tipo': 'manual', 'titulo': 'Manual do fabricante', 'alvo': 'equipamento', 'alvo_id': eid},
+                                 'arquivo': {'nome': 'manual.pdf', 'conteudo': manual}})
+    ctx, cel = parear_texto(b, pg)
+    cel.locator(f'[data-equipamento="{eid}"]').click()
+    arquivo = cel.locator('[data-arquivo]', has_text='Manual do fabricante')
+    arquivo.wait_for()
+    ctx.set_offline(True)
+    arquivo.click()
+    cel.wait_for_timeout(500)
+    abertos = (cel.evaluate('() => window.__campo') or {}).get('abertos', [])
+    conferir(abertos and abertos[0]['nome'] == 'manual.pdf', f'[F8-R14] o manual não abriu sem rede ({abertos})')
+    cel.locator('header button', has_text='Eng Campo').click()
+    campo_na_rua(cel, eid)
+    conferir(cel.locator('[data-ir-fila]').inner_text().strip() == 'Para enviar (7)', f"[F8-R13] a fila não tem as 7 coisas ({cel.locator('[data-ir-fila]').inner_text()})")
+    ctx.set_offline(False)
+    cel.locator('[data-ir-fila]').click()
+    cel.locator('[data-sincronizar]').click()
+    cel.wait_for_timeout(5000)
+    conferir(cel.locator('[data-mudanca-na-fila]').count() == 7 and 'esperando a importação' in cel.locator('[data-fila]').inner_text(),
+             '[F8-R13] as mudanças enviadas não ficaram esperando a importação')
+    conferir(not api(pg, 'equipamento_listar', {'busca': 'SN-RUA-1'}), '[F8-R13] a sincronia gravou antes de o RT aceitar')
+    vindos_do_celular(pg, eid)
+    cel.locator('[data-sincronizar]').click()
+    cel.wait_for_timeout(5000)
+    conferir(cel.locator('[data-mudanca-na-fila]').count() == 0, '[F8-R13] o celular não limpou as mudanças aceitas')
+    cel.locator('header button', has_text='Eng Campo').click()
+    conferir('Elevador da rua' in cel.locator('[data-lista]').inner_text(), '[F8-R11] o equipamento novo sumiu do celular depois da importação')
+    cel.screenshot(path=F + 'f8-11-campo-depois.png', full_page=True)
+    ctx.close()
+    print('Eng Campo na rua: obra, cliente e equipamento novos, inspeção, correção e anexo; o ERP importou depois do aceite')
+
+
+def vindos_do_celular(pg, eid):
+    """[F8-R13] a lista "Vindos do celular": o Hoje avisa, "Aceitar tudo" grava tudo com a inspeção e o anexo."""
+    pg.goto(ERP + '#/equipamentos/do-celular')
+    lista = pg.locator('[data-vindos]')
+    lista.wait_for()
+    conferir(lista.locator('tbody tr').count() == 7, f"[F8-R13] a lista não tem as 7 mudanças ({lista.locator('tbody tr').count()})")
+    pg.screenshot(path=F + 'f8-10-vindos-do-celular.png', full_page=True)
+    pg.locator('[data-aceitar-tudo]').click()
+    pg.wait_for_timeout(2500)
+    conferir(lista.count() == 0 or lista.locator('tbody tr').count() == 0, '[F8-R13] sobrou mudança esperando depois do "Aceitar tudo"')
+    novo = api(pg, 'equipamento_listar', {'busca': 'SN-RUA-1'})
+    conferir(novo and novo[0]['obra_nome'] == 'Obra da rua Exemplo' and novo[0]['ultima_inspecao'] == dia(0),
+             f'[F8-R11] o equipamento novo não entrou com a obra e a inspeção ({novo})')
+    conferir(novo and novo[0]['parceiro_nome'] == 'Locadora da Rua Exemplo', '[F8-R11] o cliente novo não entrou')
+    docs = api(pg, 'documento_listar', {'alvo': 'equipamento', 'alvo_id': eid})
+    conferir(any(d['dados']['titulo'] == 'Foto da placa' for d in docs), '[F8-R14] a foto do celular não virou documento do equipamento')
+    obra = api(pg, 'equipamento_ver', {'id': eid})['resumo']['obra_id']
+    conferir(api(pg, 'obra_ver', {'id': obra})['resumo']['dados']['contato_nome'] == 'Encarregado Exemplo', '[F8-R12] a correção da obra não entrou')
+
+
 def main():
     Image.new('RGB', (64, 48), (200, 80, 40)).save(FOTO, 'JPEG')
     with sync_playwright() as p:
@@ -325,13 +436,15 @@ def main():
         try:
             eng_campo(b, eid)
             campo_pela_camera(p, pg, eid)
+            campo_autonomia(b, pg, eid)
         finally:
             servidor.terminate()
         b.close()
     if erros:
         print('FALHAS:', *erros, sep='\n  ')
         sys.exit(1)
-    print('fase 8: tudo conferido [F8-R01] [F8-R03] [F8-R04] [F8-R05] [F8-R06] [F8-R07] [F8-R08] [F8-R09] [F8-R10]')
+    print('fase 8: tudo conferido [F8-R01] [F8-R03] [F8-R04] [F8-R05] [F8-R06] [F8-R07] [F8-R08] [F8-R09] [F8-R10] '
+          '[F8-R11] [F8-R12] [F8-R13] [F8-R14]')
 
 
 if __name__ == '__main__':

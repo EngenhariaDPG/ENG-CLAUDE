@@ -12,6 +12,7 @@ use crate::modelo::{Ajustes, DadosEquipamento, DadosObra, DadosTipo, ItemCheckli
 use crate::repositorio::Filtro;
 use crate::servico::{self, ResumoEquipamento};
 use crate::{inspecao::Foto, inspecoes, obras, tipos};
+use crate::mudancas_repositorio::Mudancas;
 use eng_erp_cadastro::parceiro::FiltroParceiros;
 use eng_erp_documentos::repositorio::Filtro as FiltroDocumentos;
 use chrono::NaiveDateTime;
@@ -63,6 +64,24 @@ pub struct DadosCampo {
     pub obras: Vec<ObraNoCampo>,
     /// Os arquivos dos equipamentos (F8-R14).
     pub arquivos: Vec<ArquivoNoCampo>,
+    /// O que o ERP fez com as mudanças do celular (F8-R13): o celular apaga as aceitas e as recusadas e
+    /// continua mostrando as que esperam.
+    pub mudancas: Vec<SituacaoMudanca>,
+}
+
+/// A situação de uma mudança do celular no ERP.
+#[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq)]
+pub struct SituacaoMudanca {
+    /// O identificador que o celular deu.
+    pub uuid: String,
+    /// espera, aceita ou recusada.
+    pub situacao: String,
+    /// O id provisório da coisa nova (nas mudanças "nova").
+    #[ts(optional = nullable)]
+    pub local_id: Option<i64>,
+    /// O id gravado no ERP (aceita): o celular troca o provisório por ele.
+    #[ts(optional = nullable)]
+    pub resultado_id: Option<i64>,
 }
 
 /// Um cliente como o celular guarda.
@@ -162,6 +181,11 @@ pub async fn montar(db: &Db) -> Resultado<DadosCampo> {
         tipos: tipos::listar(db, false).await?.into_iter().map(|t| TipoNoCampo { id: t.id, dados: t.dados }).collect(),
         obras: obras::listar(db, None, false).await?.into_iter().map(|o| ObraNoCampo { id: o.id, dados: o.dados }).collect(),
         arquivos,
+        mudancas: Mudancas::situacoes_recentes(db)
+            .await?
+            .into_iter()
+            .map(|(uuid, situacao, local_id, resultado_id)| SituacaoMudanca { uuid, situacao, local_id, resultado_id })
+            .collect(),
     })
 }
 

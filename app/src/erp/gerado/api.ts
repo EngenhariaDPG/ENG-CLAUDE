@@ -964,7 +964,12 @@ obras: Array<ObraNoCampo>,
 /**
  * Os arquivos dos equipamentos (F8-R14).
  */
-arquivos: Array<ArquivoNoCampo>, };
+arquivos: Array<ArquivoNoCampo>, 
+/**
+ * O que o ERP fez com as mudanças do celular (F8-R13): o celular apaga as aceitas e as recusadas e
+ * continua mostrando as que esperam.
+ */
+mudancas: Array<SituacaoMudanca>, };
 
 export type DadosConexao = { 
 /**
@@ -5400,6 +5405,24 @@ nivel: string,
 mensagem: string | null, };
 
 export type SituacaoItem = "pendente" | "ok" | "nao_ok" | "nao_se_aplica";
+
+export type SituacaoMudanca = { 
+/**
+ * O identificador que o celular deu.
+ */
+uuid: string, 
+/**
+ * espera, aceita ou recusada.
+ */
+situacao: string, 
+/**
+ * O id provisório da coisa nova (nas mudanças "nova").
+ */
+local_id?: number | null, 
+/**
+ * O id gravado no ERP (aceita): o celular troca o provisório por ele.
+ */
+resultado_id?: number | null, };
 
 export type SituacaoOrigem = { 
 /**

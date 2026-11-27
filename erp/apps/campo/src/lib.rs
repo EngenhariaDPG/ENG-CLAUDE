@@ -98,12 +98,32 @@ async fn gerar_pdf(app: tauri::AppHandle, nome: String, relatorio: RelatorioDaTe
     Ok(caminho.to_string_lossy().into_owned())
 }
 
-/// Liga o Eng Campo: os plugins e o comando do PDF.
+/// Grava uma cópia de um arquivo do equipamento (a ART, o manual; F8-R14) na pasta de arquivos do app e
+/// devolve o caminho: o compartilhar do Android abre de lá no aplicativo que o RT escolher.
+#[tauri::command]
+async fn guardar_arquivo(app: tauri::AppHandle, nome: String, conteudo: String) -> Result<String, String> {
+    let pasta: PathBuf = app.path().app_cache_dir().map_err(|e| e.to_string())?.join("arquivos");
+    std::fs::create_dir_all(&pasta).map_err(|e| e.to_string())?;
+    let bytes = bytes_de(&conteudo).ok_or("O arquivo guardado no celular está estragado")?;
+    let caminho = pasta.join(nome_seguro(&nome));
+    std::fs::write(&caminho, bytes).map_err(|e| e.to_string())?;
+    Ok(caminho.to_string_lossy().into_owned())
+}
+
+/// Só o nome do arquivo, sem pastas e só com letras seguras (o resto vira `_`).
+fn nome_seguro(nome: &str) -> String {
+    let base = nome.rsplit(['/', '\\']).next().unwrap_or(nome);
+    let n: String = base.chars().map(|c| if c.is_alphanumeric() || "-_. ".contains(c) { c } else { '_' }).collect();
+    let n = n.trim_matches(['.', ' ']).to_string();
+    if n.is_empty() { "arquivo".into() } else { n }
+}
+
+/// Liga o Eng Campo: os plugins e os comandos do PDF e dos arquivos.
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_sharekit::init())
-        .invoke_handler(tauri::generate_handler![gerar_pdf])
+        .invoke_handler(tauri::generate_handler![gerar_pdf, guardar_arquivo])
         .run(tauri::generate_context!())
         .expect("o Eng Campo não abriu");
 }
@@ -130,5 +150,13 @@ mod testes {
         assert_eq!(d.novas[0].texto, "Cabo de aço (aberta em 26/11/2026)");
         let pdf = relatorio::gerar(&d).unwrap();
         assert!(pdf.starts_with(b"%PDF-1.5"));
+    }
+
+    /// [F8-R14] o nome do arquivo aberto no celular fica sem pastas e sem letras perigosas.
+    #[test]
+    fn f8_r14_nome_seguro() {
+        assert_eq!(nome_seguro("../../ART de instalação.pdf"), "ART de instalação.pdf");
+        assert_eq!(nome_seguro("C:\\x\\manual:v2.pdf"), "manual_v2.pdf");
+        assert_eq!(nome_seguro(".."), "arquivo");
     }
 }

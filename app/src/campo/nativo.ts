@@ -1,5 +1,6 @@
-// O que só o aparelho faz (fase 8, F8-R06 e F8-R07): gerar o PDF (Rust, `erp/apps/campo`, com o
-// `eng-erp-inspecao-base::pdf`), abrir o compartilhar do Android (e-mail, WhatsApp…). O código QR é lido pela página (`leitorQr.ts`). No Eng Campo
+// O que só o aparelho faz (fase 8, F8-R06, F8-R07 e F8-R14): gerar o PDF (Rust, `erp/apps/campo`, com o
+// `eng-erp-inspecao-base::pdf`), abrir o compartilhar do Android (e-mail, WhatsApp…) e abrir um arquivo do
+// equipamento (a ART, o manual) num aplicativo do celular. O código QR é lido pela página (`leitorQr.ts`). No Eng Campo
 // instalado vai pelo Tauri (`invoke`); no navegador dos testes (sem o Tauri), cada função faz uma
 // versão simulada e anota o pedido em `window.__campo` para o `fase8.py` conferir.
 
@@ -12,10 +13,12 @@ export const noAparelho = typeof window !== 'undefined' && '__TAURI_INTERNALS__'
 interface Anotacoes {
   pdfs: RelatorioCampo[];
   compartilhados: string[];
+  /** os arquivos abertos (o nome e o tamanho do conteúdo em base64) */
+  abertos: { nome: string; tamanho: number }[];
 }
 function anotacoes(): Anotacoes {
   const w = window as unknown as { __campo?: Anotacoes };
-  w.__campo ??= { pdfs: [], compartilhados: [] };
+  w.__campo ??= { pdfs: [], compartilhados: [], abertos: [] };
   return w.__campo;
 }
 
@@ -31,14 +34,31 @@ export async function gerarPdf(nome: string, r: RelatorioCampo): Promise<string>
   return `simulado/${nome}`;
 }
 
-/** Abre o compartilhar do Android com o PDF. */
-export async function compartilhar(caminho: string): Promise<void> {
+/** Abre o compartilhar do Android com o arquivo (o PDF do relatório, por padrão). */
+export async function compartilhar(caminho: string, tipo = 'application/pdf', titulo = 'Relatório de inspeção'): Promise<void> {
   if (noAparelho) {
-    // o plugin `sharekit` abre o menu do Android (e-mail, WhatsApp…) com o arquivo
+    // o plugin `sharekit` abre o menu do Android (e-mail, WhatsApp, o leitor de PDF…) com o arquivo
     const { shareFile } = await import('@choochmeque/tauri-plugin-sharekit-api');
-    return shareFile(`file://${caminho}`, { mimeType: 'application/pdf', title: 'Relatório de inspeção' });
+    return shareFile(`file://${caminho}`, { mimeType: tipo, title: titulo });
   }
   anotacoes().compartilhados.push(caminho);
+}
+
+/**
+ * Abre um arquivo do equipamento guardado no celular (F8-R14 passo 4), sem internet. No aparelho, grava
+ * uma cópia na pasta do app (comando `guardar_arquivo`) e abre o menu do Android para escolher o
+ * aplicativo (o leitor de PDF, a galeria). No navegador, baixa o arquivo.
+ */
+export async function abrirArquivo(nome: string, tipo: string, conteudo: string): Promise<void> {
+  if (noAparelho) {
+    const caminho = await invocar<string>('guardar_arquivo', { nome, conteudo });
+    return compartilhar(caminho, tipo, nome);
+  }
+  anotacoes().abertos.push({ nome, tamanho: conteudo.length });
+  const a = document.createElement('a');
+  a.href = `data:${tipo};base64,${conteudo}`;
+  a.download = nome;
+  a.click();
 }
 
 /**

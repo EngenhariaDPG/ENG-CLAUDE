@@ -3,16 +3,20 @@
 // para fotos). Uma "loja" por assunto, chave → valor. No Android, o IndexedDB fica na pasta do app.
 
 const BANCO = 'eng-campo';
-/** As lojas: `estado` (pareamento, dados), `fila` (inspeções por uuid), `fotos` (data: por id local). */
-export type Loja = 'estado' | 'fila' | 'fotos';
-const LOJAS: Loja[] = ['estado', 'fila', 'fotos'];
+/**
+ * As lojas: `estado` (pareamento, dados), `fila` (inspeções por uuid), `fotos` (data: por id local),
+ * `mudancas` (o que o RT criou ou mudou no celular, por uuid; 1.1) e `arquivos` (os arquivos dos
+ * equipamentos baixados do ERP, `rev-<revisão>`, e os anexados no celular, `anexo-<uuid>`; 1.1).
+ */
+export type Loja = 'estado' | 'fila' | 'fotos' | 'mudancas' | 'arquivos';
+const LOJAS: Loja[] = ['estado', 'fila', 'fotos', 'mudancas', 'arquivos'];
 
 let aberto: Promise<IDBDatabase> | null = null;
 
-/** Abre o banco (cria as lojas na primeira vez). */
+/** Abre o banco (cria as lojas que faltam: a versão 2, do Eng Campo 1.1, trouxe `mudancas` e `arquivos`). */
 function abrir(): Promise<IDBDatabase> {
   aberto ??= new Promise((ok, falha) => {
-    const p = indexedDB.open(BANCO, 1);
+    const p = indexedDB.open(BANCO, 2);
     p.onupgradeneeded = () => {
       for (const l of LOJAS) if (!p.result.objectStoreNames.contains(l)) p.result.createObjectStore(l);
     };
@@ -41,3 +45,5 @@ export const gravar = (loja: Loja, chave: string, valor: unknown) => operar(loja
 export const apagar = (loja: Loja, chave: string) => operar(loja, 'readwrite', (s) => s.delete(chave)).then(() => {});
 /** Todos os valores da loja. */
 export const todos = <T>(loja: Loja) => operar<T[]>(loja, 'readonly', (s) => s.getAll());
+/** As chaves da loja. */
+export const chaves = (loja: Loja) => operar<IDBValidKey[]>(loja, 'readonly', (s) => s.getAllKeys()).then((l) => l.map(String));

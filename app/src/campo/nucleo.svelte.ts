@@ -1,15 +1,23 @@
-// O núcleo do Eng Campo (fase 8, F8-R04 a F8-R07): o pareamento com o ERP, a cópia dos dados para
-// trabalhar sem rede, a fila das inspeções feitas na obra e a sincronia no Wi-Fi do escritório.
+// O núcleo do Eng Campo (fase 8, F8-R04 a F8-R07 e, desde a 1.1, F8-R11 a F8-R14): o pareamento com o ERP,
+// a cópia dos dados para trabalhar sem rede, a fila das inspeções e das mudanças feitas na rua, os arquivos
+// dos equipamentos e a sincronia no Wi-Fi do escritório.
 //
-// Tudo fica no aparelho (`armazem.ts`, IndexedDB). A foto tirada sem rede ganha um id local
-// (`local-…`); na sincronia ela sobe para o cofre do ERP (`POST /campo/foto`) e o id é trocado pelo
-// SHA-256 antes de mandar a inspeção (`POST /campo/inspecao`, que o ERP aceita uma vez só pelo `uuid`).
-// Uma inspeção por equipamento na fila: a próxima começa depois de sincronizar (o checklist e as
-// pendências atualizados vêm do ERP).
+// Tudo fica no aparelho (`armazem.ts`, IndexedDB). A foto tirada sem rede ganha um id local (`local-…`); na
+// sincronia ela sobe para o cofre do ERP (`POST /campo/foto`) e o id é trocado pelo SHA-256. O arquivo
+// anexado no celular sobe do mesmo jeito (`POST /campo/arquivo`).
+//
+// As mudanças (obra e equipamento novos, ida para obra, saída, correções, anexos) vão para o ERP na
+// sincronia (`POST /campo/mudancas`) e lá esperam o RT aceitar (a lista "Vindos do celular", F8-R13). Até o
+// ERP dizer que aceitou ou recusou (`dados.mudancas`), o celular continua mostrando a ficha com a mudança
+// (`visao.ts`). A inspeção de um equipamento novo, ou que mudou de obra, vai junto como mudança.
+// Uma inspeção por equipamento na fila: a próxima começa depois de sincronizar.
 
-import type { ComecoInspecao, DadosCampo, EquipamentoNoCampo, FotoInspecao, InspecaoCompleta, NovaInspecao } from '../erp/gerado/api';
+import type {
+  ArquivoNoCampo, ComecoInspecao, DadosCampo, EquipamentoNoCampo, FotoInspecao, InspecaoCompleta, MudancaCampo, NovaInspecao,
+} from '../erp/gerado/api';
 import type { ServicoInspecao } from '../erp/ui/inspecao/servico';
-import { apagar, gravar, ler, todos } from './armazem';
+import { apagar, chaves, gravar, ler, todos } from './armazem';
+import { agoraLocal, inspecaoEspera, montarVisao, resolvedor, resolvidas, type MudancaNaFila, type Visao } from './visao';
 
 /** O que o QR do ERP traz. */
 export interface Pareamento {
@@ -26,22 +34,37 @@ export interface NaFila {
   erro?: string | null;
 }
 
+/** Um arquivo guardado no celular (baixado do ERP ou anexado aqui). */
+export interface ArquivoGuardado {
+  nome: string;
+  /** o tipo (application/pdf, image/jpeg…) */
+  tipo: string;
+  /** o conteúdo em base64 (sem o prefixo `data:`) */
+  conteudo: string;
+}
+
 /** O estado do Eng Campo na tela. */
-export const campo = $state<{ pareamento: Pareamento | null; dados: DadosCampo | null; fila: NaFila[]; sincronizando: boolean; pronto: boolean }>({
-  pareamento: null,
-  dados: null,
-  fila: [],
-  sincronizando: false,
-  pronto: false,
-});
+export const campo = $state<{
+  pareamento: Pareamento | null; dados: DadosCampo | null; fila: NaFila[]; mudancas: MudancaNaFila[];
+  /** as chaves dos arquivos guardados (`rev-…` e `anexo-…`) */
+  arquivos: string[]; sincronizando: boolean; pronto: boolean;
+}>({ pareamento: null, dados: null, fila: [], mudancas: [], arquivos: [], sincronizando: false, pronto: false });
+
+/** A cópia do ERP com as mudanças do celular por cima (chame dentro de `$derived` nas telas). */
+export const visao = (): Visao => montarVisao(campo.dados, campo.mudancas);
 
 /** Lê o que o aparelho guardou (na abertura do app). */
 export async function carregar(): Promise<void> {
   campo.pareamento = (await ler<Pareamento>('estado', 'pareamento')) ?? null;
   campo.dados = (await ler<DadosCampo>('estado', 'dados')) ?? null;
   campo.fila = await todos<NaFila>('fila');
+  campo.mudancas = ordenar(await todos<MudancaNaFila>('mudancas'));
+  campo.arquivos = await chaves('arquivos');
   campo.pronto = true;
 }
+
+/** As mudanças na ordem em que o RT fez. */
+const ordenar = (l: MudancaNaFila[]) => [...l].sort((a, b) => a.feita_em.localeCompare(b.feita_em));
 
 /** Lê o texto do QR (`{"url": "http://…:8797", "chave": "…"}`); recusa o que não for do ERP. */
 export function lerQr(texto: string): Pareamento {
@@ -57,12 +80,12 @@ export function lerQr(texto: string): Pareamento {
   return { url: p.url, chave: p.chave };
 }
 
-/** Uma chamada ao servidor de campo do ERP, com a chave e um prazo de 20 segundos. */
-async function pedir<T>(caminho: string, corpo?: unknown): Promise<T> {
+/** Uma chamada ao servidor de campo do ERP, com a chave e um prazo (20 s; 120 s para arquivos). */
+async function pedir<T>(caminho: string, corpo?: unknown, prazoMs = 20000): Promise<T> {
   const p = campo.pareamento;
   if (!p) throw new Error('Pareie com o ERP antes');
   const prazo = new AbortController();
-  const relogio = setTimeout(() => prazo.abort(), 20000);
+  const relogio = setTimeout(() => prazo.abort(), prazoMs);
   try {
     const r = await fetch(p.url + caminho, {
       method: corpo === undefined ? 'GET' : 'POST',
@@ -89,47 +112,155 @@ export async function parear(texto: string): Promise<void> {
   await baixar();
 }
 
-/** Baixa os dados do ERP (equipamentos, checklists, pendências, ajustes). */
-async function baixar(): Promise<void> {
+/**
+ * Baixa os dados do ERP e apaga da fila as mudanças que o ERP já aceitou ou recusou. Devolve as recusadas
+ * (a tela avisa) e quantos arquivos não baixaram.
+ */
+async function baixar(): Promise<{ recusadas: MudancaNaFila[]; arquivosComErro: number }> {
   const d = await pedir<DadosCampo>('/campo/dados');
   campo.dados = d;
   await gravar('estado', 'dados', d);
+  const { aceitas, recusadas } = resolvidas(d, campo.mudancas);
+  for (const m of [...aceitas, ...recusadas]) await apagar('mudancas', m.uuid);
+  campo.mudancas = ordenar(await todos<MudancaNaFila>('mudancas'));
+  // o anexo do celular sai quando a mudança dele sai (o ERP aceitou: o arquivo volta como `rev-…`)
+  const anexos = new Set(campo.mudancas.map((m) => m.anexo).filter(Boolean));
+  for (const chave of await chaves('arquivos')) if (chave.startsWith('anexo-') && !anexos.has(chave)) await apagar('arquivos', chave);
+  return { recusadas, arquivosComErro: await baixarArquivos(d.arquivos) };
 }
 
-/** Manda uma inspeção da fila: as fotos locais primeiro (trocando o id pelo SHA-256), depois a inspeção. */
-async function enviar(f: NaFila): Promise<void> {
-  const trocar = async (fotos: FotoInspecao[]) => {
-    const saida: FotoInspecao[] = [];
-    for (const foto of fotos) {
-      if (!foto.sha256.startsWith('local-')) {
-        saida.push(foto);
-        continue;
-      }
-      const conteudo = await ler<string>('fotos', foto.sha256);
-      if (!conteudo) continue; // a foto sumiu do aparelho: a inspeção vai sem ela
-      saida.push(await pedir<FotoInspecao>('/campo/foto', { nome: 'foto.jpg', conteudo }));
+/** Baixa os arquivos dos equipamentos que ainda não estão no celular e apaga os que saíram do ERP. */
+async function baixarArquivos(lista: ArquivoNoCampo[]): Promise<number> {
+  const querer = new Set(lista.map((a) => `rev-${a.revisao_id}`));
+  let comErro = 0;
+  for (const chave of campo.arquivos) if (chave.startsWith('rev-') && !querer.has(chave)) await apagar('arquivos', chave);
+  const ja = new Set(await chaves('arquivos'));
+  for (const a of lista) {
+    const chave = `rev-${a.revisao_id}`;
+    if (ja.has(chave)) continue;
+    try {
+      const c = await pedir<ArquivoGuardado>(`/campo/arquivo/${a.revisao_id}`, undefined, 120000);
+      await gravar('arquivos', chave, { nome: c.nome, tipo: c.tipo, conteudo: c.conteudo });
+    } catch {
+      comErro++; // tenta de novo na próxima sincronia
     }
-    return saida;
-  };
+  }
+  campo.arquivos = await chaves('arquivos');
+  return comErro;
+}
+
+/** Um arquivo guardado no celular. */
+export const lerArquivo = (chave: string) => ler<ArquivoGuardado>('arquivos', chave);
+
+/** Guarda uma mudança feita no celular (F8-R11, F8-R12): vai para o ERP na próxima sincronia. */
+export async function mudar(mudanca: MudancaCampo, anexo?: string): Promise<void> {
+  const m: MudancaNaFila = { uuid: crypto.randomUUID(), feita_em: agoraLocal(), mudanca, enviada: false, erro: null, anexo };
+  await gravar('mudancas', m.uuid, $state.snapshot(m));
+  campo.mudancas = ordenar([...campo.mudancas, m]);
+}
+
+/** Anexa um arquivo ao equipamento (F8-R14 passo 5): guarda no celular e cria a mudança `arquivo`. */
+export async function anexar(equipamento: number, tipo: string, titulo: string, nome: string, tipoMime: string, conteudo: string) {
+  const chave = `anexo-${crypto.randomUUID()}`;
+  await gravar('arquivos', chave, { nome, tipo: tipoMime, conteudo });
+  campo.arquivos = [...campo.arquivos, chave];
+  // o SHA-256 de verdade vem do ERP na sincronia; até lá, a chave local (o anexo fica no celular até o ERP aceitar)
+  await mudar({ tipo: 'arquivo', dados: { equipamento, arquivo: { tipo, titulo, nome_arquivo: nome, sha256: chave, extensao: '' } } }, chave);
+}
+
+/** Troca os ids locais das fotos pelo SHA-256 do cofre do ERP (a foto sobe agora). */
+async function subirFotos(fotos: FotoInspecao[]): Promise<FotoInspecao[]> {
+  const saida: FotoInspecao[] = [];
+  for (const foto of fotos) {
+    if (!foto.sha256.startsWith('local-')) {
+      saida.push(foto);
+      continue;
+    }
+    const conteudo = await ler<string>('fotos', foto.sha256);
+    if (!conteudo) continue; // a foto sumiu do aparelho: a inspeção vai sem ela
+    saida.push(await pedir<FotoInspecao>('/campo/foto', { nome: 'foto.jpg', conteudo }));
+  }
+  return saida;
+}
+
+/** A inspeção da fila com as fotos já no cofre do ERP. */
+async function comFotosNoErp(f: NaFila): Promise<NovaInspecao> {
   // uma cópia simples (a fila na tela é reativa; o structuredClone não copia o proxy do Svelte)
-  const nova: NovaInspecao = $state.snapshot(f.nova) as NovaInspecao;
-  for (const i of nova.itens) i.fotos = await trocar(i.fotos);
-  for (const p of nova.pendencias) p.fotos = await trocar(p.fotos);
-  await pedir('/campo/inspecao', nova);
-  await apagar('fila', nova.uuid);
+  const nova = $state.snapshot(f.nova) as NovaInspecao;
+  for (const i of nova.itens) i.fotos = await subirFotos(i.fotos);
+  for (const p of nova.pendencias) p.fotos = await subirFotos(p.fotos);
+  return nova;
+}
+
+/** Apaga do celular a inspeção que o ERP já recebeu, com as fotos locais dela. */
+async function tirarDaFila(f: NaFila): Promise<void> {
+  await apagar('fila', f.nova.uuid);
   for (const id of [...f.nova.itens.flatMap((i) => i.fotos), ...f.nova.pendencias.flatMap((p) => p.fotos)].map((x) => x.sha256)) {
     if (id.startsWith('local-')) await apagar('fotos', id);
   }
 }
 
-/** A sincronia no Wi-Fi: manda a fila (cada uma por vez; a que falha fica com o erro) e baixa os dados. */
-export async function sincronizar(): Promise<{ enviadas: number; falharam: number }> {
+/** O anexo local sobe para o cofre e a mudança passa a citar o SHA-256 de lá. */
+async function subirAnexo(m: MudancaNaFila): Promise<void> {
+  if (m.mudanca.tipo !== 'arquivo' || !m.mudanca.dados.arquivo.sha256.startsWith('anexo-')) return;
+  const a = m.mudanca.dados.arquivo;
+  const local = await ler<ArquivoGuardado>('arquivos', a.sha256);
+  if (!local) throw new Error(`O arquivo ${a.nome_arquivo} sumiu do celular`);
+  const g = await pedir<{ sha256: string; extensao: string }>('/campo/arquivo', { nome: a.nome_arquivo, conteudo: local.conteudo }, 120000);
+  a.sha256 = g.sha256;
+  a.extensao = g.extensao;
+  await gravar('mudancas', m.uuid, $state.snapshot(m));
+}
+
+/** Manda ao ERP as mudanças que ainda não foram (com as inspeções que esperam junto). */
+async function enviarMudancas(): Promise<number> {
+  const lote: MudancaNaFila[] = [];
+  for (const m of campo.mudancas.filter((x) => !x.enviada)) {
+    await subirAnexo(m);
+    lote.push(m);
+  }
+  // a inspeção do equipamento novo (ou que mudou de obra) vai como mudança, depois das mudanças dele
+  const comoMudanca = campo.fila.filter((f) => inspecaoEspera(f.nova.equipamento_id, campo.mudancas, campo.dados));
+  const inspecoes: MudancaNaFila[] = [];
+  for (const f of comoMudanca) {
+    const nova = await comFotosNoErp(f);
+    inspecoes.push({ uuid: `inspecao-${nova.uuid}`, feita_em: f.feita_em.slice(0, 19), enviada: false,
+      mudanca: { tipo: 'inspecao', dados: { equipamento: nova.equipamento_id, inspecao: nova } } });
+  }
+  const todas = [...lote, ...inspecoes];
+  if (!todas.length) return 0;
+  await pedir('/campo/mudancas', todas.map(({ uuid, feita_em, mudanca }) => ({ uuid, feita_em, mudanca: $state.snapshot(mudanca) })));
+  for (const m of todas) {
+    m.enviada = true;
+    await gravar('mudancas', m.uuid, $state.snapshot(m));
+  }
+  for (const f of comoMudanca) await tirarDaFila(f);
+  return todas.length;
+}
+
+/** O resultado da sincronia, para o aviso na tela. */
+export interface ResultadoSincronia {
+  enviadas: number;
+  falharam: number;
+  mudancas: number;
+  recusadas: MudancaNaFila[];
+  arquivosComErro: number;
+}
+
+/**
+ * A sincronia no Wi-Fi: as mudanças (com as inspeções que dependem delas), depois as inspeções diretas (cada
+ * uma por vez; a que falha fica com o erro), e baixa os dados de novo.
+ */
+export async function sincronizar(): Promise<ResultadoSincronia> {
   campo.sincronizando = true;
   let [enviadas, falharam] = [0, 0];
   try {
+    const mudancas = await enviarMudancas();
+    campo.fila = await todos<NaFila>('fila');
     for (const f of [...campo.fila]) {
       try {
-        await enviar(f);
+        await pedir('/campo/inspecao', await comFotosNoErp(f));
+        await tirarDaFila(f);
         enviadas++;
       } catch (e) {
         falharam++;
@@ -138,15 +269,19 @@ export async function sincronizar(): Promise<{ enviadas: number; falharam: numbe
       }
     }
     campo.fila = await todos<NaFila>('fila');
-    await baixar();
-    return { enviadas, falharam };
+    const r = await baixar();
+    return { enviadas, falharam, mudancas, ...r };
   } finally {
     campo.sincronizando = false;
   }
 }
 
-/** O equipamento na cópia do aparelho. */
-export const equipamento = (id: number): EquipamentoNoCampo | undefined => campo.dados?.equipamentos.find((e) => e.resumo.id === id);
+/** O equipamento na visão do celular (a cópia do ERP com as mudanças por cima). */
+export function equipamento(id: number): EquipamentoNoCampo | undefined {
+  // o id provisório de um equipamento que o ERP já aceitou vira o id do ERP
+  const certo = resolvedor(campo.dados)(id);
+  return visao().equipamentos.find((e) => e.resumo.id === certo);
+}
 
 /** Um id local de foto: `local-` e 32 letras hex sorteadas. */
 function idLocal(): string {
@@ -160,6 +295,7 @@ export const servicoDoCampo: ServicoInspecao = {
   async comecar(id: number): Promise<ComecoInspecao> {
     const e = equipamento(id);
     if (!e) throw new Error('Equipamento fora da cópia do celular: sincronize no escritório');
+    if (!e.resumo.obra_id) throw new Error('O equipamento não está em nenhuma obra: leve-o a uma obra antes');
     if (campo.fila.some((f) => f.nova.equipamento_id === id)) {
       throw new Error('A última inspeção deste equipamento ainda não foi para o ERP: sincronize antes de começar outra');
     }

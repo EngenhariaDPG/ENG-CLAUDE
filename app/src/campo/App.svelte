@@ -1,10 +1,12 @@
 <script lang="ts">
-  // O Eng Campo (fase 8, etapa E3): a casca de celular, sem o menu do ERP. As telas:
+  // O Eng Campo (fase 8, etapa E3; 1.1: etapa G): a casca de celular, sem o menu do ERP. As telas:
   //   Parear       — ler o código QR do ERP (Configurações → Eng Campo) ou colar o texto dele;
-  //   Equipamentos — a cópia do ERP, com a obra e o prazo da próxima inspeção, sem rede;
+  //   Equipamentos — a cópia do ERP com as mudanças do celular por cima, sem rede; "Novo equipamento" e
+  //                  "Nova obra" criam na rua (F8-R11);
+  //   Ficha        — a obra, os arquivos (F8-R14), a inspeção e as mudanças: outra obra, saída, correções (F8-R12);
   //   Inspeção     — a mesma tela do ERP (`FazerInspecao`), com tudo guardado no aparelho;
   //   Relatório    — o PDF da inspeção feito no celular e o compartilhar (e-mail, WhatsApp…);
-  //   Sincronizar  — no Wi-Fi do escritório, manda a fila e baixa os dados de novo.
+  //   Para enviar  — as inspeções e as mudanças; no Wi-Fi do escritório, manda tudo e baixa os dados de novo.
   import { onMount } from 'svelte';
   import { data as dataBr, dataHora } from '$lib/formato';
   import { CLASSE_ETIQUETA } from '$lib/situacao';
@@ -13,11 +15,35 @@
   import FazerInspecao from '../erp/ui/inspecao/FazerInspecao.svelte';
   import { SITUACAO } from '../erp/telas/equipamentos/comum';
   import { compartilhar, gerarPdf, textoDoErro } from './nativo';
+  import FichaEquipamento from './FichaEquipamento.svelte';
+  import FormObra from './FormObra.svelte';
   import LeitorQr from './LeitorQr.svelte';
-  import { campo, carregar, lerQr, parear, sincronizar, servicoDoCampo, type NaFila } from './nucleo.svelte';
+  import NovoEquipamento from './NovoEquipamento.svelte';
+  import { campo, carregar, lerQr, mudar, parear, sincronizar, servicoDoCampo, visao, type NaFila } from './nucleo.svelte';
   import { montarRelatorio } from './relatorio';
+  import { descrever, idProvisorio } from './visao';
+  import type { DadosObra } from '../erp/gerado/api';
 
-  let tela = $state<'lista' | 'parear' | 'inspecao' | 'fila'>('lista');
+  let tela = $state<'lista' | 'parear' | 'inspecao' | 'fila' | 'ficha' | 'novo-equipamento' | 'nova-obra'>('lista');
+  const v = $derived(visao());
+  let obraNova = $state<DadosObra>(obraVazia());
+  function obraVazia(): DadosObra {
+    return { nome: '', endereco: null, cidade: null, uf: null, construtora: null, contato_nome: null, contato_telefone: null, observacoes: null };
+  }
+  /** A obra nova sozinha (F8-R11 passo 2): o RT registra antes da visita. */
+  async function salvarObra() {
+    try {
+      await mudar({ tipo: 'obra_nova', dados: { local_id: idProvisorio(), obra: $state.snapshot(obraNova) } });
+      toast.ok('Obra guardada no celular: vai para o ERP na sincronia');
+      obraNova = obraVazia();
+      tela = 'lista';
+    } catch (e) {
+      erro(e);
+    }
+  }
+  const emObra = $derived(v.equipamentos.filter((e) => e.obra));
+  const foraDeObra = $derived(v.equipamentos.filter((e) => !e.obra));
+  const paraEnviar = $derived(campo.fila.length + campo.mudancas.filter((m) => !m.enviada).length);
   let equipamentoAberto = $state<number | null>(null);
   let textoQr = $state('');
   let ocupado = $state(false);
@@ -68,7 +94,12 @@
   async function sincronizarAgora() {
     try {
       const r = await sincronizar();
-      toast.ok(`${r.enviadas} inspeção(ões) enviada(s)${r.falharam ? `; ${r.falharam} com erro` : ''}; dados atualizados`);
+      const partes = [`${r.enviadas} inspeção(ões) enviada(s)`];
+      if (r.mudancas) partes.push(`${r.mudancas} mudança(s) para importar no ERP`);
+      if (r.falharam) partes.push(`${r.falharam} com erro`);
+      if (r.arquivosComErro) partes.push(`${r.arquivosComErro} arquivo(s) para baixar na próxima`);
+      toast.ok(`${partes.join('; ')}; dados atualizados`);
+      if (r.recusadas.length) toast.erro(`O ERP recusou ${r.recusadas.length} mudança(s): ${r.recusadas.map((m) => descrever(m.mudanca, v)).join('; ')}`);
     } catch (e) {
       erro(e);
     }
@@ -83,7 +114,8 @@
       erro(e);
     }
   }
-  const nomeDe = (id: number) => campo.dados?.equipamentos.find((e) => e.resumo.id === id)?.resumo.identificacao ?? `equipamento ${id}`;
+  const nomeDe = (id: number) => v.equipamentos.find((e) => e.resumo.id === id)?.resumo.identificacao ?? `equipamento ${id}`;
+  const abrirFicha = (id: number) => { equipamentoAberto = id; tela = 'ficha'; };
 </script>
 
 <div class="mx-auto min-h-screen max-w-xl bg-fundo text-texto" data-campo>
@@ -91,7 +123,7 @@
     <button class="font-semibold" onclick={() => (tela = 'lista')}>Eng Campo</button>
     <span class="flex-1"></span>
     {#if campo.pareamento}
-      <button class="btn btn-sm" data-ir-fila onclick={() => (tela = 'fila')}>Para enviar ({campo.fila.length})</button>
+      <button class="btn btn-sm" data-ir-fila onclick={() => (tela = 'fila')}>Para enviar ({paraEnviar})</button>
     {/if}
     <button class="btn btn-sm" onclick={() => (tela = 'parear')}>Parear</button>
   </header>
@@ -124,8 +156,17 @@
           </div>
         {/if}
       </section>
+    {:else if tela === 'ficha' && equipamentoAberto}
+      <FichaEquipamento id={equipamentoAberto} oninspecionar={() => (tela = 'inspecao')} onvoltar={() => (tela = 'lista')} />
+    {:else if tela === 'novo-equipamento'}
+      <NovoEquipamento onpronto={abrirFicha} oncancelar={() => (tela = 'lista')} />
+    {:else if tela === 'nova-obra'}
+      <section class="space-y-3" data-nova-obra>
+        <h1 class="t-pagina font-semibold">Obra nova</h1>
+        <FormObra bind:dados={obraNova} onsalvar={salvarObra} oncancelar={() => (tela = 'lista')} />
+      </section>
     {:else if tela === 'inspecao' && equipamentoAberto}
-      <button class="mb-2 t-legenda text-texto-3" onclick={() => (tela = 'lista')}>‹ Equipamentos</button>
+      <button class="mb-2 t-legenda text-texto-3" onclick={() => (tela = 'ficha')}>‹ {nomeDe(equipamentoAberto)}</button>
       <FazerInspecao equipamento={equipamentoAberto} servico={servicoDoCampo}
         onconcluida={() => { toast.ok('Inspeção guardada no celular: gere o relatório ou sincronize no escritório'); tela = 'fila'; }} />
     {:else if tela === 'fila'}
@@ -140,29 +181,43 @@
             {#if f.erro}<p class="t-legenda text-perigo">{f.erro}</p>{/if}
             <button class="btn min-h-11 w-full justify-center" onclick={() => relatorio(f)} data-relatorio>Relatório em PDF e compartilhar</button>
           </div>
-        {:else}
-          <p class="t-legenda text-texto-3">Nada esperando: todas as inspeções já estão no ERP.</p>
         {/each}
+        {#each campo.mudancas as m (m.uuid)}
+          <div class="t-cartao space-y-1" data-mudanca-na-fila={m.mudanca.tipo}>
+            <p class="font-medium">{descrever(m.mudanca, v)}</p>
+            <p class="t-legenda {m.enviada ? 'text-texto-3' : 'text-alerta'}">{m.enviada ? 'No ERP, esperando a importação ("Vindos do celular")' : 'A enviar na sincronia'}</p>
+            {#if m.erro}<p class="t-legenda text-perigo">{m.erro}</p>{/if}
+          </div>
+        {/each}
+        {#if !campo.fila.length && !campo.mudancas.length}
+          <p class="t-legenda text-texto-3">Nada esperando: tudo já está no ERP.</p>
+        {/if}
       </section>
     {:else}
       <section class="space-y-2" data-lista>
         <h1 class="t-pagina font-semibold">Equipamentos</h1>
         {#if campo.dados}
           <p class="t-legenda text-texto-3">Dados do ERP de {dataHora(campo.dados.gerado_em)}</p>
-          {#each campo.dados.equipamentos as e (e.resumo.id)}
-            {@const s = e.resumo.situacao}
-            <button class="t-cartao block w-full space-y-1 text-left" data-equipamento={e.resumo.id}
-              onclick={() => { equipamentoAberto = e.resumo.id; tela = 'inspecao'; }}>
-              <span class="flex items-center justify-between gap-2">
-                <span class="font-medium">{e.resumo.identificacao}</span>
-                {#if s}<span class="rounded-[2px] border px-1.5 t-legenda {CLASSE_ETIQUETA[SITUACAO[s][1]]}">{SITUACAO[s][0]}</span>{/if}
-              </span>
-              <span class="block t-legenda text-texto-2">{e.obra?.nome ?? 'Fora de obra'}{e.obra?.construtora ? ` · ${e.obra.construtora}` : ''}</span>
-              <span class="block t-legenda text-texto-3">{e.resumo.parceiro_nome}{e.resumo.proxima ? ` · próxima ${dataBr(e.resumo.proxima)}` : ''}{e.pendencias.length ? ` · ${e.pendencias.length} pendência(s)` : ''}</span>
-            </button>
-          {:else}
-            <p class="t-legenda text-texto-3">Nenhum equipamento em obra no ERP.</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button class="btn min-h-11 justify-center" onclick={() => (tela = 'novo-equipamento')} data-novo-equipamento-abrir>Novo equipamento</button>
+            <button class="btn min-h-11 justify-center" onclick={() => (tela = 'nova-obra')} data-nova-obra-abrir>Nova obra</button>
+          </div>
+          {#each [['Em obra', emObra], ['Fora de obra', foraDeObra]] as const as [titulo, lista] (titulo)}
+            {#if lista.length}<h2 class="pt-2 t-legenda font-semibold text-texto-2">{titulo}</h2>{/if}
+            {#each lista as e (e.resumo.id)}
+              {@const s = e.resumo.situacao}
+              <button class="t-cartao block w-full space-y-1 text-left" data-equipamento={e.resumo.id} onclick={() => abrirFicha(e.resumo.id)}>
+                <span class="flex items-center justify-between gap-2">
+                  <span class="font-medium">{e.resumo.identificacao}</span>
+                  {#if v.pendentes.has(e.resumo.id)}<span class="rounded-[2px] border px-1.5 t-legenda {CLASSE_ETIQUETA.amarelo}">mudança para o ERP</span>
+                  {:else if s}<span class="rounded-[2px] border px-1.5 t-legenda {CLASSE_ETIQUETA[SITUACAO[s][1]]}">{SITUACAO[s][0]}</span>{/if}
+                </span>
+                {#if e.obra}<span class="block t-legenda text-texto-2">{e.obra.nome}{e.obra.construtora ? ` · ${e.obra.construtora}` : ''}</span>{/if}
+                <span class="block t-legenda text-texto-3">{e.resumo.parceiro_nome}{e.resumo.proxima ? ` · próxima ${dataBr(e.resumo.proxima)}` : ''}{e.pendencias.length ? ` · ${e.pendencias.length} pendência(s)` : ''}</span>
+              </button>
+            {/each}
           {/each}
+          {#if !v.equipamentos.length}<p class="t-legenda text-texto-3">Nenhum equipamento ainda. Crie um aqui ou no ERP.</p>{/if}
         {:else}
           <p class="t-legenda text-texto-3">Pareie com o ERP para trazer os equipamentos.</p>
         {/if}
