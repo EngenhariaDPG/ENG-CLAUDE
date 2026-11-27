@@ -18,8 +18,13 @@ etapas a cada commit da fase.
 | E | Eng Campo (Tauri 2 Android): APK, dados no celular, pareamento por QR, sincronia no Wi-Fi, checklist e fotos na tela de celular, PDF e compartilhar | F8-R04, F8-R06, F8-R07 | **feita** (falta o Denys conferir no celular) | 86ba6d9…2686881 |
 | D2 | Calendário no estilo do Mitra (vistas semana, mês, ano e tabela) e o endereço iCalendar das inspeções | F8-R10 | parte feita (o .ics, 184c5eb, c8ccc4f); (a) ou (b): o Denys decide depois | — |
 | F | Entrega: versões, CHANGELOGs, MANUAL, ADR, `rastreio --entrega 8`, instaladores no Wine, APK, publicar, mandar ao Denys | todos | **feita** (26/11: ERP 1.9.0, Financeiro 1.6.0, Eng Campo 1.0.1 publicados; 27/11: Eng Campo 1.0.2, a câmera do QR; 1.0.3, o pareamento mostra o erro; 1.0.4, o QR lido pela página; 1.0.5, a tela fora das barras do Android) | e5aef60, este |
+| G1 | ERP: arquivos do equipamento (documentos com o alvo `equipamento`, tipos Livro e Manual) | F8-R14 (ERP) | em andamento | — |
+| G2 | ERP: mudanças do celular (migração 0013, lote no servidor de campo, aceitar/recusar/aceitar tudo, inspeção que espera, Hoje) | F8-R13 | a fazer | — |
+| G3 | ERP: tela "Vindos do celular" (parecidas, Criar novo / É o mesmo que) | F8-R13 | a fazer | — |
+| G4 | Eng Campo: criar obra e equipamento, mudar de obra, saída, corrigir, arquivos no celular, inspeção do equipamento novo | F8-R11, F8-R12, F8-R14 | a fazer | — |
+| G5 | Entrega: ERP 1.10.0, Eng Campo 1.1.0, testes, `fase8.py`, instaladores, APK | F8-R11 a F8-R14 | a fazer | — |
 
-Ordem: A → B → C → D → E → F. A etapa D pode começar depois da B (o calendário precisa da última inspeção).
+Ordem: A → B → C → D → E → F → G (27/11: G1 → G2 → G3 → G4 → G5). A etapa D pode começar depois da B (o calendário precisa da última inspeção).
 
 ## Etapa A — feita (60372ea)
 
@@ -279,6 +284,29 @@ O plano original da etapa:
 - CHANGELOGs, `erp/MANUAL.md` (capítulo das inspeções), ADR nova, `RETOMAR.md`, ROADMAP; `fase-8.md` "feita".
 - `python3 tools/rastreio.py --entrega 8`, testes do workspace, front, `fase3…fase8.py`, `revisao.py erp`.
 - Instaladores no Wine (atualização silenciosa e pela tela), APK num emulador ou no celular do Denys, `scripts/publicar-instaladores.sh`, mandar os arquivos.
+
+## Etapa G — mais autonomia no celular (F8-R11 a F8-R14, pedido e decidido em 27/11)
+
+Pedido do Denys: criar obra e equipamento no celular, na rua, sem o computador; o ERP importa depois. E um arquivo
+por equipamento (a ART de instalação, o livro, o manual). As decisões dele estão em `fase-8.md`.
+
+**Como é feito:**
+- **Ids provisórios do celular:** número negativo (`-(Date.now()*1000 + sorteio)`), único o bastante e inteiro
+  seguro no JavaScript. Uma referência (`Referencia`, `i64`) positiva é um id do ERP; negativa é uma coisa nova do
+  celular que espera a importação.
+- **Mudanças:** `equipamento.mudanca_campo` (migração 0013): `uuid` único (a sincronia manda de novo sem duplicar),
+  `tipo` (cliente_novo, obra_nova, equipamento_novo, ida, saida, obra_editada, equipamento_editado, arquivo,
+  inspecao), `local_id` (das novas), `dados` (JSON), `situacao` (espera, aceita, recusada), `resultado_id` (o id
+  gravado no ERP). O ERP não muda ficha nenhuma na sincronia: só guarda.
+- **Aceitar** (uma transação): confere que as referências negativas já foram aceitas (senão "aceite antes …"),
+  grava pelas funções `*_na_transacao` (as mesmas das telas, com a auditoria), marca a mudança como aceita e audita.
+  Nas novas, "É o mesmo que" liga o id provisório a uma ficha que já existe, sem criar.
+- **Recusar** arquiva a mudança e as que dependem dela (as inspeções do equipamento recusado). Nada é apagado.
+- **Inspeção:** a do equipamento do ERP sem mudança pendente vai direto (`POST /campo/inspecao`, como antes); a do
+  equipamento novo ou com ida pendente vai como mudança `inspecao` e é gravada quando ela é aceita.
+- **Arquivos (F8-R14):** documentos com o alvo `equipamento`. O celular recebe a lista em `/campo/dados` e baixa cada
+  arquivo uma vez (`GET /campo/arquivo/{sha256}`), guardado no IndexedDB. O anexo do celular sobe como as fotos
+  (`POST /campo/foto`) e vira a mudança `arquivo`.
 
 ## Como retomar
 

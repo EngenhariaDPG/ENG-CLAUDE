@@ -1,8 +1,8 @@
 # Fase 8 — inspeção de equipamentos em obra, pelo celular
 
-**Situação da fase:** feita
+**Situação da fase:** em andamento (F8-R11 a F8-R14, pedidos em 27/11)
 **Início:** 0966608
-**Versões:** Eng ERP 1.9.0 e Eng Campo 1.0.5 (o aplicativo de celular, para Android)
+**Versões:** Eng ERP 1.9.0 e Eng Campo 1.0.5 (o aplicativo de celular, para Android); depois Eng ERP 1.10.0 e Eng Campo 1.1.0
 
 **Objetivo:** o RT de uma locadora inspeciona os equipamentos alugados nas obras pelo celular, sem internet, e
 manda o relatório em PDF para a locadora. O calendário mostra o prazo de cada inspeção.
@@ -196,3 +196,85 @@ outro produto, não o Eng ERP.
 4. Dê ao ERP um endereço de calendário (iCalendar) com as inspeções, para outros calendários lerem.
 
 **Como conferir:** ponta a ponta `fase8.py` com o código `[F8-R10]`.
+
+## Mais autonomia no celular (pedido do Denys em 27/11)
+
+**Pedido do Denys (27/11):** "tenho que ter como add equipamentos por lá também, e obras também". O Denys está na
+rua, longe do computador, e precisa registrar uma obra antes da visita. Depois, o ERP importa o que veio do celular.
+
+Ele pediu também um arquivo por equipamento: "a ART de instalação, o livro, o manual".
+
+**Decisões do Denys (27/11):**
+1. O ERP mostra o que veio do celular antes de gravar. O Denys confirma cada coisa.
+2. O dono do equipamento novo é um cliente do ERP ou um cliente novo, com o nome digitado.
+3. O RT libera e inspeciona o equipamento novo na mesma visita, antes da importação.
+4. O celular também muda o equipamento de obra, marca a saída e corrige a obra e o equipamento.
+
+**Versões:** Eng ERP 1.10.0 e Eng Campo 1.1.0.
+
+### F8-R11 — Obra e equipamento novos no celular
+
+**Situação:** aceito
+
+**Requisito:** o RT cria no Eng Campo uma obra e um equipamento, sem internet. Ele libera e inspeciona o equipamento
+novo na mesma visita.
+
+**Como fazer:**
+1. Leve ao celular os clientes, os tipos de equipamento e as obras do ERP.
+2. Crie a obra no celular: nome, endereço, cidade, UF, construtora e o contato.
+3. Crie o equipamento no celular: cliente, tipo, identificação, fabricante, modelo, número de série e capacidade.
+4. Aceite como dono um cliente do ERP ou o nome de um cliente novo.
+5. Ponha o equipamento novo numa obra, com a liberação inicial e a periodicidade do tipo.
+6. Faça a inspeção do equipamento novo com o checklist modelo do tipo, e gere o PDF.
+7. Marque na lista do celular o que ainda não foi para o ERP.
+
+**Como conferir:** ponta a ponta `fase8.py` com o código `[F8-R11]`.
+
+### F8-R12 — Mudanças no celular
+
+**Situação:** aceito
+
+**Requisito:** o RT muda no Eng Campo os equipamentos e as obras que vieram do ERP, sem internet.
+
+**Como fazer:**
+1. Leve um equipamento para outra obra, com a liberação inicial nova.
+2. Marque a saída do equipamento da obra, com a data.
+3. Corrija a ficha da obra: endereço, construtora e o contato.
+4. Corrija a ficha do equipamento: fabricante, modelo, número de série e capacidade.
+5. Mostre no celular a ficha já com a mudança, antes da importação.
+
+**Como conferir:** ponta a ponta `fase8.py` com o código `[F8-R12]`.
+
+### F8-R13 — Importação no ERP
+
+**Situação:** aceito
+
+**Requisito:** o ERP recebe na sincronia o que o celular criou ou mudou. O ERP só grava depois que o RT confirma.
+
+**Como fazer:**
+1. Guarde no ERP as mudanças do celular na lista "Vindos do celular", sem mudar as fichas.
+2. Mostre para cada obra, equipamento ou cliente novo as fichas parecidas que já existem no ERP.
+3. Dê para cada coisa nova duas escolhas: "Criar novo" ou "É o mesmo que" uma ficha parecida.
+4. Grave cada mudança aceita com a auditoria, na mesma transação.
+5. Grave a inspeção de um equipamento novo quando o RT aceita o equipamento.
+6. Arquive a mudança recusada e as inspeções que dependem dela. Não apague nada.
+7. Dê a ação "Aceitar tudo", na ordem: clientes, obras, equipamentos, idas para obra, saídas e correções.
+8. Mostre no Hoje quantas mudanças esperam a importação.
+
+**Como conferir:** teste do ERP `[F8-R13]` e ponta a ponta `fase8.py` com o código `[F8-R13]`.
+
+### F8-R14 — Arquivos do equipamento
+
+**Situação:** aceito
+
+**Requisito:** cada equipamento tem os arquivos dele no ERP: a ART de instalação, o livro do equipamento, o manual e
+outros. O RT vê esses arquivos no celular, sem internet.
+
+**Como fazer:**
+1. Anexe arquivos na ficha do equipamento, nos documentos do ERP, com o tipo e o título.
+2. Dê os tipos "ART", "Livro do equipamento" e "Manual", e aceite um tipo escrito.
+3. Leve ao celular uma cópia dos arquivos dos equipamentos que estão em obra.
+4. Abra o arquivo no celular, sem internet.
+5. Anexe no celular uma foto ou um arquivo ao equipamento; ele vai para a lista "Vindos do celular".
+
+**Como conferir:** teste do ERP `[F8-R14]` e ponta a ponta `fase8.py` com o código `[F8-R14]`.
