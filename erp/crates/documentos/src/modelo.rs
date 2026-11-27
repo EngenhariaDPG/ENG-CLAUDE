@@ -42,6 +42,10 @@ enum_texto! {
         Nota => "nota",
         /// Foto ou registro de campo.
         Foto => "foto",
+        /// Livro do equipamento (o registro das manutenções e inspeções; F8-R14).
+        Livro => "livro",
+        /// Manual do fabricante (F8-R14).
+        Manual => "manual",
         /// Outro.
         Outro => "outro",
     }
@@ -62,6 +66,8 @@ impl TipoDeDocumento {
             TipoDeDocumento::Licenca => "Licença",
             TipoDeDocumento::Nota => "Nota fiscal",
             TipoDeDocumento::Foto => "Foto",
+            TipoDeDocumento::Livro => "Livro do equipamento",
+            TipoDeDocumento::Manual => "Manual",
             TipoDeDocumento::Outro => "Outro",
         }
     }
@@ -82,6 +88,8 @@ enum_texto! {
         Orcamento => "orcamento",
         /// Um projeto (1.2).
         Projeto => "projeto",
+        /// Um equipamento em obra (F8-R14: a ART de instalação, o livro, o manual).
+        Equipamento => "equipamento",
     }
 }
 

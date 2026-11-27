@@ -353,3 +353,28 @@ async fn personalizacao(app: &App, id: i64, tipo_id: i64) {
         .await
         .is_err());
 }
+
+/// [F8-R14] os arquivos do equipamento: a ART de instalação, o livro e o manual nos documentos do ERP, com o
+/// equipamento como dono; aparecem também nos documentos do cliente (a locadora).
+#[tokio::test]
+async fn f8_r14_arquivos_do_equipamento() {
+    let Some((app, _db, cfg)) = comum::app_de_teste().await else {
+        return;
+    };
+    let locadora = cliente(&app, "Locadora Exemplo de Elevadores").await;
+    let tipo = tipo_cremalheira(&app).await;
+    let id = cadastro(&app, locadora, &tipo).await;
+    for (tipo, titulo) in [("manual", "Manual do fabricante"), ("Livro do equipamento", "Livro do Elevador 3"), ("ART", "ART de instalação")] {
+        let d = ok(&app, "documento_salvar", json!({ "dados": { "tipo": tipo, "titulo": titulo, "alvo": "equipamento", "alvo_id": id } })).await;
+        assert!(d["resumo"]["alvo_nome"].as_str().unwrap().ends_with("Elevador 3"), "{d}");
+    }
+    let do_equipamento = ok(&app, "documento_listar", json!({ "alvo": "equipamento", "alvo_id": id })).await;
+    let mut tipos: Vec<&str> = do_equipamento.as_array().unwrap().iter().map(|d| d["dados"]["tipo"].as_str().unwrap()).collect();
+    tipos.sort();
+    assert_eq!(tipos, ["art", "livro", "manual"], "os tipos do ERP pelo código");
+    let do_cliente = ok(&app, "documento_listar", json!({ "parceiro_id": locadora })).await;
+    assert_eq!(do_cliente.as_array().unwrap().len(), 3, "os arquivos do equipamento aparecem no cliente");
+    let sem_dono = json!({ "dados": { "tipo": "manual", "titulo": "x", "alvo": "equipamento", "alvo_id": 999_999 } });
+    assert!(recusa(&app, "documento_salvar", sem_dono).await, "equipamento que não existe");
+    comum::apagar_banco(&cfg).await;
+}

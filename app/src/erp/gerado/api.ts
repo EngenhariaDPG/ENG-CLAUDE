@@ -131,7 +131,7 @@ antes: unknown,
  */
 depois: unknown, };
 
-export type AlvoDocumento = "empresa" | "parceiro" | "contrato" | "os" | "orcamento" | "projeto";
+export type AlvoDocumento = "empresa" | "parceiro" | "contrato" | "os" | "orcamento" | "projeto" | "equipamento";
 
 export type Apontamento = { 
 /**

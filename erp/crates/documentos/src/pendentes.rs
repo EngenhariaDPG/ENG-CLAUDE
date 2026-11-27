@@ -101,7 +101,8 @@ pub async fn do_alvo(db: &Db, alvo: AlvoDocumento, id: i64) -> Resultado<Vec<Doc
             }
             (p, ctr, os, orc)
         }
-        AlvoDocumento::Empresa | AlvoDocumento::Parceiro => return Ok(vec![]),
+        // o cliente e o equipamento não têm serviços que peçam documentos
+        AlvoDocumento::Empresa | AlvoDocumento::Parceiro | AlvoDocumento::Equipamento => return Ok(vec![]),
     };
     let anexados = Documentos::anexados(db, &contratos, &ordens, &orcamentos, &projetos).await?;
     Ok(casar(pedidos, &anexados))

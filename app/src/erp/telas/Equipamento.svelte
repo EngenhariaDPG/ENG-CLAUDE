@@ -13,6 +13,7 @@
   import Badge from '$lib/ui/Badge.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
   import CabecalhoFicha from '$lib/ui/ficha/CabecalhoFicha.svelte';
+  import DocumentosDe from '../ui/DocumentosDe.svelte';
   import FichaDados from './equipamentos/FichaDados.svelte';
   import ObraAtual from './equipamentos/ObraAtual.svelte';
   import VerInspecao from './equipamentos/VerInspecao.svelte';
@@ -34,6 +35,8 @@
     { id: 'dados', rotulo: 'Dados' },
     { id: 'inspecoes', rotulo: 'Inspeções', contagem: e?.inspecoes.length },
     { id: 'checklist', rotulo: 'Checklist', contagem: e?.checklist.length },
+    // F8-R14: a ART de instalação, o livro, o manual (os documentos do equipamento; vão para o celular)
+    { id: 'arquivos', rotulo: 'Arquivos' },
   ]);
 
   async function arquivar(arq: boolean) {
@@ -106,6 +109,8 @@
           <p class="t-legenda text-texto-3">Nenhuma inspeção ainda. Faça pelo celular (Eng Campo) ou por "Fazer a inspeção".</p>
         {/if}
       </div>
+    {:else if aba === 'arquivos'}
+      <DocumentosDe alvo="equipamento" id={e.resumo.id} nome={e.resumo.identificacao} />
     {:else}
       <div class="t-cartao space-y-2" data-checklist>
         <p class="t-legenda text-texto-2">{e.checklist_do_tipo ? `A próxima inspeção começa pelo modelo do tipo ${e.tipo.dados.nome}.` : 'O checklist deste equipamento (o da última inspeção): a próxima começa por ele.'}</p>

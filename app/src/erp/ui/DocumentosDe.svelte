@@ -37,7 +37,7 @@
     const t = ancora(n); // minúsculas, sem acento, palavras separadas por hífen
     const pares: [string, TipoDeDocumento][] = [
       ['art', 'art'], ['laudo', 'laudo'], ['projeto', 'projeto'], ['memorial', 'memorial'], ['relatorio', 'relatorio'],
-      ['plano', 'plano'], ['pmoc', 'plano'], ['certificado', 'certificado'], ['licenca', 'licenca'], ['alvara', 'licenca'], ['foto', 'foto'],
+      ['plano', 'plano'], ['pmoc', 'plano'], ['certificado', 'certificado'], ['licenca', 'licenca'], ['alvara', 'licenca'], ['foto', 'foto'], ['livro', 'livro'], ['manual', 'manual'],
     ];
     return pares.find(([p]) => t.split('-').includes(p) || t.startsWith(p))?.[1] ?? 'outro';
   }

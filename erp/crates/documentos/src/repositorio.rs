@@ -124,8 +124,9 @@ const SELECT: &str =
       WHEN 'contrato' THEN c.codigo || ' · ' || coalesce(pc.nome_fantasia, pc.nome) \
       WHEN 'os' THEN o.codigo || ' · ' || o.titulo \
       WHEN 'orcamento' THEN x.codigo || ' · ' || x.titulo \
-      WHEN 'projeto' THEN j.codigo || ' · ' || j.titulo END AS alvo_nome, \
-    coalesce(p.id, c.parceiro_id, o.parceiro_id, x.parceiro_id, j.parceiro_id) AS parceiro_id, \
+      WHEN 'projeto' THEN j.codigo || ' · ' || j.titulo \
+      WHEN 'equipamento' THEN q.codigo || ' · ' || q.identificacao END AS alvo_nome, \
+    coalesce(p.id, c.parceiro_id, o.parceiro_id, x.parceiro_id, j.parceiro_id, q.parceiro_id) AS parceiro_id, \
     coalesce(CASE WHEN d.alvo = 'projeto' THEN d.alvo_id END, \
       (SELECT m.projeto_id FROM projeto.membro m WHERE m.tipo = d.alvo AND m.id = d.alvo_id LIMIT 1)) AS projeto_id, \
     (SELECT count(*) FROM documento.revisao r WHERE r.documento_id = d.id) AS revisoes, \
@@ -137,6 +138,7 @@ const SELECT: &str =
     LEFT JOIN os.ordem o ON d.alvo = 'os' AND o.id = d.alvo_id \
     LEFT JOIN orcamento.orcamento x ON d.alvo = 'orcamento' AND x.id = d.alvo_id \
     LEFT JOIN projeto.projeto j ON d.alvo = 'projeto' AND j.id = d.alvo_id \
+    LEFT JOIN equipamento.equipamento q ON d.alvo = 'equipamento' AND q.id = d.alvo_id \
     LEFT JOIN LATERAL (SELECT r.nome_arquivo, r.extensao FROM documento.revisao r \
       WHERE r.documento_id = d.id ORDER BY r.revisao DESC LIMIT 1) u ON true";
 
@@ -201,6 +203,7 @@ impl Documentos {
             AlvoDocumento::Os => "os.ordem",
             AlvoDocumento::Orcamento => "orcamento.orcamento",
             AlvoDocumento::Projeto => "projeto.projeto",
+            AlvoDocumento::Equipamento => "equipamento.equipamento",
         };
         Ok(sqlx::query_scalar::<_, bool>(&format!(
             "SELECT EXISTS (SELECT 1 FROM {tabela} WHERE id=$1)"

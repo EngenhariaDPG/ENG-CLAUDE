@@ -8,7 +8,7 @@ import type { AlvoDocumento, ArquivoNovo, ResumoDocumento, RevisaoDocumento } fr
 /** Os códigos dos tipos que vêm no ERP (o servidor grava o escrito quando é outro). */
 export type TipoDeDocumento =
   | 'art' | 'laudo' | 'projeto' | 'memorial' | 'relatorio' | 'plano' | 'contrato_assinado'
-  | 'certificado' | 'licenca' | 'nota' | 'foto' | 'outro';
+  | 'certificado' | 'licenca' | 'nota' | 'foto' | 'livro' | 'manual' | 'outro';
 import { escolherArquivos } from '$lib/canal';
 import type { Tom } from '$lib/formato';
 import { toast } from '$lib/toast.svelte';
@@ -26,6 +26,8 @@ export const TIPOS: Record<TipoDeDocumento, string> = {
   licenca: 'Licença, alvará ou certidão',
   nota: 'Nota fiscal ou recibo',
   foto: 'Foto',
+  livro: 'Livro do equipamento',
+  manual: 'Manual',
   outro: 'Outro',
 };
 
@@ -37,6 +39,7 @@ export const ALVOS: Record<AlvoDocumento, string> = {
   os: 'Ordem de serviço',
   orcamento: 'Orçamento',
   projeto: 'Projeto',
+  equipamento: 'Equipamento',
 };
 
 /** As rotas de quem é o documento (para o link "ir para"). */
@@ -47,6 +50,7 @@ export const ROTA_ALVO: Record<AlvoDocumento, string> = {
   os: '/os',
   orcamento: '/orcamentos',
   projeto: '/projetos',
+  equipamento: '/equipamentos',
 };
 
 /** A situação pela validade: o texto e a cor. */

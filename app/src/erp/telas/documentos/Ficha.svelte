@@ -45,6 +45,7 @@
       else if (alvo === 'contrato') l = (await chamar('contrato_listar', { busca: b })).map((c) => [c.id, `${c.codigo} · ${c.titulo} · ${c.parceiro_nome}`]);
       else if (alvo === 'os') l = (await chamar('os_listar', { busca: b })).map((o) => [o.id, `${o.codigo} · ${o.titulo} · ${o.parceiro_nome}`]);
       else if (alvo === 'projeto') l = (await chamar('projeto_listar', { busca: b })).map((p) => [p.id, `${p.codigo} · ${p.dados.titulo} · ${p.parceiro_nome}`]);
+      else if (alvo === 'equipamento') l = (await chamar('equipamento_listar', { busca: b })).map((q) => [q.id, `${q.codigo} · ${q.identificacao} · ${q.parceiro_nome}`]);
       else if (alvo === 'orcamento') l = (await chamar('orcamento_listar', { busca: b })).map((o) => [o.id, `${o.codigo} rev. ${o.revisao} · ${o.titulo} · ${o.parceiro_nome}`]);
       opcoes = l.slice(0, 50);
     } catch (e) {
