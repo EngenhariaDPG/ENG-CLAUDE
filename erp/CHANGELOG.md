@@ -1,5 +1,12 @@
 # Changelog do Eng ERP
 
+## Eng Campo 1.0.5 — 2026-11-27 (só o aplicativo do celular; o Eng ERP fica 1.9.0)
+
+- Correção: no Android 15 o cabeçalho do Eng Campo ficava por baixo da barra de notificações (o relógio e os ícones
+  em cima dos botões) e a barra de navegação ficava clara. Agora a tela começa abaixo da barra de notificações e
+  termina acima da barra de navegação (e do teclado, quando ele abre); as duas barras ficam escuras, com ícones claros.
+- O pareamento pela câmera (1.0.4) funcionou no Galaxy M52.
+
 ## Eng Campo 1.0.4 — 2026-11-27 (só o aplicativo do celular; o Eng ERP fica 1.9.0)
 
 - Correção: "Ler o código QR" abria a câmera e voltava com o erro do Java "Attempt to invoke virtual method…". A

@@ -17,7 +17,7 @@ etapas a cada commit da fase.
 | D | Telas do ERP: lista e ficha de equipamento e obra, calendário do mês, Hoje e sininho, Configurações (tipos e ajustes), inspeções na ficha; `fase8.py` | F8-R01, F8-R03, F8-R05.4, F8-R08, F8-R09 | **feita** | 66e241b, 6146dd4, 6c3cf8f, b9ea205, 43f75e4 |
 | E | Eng Campo (Tauri 2 Android): APK, dados no celular, pareamento por QR, sincronia no Wi-Fi, checklist e fotos na tela de celular, PDF e compartilhar | F8-R04, F8-R06, F8-R07 | **feita** (falta o Denys conferir no celular) | 86ba6d9…2686881 |
 | D2 | Calendário no estilo do Mitra (vistas semana, mês, ano e tabela) e o endereço iCalendar das inspeções | F8-R10 | parte feita (o .ics, 184c5eb, c8ccc4f); (a) ou (b): o Denys decide depois | — |
-| F | Entrega: versões, CHANGELOGs, MANUAL, ADR, `rastreio --entrega 8`, instaladores no Wine, APK, publicar, mandar ao Denys | todos | **feita** (26/11: ERP 1.9.0, Financeiro 1.6.0, Eng Campo 1.0.1 publicados; 27/11: Eng Campo 1.0.2, a câmera do QR; 1.0.3, o pareamento mostra o erro; 1.0.4, o QR lido pela página) | e5aef60, este |
+| F | Entrega: versões, CHANGELOGs, MANUAL, ADR, `rastreio --entrega 8`, instaladores no Wine, APK, publicar, mandar ao Denys | todos | **feita** (26/11: ERP 1.9.0, Financeiro 1.6.0, Eng Campo 1.0.1 publicados; 27/11: Eng Campo 1.0.2, a câmera do QR; 1.0.3, o pareamento mostra o erro; 1.0.4, o QR lido pela página; 1.0.5, a tela fora das barras do Android) | e5aef60, este |
 
 Ordem: A → B → C → D → E → F. A etapa D pode começar depois da B (o calendário precisa da última inspeção).
 
@@ -264,6 +264,12 @@ tirar o plugin e ler o QR pela página. `app/src/campo/leitorQr.ts` abre a câme
 `CAMERA` (antes vinha do plugin). `fase8.py` (`campo_pela_camera`): o QR de verdade do ERP vira um vídeo `.y4m`, o
 Chromium o usa como câmera e o Eng Campo pareia; o Cancelar com a câmera falsa padrão. Conferido também com a CSP
 do `tauri.conf.json` (sem recusa). Falta: o Denys conferir no M52.
+**Eng Campo 1.0.5 (27/11):** o Denys pareou pela câmera no M52 (1.0.4 deu certo) e mandou o print: o cabeçalho
+por baixo da barra de notificações (ícones escuros sobre o fundo escuro) e a barra de navegação clara. Causa: o alvo
+API 35 deixa o app "edge-to-edge" (o `enableEdgeToEdge()` do modelo do Tauri) e o WebView não recebe a altura das
+barras. Correção em `gen/android/.../MainActivity.kt`: as barras na cor do fundo (`#1a1c25`, `SystemBarStyle.dark`,
+ícones claros) e o recuo do conteúdo pelo `setOnApplyWindowInsetsListener` (barras, recorte da câmera e teclado,
+para o campo em que se escreve não ficar escondido). Falta o Denys conferir.
 Ideia, não feita (seria requisito novo do ERP): mostrar e copiar o texto do QR em Configurações → Eng Campo, para
 colar no celular sem câmera.
 
