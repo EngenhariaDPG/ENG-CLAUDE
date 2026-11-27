@@ -97,12 +97,12 @@ pub const MODULOS: &[Modulo] = &[
         tabelas: &["projeto", "ligacao"],
         comandos: &["projeto"],
     },
-    // fase 8 do acabamento: equipamentos em obra e inspeções (F8-R01 a F8-R09)
+    // fase 8 do acabamento: equipamentos em obra e inspeções (F8-R01 a F8-R09) e o que veio do celular (F8-R13)
     Modulo {
         id: "equipamento",
         nome: "Equipamentos em obra",
         schema: "equipamento",
-        tabelas: &["tipo", "equipamento", "obra", "estadia", "ajuste", "inspecao", "pendencia"],
+        tabelas: &["tipo", "equipamento", "obra", "estadia", "ajuste", "inspecao", "pendencia", "mudanca_campo"],
         comandos: &["equipamento", "obra", "inspecao", "campo"],
     },
 ];

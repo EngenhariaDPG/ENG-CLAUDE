@@ -1,5 +1,27 @@
 # Changelog do Eng ERP
 
+## 1.10.0 — 2026-11-27 (com o Eng Campo 1.1.0)
+
+Fase 8 do acabamento, requisitos F8-R11 a F8-R14 (pedido do Denys em 27/11: "presciso de mais autonomia no app
+de celular… imagine que eu esteja na rua… não tenha como cadastrar uma obra antes de ir lá").
+
+- **Eng Campo 1.1 — criar e mudar na rua, sem internet:** "Novo equipamento" (com um cliente do ERP ou um cliente
+  novo, só com o nome, e a obra do ERP ou uma obra nova, com a liberação inicial) e "Nova obra". O equipamento novo
+  já pode ser inspecionado na mesma visita, com o PDF. Na ficha do equipamento: levar para outra obra, marcar a
+  saída, corrigir a ficha e corrigir a obra. O celular mostra a ficha já com a mudança até o ERP importar.
+- **Vindos do celular (Equipamentos → Vindos do celular):** a sincronia só guarda; nada muda nas fichas antes de você
+  aceitar. Em cada coisa nova, "Criar novo" ou "É o mesmo que" uma ficha parecida que o ERP já tem (pelo nome ou pelo
+  número de série). "Aceitar tudo" grava na ordem certa (clientes, obras, equipamentos, idas, saídas, correções,
+  arquivos e inspeções) e mostra o motivo do que ficou esperando. "Recusar" arquiva junto o que depende. O Hoje avisa.
+- **Arquivos do equipamento:** a aba **Arquivos** na ficha do equipamento, para a ART de instalação, o livro do
+  equipamento, o manual e outros (os tipos "Livro do equipamento" e "Manual" entram na lista). Os arquivos vão para o
+  celular na sincronia e abrem na obra, sem internet. No celular dá para anexar uma foto ou um arquivo ao equipamento.
+- O celular passa a receber também os equipamentos fora de obra (para levar a uma obra pela rua), os clientes, os
+  tipos e as obras.
+- Por dentro: migração 0013 (`equipamento.mudanca_campo`), rotas `POST /campo/mudancas`, `POST /campo/arquivo` e
+  `GET /campo/arquivo/{revisão}` no servidor de campo, e as funções `*_na_transacao` (a importação grava pelas mesmas
+  funções das telas, com a auditoria, numa transação só).
+
 ## Eng Campo 1.0.5 — 2026-11-27 (só o aplicativo do celular; o Eng ERP fica 1.9.0)
 
 - Correção: no Android 15 o cabeçalho do Eng Campo ficava por baixo da barra de notificações (o relógio e os ícones

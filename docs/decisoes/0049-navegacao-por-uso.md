@@ -141,6 +141,18 @@ seguir o que está estabelecido na etapa". Decisão:
 5. **O calendário do Mitra (F8-R10):** o Denys aceitou o código AGPL-3.0 no Eng ERP; o `.ics` (baixar e o link ao
    vivo) está feito; trazer as vistas do Mitra para dentro ou rodar o Mitra ao lado ficou para o Denys decidir.
 
+## O que entrou no ERP 1.10 e no Eng Campo 1.1 (fase 8, F8-R11 a F8-R14, 27/11)
+
+1. **O celular cria e muda, o ERP importa revisado.** A sincronia guarda o que veio do celular em
+   `equipamento.mudanca_campo` (migração 0013) e nenhuma ficha muda até o RT aceitar em "Vindos do celular". A coisa
+   nova do celular tem um id provisório negativo; as outras mudanças citam esse número e o ERP troca pelo id gravado.
+2. **A importação usa as funções das telas** (`*_na_transacao`): as mesmas conferências e a mesma auditoria, com a
+   mudança marcada como aceita na mesma transação. "É o mesmo que" liga a coisa nova a uma ficha que existe.
+3. **Dependências:** uma mudança espera as coisas novas que ela cita e as mudanças anteriores do mesmo equipamento;
+   recusar leva junto o que depende. A inspeção do equipamento novo, ou que mudou de obra, vai como mudança.
+4. **Arquivos do equipamento** são documentos com o alvo `equipamento` (tipos novos: livro e manual); o celular baixa
+   uma cópia de cada revisão e abre sem internet.
+
 ## Fases seguintes
 
-Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5), CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6), CRM 2.46 + ERP 1.8 + Financeiro 1.6 (fase 7) e ERP 1.9 + Eng Campo 1.0 (fase 8). O que vier depois entra como fase nova em `docs/acabamento/`.
+Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5), CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6), CRM 2.46 + ERP 1.8 + Financeiro 1.6 (fase 7) e ERP 1.9 e 1.10 + Eng Campo 1.0 e 1.1 (fase 8). O que vier depois entra como fase nova em `docs/acabamento/`.

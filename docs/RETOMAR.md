@@ -1,14 +1,17 @@
-# Onde parou (27/11/2026, fase 8 entregue; Eng Campo 1.0.5)
+# Onde parou (27/11/2026, fase 8 entregue de novo: ERP 1.10.0 + Eng Campo 1.1.0)
 
-## Fase 8 — inspeção de equipamentos em obra, pelo celular (entregue 26/11: ERP 1.9.0 + Eng Campo 1.0.5 em 27/11)
-- Requisitos: `docs/acabamento/fase-8.md` (F8-R01 a F8-R10, feita). Tudo o que foi feito, as decisões e como retomar:
-  **`docs/acabamento/plano-fase-8.md`**.
-- Publicado no ramo `instaladores`: CRM 2.46.0 (sem mudança), ERP 1.9.0, Financeiro 1.6.0 e `EngCampo.apk` 1.0.5 (27/11: o 1.0.2 corrigiu a
+## Fase 8 — inspeção de equipamentos em obra, pelo celular (26/11: ERP 1.9.0; 27/11: ERP 1.10.0 + Eng Campo 1.1.0)
+- Requisitos: `docs/acabamento/fase-8.md` (F8-R01 a F8-R14, feita). Tudo o que foi feito, as decisões e como retomar:
+  **`docs/acabamento/plano-fase-8.md`** (a etapa G é a do 1.10/1.1).
+- 27/11 (F8-R11 a F8-R14, pedido do Denys): o Eng Campo 1.1 cria obra, cliente e equipamento na rua, muda de obra,
+  marca a saída, corrige e anexa, sem internet; o ERP 1.10 guarda em "Vindos do celular" e só grava quando o RT aceita
+  ("Criar novo" ou "É o mesmo que"); a aba Arquivos do equipamento (ART, livro, manual) vai para o celular.
+- Publicado no ramo `instaladores`: CRM 2.46.0 (sem mudança), ERP 1.10.0, Financeiro 1.6.0 (sem mudança) e `EngCampo.apk` 1.1.0. Antes (27/11: o 1.0.2 corrigiu a
   câmera do QR não abria e o aviso dizia "[object Object]" — faltava pedir a permissão; ver o plano, etapa F; o 1.0.3 mostra o
   "conectando" e o erro do pareamento fixo na tela, com o que conferir; o 1.0.4 lê o QR pela página, sem o plugin
   `barcode-scanner`, que dava "Attempt to invoke virtual method" no M52 — pareou no M52; o 1.0.5 tira a tela de baixo das barras do
   Android 15, em `MainActivity.kt`).
-- Abertos: (1) o Denys conferir o Eng Campo no Galaxy M52 (pareamento, câmera do QR, PDF, compartilhar, sincronia);
+- Abertos: (1) o Denys conferir o Eng Campo 1.1 no Galaxy M52 (criar na rua, inspeção do novo, PDF, compartilhar, abrir o manual, sincronia e "Vindos do celular");
   (2) o F8-R10 (Mitra): rodar o Mitra ao lado assinando o link `.ics` ou trazer as vistas dele para dentro — o Denys
   decide; (3) a chave do APK (`/tmp/claude-0/segredos/eng-campo.{jks,properties}`) foi mandada ao Denys para guardar.
 - Para refazer o APK: ver a etapa E4 do plano (SDK em `/home/claude/android`, `node tauri android build` em

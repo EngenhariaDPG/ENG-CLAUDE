@@ -35,7 +35,7 @@ e três números do mês (cada um abre a lista dele). O **sininho** mostra quant
 **Tela inicial:** em Configurações → Tela inicial, escolha o que abre primeiro neste computador: Hoje, Projetos, o
 mapa dos projetos ou o último projeto aberto (se ele foi arquivado, abre a lista de projetos).
 
-## Inspeções em obra (1.9)
+## Inspeções em obra (1.9 e 1.10)
 
 Para quem é RT de uma locadora (elevadores cremalheira, balancins, gruas): o equipamento é da locadora e fica na
 obra da construtora que alugou. O ERP marca as inspeções e o celular faz o resto, sem internet.
@@ -71,6 +71,23 @@ obra da construtora que alugou. O ERP marca as inspeções e o celular faz o res
    compartilhar" abre o menu do Android (e-mail, WhatsApp).
 5. No escritório: **Sincronizar.** As inspeções vão para o ERP (a mesma não entra duas vezes) e o celular recebe os
    prazos e as pendências atualizados. "Trocar a chave" no computador desliga um celular perdido.
+
+### Criar e mudar pelo celular, na rua (1.10 e Eng Campo 1.1)
+
+1. **Obra nova antes da visita:** no celular, **Nova obra**, com o nome, o endereço, a construtora e o contato.
+2. **Equipamento novo:** **Novo equipamento**: o cliente (um do ERP ou **Cliente novo…**, só com o nome), o tipo, a
+   identificação, o número de série e onde está (uma obra, uma **Obra nova…** ou fora de obra, com a liberação
+   inicial). Na ficha dele, **Fazer a inspeção** já na mesma visita; o relatório em PDF sai no celular.
+3. **Na ficha de qualquer equipamento:** **Outra obra** (ou **Levar a uma obra**), **Saída da obra**, **Corrigir a
+   ficha** e **Corrigir a obra**. O celular mostra a ficha já com a mudança e a marca "com mudança para o ERP".
+4. **Arquivos:** na ficha do equipamento no ERP, aba **Arquivos**, anexe a ART de instalação, o livro e o manual. Eles
+   vão para o celular na sincronia e abrem na obra sem internet (o Android pergunta com que aplicativo abrir). No
+   celular, **Anexar arquivo** manda uma foto ou um arquivo para o ERP.
+5. **No escritório:** **Sincronizar** no celular. Tudo vai para o ERP, em **Equipamentos → Vindos do celular** (o Hoje
+   avisa), e nada muda nas fichas antes de você aceitar. Em cada coisa nova, escolha **Criar novo** ou **É o mesmo
+   que** uma ficha parecida; depois **Aceitar** uma a uma ou **Aceitar tudo**. **Recusar** arquiva junto o que
+   depende dela (a ida para a obra recusada, a inspeção do equipamento recusado). Sincronize o celular de novo: ele
+   troca o que fez pelas fichas do ERP.
 
 ## A primeira abertura (1.8)
 
