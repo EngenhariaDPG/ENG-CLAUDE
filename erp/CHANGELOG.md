@@ -1,5 +1,13 @@
 # Changelog do Eng ERP
 
+## Eng Campo 1.0.4 — 2026-11-27 (só o aplicativo do celular; o Eng ERP fica 1.9.0)
+
+- Correção: "Ler o código QR" abria a câmera e voltava com o erro do Java "Attempt to invoke virtual method…". A
+  leitura agora é feita pelo próprio Eng Campo (a câmera abre na tela do aplicativo, com a moldura e o
+  **Cancelar**); o componente de leitura de código de barras do Tauri saiu. O Android pede a permissão da câmera na
+  primeira leitura.
+- Conferido no teste da fase 8: uma câmera simulada mostra o código QR de verdade da tela do ERP e o Eng Campo pareia.
+
 ## Eng Campo 1.0.3 — 2026-11-27 (só o aplicativo do celular; o Eng ERP fica 1.9.0)
 
 - O pareamento mostra o que acontece depois da câmera: "Código lido. Conectando ao Eng ERP em …" (até 20 s) e, se

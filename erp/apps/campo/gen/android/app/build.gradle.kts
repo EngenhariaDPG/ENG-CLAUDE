@@ -15,7 +15,7 @@ val tauriProperties = Properties().apply {
 }
 
 android {
-    // compilar com o SDK 37 (os plugins sharekit e barcode-scanner exigem); o alvo (targetSdk, abaixo) é o
+    // compilar com o SDK 37 (o plugin sharekit exige); o alvo (targetSdk, abaixo) é o
     // Android 15 (API 35), que os celulares de hoje conhecem — o primeiro APK, com alvo 37, não instalou no
     // Galaxy M52 do Denys ("erro ao analisar o pacote", 26/11; a causa não está confirmada)
     compileSdk = 37

@@ -12,7 +12,8 @@
   import Toasts from '$lib/ui/Toasts.svelte';
   import FazerInspecao from '../erp/ui/inspecao/FazerInspecao.svelte';
   import { SITUACAO } from '../erp/telas/equipamentos/comum';
-  import { cancelarLeitura, compartilhar, gerarPdf, lerQrPelaCamera, noAparelho, textoDoErro } from './nativo';
+  import { compartilhar, gerarPdf, textoDoErro } from './nativo';
+  import LeitorQr from './LeitorQr.svelte';
   import { campo, carregar, lerQr, parear, sincronizar, servicoDoCampo, type NaFila } from './nucleo.svelte';
   import { montarRelatorio } from './relatorio';
 
@@ -20,7 +21,7 @@
   let equipamentoAberto = $state<number | null>(null);
   let textoQr = $state('');
   let ocupado = $state(false);
-  /** a câmera está aberta (a página fica transparente e mostra só a moldura e o Cancelar) */
+  /** a tela da câmera do QR está aberta (`LeitorQr.svelte`) */
   let lendoQr = $state(false);
   /**
    * O pareamento na tela (1.0.3): "conectando" enquanto o celular chama o ERP (até 20 s) e o erro
@@ -37,21 +38,11 @@
   // `textoDoErro`: os plugins do Tauri rejeitam com objetos; o `String(e)` mostrava "[object Object]"
   const erro = (e: unknown) => toast.erro(textoDoErro(e));
 
-  async function lerCamera() {
-    if (!noAparelho) return toast.erro('Sem câmera aqui: cole o texto do código');
-    lendoQr = true;
-    try {
-      const t = await lerQrPelaCamera();
-      lendoQr = false;
-      if (t === null) return; // cancelada: volta à tela sem aviso
-      textoQr = t; // o texto lido fica à vista (e serve para o "Tentar de novo")
-      if (!t.trim()) throw new Error('A câmera fechou sem ler o código: tente de novo, com o código QR inteiro na moldura');
-      await confirmarPareamento(t);
-    } catch (e) {
-      erro(e);
-    } finally {
-      lendoQr = false;
-    }
+  /** O código lido pela câmera: fica à vista no campo do texto (e serve para o "Tentar de novo"). */
+  function lido(t: string) {
+    lendoQr = false;
+    textoQr = t;
+    confirmarPareamento(t);
   }
   async function confirmarPareamento(t: string) {
     let url = '';
@@ -112,7 +103,7 @@
       <section class="space-y-3" data-parear>
         <h1 class="t-pagina font-semibold">Parear com o Eng ERP</h1>
         <p class="t-texto text-texto-2">No computador, abra o Eng ERP em Configurações → Eng Campo, ligue o servidor de campo e leia o código QR.</p>
-        <button class="btn btn-primario min-h-12 w-full justify-center" onclick={lerCamera} disabled={ocupado}>Ler o código QR</button>
+        <button class="btn btn-primario min-h-12 w-full justify-center" onclick={() => { pareando = null; lendoQr = true; }} disabled={ocupado} data-ler-qr>Ler o código QR</button>
         <textarea class="input w-full font-mono t-legenda" rows="3" placeholder="Ou cole aqui o texto do código" bind:value={textoQr} data-texto-qr></textarea>
         <button class="btn min-h-11 w-full justify-center" disabled={!textoQr.trim() || ocupado} onclick={() => confirmarPareamento(textoQr)} data-parear-texto>Parear com o texto</button>
         {#if pareando?.tipo === 'conectando'}
@@ -180,11 +171,6 @@
   </main>
 </div>
 {#if lendoQr}
-  <!-- a leitura do QR: a câmera aparece atrás da página transparente (`html.lendo-qr`, campo.html) -->
-  <div class="leitura-qr fixed inset-0 z-50 flex flex-col items-center justify-between p-6" data-leitura-qr>
-    <p class="rounded bg-black/70 px-3 py-2 text-center text-white">Aponte para o código QR do Eng ERP</p>
-    <div class="aspect-square w-3/4 max-w-xs rounded-lg border-4 border-white/90 shadow-[0_0_0_2px_rgba(0,0,0,0.5)]"></div>
-    <button class="btn min-h-12 w-full max-w-xs justify-center bg-black/70 text-white" onclick={cancelarLeitura}>Cancelar</button>
-  </div>
+  <LeitorQr onlido={lido} oncancelar={() => (lendoQr = false)} onerro={(e) => { lendoQr = false; pareando = { tipo: 'erro', texto: textoDoErro(e), url: '' }; }} />
 {/if}
 <Toasts />

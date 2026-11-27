@@ -4,7 +4,7 @@
 //! `app/src/campo` (construídas em `app/dist-campo`). Aqui fica só o que o navegador não faz:
 //! - `gerar_pdf`: o relatório em PDF, com o mesmo código do Eng ERP (`eng-erp-inspecao-base::pdf`);
 //! - compartilhar o PDF (plugin `sharekit`: o menu do Android com e-mail, WhatsApp…);
-//! - ler o código QR do pareamento (plugin `barcode-scanner`, só no celular).
+//! O código QR do pareamento é lido pela página (`app/src/campo/leitorQr.ts`, câmera do WebView).
 
 use base64::Engine;
 use eng_erp_inspecao_base::inspecao::Resposta;
@@ -101,10 +101,8 @@ async fn gerar_pdf(app: tauri::AppHandle, nome: String, relatorio: RelatorioDaTe
 /// Liga o Eng Campo: os plugins e o comando do PDF.
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let construtor = tauri::Builder::default().plugin(tauri_plugin_sharekit::init());
-    #[cfg(mobile)]
-    let construtor = construtor.plugin(tauri_plugin_barcode_scanner::init());
-    construtor
+    tauri::Builder::default()
+        .plugin(tauri_plugin_sharekit::init())
         .invoke_handler(tauri::generate_handler![gerar_pdf])
         .run(tauri::generate_context!())
         .expect("o Eng Campo não abriu");

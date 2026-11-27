@@ -9,7 +9,8 @@
 #   [F8-R10] o calendário das inspeções em iCalendar (.ics), para o Mitra assinar.
 #   [F8-R06] [F8-R07] o Eng Campo (a casca do celular, servida de app/dist-campo) pareia pelo texto do QR,
 #            faz a inspeção sem rede, monta o relatório e abre o compartilhar; sem rede a sincronia falha
-#            e a fila fica; com rede, a inspeção chega ao ERP uma vez só, com a origem "celular".
+#            e a fila fica; com rede, a inspeção chega ao ERP uma vez só, com a origem "celular". E pareia
+#            pela câmera (falsa, do Chromium), lendo o código QR de verdade da tela do ERP.
 #            (O PDF de verdade é desenhado pelo Rust no aparelho: `pdf/testes.rs` e o APK.)
 #
 # Como rodar (o ERP zerado):
@@ -260,6 +261,51 @@ def eng_campo(b, eid):
     print('Eng Campo: pareou, inspecionou sem rede, relatório e compartilhar; a sincronia mandou uma vez só')
 
 
+def campo_pela_camera(p, pg, eid):
+    """[F8-R07] "Ler o código QR": a câmera (falsa, do Chromium) mostra o QR da tela do ERP e o Eng Campo pareia.
+
+    O QR é o de verdade (Configurações → Eng Campo, com o IP da rede deste computador); vira um vídeo .y4m
+    que o Chromium usa como câmera. É a mesma leitura do celular (`leitorQr.ts`: getUserMedia e jsQR).
+    """
+    svg = (api(pg, 'campo_ver') or {}).get('qr_svg')
+    conferir(svg, '[F8-R07] o ERP não mostrou o código QR (sem rede no computador?)')
+    if not svg:
+        return
+    foto = pg.context.browser.new_page(viewport={'width': 640, 'height': 480})
+    foto.set_content('<body style="margin:0;background:#fff;display:grid;place-items:center;height:480px">'
+                     f'<div style="width:400px;height:400px">{svg}</div></body>')
+    foto.locator('svg').evaluate("s => { s.setAttribute('width', '400'); s.setAttribute('height', '400'); }")
+    foto.screenshot(path=F + 'f8-qr.png')
+    foto.close()
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-loop', '1', '-i', F + 'f8-qr.png', '-t', '2', '-r', '10',
+                    '-pix_fmt', 'yuv420p', F + 'f8-qr.y4m'], check=True)
+    b = p.chromium.launch(args=['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream',
+                                f'--use-file-for-fake-video-capture={F}f8-qr.y4m'])
+    try:
+        ctx = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+        cel = ctx.new_page()
+        cel.goto(CAMPO)
+        cel.locator('[data-ler-qr]').click()
+        cel.locator(f'[data-equipamento="{eid}"]').wait_for(timeout=20000)
+        conferir(cel.locator('[data-leitura-qr]').count() == 0, '[F8-R07] a tela da câmera não fechou depois de ler')
+    finally:
+        b.close()
+    # o Cancelar fecha a câmera e volta sem erro (a câmera falsa padrão: um desenho sem código QR)
+    b = p.chromium.launch(args=['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'])
+    try:
+        cel = b.new_page(viewport={'width': 390, 'height': 844})
+        cel.goto(CAMPO)
+        cel.locator('[data-ler-qr]').click()
+        cel.get_by_text('Aponte para o código QR').wait_for()
+        cel.locator('[data-cancelar-leitura]').click()
+        cel.wait_for_timeout(300)
+        conferir(cel.locator('[data-leitura-qr]').count() == 0 and cel.locator('[data-erro-pareamento]').count() == 0,
+                 '[F8-R07] o Cancelar da câmera não voltou limpo')
+    finally:
+        b.close()
+    print('Eng Campo pela câmera: leu o código QR do ERP e pareou; o Cancelar fecha a câmera')
+
+
 def main():
     Image.new('RGB', (64, 48), (200, 80, 40)).save(FOTO, 'JPEG')
     with sync_playwright() as p:
@@ -278,6 +324,7 @@ def main():
         servidor = subprocess.Popen([sys.executable, '-m', 'http.server', '8796', '-d', 'app/dist-campo'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             eng_campo(b, eid)
+            campo_pela_camera(p, pg, eid)
         finally:
             servidor.terminate()
         b.close()

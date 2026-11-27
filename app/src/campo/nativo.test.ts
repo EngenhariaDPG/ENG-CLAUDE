@@ -14,7 +14,4 @@ describe('[F8-R07] o texto do erro no aviso do Eng Campo', () => {
     expect(textoDoErro(undefined)).toBe('undefined');
     expect(textoDoErro('')).toBe('Erro sem descrição');
   });
-  it('a falta de permissão da câmera em português', () => {
-    expect(textoDoErro('No permission to use camera. Did you request it yet?')).toMatch(/permissão para usar a câmera/);
-  });
 });

@@ -1,8 +1,8 @@
 {
   "$schema": "../gen/schemas/mobile-schema.json",
   "identifier": "celular",
-  "description": "No celular: a janela, compartilhar o PDF e ler o código QR do pareamento",
+  "description": "No celular: a janela e compartilhar o PDF (o código QR é lido pela página, com a câmera do WebView)",
   "windows": ["main"],
-  "permissions": ["core:default", "sharekit:default", "barcode-scanner:default"],
+  "permissions": ["core:default", "sharekit:default"],
   "platforms": ["android", "iOS"]
 }
