@@ -157,7 +157,7 @@
                 <span class="font-medium">{e.resumo.identificacao}</span>
                 {#if s}<span class="rounded-[2px] border px-1.5 t-legenda {CLASSE_ETIQUETA[SITUACAO[s][1]]}">{SITUACAO[s][0]}</span>{/if}
               </span>
-              <span class="block t-legenda text-texto-2">{e.obra.nome}{e.obra.construtora ? ` · ${e.obra.construtora}` : ''}</span>
+              <span class="block t-legenda text-texto-2">{e.obra?.nome ?? 'Fora de obra'}{e.obra?.construtora ? ` · ${e.obra.construtora}` : ''}</span>
               <span class="block t-legenda text-texto-3">{e.resumo.parceiro_nome}{e.resumo.proxima ? ` · próxima ${dataBr(e.resumo.proxima)}` : ''}{e.pendencias.length ? ` · ${e.pendencias.length} pendência(s)` : ''}</span>
             </button>
           {:else}

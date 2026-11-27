@@ -45,11 +45,12 @@ function ficha(e: EquipamentoNoCampo, data: string): [string, string][] {
   const linhas: [string, string][] = [
     ['Inspeção', `${dataBr(data)} (a enviar ao ERP)`],
     ['Locadora', e.resumo.parceiro_nome],
-    ['Obra', e.obra.nome],
+    ['Obra', e.obra?.nome ?? 'Fora de obra'],
   ];
   const mais = (rotulo: string, valor: string | null | undefined) => valor && linhas.push([rotulo, valor]);
-  mais('Endereço da obra', [e.obra.endereco, e.obra.cidade && `${e.obra.cidade}${e.obra.uf ? `/${e.obra.uf}` : ''}`].filter(Boolean).join(' — '));
-  mais('Construtora', e.obra.construtora);
+  const o = e.obra;
+  mais('Endereço da obra', [o?.endereco, o?.cidade && `${o.cidade}${o.uf ? `/${o.uf}` : ''}`].filter(Boolean).join(' — '));
+  mais('Construtora', o?.construtora);
   mais('Equipamento', `${e.dados.identificacao} · ${e.resumo.codigo} · ${e.tipo.nome}`);
   mais('Fabricante e modelo', [e.dados.fabricante, e.dados.modelo].filter(Boolean).join(' '));
   mais('Número de série', e.dados.numero_serie);

@@ -146,6 +146,18 @@ pub async fn salvar(db: &Db, id: Option<i64>, dados: DadosParceiro) -> Resultado
     Ok(depois)
 }
 
+/// Cria o cliente dentro da transação de quem chama (a importação do Eng Campo, F8-R13: o cliente
+/// novo que o RT digitou no celular, só com o nome). Confere e audita como [`salvar`]; não confere o
+/// documento repetido (o celular não manda documento). Devolve o id; não faz o commit.
+pub async fn criar_na_transacao(tx: &mut eng_plataforma::Tx<'_>, dados: DadosParceiro) -> Resultado<i64> {
+    let d = conferir(dados)?;
+    let id = Parceiros::gravar(tx, None, &d).await?;
+    Parceiros::gravar_contatos(tx, id, &d.contatos).await?;
+    let depois = Parceiros::travar(tx, id).await?;
+    auditar::<Parceiro, _>(tx, "parceiro", id, "criar", None, Some(&depois)).await?;
+    Ok(id)
+}
+
 /// Arquiva (sai das listas, nada é apagado) ou volta a ativar.
 pub async fn arquivar(db: &Db, id: i64, arquivar: bool) -> Resultado<Parceiro> {
     let mut tx = db.begin().await?;

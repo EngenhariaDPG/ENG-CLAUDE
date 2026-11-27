@@ -181,6 +181,58 @@ automatico: boolean,
  */
 data: string | null, };
 
+export type ArquivoDoCelular = { 
+/**
+ * O tipo do documento ("art", "manual", "livro", "foto" ou um nome escrito).
+ */
+tipo: string, 
+/**
+ * O título.
+ */
+titulo: string, 
+/**
+ * O nome original do arquivo.
+ */
+nome_arquivo: string, 
+/**
+ * O SHA-256 no cofre.
+ */
+sha256: string, 
+/**
+ * A extensão no cofre.
+ */
+extensao: string, };
+
+export type ArquivoNoCampo = { 
+/**
+ * O equipamento.
+ */
+equipamento_id: number, 
+/**
+ * O documento.
+ */
+documento_id: number, 
+/**
+ * A revisão (o celular baixa por ela).
+ */
+revisao_id: number, 
+/**
+ * O tipo ("art", "manual", "livro" ou o nome escrito).
+ */
+tipo: string, 
+/**
+ * O título.
+ */
+titulo: string, 
+/**
+ * O nome do arquivo.
+ */
+nome_arquivo: string, 
+/**
+ * O tamanho em bytes.
+ */
+tamanho: number, };
+
 export type ArquivoNovo = { 
 /**
  * O caminho no computador (programa instalado).
@@ -283,6 +335,30 @@ export type Calendario = "uteis" | "corridos";
 
 export type CampoDados = Record<symbol, never>;
 
+export type CampoMudancaAceitar = { 
+/**
+ * A mudança.
+ */
+id: number, 
+/**
+ * "É o mesmo que": a ficha do ERP que já é a coisa nova (vazio = criar nova).
+ */
+mesmo_que?: number | null, };
+
+export type CampoMudancaRecusar = { 
+/**
+ * A mudança.
+ */
+id: number, };
+
+export type CampoMudancasAceitarTudo = Record<symbol, never>;
+
+export type CampoMudancasListar = { 
+/**
+ * Também as já aceitas ou recusadas (as 300 mais novas).
+ */
+todas?: boolean | null, };
+
 export type CampoSalvar = { 
 /**
  * Ligado.
@@ -328,6 +404,16 @@ motivo: string,
  * Quando (vazio = hoje).
  */
 em: string | null, };
+
+export type ClienteNoCampo = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * O nome (o fantasia, se houver).
+ */
+nome: string, };
 
 export type ClienteOrigem = { 
 /**
@@ -734,6 +820,32 @@ erros: Array<string>,
  */
 v2: FeitoV2, };
 
+export type CorrecaoEquipamento = { 
+/**
+ * Como o RT chama o equipamento.
+ */
+identificacao: string, 
+/**
+ * Fabricante.
+ */
+fabricante: string | null, 
+/**
+ * Modelo.
+ */
+modelo: string | null, 
+/**
+ * Número de série.
+ */
+numero_serie: string | null, 
+/**
+ * Capacidade.
+ */
+capacidade: string | null, 
+/**
+ * Observações.
+ */
+observacoes: string | null, };
+
 export type CrmConversar = Record<symbol, never>;
 
 export type CrmEmpresa = Record<symbol, never>;
@@ -834,9 +946,25 @@ ajustes: Ajustes,
  */
 logo: string | null, 
 /**
- * Os equipamentos em obra.
+ * Os equipamentos (em obra e fora de obra; os arquivados ficam de fora).
  */
-equipamentos: Array<EquipamentoNoCampo>, };
+equipamentos: Array<EquipamentoNoCampo>, 
+/**
+ * Os clientes (o dono de um equipamento novo, F8-R11).
+ */
+clientes: Array<ClienteNoCampo>, 
+/**
+ * Os tipos de equipamento em uso.
+ */
+tipos: Array<TipoNoCampo>, 
+/**
+ * As obras em uso.
+ */
+obras: Array<ObraNoCampo>, 
+/**
+ * Os arquivos dos equipamentos (F8-R14).
+ */
+arquivos: Array<ArquivoNoCampo>, };
 
 export type DadosConexao = { 
 /**
@@ -1891,6 +2019,40 @@ liberacao_inicial: string,
  */
 periodicidade: Periodicidade, };
 
+export type EquipamentoDoCelular = { 
+/**
+ * O dono (a locadora): um cliente do ERP ou um cliente novo do celular.
+ */
+cliente: number, 
+/**
+ * O tipo (só os tipos do ERP).
+ */
+tipo_id: number, 
+/**
+ * Como o RT chama o equipamento ("Elevador 3").
+ */
+identificacao: string, 
+/**
+ * Fabricante.
+ */
+fabricante: string | null, 
+/**
+ * Modelo.
+ */
+modelo: string | null, 
+/**
+ * Número de série.
+ */
+numero_serie: string | null, 
+/**
+ * Capacidade.
+ */
+capacidade: string | null, 
+/**
+ * Observações.
+ */
+observacoes: string | null, };
+
 export type EquipamentoLevar = { 
 /**
  * O equipamento.
@@ -1941,9 +2103,9 @@ dados: DadosEquipamento,
  */
 tipo: DadosTipo, 
 /**
- * A obra onde está.
+ * A obra onde está (vazia = fora de obra).
  */
-obra: DadosObra, 
+obra?: DadosObra | null, 
 /**
  * O checklist da próxima inspeção.
  */
@@ -2274,6 +2436,20 @@ tela: string | null,
  * o que o comando devolveu (qualquer comando do Eng)
  */
 valor: JsonValue | null, };
+
+export type FalhaMudanca = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * O texto da lista.
+ */
+descricao: string, 
+/**
+ * Por que não entrou.
+ */
+erro: string, };
 
 export type FeitoV2 = { 
 /**
@@ -3039,6 +3215,92 @@ export type MotivoEncerramento = "concluido" | "fim_da_vigencia" | "pedido_do_cl
 
 export type MotivoRecusa = "preco" | "prazo" | "concorrente" | "desistiu" | "sem_resposta" | "outro";
 
+export type MudancaCampo = { "tipo": "cliente_novo", "dados": { 
+/**
+ * O id provisório (negativo).
+ */
+local_id: number, 
+/**
+ * O nome que o RT digitou.
+ */
+nome: string, } } | { "tipo": "obra_nova", "dados": { 
+/**
+ * O id provisório (negativo).
+ */
+local_id: number, 
+/**
+ * A ficha da obra.
+ */
+obra: DadosObra, } } | { "tipo": "equipamento_novo", "dados": { 
+/**
+ * O id provisório (negativo).
+ */
+local_id: number, 
+/**
+ * A ficha do equipamento.
+ */
+equipamento: EquipamentoDoCelular, } } | { "tipo": "ida", "dados": { 
+/**
+ * O equipamento.
+ */
+equipamento: number, 
+/**
+ * A obra.
+ */
+obra: number, 
+/**
+ * A liberação inicial: a periodicidade conta daqui.
+ */
+liberacao_inicial: string, 
+/**
+ * A entrada na obra (vazia = a liberação inicial).
+ */
+entrada?: string | null, 
+/**
+ * A periodicidade (vazia = a do tipo).
+ */
+periodicidade?: Periodicidade | null, } } | { "tipo": "saida", "dados": { 
+/**
+ * O equipamento.
+ */
+equipamento: number, 
+/**
+ * O dia da saída.
+ */
+saida: string, } } | { "tipo": "obra_editada", "dados": { 
+/**
+ * A obra.
+ */
+obra: number, 
+/**
+ * A ficha nova inteira.
+ */
+dados: DadosObra, } } | { "tipo": "equipamento_editado", "dados": { 
+/**
+ * O equipamento.
+ */
+equipamento: number, 
+/**
+ * Os campos corrigidos.
+ */
+dados: CorrecaoEquipamento, } } | { "tipo": "arquivo", "dados": { 
+/**
+ * O equipamento.
+ */
+equipamento: number, 
+/**
+ * O arquivo.
+ */
+arquivo: ArquivoDoCelular, } } | { "tipo": "inspecao", "dados": { 
+/**
+ * O equipamento (o `equipamento_id` da inspeção é trocado por este, já resolvido).
+ */
+equipamento: number, 
+/**
+ * A inspeção.
+ */
+inspecao: NovaInspecao, } };
+
 export type MudancaFicha = { 
 /**
  * Quando (`AAAA-MM-DDTHH:MM:SS`, hora local).
@@ -3148,6 +3410,16 @@ busca?: string | null,
  * Só as arquivadas.
  */
 arquivadas?: boolean | null, };
+
+export type ObraNoCampo = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * A ficha.
+ */
+dados: DadosObra, };
 
 export type ObraSalvar = { 
 /**
@@ -3604,7 +3876,11 @@ atrasadas: Array<ResumoEquipamento>,
 /**
  * Os que vencem dentro do aviso.
  */
-proximas: Array<ResumoEquipamento>, };
+proximas: Array<ResumoEquipamento>, 
+/**
+ * Quantas mudanças do celular esperam a importação (F8-R13 passo 8, "Vindos do celular").
+ */
+vindos_do_celular: number, };
 
 export type PainelOs = { 
 /**
@@ -3781,6 +4057,20 @@ qr_svg: string | null,
  * O link do calendário das inspeções (.ics) para o Mitra ou outro calendário assinar (F8-R10).
  */
 link_ics: string | null, };
+
+export type Parecida = { 
+/**
+ * O id no ERP.
+ */
+id: number, 
+/**
+ * O nome.
+ */
+nome: string, 
+/**
+ * A cidade, o cliente, o número de série…
+ */
+detalhe?: string | null, };
 
 export type Parecido = { 
 /**
@@ -4230,6 +4520,16 @@ observacao: string | null,
  */
 fotos: Array<FotoInspecao>, };
 
+export type ResultadoAceitarTudo = { 
+/**
+ * Quantas entraram.
+ */
+aceitas: number, 
+/**
+ * As que ficaram esperando, com o motivo.
+ */
+falharam: Array<FalhaMudanca>, };
+
 export type ResultadoContrato = { 
 /**
  * Parcelas com vencimento até hoje (o que já devia ter sido cobrado).
@@ -4562,6 +4862,44 @@ titulos_fora: number,
  * Já importados antes (não repetem).
  */
 repetidos: number, };
+
+export type ResumoMudanca = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * A mudança como veio.
+ */
+mudanca: MudancaCampo, 
+/**
+ * O texto da lista ("Obra nova: Residencial Exemplo").
+ */
+descricao: string, 
+/**
+ * De quem é: o equipamento e a obra pelos nomes ("Elevador 3 → Residencial Exemplo").
+ */
+onde?: string | null, 
+/**
+ * Quando o RT fez no celular.
+ */
+feita_em: string, 
+/**
+ * espera, aceita ou recusada.
+ */
+situacao: string, 
+/**
+ * O id gravado no ERP (aceita).
+ */
+resultado_id?: number | null, 
+/**
+ * As mudanças (ids) que precisam ser aceitas antes desta.
+ */
+espera_por: Array<number>, 
+/**
+ * As fichas parecidas (só nas coisas novas que esperam).
+ */
+parecidas: Array<Parecida>, };
 
 export type ResumoObra = { 
 /**
@@ -5282,6 +5620,16 @@ arquivado: boolean, };
 
 export type TipoItemCusto = "hora" | "deslocamento" | "material" | "equipamento" | "terceiro" | "art" | "outro";
 
+export type TipoNoCampo = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * A ficha (o checklist modelo e a periodicidade padrão).
+ */
+dados: DadosTipo, };
+
 export type TipoPessoa = "pj" | "pf";
 
 export type TipoUsado = { 
@@ -5460,6 +5808,10 @@ export interface Comandos {
   backup_fazer: { entrada: BackupFazer; saida: Backups };
   backup_listar: { entrada: BackupListar; saida: Backups };
   campo_dados: { entrada: CampoDados; saida: DadosCampo };
+  campo_mudanca_aceitar: { entrada: CampoMudancaAceitar; saida: number };
+  campo_mudanca_recusar: { entrada: CampoMudancaRecusar; saida: number };
+  campo_mudancas_aceitar_tudo: { entrada: CampoMudancasAceitarTudo; saida: ResultadoAceitarTudo };
+  campo_mudancas_listar: { entrada: CampoMudancasListar; saida: Array<ResumoMudanca> };
   campo_salvar: { entrada: CampoSalvar; saida: PareamentoCampo };
   campo_ver: { entrada: CampoVer; saida: PareamentoCampo };
   complemento_ligar: { entrada: ComplementoLigar; saida: SituacaoComplemento };

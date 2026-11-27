@@ -1,0 +1,196 @@
+//! O que cada mudança do celular grava quando o RT aceita (F8-R13 passos 3 a 5). Tudo dentro da transação
+//! de quem chama ([`crate::mudancas_servico::aceitar`]) e pelas mesmas funções das telas (`*_na_transacao`),
+//! que conferem e auditam como na tela.
+
+use crate::inspecoes;
+use crate::modelo::{Ajustes, DadosEquipamento, IdaParaObra};
+use crate::mudancas::{ArquivoDoCelular, Mudanca, Referencia};
+use crate::mudancas_repositorio::Mudancas;
+use crate::repositorio::{Equipamentos, Obras};
+use crate::{obras, servico};
+use eng_erp_cadastro::empresa::modelo::Empresa;
+use eng_erp_cadastro::parceiro::modelo::DadosParceiro;
+use eng_erp_documentos::modelo::{AlvoDocumento, DadosDocumento};
+use eng_plataforma::erro::{Erro, Resultado};
+use eng_plataforma::Tx;
+use eng_sistema::arquivos::{self, Guardado};
+use std::collections::BTreeMap;
+
+/// O que a inspeção precisa e é lido antes da transação (o RT e os ajustes do relatório).
+pub struct Contexto {
+    /// A empresa, com o RT e o CREA.
+    pub empresa: Empresa,
+    /// Os ajustes das inspeções (o relatório).
+    pub ajustes: Ajustes,
+}
+
+/// O tamanho do arquivo anexado no celular, lido do cofre (o documento guarda o tamanho da revisão).
+pub async fn tamanho_no_cofre(a: &ArquivoDoCelular) -> Resultado<u64> {
+    if a.sha256.len() != 64 || !a.sha256.chars().all(|c| c.is_ascii_hexdigit()) {
+        return Err(Erro::validacao("arquivo", "Arquivo do celular inválido"));
+    }
+    tokio::fs::metadata(arquivos::caminho(&a.sha256, &a.extensao))
+        .await
+        .map(|m| m.len())
+        .map_err(|_| {
+            Erro::Regra(format!(
+                "O arquivo {} não chegou ao ERP: sincronize o celular de novo",
+                a.nome_arquivo
+            ))
+        })
+}
+
+/// O id do ERP de uma referência: o próprio (positivo) ou o gravado quando a coisa nova foi aceita.
+async fn resolver(tx: &mut Tx<'_>, r: Referencia) -> Resultado<i64> {
+    if r > 0 {
+        return Ok(r);
+    }
+    match Mudancas::do_local(tx, r).await? {
+        Some((s, Some(id))) if s == "aceita" => Ok(id),
+        Some((s, _)) if s == "recusada" => Err(Erro::Regra(
+            "A coisa nova do celular que esta mudança cita foi recusada".into(),
+        )),
+        _ => Err(Erro::Regra(
+            "Aceite antes a coisa nova do celular que esta mudança cita".into(),
+        )),
+    }
+}
+
+/// Grava a mudança e devolve o id gravado (o cliente, a obra, o equipamento, o documento ou a inspeção).
+/// `mesmo_que`: a ficha do ERP que já é a coisa nova (não cria). `tamanho`: o do arquivo, para o anexo.
+pub async fn aplicar(
+    tx: &mut Tx<'_>,
+    m: &Mudanca,
+    mesmo_que: Option<i64>,
+    tamanho: u64,
+    ctx: &Contexto,
+) -> Resultado<i64> {
+    match m {
+        Mudanca::ClienteNovo { .. }
+        | Mudanca::ObraNova { .. }
+        | Mudanca::EquipamentoNovo { .. } => aplicar_nova(tx, m, mesmo_que).await,
+        Mudanca::Ida {
+            equipamento,
+            obra,
+            liberacao_inicial,
+            entrada,
+            periodicidade,
+        } => {
+            let (eq, obra_id) = (
+                resolver(tx, *equipamento).await?,
+                resolver(tx, *obra).await?,
+            );
+            if Equipamentos::travar(tx, eq).await?.obra_id == Some(obra_id) {
+                return Ok(eq); // já está nesta obra (a ficha "é a mesma que" uma que já estava lá)
+            }
+            let ida = IdaParaObra {
+                obra_id,
+                entrada: *entrada,
+                liberacao_inicial: *liberacao_inicial,
+                periodicidade: *periodicidade,
+            };
+            servico::levar_na_transacao(tx, eq, ida, None).await?;
+            Ok(eq)
+        }
+        Mudanca::Saida { equipamento, saida } => {
+            let eq = resolver(tx, *equipamento).await?;
+            servico::retirar_na_transacao(tx, eq, *saida).await?;
+            Ok(eq)
+        }
+        Mudanca::ObraEditada { obra, dados } => {
+            let id = resolver(tx, *obra).await?;
+            obras::salvar_na_transacao(tx, Some(id), dados.clone()).await
+        }
+        Mudanca::EquipamentoEditado {
+            equipamento,
+            dados: c,
+        } => {
+            let eq = resolver(tx, *equipamento).await?;
+            let mut d = Equipamentos::travar(tx, eq).await?.dados();
+            d.identificacao = c.identificacao.clone();
+            d.fabricante = c.fabricante.clone();
+            d.modelo = c.modelo.clone();
+            d.numero_serie = c.numero_serie.clone();
+            d.capacidade = c.capacidade.clone();
+            d.observacoes = c.observacoes.clone();
+            servico::salvar_na_transacao(tx, Some(eq), d).await
+        }
+        Mudanca::Arquivo {
+            equipamento,
+            arquivo,
+        } => {
+            let eq = resolver(tx, *equipamento).await?;
+            anexar(tx, eq, arquivo, tamanho).await
+        }
+        Mudanca::Inspecao {
+            equipamento,
+            inspecao,
+        } => {
+            let mut nova = inspecao.clone();
+            nova.equipamento_id = resolver(tx, *equipamento).await?;
+            inspecoes::registrar_na_transacao(tx, nova, "celular", &ctx.empresa, &ctx.ajustes).await
+        }
+    }
+}
+
+/// O cliente, a obra ou o equipamento novos: cria, ou liga à ficha do ERP que já é a mesma (`mesmo_que`).
+async fn aplicar_nova(tx: &mut Tx<'_>, m: &Mudanca, mesmo_que: Option<i64>) -> Resultado<i64> {
+    match (m, mesmo_que) {
+        (Mudanca::ClienteNovo { .. }, Some(id)) => {
+            if !Equipamentos::cliente_existe(tx, id).await? {
+                return Err(Erro::validacao("mesmo_que", "Escolha um cliente do ERP"));
+            }
+            Ok(id)
+        }
+        (Mudanca::ClienteNovo { nome, .. }, None) => {
+            let d = DadosParceiro {
+                nome: nome.clone(),
+                cliente: true,
+                ..Default::default()
+            };
+            eng_erp_cadastro::parceiro::criar_na_transacao(tx, d).await
+        }
+        (Mudanca::ObraNova { .. }, Some(id)) => Obras::travar(tx, id).await.map(|o| o.id),
+        (Mudanca::ObraNova { obra, .. }, None) => {
+            obras::salvar_na_transacao(tx, None, obra.clone()).await
+        }
+        (Mudanca::EquipamentoNovo { .. }, Some(id)) => {
+            Equipamentos::travar(tx, id).await.map(|e| e.id)
+        }
+        (Mudanca::EquipamentoNovo { equipamento: e, .. }, None) => {
+            let d = DadosEquipamento {
+                parceiro_id: resolver(tx, e.cliente).await?,
+                tipo_id: e.tipo_id,
+                identificacao: e.identificacao.clone(),
+                fabricante: e.fabricante.clone(),
+                modelo: e.modelo.clone(),
+                numero_serie: e.numero_serie.clone(),
+                capacidade: e.capacidade.clone(),
+                campos: BTreeMap::new(),
+                observacoes: e.observacoes.clone(),
+            };
+            servico::salvar_na_transacao(tx, None, d).await
+        }
+        _ => Err(Erro::Regra("Não é uma coisa nova do celular".into())),
+    }
+}
+
+/// O arquivo anexado no celular vira documento do equipamento (F8-R14), com o arquivo que já está no cofre.
+async fn anexar(tx: &mut Tx<'_>, eq: i64, a: &ArquivoDoCelular, tamanho: u64) -> Resultado<i64> {
+    let ficha = DadosDocumento {
+        tipo: a.tipo.clone(),
+        titulo: a.titulo.clone(),
+        numero: None,
+        emitido_em: None,
+        validade: None,
+        alvo: AlvoDocumento::Equipamento,
+        alvo_id: Some(eq),
+        observacoes: Some("Anexado no Eng Campo (celular)".into()),
+    };
+    let g = Guardado {
+        sha256: a.sha256.clone(),
+        tamanho,
+        extensao: a.extensao.clone(),
+    };
+    eng_erp_documentos::servico::criar_na_transacao(tx, ficha, &a.nome_arquivo, &g).await
+}

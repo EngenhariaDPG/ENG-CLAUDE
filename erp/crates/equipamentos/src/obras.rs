@@ -75,23 +75,33 @@ pub async fn ver(db: &Db, id: i64) -> Resultado<ObraCompleta> {
 
 /// Grava a ficha (sem `id`, cria).
 pub async fn salvar(db: &Db, id: Option<i64>, dados: DadosObra) -> Resultado<ObraCompleta> {
-    let d = modelo::conferir_obra(dados)?;
     let mut tx = db.begin().await?;
-    let id = match id {
-        None => {
-            let id = Obras::gravar(&mut tx, None, &d).await?;
-            auditar::<(), _>(&mut tx, "obra", id, "criar", None, Some(&d)).await?;
-            id
-        }
-        Some(id) => {
-            let antigo = Obras::travar(&mut tx, id).await?.dados();
-            Obras::gravar(&mut tx, Some(id), &d).await?;
-            auditar(&mut tx, "obra", id, "editar", Some(&antigo), Some(&d)).await?;
-            id
-        }
-    };
+    let id = salvar_na_transacao(&mut tx, id, dados).await?;
     tx.commit().await?;
     ver(db, id).await
+}
+
+/// O mesmo que [`salvar`], dentro da transação de quem chama (a importação do celular, F8-R13).
+/// Devolve o id; não faz o commit.
+pub async fn salvar_na_transacao(
+    tx: &mut eng_plataforma::Tx<'_>,
+    id: Option<i64>,
+    dados: DadosObra,
+) -> Resultado<i64> {
+    let d = modelo::conferir_obra(dados)?;
+    match id {
+        None => {
+            let id = Obras::gravar(tx, None, &d).await?;
+            auditar::<(), _>(tx, "obra", id, "criar", None, Some(&d)).await?;
+            Ok(id)
+        }
+        Some(id) => {
+            let antigo = Obras::travar(tx, id).await?.dados();
+            Obras::gravar(tx, Some(id), &d).await?;
+            auditar(tx, "obra", id, "editar", Some(&antigo), Some(&d)).await?;
+            Ok(id)
+        }
+    }
 }
 
 /// Arquiva (ou desarquiva). Uma obra com equipamentos fica até todos saírem.

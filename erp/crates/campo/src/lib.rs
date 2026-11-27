@@ -9,6 +9,9 @@
 //! | `GET /campo/dados` | Tudo o que o celular leva para a obra: equipamentos em obra, checklist, pendências, ajustes, RT |
 //! | `POST /campo/foto` | Guarda uma foto da inspeção no cofre (antes da inspeção que cita a foto) |
 //! | `POST /campo/inspecao` | Registra a inspeção feita sem rede (uma vez por `uuid`, com a auditoria e o PDF) |
+//! | `POST /campo/mudancas` | Guarda o que o celular criou ou mudou (F8-R11 a F8-R14) para a importação revisada (F8-R13) |
+//! | `POST /campo/arquivo` | Guarda no cofre um arquivo anexado no celular (antes da mudança que o cita) |
+//! | `GET /campo/arquivo/{revisao}` | Um arquivo de equipamento (ART, livro, manual) para o celular abrir sem internet |
 //! | `GET /calendario/inspecoes.ics` | O calendário das inspeções para o Mitra ou outro calendário assinar |
 //!
 //! O [`Vigia`] liga, desliga e religa o servidor conforme os ajustes (o núcleo chama a cada poucos segundos).
@@ -20,7 +23,9 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use eng_erp_equipamentos::campo::{self, ConfigCampo};
 use eng_erp_equipamentos::inspecao::NovaInspecao;
-use eng_erp_equipamentos::{agenda, campo_dados, inspecoes};
+use eng_erp_equipamentos::mudancas::MudancaRecebida;
+use eng_erp_equipamentos::{agenda, campo_dados, inspecoes, mudancas_servico};
+use axum::extract::Path;
 use eng_plataforma::erro::{Erro, ErroApi};
 use eng_sistema::contexto::Contexto;
 use serde::Deserialize;
@@ -108,6 +113,50 @@ async fn rota_inspecao<C: Contexto>(
     }
 }
 
+/// `POST /campo/mudancas`: o lote do celular. Só guarda (a lista "Vindos do celular"); devolve quantas entraram.
+async fn rota_mudancas<C: Contexto>(
+    State(e): State<Arc<Estado<C>>>,
+    h: HeaderMap,
+    Json(lote): Json<Vec<MudancaRecebida>>,
+) -> Response {
+    if !autorizado(&h, &e.chave) {
+        return recusado();
+    }
+    match async { mudancas_servico::receber(&e.app.db().await?, lote).await }.await {
+        Ok(n) => Json(serde_json::json!({ "recebidas": n })).into_response(),
+        Err(x) => erro(x),
+    }
+}
+
+async fn rota_arquivo_novo<C: Contexto>(
+    State(e): State<Arc<Estado<C>>>,
+    h: HeaderMap,
+    Json(f): Json<FotoNova>,
+) -> Response {
+    if !autorizado(&h, &e.chave) {
+        return recusado();
+    }
+    match mudancas_servico::guardar_arquivo(&f.nome, &f.conteudo).await {
+        Ok(r) => Json(r).into_response(),
+        Err(x) => erro(x),
+    }
+}
+
+/// `GET /campo/arquivo/{revisao}`: o arquivo em base64, com o nome e o tipo (o celular guarda e abre).
+async fn rota_arquivo<C: Contexto>(
+    State(e): State<Arc<Estado<C>>>,
+    h: HeaderMap,
+    Path(revisao): Path<i64>,
+) -> Response {
+    if !autorizado(&h, &e.chave) {
+        return recusado();
+    }
+    match async { eng_erp_documentos::servico::conteudo(&e.app.db().await?, revisao).await }.await {
+        Ok(c) => Json(c).into_response(),
+        Err(x) => erro(x),
+    }
+}
+
 /// A chave do link do calendário (`?chave=`): o Mitra e outros calendários não mandam cabeçalho.
 #[derive(Deserialize)]
 struct ChaveNoLink {
@@ -158,9 +207,12 @@ pub fn rotas<C: Contexto>(app: Arc<C>, chave: String) -> Router {
         .route("/campo/dados", get(rota_dados::<C>))
         .route("/campo/foto", post(rota_foto::<C>))
         .route("/campo/inspecao", post(rota_inspecao::<C>))
+        .route("/campo/mudancas", post(rota_mudancas::<C>))
+        .route("/campo/arquivo", post(rota_arquivo_novo::<C>))
+        .route("/campo/arquivo/{revisao}", get(rota_arquivo::<C>))
         .route("/calendario/inspecoes.ics", get(rota_ics::<C>))
-        // a foto do celular chega em base64 (até 15 MB depois de decodificada)
-        .layer(axum::extract::DefaultBodyLimit::max(24 * 1024 * 1024))
+        // a foto e o arquivo do celular chegam em base64 (o arquivo até 30 MB depois de decodificado)
+        .layer(axum::extract::DefaultBodyLimit::max(48 * 1024 * 1024))
         .with_state(Arc::new(Estado { app, chave }))
         .layer(axum::middleware::from_fn(cors))
 }

@@ -21,15 +21,25 @@
 //! | [`ics`] | O calendário das inspeções em iCalendar (para o Mitra e outros calendários assinarem) — do `eng-erp-inspecao-base` |
 //! | [`campo`] | O pareamento com o Eng Campo: ligar o servidor de campo, a porta, a chave e o QR |
 //! | [`campo_dados`] | O que o Eng Campo leva para a obra (equipamentos em obra, checklist, pendências, ajustes) |
+//! | [`mudancas`] | O que o Eng Campo criou ou mudou na rua (F8-R11, F8-R12, F8-R14): o formato e as regras de dependência |
+//! | [`mudancas_servico`] | A importação revisada (F8-R13): receber, a lista "Vindos do celular", aceitar, recusar, aceitar tudo |
+//! | [`mudancas_aplicar`] | O que cada mudança aceita grava (pelas funções `*_na_transacao` das telas) |
+//! | [`mudancas_repositorio`] | O SQL das mudanças do celular (migração 0013) |
 //! | [`comandos`] | Os comandos `equipamento_*` e `obra_*` que as telas chamam |
+//! | [`comandos_mudancas`] | Os comandos `campo_mudanca*` da lista "Vindos do celular" |
 
 pub mod agenda;
 pub mod campo;
 pub mod campo_dados;
 pub mod comandos;
+pub mod comandos_mudancas;
 pub mod inspecoes;
 pub mod inspecoes_repositorio;
 pub mod modelo;
+pub mod mudancas;
+pub mod mudancas_aplicar;
+pub mod mudancas_repositorio;
+pub mod mudancas_servico;
 pub mod obras;
 pub mod relatorio_inspecao;
 pub mod repositorio;

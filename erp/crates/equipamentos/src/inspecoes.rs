@@ -2,6 +2,7 @@
 //! começar (o checklist e as pendências abertas), registrar (uma vez por `uuid`, com as pendências e a
 //! auditoria na mesma transação), guardar e mostrar as fotos, ver, listar e arquivar.
 
+use eng_erp_cadastro::empresa::modelo::Empresa;
 use crate::inspecao::{
     self, Aberta, Foto, ItemRespondido, NovaInspecao, Passo, PassoPendencia, Pendencia,
     PlanoPendencias, Resposta,
@@ -120,15 +121,29 @@ pub async fn comecar(db: &Db, equipamento_id: i64) -> Resultado<ComecoInspecao> 
 /// a segunda chegada devolve a primeira. Grava a inspeção, as pendências e o checklist do equipamento,
 /// tudo com a auditoria, numa transação. Devolve o id.
 pub async fn registrar(db: &Db, nova: NovaInspecao, origem: &str) -> Resultado<i64> {
-    let n = inspecao::conferir(nova, hoje())?;
     let empresa = eng_erp_cadastro::empresa::ver(db).await?;
     let ajustes = LinhaAjustes::ler(db).await?;
     let mut tx = db.begin().await?;
-    if let Some(id) = Inspecoes::por_uuid(&mut tx, &n.uuid).await? {
+    let id = registrar_na_transacao(&mut tx, nova, origem, &empresa, &ajustes).await?;
+    tx.commit().await?;
+    Ok(id)
+}
+
+/// O mesmo que [`registrar`], dentro da transação de quem chama (a importação do celular, F8-R13,
+/// grava a inspeção do equipamento novo junto com a mudança aceita). Não faz o commit.
+pub async fn registrar_na_transacao(
+    tx: &mut Tx<'_>,
+    nova: NovaInspecao,
+    origem: &str,
+    empresa: &Empresa,
+    ajustes: &crate::modelo::Ajustes,
+) -> Resultado<i64> {
+    let n = inspecao::conferir(nova, hoje())?;
+    if let Some(id) = Inspecoes::por_uuid(tx, &n.uuid).await? {
         return Ok(id);
     }
-    Equipamentos::travar(&mut tx, n.equipamento_id).await?;
-    let estadia_id = Inspecoes::estadia_na_data(&mut tx, n.equipamento_id, n.data)
+    Equipamentos::travar(tx, n.equipamento_id).await?;
+    let estadia_id = Inspecoes::estadia_na_data(tx, n.equipamento_id, n.data)
         .await?
         .ok_or_else(|| Erro::Regra("O equipamento não estava em nenhuma obra nessa data".into()))?;
     let o = Origem {
@@ -137,14 +152,14 @@ pub async fn registrar(db: &Db, nova: NovaInspecao, origem: &str) -> Resultado<i
         rt_crea: empresa.registro_crea.as_deref(),
         origem,
     };
-    let codigo = proximo_codigo(&mut tx, "INS").await?;
-    let id = Inspecoes::inserir(&mut tx, &codigo, &n, &o).await?;
-    auditar::<(), _>(&mut tx, "inspecao", id, "registrar", None, Some(&n)).await?;
-    let (plano, abertas) = gravar_pendencias(&mut tx, id, &n).await?;
+    let codigo = proximo_codigo(tx, "INS").await?;
+    let id = Inspecoes::inserir(tx, &codigo, &n, &o).await?;
+    auditar::<(), _>(tx, "inspecao", id, "registrar", None, Some(&n)).await?;
+    let (plano, abertas) = gravar_pendencias(tx, id, &n).await?;
     let checklist = inspecao::checklist_de(&n.itens);
-    Equipamentos::gravar_checklist(&mut tx, n.equipamento_id, &checklist).await?;
+    Equipamentos::gravar_checklist(tx, n.equipamento_id, &checklist).await?;
     auditar::<(), _>(
-        &mut tx,
+        tx,
         "equipamento",
         n.equipamento_id,
         "checklist",
@@ -159,11 +174,10 @@ pub async fn registrar(db: &Db, nova: NovaInspecao, origem: &str) -> Resultado<i
         estadia_id,
         plano: &plano,
         abertas: &abertas,
-        empresa: &empresa,
-        ajustes: &ajustes,
+        empresa,
+        ajustes,
     };
-    relatorio_inspecao::gravar(&mut tx, &n, &fontes).await?;
-    tx.commit().await?;
+    relatorio_inspecao::gravar(tx, &n, &fontes).await?;
     Ok(id)
 }
 

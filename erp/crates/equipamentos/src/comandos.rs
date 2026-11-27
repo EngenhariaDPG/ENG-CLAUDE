@@ -58,6 +58,10 @@ impl<C: Contexto> Modulo<C> for ModuloEquipamentos {
         r.registrar::<CampoVer>(nome);
         r.registrar::<CampoSalvar>(nome);
         r.registrar::<CampoDados>(nome);
+        r.registrar::<crate::comandos_mudancas::CampoMudancasListar>(nome);
+        r.registrar::<crate::comandos_mudancas::CampoMudancaAceitar>(nome);
+        r.registrar::<crate::comandos_mudancas::CampoMudancaRecusar>(nome);
+        r.registrar::<crate::comandos_mudancas::CampoMudancasAceitarTudo>(nome);
     }
 }
 

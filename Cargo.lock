@@ -1556,6 +1556,7 @@ name = "eng-erp-campo"
 version = "1.9.0"
 dependencies = [
  "axum",
+ "eng-erp-documentos",
  "eng-erp-equipamentos",
  "eng-plataforma",
  "eng-sistema",

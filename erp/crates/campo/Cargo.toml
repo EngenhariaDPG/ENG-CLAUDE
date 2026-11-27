@@ -10,6 +10,7 @@ description = "Eng ERP — o servidor de campo (fase 8): a porta na rede local q
 eng-plataforma.workspace = true
 eng-sistema.workspace = true
 eng-erp-equipamentos = { path = "../equipamentos" }
+eng-erp-documentos = { path = "../documentos" }
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio", "query"] }
 serde.workspace = true
 serde_json.workspace = true

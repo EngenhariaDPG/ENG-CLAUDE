@@ -202,40 +202,42 @@ pub async fn salvar(
     dados: DadosEquipamento,
 ) -> Resultado<EquipamentoCompleto> {
     let mut tx = db.begin().await?;
-    let tipo = Tipos::travar(&mut tx, dados.tipo_id)
+    let id = salvar_na_transacao(&mut tx, id, dados).await?;
+    tx.commit().await?;
+    ver(db, id).await
+}
+
+/// O mesmo que [`salvar`], dentro da transação de quem chama (a importação do celular, F8-R13).
+/// Devolve o id; não faz o commit.
+pub async fn salvar_na_transacao(
+    tx: &mut eng_plataforma::Tx<'_>,
+    id: Option<i64>,
+    dados: DadosEquipamento,
+) -> Resultado<i64> {
+    let tipo = Tipos::travar(tx, dados.tipo_id)
         .await
         .map_err(|_| Erro::validacao("tipo_id", "Escolha o tipo do equipamento"))?;
     let d = modelo::conferir_equipamento(dados, &tipo.dados()?.campos)?;
-    if !Equipamentos::cliente_existe(&mut tx, d.parceiro_id).await? {
+    if !Equipamentos::cliente_existe(tx, d.parceiro_id).await? {
         return Err(Erro::validacao("parceiro_id", "Escolha o cliente"));
     }
-    let id = match id {
+    match id {
         None => {
             if tipo.arquivado_em.is_some() {
                 return Err(Erro::validacao("tipo_id", "Este tipo está arquivado"));
             }
-            let codigo = proximo_codigo(&mut tx, "EQP").await?;
-            let id = Equipamentos::inserir(&mut tx, &codigo, &d).await?;
-            auditar::<(), _>(&mut tx, "equipamento", id, "criar", None, Some(&d)).await?;
-            id
+            let codigo = proximo_codigo(tx, "EQP").await?;
+            let id = Equipamentos::inserir(tx, &codigo, &d).await?;
+            auditar::<(), _>(tx, "equipamento", id, "criar", None, Some(&d)).await?;
+            Ok(id)
         }
         Some(id) => {
-            let antigo = Equipamentos::travar(&mut tx, id).await?.dados();
-            Equipamentos::atualizar(&mut tx, id, &d).await?;
-            auditar(
-                &mut tx,
-                "equipamento",
-                id,
-                "editar",
-                Some(&antigo),
-                Some(&d),
-            )
-            .await?;
-            id
+            let antigo = Equipamentos::travar(tx, id).await?.dados();
+            Equipamentos::atualizar(tx, id, &d).await?;
+            auditar(tx, "equipamento", id, "editar", Some(&antigo), Some(&d)).await?;
+            Ok(id)
         }
-    };
-    tx.commit().await?;
-    ver(db, id).await
+    }
 }
 
 /// Arquiva (ou desarquiva). Um equipamento numa obra sai da obra antes.
@@ -263,19 +265,31 @@ pub async fn levar(
     saida_anterior: Option<NaiveDate>,
 ) -> Resultado<EquipamentoCompleto> {
     let mut tx = db.begin().await?;
-    let l = Equipamentos::travar(&mut tx, id).await?;
+    levar_na_transacao(&mut tx, id, ida, saida_anterior).await?;
+    tx.commit().await?;
+    ver(db, id).await
+}
+
+/// O mesmo que [`levar`], dentro da transação de quem chama (a importação do celular, F8-R13).
+pub async fn levar_na_transacao(
+    tx: &mut eng_plataforma::Tx<'_>,
+    id: i64,
+    ida: IdaParaObra,
+    saida_anterior: Option<NaiveDate>,
+) -> Resultado<()> {
+    let l = Equipamentos::travar(tx, id).await?;
     if l.arquivado_em.is_some() {
         return Err(Erro::Regra(
             "Equipamento arquivado: desarquive para levar a uma obra".into(),
         ));
     }
-    let obra = Obras::travar(&mut tx, ida.obra_id)
+    let obra = Obras::travar(tx, ida.obra_id)
         .await
         .map_err(|_| Erro::validacao("obra_id", "Escolha a obra"))?;
     if obra.arquivado_em.is_some() {
         return Err(Erro::validacao("obra_id", "Esta obra está arquivada"));
     }
-    let padrao = Tipos::travar(&mut tx, l.tipo_id)
+    let padrao = Tipos::travar(tx, l.tipo_id)
         .await?
         .dados()?
         .periodicidade;
@@ -286,22 +300,12 @@ pub async fn levar(
                 "O equipamento já está nesta obra: corrija a liberação na obra atual".into(),
             ));
         }
-        fechar(&mut tx, id, atual, saida_anterior.unwrap_or(entrada)).await?;
+        fechar(tx, id, atual, saida_anterior.unwrap_or(entrada)).await?;
     }
-    let nova = Estadias::abrir(&mut tx, id, ida.obra_id, entrada, ida.liberacao_inicial, p).await?;
+    let nova = Estadias::abrir(tx, id, ida.obra_id, entrada, ida.liberacao_inicial, p).await?;
     let registro = json!({ "estadia_id": nova, "obra_id": ida.obra_id, "entrada": entrada,
         "liberacao_inicial": ida.liberacao_inicial, "periodicidade": p });
-    auditar::<(), _>(
-        &mut tx,
-        "equipamento",
-        id,
-        "levar_a_obra",
-        None,
-        Some(&registro),
-    )
-    .await?;
-    tx.commit().await?;
-    ver(db, id).await
+    auditar::<(), _>(tx, "equipamento", id, "levar_a_obra", None, Some(&registro)).await
 }
 
 /// Fecha a estadia aberta com a saída (a saída não vem antes da entrada) e audita.
@@ -329,13 +333,22 @@ async fn fechar(
 /// Tira o equipamento da obra atual, com a data da saída: o cálculo da próxima inspeção para.
 pub async fn retirar(db: &Db, id: i64, saida: NaiveDate) -> Resultado<EquipamentoCompleto> {
     let mut tx = db.begin().await?;
-    let l = Equipamentos::travar(&mut tx, id).await?;
+    retirar_na_transacao(&mut tx, id, saida).await?;
+    tx.commit().await?;
+    ver(db, id).await
+}
+
+/// O mesmo que [`retirar`], dentro da transação de quem chama (a importação do celular, F8-R13).
+pub async fn retirar_na_transacao(
+    tx: &mut eng_plataforma::Tx<'_>,
+    id: i64,
+    saida: NaiveDate,
+) -> Resultado<()> {
+    let l = Equipamentos::travar(tx, id).await?;
     let Some(atual) = l.estadia_id else {
         return Err(Erro::Regra("O equipamento não está em nenhuma obra".into()));
     };
-    fechar(&mut tx, id, atual, saida).await?;
-    tx.commit().await?;
-    ver(db, id).await
+    fechar(tx, id, atual, saida).await
 }
 
 /// Corrige a entrada, a liberação inicial e a periodicidade de uma passagem por obra.

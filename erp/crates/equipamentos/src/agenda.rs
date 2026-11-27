@@ -26,6 +26,8 @@ pub struct PainelInspecoes {
     pub atrasadas: Vec<ResumoEquipamento>,
     /// Os que vencem dentro do aviso.
     pub proximas: Vec<ResumoEquipamento>,
+    /// Quantas mudanças do celular esperam a importação (F8-R13 passo 8, "Vindos do celular").
+    pub vindos_do_celular: i64,
 }
 
 /// O evento de um equipamento numa data.
@@ -128,6 +130,7 @@ pub async fn painel(db: &Db) -> Resultado<PainelInspecoes> {
         aviso_dias,
         atrasadas: de(Situacao::Atrasada),
         proximas: de(Situacao::Proxima),
+        vindos_do_celular: crate::mudancas_servico::contar(db).await?,
     })
 }
 
