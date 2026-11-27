@@ -264,10 +264,11 @@ pub fn metodologia(h: &mut String, p: &Projeto) {
         "<p>A capacidade de cada ambiente é a do seu pico; a dos sistemas que atendem vários ambientes, o pico \
          simultâneo (a maior soma hora a hora).</p><h3>Ar externo</h3>",
     );
-    eq(h, "V<sub>ef</sub> = P<sub>z</sub> × F<sub>p</sub> + A<sub>z</sub> × F<sub>a</sub>  (ABNT NBR 16401-3)");
+    eq(h, "V<sub>ef</sub> = (P<sub>z</sub> × F<sub>p</sub> + A<sub>z</sub> × F<sub>a</sub>) / E<sub>z</sub>  (ABNT NBR 16401-3)");
     h.push_str(
         "<p>P<sub>z</sub> é o número de pessoas, A<sub>z</sub> a área de piso e F<sub>p</sub>, F<sub>a</sub> as vazões \
-         por pessoa e por área do tipo de uso. Prevalece a maior das exigências aplicáveis ao ambiente (seção de \
+         por pessoa e por área do tipo de uso e E<sub>z</sub> a eficiência de distribuição do ar no \
+         ambiente (Tabela 2 da norma: 1,0 para ar frio insuflado pelo forro). Prevalece a maior das exigências aplicáveis ao ambiente (seção de \
          normas). As propriedades do ar (entalpia, umidade absoluta, densidade) são calculadas na pressão \
          atmosférica do local.</p>",
     );

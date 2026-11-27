@@ -203,3 +203,49 @@ fn carta_tem_a_mistura_entre_externo_e_interno() {
     assert!(m.tbs > i.tbs.min(e.tbs) && m.tbs < i.tbs.max(e.tbs));
     assert!(super::carta::svg(&p, &r).contains("<polyline"));
 }
+
+#[test]
+fn memorial_com_vrf_e_agua_gelada() {
+    // Um sistema de cada, sem equipamentos escolhidos: as seções entram com as pendências.
+    let (mut p, _) = exemplo();
+    let amb = p.ambientes[0].id;
+    p.vrf.push(hvac_model::SistemaVrf {
+        id: 1,
+        nome: "VRF-01".into(),
+        ramos: vec![hvac_model::RamoVrf {
+            id: 1,
+            comprimento_m: 12.0,
+            ambiente: Some(amb),
+            quantidade: 1,
+            ..Default::default()
+        }],
+        ..Default::default()
+    });
+    p.agua_gelada.push(hvac_model::SistemaAguaGelada {
+        id: 2,
+        nome: "AG-01".into(),
+        trechos: vec![hvac_model::TrechoAgua {
+            id: 1,
+            comprimento_m: 20.0,
+            ambiente: Some(amb),
+            ..Default::default()
+        }],
+        ..Default::default()
+    });
+    let r = hvac_calc::calcular(&p, &hvac_model::Cadastro::default());
+    let h = memorial(&p, &r);
+    for s in [
+        "Sistemas VRF",
+        "VRF-01",
+        "taxa de",
+        "Água gelada",
+        "AG-01",
+        "DN ",
+        "escolha o chiller",
+    ] {
+        assert!(h.contains(s), "falta {s}");
+    }
+    // A vazão de água sem fancoil vem da carga do ambiente (kcal/h ÷ 5000).
+    let pico = r.ambientes[0].carga.as_ref().unwrap().pico.total_kcal_h;
+    assert!((r.agua_gelada[0].vazao_m3h - pico / 5000.0).abs() < 1e-9);
+}

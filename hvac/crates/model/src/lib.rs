@@ -13,6 +13,8 @@
 
 mod ambiente;
 mod cadastro;
+mod central;
+mod distribuicao;
 mod especiais;
 mod folhas;
 mod projeto;
@@ -23,6 +25,8 @@ pub mod rts_ashrae;
 
 pub use ambiente::*;
 pub use cadastro::*;
+pub use central::*;
+pub use distribuicao::*;
 pub use especiais::*;
 pub use folhas::*;
 pub use projeto::*;

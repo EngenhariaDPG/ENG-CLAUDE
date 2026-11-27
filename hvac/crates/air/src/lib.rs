@@ -65,6 +65,8 @@ pub struct DadosAr<'a> {
     pub renovacao: bool,
     /// O ambiente precisa de exaustão?
     pub exaustao: bool,
+    /// Eficiência de distribuição `Ez` (NBR 16401-3, Tabela 2); 1,0 no caso comum.
+    pub ez: f64,
 }
 
 /// Formata um número com vírgula decimal e até duas casas.
@@ -97,15 +99,23 @@ fn parcelas(cat: &CategoriaUso, nivel: u8, d: &DadosAr) -> Vec<ParcelaAr> {
     let fa = CategoriaUso::do_nivel(&cat.fa_l_s_m2, nivel);
     if fp.is_some() || fa.is_some() {
         let (fp, fa) = (fp.unwrap_or(0.0), fa.unwrap_or(0.0));
+        // Ez inválido (zero, negativo) vira 1,0: nunca divide por zero.
+        let ez = if d.ez > 0.0 { d.ez } else { 1.0 };
+        // Só mostra o "÷ Ez" quando ele muda a conta, para o texto do caso comum ficar limpo.
+        let divisor = if (ez - 1.0).abs() > 1e-9 {
+            format!(" ÷ Ez {}", br(ez))
+        } else {
+            String::new()
+        };
         v.push(ParcelaAr {
             descricao: format!(
-                "NBR 16401-3, nível {nivel}: {} pessoas × {} L/s + {} m² × {} L/s·m²",
+                "NBR 16401-3, nível {nivel}: ({} pessoas × {} L/s + {} m² × {} L/s·m²){divisor}",
                 br(d.pessoas),
                 br(fp),
                 br(d.area_m2),
                 br(fa)
             ),
-            m3h: l_s_para_m3_h(d.pessoas * fp + d.area_m2 * fa),
+            m3h: l_s_para_m3_h((d.pessoas * fp + d.area_m2 * fa) / ez),
         });
     }
     if let Some(m) = cat.ar_minimo_m3h_pessoa {
@@ -201,7 +211,30 @@ mod testes {
             digitado_m3h_pessoa: None,
             renovacao: true,
             exaustao: false,
+            ez: 1.0,
         }
+    }
+
+    #[test]
+    fn ez_divide_a_parcela_da_16401_3() {
+        // 6 pessoas, 20 m², nível 1: 21 L/s; com Ez 0,7 → 30 L/s = 108 m³/h.
+        let d = DadosAr {
+            ez: 0.7,
+            ..dados(6.0, 20.0)
+        };
+        let r = vazoes(&escritorio(), 1, &d);
+        assert!((r.parcelas[0].m3h - 108.0).abs() < 1e-9);
+        assert!(r.parcelas[0].descricao.contains("÷ Ez 0,7"));
+        // Ez zero não quebra a conta: vale 1,0.
+        let r = vazoes(
+            &escritorio(),
+            1,
+            &DadosAr {
+                ez: 0.0,
+                ..dados(6.0, 20.0)
+            },
+        );
+        assert!((r.parcelas[0].m3h - 75.6).abs() < 1e-9);
     }
 
     #[test]

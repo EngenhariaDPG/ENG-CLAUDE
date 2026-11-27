@@ -8,7 +8,8 @@
 //!   (útil para conferir uma planilha antiga ou quando não há planta).
 
 use crate::{
-    perfil_constante, perfil_iluminacao_padrao, perfil_pessoas_padrao, Perfil, Ponto, Rumo,
+    perfil_constante, perfil_iluminacao_padrao, perfil_pessoas_padrao, DistribuicaoAr, Perfil,
+    Ponto, Rumo,
 };
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -49,6 +50,8 @@ pub struct Ambiente {
     pub perfil_equipamentos: Perfil,
     /// Ar externo por pessoa (m³/h) digitado pelo usuário. `None` = o da norma (`hvac-air`).
     pub ar_externo_m3h_pessoa: Option<f64>,
+    /// Como o ar é insuflado e retirado: dá o `Ez` da NBR 16401-3 (Tabela 2).
+    pub distribuicao_ar: DistribuicaoAr,
     /// Fator de segurança sobre a carga (%).
     pub fator_seguranca_pct: f64,
     /// Equipamento escolhido pelo usuário (`None` = o programa sugere pelo cadastro).
@@ -113,6 +116,7 @@ impl Default for Ambiente {
             equipamentos: Vec::new(),
             perfil_equipamentos: perfil_constante(1.0),
             ar_externo_m3h_pessoa: None,
+            distribuicao_ar: DistribuicaoAr::default(),
             fator_seguranca_pct: 0.0,
             equipamento: None,
             frigorigena: LinhaFrigorigena::default(),

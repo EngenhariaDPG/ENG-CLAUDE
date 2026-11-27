@@ -1,5 +1,20 @@
 # Changelog
 
+## Eng HVAC 0.11.0 — 2026-11-27
+
+**VRF, água gelada e Ez** (ADR 0050, `hvac/`), com instalador.
+
+- Sistemas VRF (crate novo `hvac-central`): rede de trechos em árvore, diâmetros de líquido e gás e derivações pela
+  tabela do fabricante cadastrada na condensadora VRF, taxa de combinação, condensadora contra o pico simultâneo dos
+  ambientes atendidos, comprimentos (total, maior real, após a 1ª derivação) e desníveis contra os limites do manual,
+  carga adicional de fluido.
+- Água gelada: vazão de cada fancoil (catálogo ou Q / ρ·c·ΔT), diâmetro de aço Schedule 40 por velocidade e perda
+  (Darcy-Weisbach com Swamee-Jain), altura da bomba pelo caminho mais desfavorável, chiller contra o pico simultâneo,
+  torre com 1,25 × a capacidade do chiller.
+- Cadastro: condensadora VRF, fancoil, chiller, bomba e torre, com os campos de cada um. Tela nova "VRF e água gelada";
+  duas seções novas no memorial. Ambientes atendidos por sistema central não recebem sugestão de split.
+- Eficiência de distribuição do ar Ez (NBR 16401-3:2008, Tabela 2) por ambiente: Vef = (Pz·Fp + Az·Fa) / Ez.
+
 ## Eng HVAC 0.10.0 — 2026-11-26
 
 **Normas transcritas, local da obra, memorial completo** (ADR 0050, `hvac/`), com instalador.

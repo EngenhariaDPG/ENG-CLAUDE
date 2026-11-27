@@ -105,6 +105,10 @@ pub struct ResultadoProjeto {
     pub escadas: Vec<hvac_air::ResultadoEscada>,
     /// Coifas de cozinha (NBR 14518).
     pub coifas: Vec<hvac_air::ResultadoCoifa>,
+    /// Sistemas VRF.
+    pub vrf: Vec<hvac_central::ResultadoVrf>,
+    /// Sistemas de água gelada.
+    pub agua_gelada: Vec<hvac_central::ResultadoAgua>,
     /// Alertas.
     pub alertas: Vec<Alerta>,
 }
@@ -208,6 +212,7 @@ fn ar_do_ambiente(
             digitado_m3h_pessoa: a.ar_externo_m3h_pessoa,
             renovacao: a.classificacao.renovacao,
             exaustao: a.classificacao.exaustao,
+            ez: a.distribuicao_ar.ez(),
         },
     )
 }
@@ -332,6 +337,7 @@ pub fn calcular(p: &Projeto, cadastro: &Cadastro) -> ResultadoProjeto {
     let escadas: Vec<_> = p.escadas.iter().map(hvac_air::pressurizar).collect();
     let coifas: Vec<_> = p.coifas.iter().map(hvac_air::exaurir).collect();
     alertas.extend(especiais(p, &escadas, &coifas));
+    let (vrf, agua_gelada) = centrais(p, cadastro, &ambientes, &mut alertas);
     alertas.extend(regras_nao_conferidas(p));
     alertas.extend(
         hvac_norms::conforto::aviso_verao(p.clima.tbs_int, p.clima.ur_int).map(|mensagem| Alerta {
@@ -350,6 +356,8 @@ pub fn calcular(p: &Projeto, cadastro: &Cadastro) -> ResultadoProjeto {
     ResultadoProjeto {
         escadas,
         coifas,
+        vrf,
+        agua_gelada,
         redes,
         terminais,
         ventiladores,
@@ -370,6 +378,48 @@ pub fn calcular(p: &Projeto, cadastro: &Cadastro) -> ResultadoProjeto {
         ambientes,
         alertas,
     }
+}
+
+/// Os sistemas centrais (VRF e água gelada) com a carga hora a hora dos ambientes.
+fn centrais(
+    p: &Projeto,
+    cadastro: &Cadastro,
+    ambientes: &[ResultadoAmbiente],
+    alertas: &mut Vec<Alerta>,
+) -> (
+    Vec<hvac_central::ResultadoVrf>,
+    Vec<hvac_central::ResultadoAgua>,
+) {
+    let cargas: Vec<hvac_central::CargaAmbiente> = ambientes
+        .iter()
+        .filter_map(|r| {
+            r.carga.as_ref().map(|c| hvac_central::CargaAmbiente {
+                id: r.id,
+                nome: &r.nome,
+                horaria: &c.total,
+            })
+        })
+        .collect();
+    let vrf: Vec<_> = p
+        .vrf
+        .iter()
+        .map(|s| hvac_central::calcular_vrf(s, cadastro, &cargas))
+        .collect();
+    let agua: Vec<_> = p
+        .agua_gelada
+        .iter()
+        .map(|s| hvac_central::calcular_agua(s, cadastro, &cargas))
+        .collect();
+    let avisos = vrf
+        .iter()
+        .flat_map(|r| r.alertas.iter())
+        .chain(agua.iter().flat_map(|r| r.alertas.iter()));
+    alertas.extend(avisos.map(|m| Alerta {
+        gravidade: Gravidade::Aviso,
+        ambiente: None,
+        mensagem: m.clone(),
+    }));
+    (vrf, agua)
 }
 
 /// Os avisos das escadas e das coifas (a coifa avisa no ambiente onde fica).

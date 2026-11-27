@@ -1,6 +1,6 @@
 [package]
 name = "hvac-report"
-version = "0.10.0"
+version = "0.11.0"
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
@@ -10,6 +10,7 @@ description = "Eng HVAC — memorial de cálculo (HTML para imprimir em PDF) e t
 hvac-model.workspace = true
 hvac-psy.workspace = true
 hvac-calc.workspace = true
+hvac-central.workspace = true
 hvac-loads.workspace = true
 hvac-norms.workspace = true
 hvac-units.workspace = true

@@ -17,7 +17,19 @@ pub fn registrar(r: &mut Registro<Hvac>, modulo: &'static str) {
     r.registrar::<HvacMunicipios>(modulo)
         .registrar::<HvacDefinirLocal>(modulo)
         .registrar::<HvacCidadesClima>(modulo)
-        .registrar::<HvacAplicarCidade>(modulo);
+        .registrar::<HvacAplicarCidade>(modulo)
+        .registrar::<HvacDistribuicoesAr>(modulo);
+}
+
+/// Uma linha da Tabela 2 da NBR 16401-3 (eficiência de distribuição do ar), para a tela.
+#[derive(Debug, Clone, Serialize, TS)]
+pub struct OpcaoDistribuicao {
+    /// Valor gravado no ambiente.
+    pub valor: hvac_model::DistribuicaoAr,
+    /// Texto da opção.
+    pub descricao: String,
+    /// Eficiência `Ez`.
+    pub ez: f64,
 }
 
 /// Uma cidade da norma, vista da obra.
@@ -49,6 +61,15 @@ fn aplicar(p: &mut Projeto, c: &clima::Cidade, frequencia_pct: f64) {
     p.rts.amplitude_c = c.amplitude_c;
 }
 
+comando!(
+    /// As configurações de insuflamento/retorno e o `Ez` de cada uma (a tabela fica só no núcleo).
+    HvacDistribuicoesAr, "hvac_distribuicoes_ar", Vec<OpcaoDistribuicao>, {}, |s, _h| {
+        Ok(hvac_model::DistribuicaoAr::TODAS
+            .iter()
+            .map(|d| OpcaoDistribuicao { valor: *d, descricao: d.descricao().into(), ez: d.ez() })
+            .collect())
+    }
+);
 comando!(
     /// Os municípios do IBGE, como "Nome - UF", para a busca.
     HvacMunicipios, "hvac_municipios", Vec<String>, {}, |s, _h| {

@@ -16,6 +16,7 @@ mod carta;
 mod estilo;
 mod formato;
 mod secoes;
+mod secoes_centrais;
 mod secoes_especiais;
 mod secoes_redes;
 
@@ -42,7 +43,7 @@ fn secao(titulo: &str, f: impl FnOnce(&mut String)) -> Option<Secao> {
 /// O memorial de cálculo completo, em HTML.
 ///
 /// Ordem: capa, sumário, objetivo, normas, premissas, metodologia, cálculo por ambiente, resumo,
-/// equipamentos, dutos, escadas, cozinhas, conferência no EnergyPlus, pendências e conclusão. As
+/// equipamentos, dutos, VRF, água gelada, escadas, cozinhas, conferência no EnergyPlus, pendências e conclusão. As
 /// seções sem conteúdo (sem dutos, sem escada…) não entram e a numeração se ajusta.
 pub fn memorial(p: &Projeto, r: &ResultadoProjeto) -> String {
     let titulo = if p.obra.obra.is_empty() {
@@ -62,6 +63,8 @@ pub fn memorial(p: &Projeto, r: &ResultadoProjeto) -> String {
             secoes_redes::equipamentos(h, p, r)
         }),
         secao("Redes de dutos", |h| secoes_redes::redes(h, p, r)),
+        secao("Sistemas VRF", |h| secoes_centrais::vrf(h, r)),
+        secao("Água gelada", |h| secoes_centrais::agua(h, r)),
         secao("Pressurização de escadas de segurança", |h| {
             secoes_especiais::escadas(h, p, r)
         }),

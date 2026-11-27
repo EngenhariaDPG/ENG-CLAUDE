@@ -57,8 +57,23 @@ pub fn selecionar(
     ambientes: &mut [ResultadoAmbiente],
     alertas: &mut Vec<Alerta>,
 ) {
+    // Ambientes atendidos por VRF ou água gelada: a unidade interna é a da rede central
+    // (tela VRF e água gelada), não a sugestão de split individual.
+    let centrais: Vec<u64> = p
+        .vrf
+        .iter()
+        .flat_map(|s| s.ramos.iter().filter_map(|r| r.ambiente))
+        .chain(
+            p.agua_gelada
+                .iter()
+                .flat_map(|s| s.trechos.iter().filter_map(|t| t.ambiente)),
+        )
+        .collect();
     for (a, r) in p.ambientes.iter().zip(ambientes.iter_mut()) {
         let Some(c) = &r.carga else { continue };
+        if centrais.contains(&a.id) {
+            continue;
+        }
         let s = hvac_select::equipamento(
             &a.nome,
             c.pico.total_kcal_h,

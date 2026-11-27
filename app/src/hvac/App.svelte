@@ -17,6 +17,7 @@
   import TelaFolhas from './telas/Folhas.svelte';
   import TelaSimulacao from './telas/Simulacao.svelte';
   import TelaEspeciais from './telas/Especiais.svelte';
+  import TelaCentrais from './telas/Centrais.svelte';
   import ImportarIfc from './ui/ImportarIfc.svelte';
   import type { ResumoIfc } from './gerado/api';
   import { chamar, escolherArquivo, FILTRO_IFC } from './api';
@@ -29,6 +30,7 @@
     { id: 'equipamentos', nome: 'Equipamentos', atalho: '4' },
     { id: 'redes', nome: 'Redes de dutos', atalho: '5' },
     { id: 'especiais', nome: 'Exaustão e pressurização', atalho: '' },
+    { id: 'centrais', nome: 'VRF e água gelada', atalho: '' },
     { id: 'resultados', nome: 'Resultados', atalho: '6' },
     { id: 'simulacao', nome: 'Simulação', atalho: '7' },
     { id: 'folhas', nome: 'Folhas', atalho: '8' },
@@ -146,6 +148,8 @@
         <TelaResultados />
       {:else if estado.tela === 'especiais'}
         <TelaEspeciais />
+      {:else if estado.tela === 'centrais'}
+        <TelaCentrais />
       {:else if estado.tela === 'simulacao'}
         <TelaSimulacao />
       {:else if estado.tela === 'folhas'}

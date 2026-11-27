@@ -44,6 +44,7 @@ members = [
     "hvac/crates/ducts",
     "hvac/crates/select",
     "hvac/crates/refrig",
+    "hvac/crates/central",
     "hvac/crates/io-sheet",
     "hvac/crates/drawing",
     "hvac/crates/io-ifc",
@@ -85,6 +86,7 @@ hvac-io-dxf = { path = "hvac/crates/io-dxf" }
 hvac-ducts = { path = "hvac/crates/ducts" }
 hvac-select = { path = "hvac/crates/select" }
 hvac-refrig = { path = "hvac/crates/refrig" }
+hvac-central = { path = "hvac/crates/central" }
 hvac-io-sheet = { path = "hvac/crates/io-sheet" }
 hvac-drawing = { path = "hvac/crates/drawing" }
 hvac-io-ifc = { path = "hvac/crates/io-ifc" }

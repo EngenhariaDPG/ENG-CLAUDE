@@ -27,6 +27,16 @@ pub enum TipoItem {
     Ventilador,
     /// Exaustor.
     Exaustor,
+    /// Condensadora de sistema VRF (várias evaporadoras numa rede com derivações).
+    CondensadoraVrf,
+    /// Fancoil (unidade interna de água gelada).
+    Fancoil,
+    /// Chiller (resfriador de água).
+    Chiller,
+    /// Bomba de água gelada.
+    Bomba,
+    /// Torre de resfriamento.
+    Torre,
 }
 
 /// Um modelo cadastrado pelo usuário.
@@ -67,6 +77,14 @@ pub struct ItemCadastro {
     pub dreno: String,
     /// Inclinação mínima do dreno (%), do manual do fabricante.
     pub inclinacao_dreno_pct: f64,
+    /// Vazão de água nominal (m³/h) de fancoil, chiller ou bomba. Zero = não informado.
+    pub vazao_agua_m3h: f64,
+    /// Perda de carga do lado da água (kPa) de fancoil ou chiller.
+    pub perda_agua_kpa: f64,
+    /// Altura manométrica da bomba na vazão nominal (mca).
+    pub altura_mca: f64,
+    /// Limites e tabela de tubulação da condensadora VRF.
+    pub vrf: crate::DadosVrf,
 }
 
 impl Default for ItemCadastro {
@@ -89,6 +107,10 @@ impl Default for ItemCadastro {
             carga_adicional_g_m: 0.0,
             dreno: String::new(),
             inclinacao_dreno_pct: 1.0,
+            vazao_agua_m3h: 0.0,
+            perda_agua_kpa: 0.0,
+            altura_mca: 0.0,
+            vrf: crate::DadosVrf::default(),
         }
     }
 }

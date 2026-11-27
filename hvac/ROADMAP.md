@@ -19,6 +19,7 @@ validar, feito.
 | Data | O que mudou |
 | --- | --- |
 | 20/11/2026 | Especificação e documentação técnica trazidas para `hvac/docs`; ADR 0050 proposta |
+| 27/11/2026 | 0.11.0: sistemas VRF e de água gelada (`hvac-central`), Ez da NBR 16401-3 (Tabela 2), tela e seções do memorial novas (com instalador) |
 | 26/11/2026 | 0.10.0: NBR 16401-1:2024 (clima das cidades), 16401-2 e 16401-3:2008 transcritas, RTS do ASHRAE 2001, local da obra, memorial completo, carta psicrométrica, detalhes do usuário, visual da simulação (com instalador) |
 | 21/11/2026 | 0.9.1: EnergyPlus e WebView2 dentro do instalador (nada baixado na instalação) |
 | 21/11/2026 | 0.9.0: revisão geral e o terceiro instalador (`EngHVAC-0.9.0-setup.exe`) |

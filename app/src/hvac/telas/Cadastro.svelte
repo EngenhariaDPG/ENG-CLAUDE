@@ -12,8 +12,17 @@
   const TIPOS: [TipoItem, string][] = [
     ['evaporadora', 'Evaporadora'], ['condensadora', 'Condensadora'], ['difusor', 'Difusor'], ['grelha', 'Grelha'],
     ['veneziana', 'Veneziana'], ['filtro', 'Filtro'], ['ventilador', 'Ventilador'], ['exaustor', 'Exaustor'],
+    ['condensadora_vrf', 'Condensadora VRF'], ['fancoil', 'Fancoil'], ['chiller', 'Chiller'], ['bomba', 'Bomba'], ['torre', 'Torre'],
   ];
-  const vazio = (): ItemCadastro => ({ id: 0, tipo: 'evaporadora', fabricante: '', modelo: '', capacidade_kcal_h: 0, vazao_m3_h: 0, potencia_w: 0, pressao_pa: 0, observacao: '', tubo_liquido: '', tubo_succao: '', comprimento_max_m: 0, desnivel_max_m: 0, comprimento_com_carga_m: 0, carga_adicional_g_m: 0, dreno: '', inclinacao_dreno_pct: 1 });
+  // limites da condensadora VRF (manual do fabricante): rótulo, campo
+  const LIMITES_VRF: [string, 'taxa_min_pct' | 'taxa_max_pct' | 'total_max_m' | 'maior_max_m' | 'apos_primeira_max_m' | 'desnivel_max_m' | 'desnivel_internas_max_m'][] = [
+    ['Taxa mínima (%)', 'taxa_min_pct'], ['Taxa máxima (%)', 'taxa_max_pct'], ['Comprimento total máx. (m)', 'total_max_m'], ['Maior comprimento real máx. (m)', 'maior_max_m'],
+    ['Após a 1ª derivação máx. (m)', 'apos_primeira_max_m'], ['Desnível cond. × evap. máx. (m)', 'desnivel_max_m'], ['Desnível entre evap. máx. (m)', 'desnivel_internas_max_m'],
+  ];
+  const AGUA = ['fancoil', 'chiller', 'bomba'];
+  const vazio = (): ItemCadastro => ({ id: 0, tipo: 'evaporadora', fabricante: '', modelo: '', capacidade_kcal_h: 0, vazao_m3_h: 0, potencia_w: 0, pressao_pa: 0, observacao: '', tubo_liquido: '', tubo_succao: '', comprimento_max_m: 0, desnivel_max_m: 0, comprimento_com_carga_m: 0, carga_adicional_g_m: 0, dreno: '', inclinacao_dreno_pct: 1,
+    vazao_agua_m3h: 0, perda_agua_kpa: 0, altura_mca: 0,
+    vrf: { taxa_min_pct: 50, taxa_max_pct: 130, total_max_m: 0, maior_max_m: 0, apos_primeira_max_m: 0, desnivel_max_m: 0, desnivel_internas_max_m: 0, faixas: [] } });
 
   let cadastro = $state<Cadastro>({ itens: [], detalhes: [], proximo_id: 1 });
   let item = $state<ItemCadastro>(vazio());
@@ -100,6 +109,38 @@
         <span class="col-span-2 rotulo mt-2">Dreno (manual do fabricante)</span>
         <label><span class="rotulo">Diâmetro da conexão</span><input class="input" placeholder={'3/4"'} bind:value={item.dreno} /></label>
         <label><span class="rotulo">Inclinação mínima (%)</span><CampoNumero valor={item.inclinacao_dreno_pct} casas={1} min={0} aoMudar={(v) => (item.inclinacao_dreno_pct = v ?? 1)} /></label>
+      {/if}
+      {#if AGUA.includes(item.tipo)}
+        <span class="col-span-2 rotulo mt-2">Lado da água (catálogo)</span>
+        <label><span class="rotulo">Vazão de água (m³/h)</span><CampoNumero valor={item.vazao_agua_m3h} casas={2} min={0} aoMudar={(v) => (item.vazao_agua_m3h = v ?? 0)} /></label>
+        {#if item.tipo === 'bomba'}
+          <label><span class="rotulo">Altura manométrica (mca)</span><CampoNumero valor={item.altura_mca} casas={1} min={0} aoMudar={(v) => (item.altura_mca = v ?? 0)} /></label>
+        {:else}
+          <label><span class="rotulo">Perda de carga (kPa)</span><CampoNumero valor={item.perda_agua_kpa} casas={1} min={0} aoMudar={(v) => (item.perda_agua_kpa = v ?? 0)} /></label>
+        {/if}
+      {/if}
+      {#if item.tipo === 'condensadora_vrf'}
+        <span class="col-span-2 rotulo mt-2">Limites do VRF (manual do fabricante)</span>
+        {#each LIMITES_VRF as [rotulo, campo]}
+          <label><span class="rotulo">{rotulo}</span><CampoNumero valor={item.vrf[campo]} casas={1} min={0} aoMudar={(v) => (item.vrf[campo] = v ?? 0)} /></label>
+        {/each}
+        <span class="col-span-2 rotulo mt-2">Tabela de tubulação por capacidade a jusante</span>
+        <table class="tabela col-span-2">
+          <thead><tr><th class="num">Até kcal/h</th><th>Líquido</th><th>Gás</th><th>Derivação</th><th class="num">g/m</th><th></th></tr></thead>
+          <tbody>
+            {#each item.vrf.faixas as f, i}
+              <tr>
+                <td class="w-24"><CampoNumero valor={f.ate_kcal_h} casas={0} min={0} classe="h-7" aoMudar={(v) => (f.ate_kcal_h = v ?? 0)} /></td>
+                <td><input class="input h-7" bind:value={f.liquido} /></td>
+                <td><input class="input h-7" bind:value={f.gas} /></td>
+                <td><input class="input h-7" bind:value={f.derivacao} /></td>
+                <td class="w-16"><CampoNumero valor={f.carga_g_m} casas={0} min={0} classe="h-7" aoMudar={(v) => (f.carga_g_m = v ?? 0)} /></td>
+                <td><button type="button" class="btn btn-sm btn-fantasma" onclick={() => item.vrf.faixas.splice(i, 1)}>✕</button></td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+        <button type="button" class="btn btn-sm col-span-2 justify-self-start" onclick={() => item.vrf.faixas.push({ ate_kcal_h: 0, liquido: '', gas: '', derivacao: '', carga_g_m: 0 })}>Nova faixa</button>
       {/if}
       <div class="col-span-2 flex justify-end gap-2">
         {#if item.id}<button type="button" class="btn" onclick={() => (item = vazio())}>Novo</button>{/if}

@@ -1,7 +1,9 @@
 <!-- Detalhe de um ambiente: classificação, vizinhos, áreas digitadas (sem contorno), equipamentos e
      os perfis horários. Cada mudança manda o ambiente inteiro (um passo no desfazer). -->
 <script lang="ts">
-  import type { Ambiente, Rumo } from '../gerado/api';
+  import type { Ambiente, DistribuicaoAr, OpcaoDistribuicao, Rumo } from '../gerado/api';
+  import { chamar } from '../api';
+  import { tratarErro } from '$lib/canal';
   import { HORAS, br } from '../formato';
   import CampoNumero from '../ui/CampoNumero.svelte';
   import { resultado } from '../estado.svelte';
@@ -10,6 +12,10 @@
 
   const RUMOS: Rumo[] = ['NORTE', 'NORDESTE', 'LESTE', 'SUDESTE', 'SUL', 'SUDOESTE', 'OESTE', 'NOROESTE'];
   const r = $derived(resultado(a.id));
+
+  // Opções da Tabela 2 da NBR 16401-3 (Ez); vêm do núcleo para a tabela existir num lugar só.
+  let distribuicoes = $state<OpcaoDistribuicao[]>([]);
+  chamar('hvac_distribuicoes_ar').then((d) => (distribuicoes = d)).catch(tratarErro);
 
   function fachada(rumo: Rumo) {
     return a.areas_manuais.fachadas.find((f) => f.rumo === rumo);
@@ -50,6 +56,12 @@
       <label><span class="rotulo">Calor por pessoa (kcal/h)</span><CampoNumero valor={a.pessoas.calor_total_kcal_h} casas={0} min={0} aoMudar={(v) => mudar(a, (c) => (c.pessoas.calor_total_kcal_h = v ?? 0))} /></label>
       <label><span class="rotulo">Fator do reator</span><CampoNumero valor={a.iluminacao.fator_reator} min={0} aoMudar={(v) => mudar(a, (c) => (c.iluminacao.fator_reator = v ?? 1))} /></label>
     </div>
+    <label>
+      <span class="rotulo">Distribuição do ar (NBR 16401-3, Tabela 2)</span>
+      <select class="input" value={a.distribuicao_ar} onchange={(e) => mudar(a, (c) => (c.distribuicao_ar = e.currentTarget.value as DistribuicaoAr))}>
+        {#each distribuicoes as d}<option value={d.valor}>{d.descricao} — Ez {br(d.ez, 1)}</option>{/each}
+      </select>
+    </label>
     {#if r && r.ar.parcelas.length}
       <div>
         <span class="rotulo">Ar externo pela norma</span>

@@ -111,6 +111,10 @@ perfil_equipamentos: Array<number>,
  */
 ar_externo_m3h_pessoa: number | null, 
 /**
+ * Como o ar é insuflado e retirado: dá o `Ez` da NBR 16401-3 (Tabela 2).
+ */
+distribuicao_ar: DistribuicaoAr, 
+/**
  * Fator de segurança sobre a carga (%).
  */
 fator_seguranca_pct: number, 
@@ -539,6 +543,62 @@ art: string,
  */
 revisao: string, };
 
+export type DadosVrf = { 
+/**
+ * Taxa de combinação mínima (% da capacidade da condensadora).
+ */
+taxa_min_pct: number, 
+/**
+ * Taxa de combinação máxima (%).
+ */
+taxa_max_pct: number, 
+/**
+ * Comprimento total de tubulação máximo (m, soma de todos os trechos). Zero = não informado.
+ */
+total_max_m: number, 
+/**
+ * Maior comprimento real, da condensadora à evaporadora mais distante (m).
+ */
+maior_max_m: number, 
+/**
+ * Da primeira derivação à evaporadora mais distante (m).
+ */
+apos_primeira_max_m: number, 
+/**
+ * Desnível máximo entre condensadora e evaporadoras (m).
+ */
+desnivel_max_m: number, 
+/**
+ * Desnível máximo entre evaporadoras (m).
+ */
+desnivel_internas_max_m: number, 
+/**
+ * Tabela de diâmetros por capacidade, em ordem crescente de `ate_kcal_h`.
+ */
+faixas: Array<FaixaVrf>, };
+
+export type DerivacaoVrf = { 
+/**
+ * Depois de qual trecho (0 = na saída da condensadora).
+ */
+apos_trecho: number, 
+/**
+ * Quantas saídas o nó tem.
+ */
+saidas: number, 
+/**
+ * Quantas juntas Y (saídas − 1).
+ */
+juntas: number, 
+/**
+ * Modelo da junta, da tabela do fabricante.
+ */
+modelo: string, 
+/**
+ * Capacidade a jusante do nó (kcal/h).
+ */
+capacidade_kcal_h: number, };
+
 export type DetalheEscolhido = { "tipo": "padrao", "detalhe": string } | { "tipo": "proprio", "detalhe": DetalheTipico };
 
 export type DetalheTipico = { 
@@ -566,6 +626,8 @@ linhas: Array<[number, number, number, number]>,
  * Textos.
  */
 textos: Array<TextoDetalhe>, };
+
+export type DistribuicaoAr = "frio_pelo_forro" | "quente_forro_retorno_piso" | "quente_forro_retorno_forro" | "quente_forro_jato_ate_piso" | "frio_piso_retorno_forro" | "frio_piso_deslocamento" | "quente_piso_retorno_piso" | "quente_piso_retorno_forro" | "reposicao_oposta" | "reposicao_perto_do_retorno";
 
 export type EquipamentoInterno = { 
 /**
@@ -692,6 +754,28 @@ alvenaria_m2: number,
  * Vidro (m²).
  */
 vidro_m2: number, };
+
+export type FaixaVrf = { 
+/**
+ * Capacidade a jusante máxima desta faixa (kcal/h).
+ */
+ate_kcal_h: number, 
+/**
+ * Diâmetro do tubo de líquido ("3/8\"").
+ */
+liquido: string, 
+/**
+ * Diâmetro do tubo de gás ("5/8\"").
+ */
+gas: string, 
+/**
+ * Modelo da derivação (refnet/junta Y) para esta capacidade.
+ */
+derivacao: string, 
+/**
+ * Carga adicional de fluido por metro do tubo de líquido desta faixa (g/m).
+ */
+carga_g_m: number, };
 
 export type FatoresVidro = { 
 /**
@@ -971,6 +1055,8 @@ config: ConfigSimulacao, };
 
 export type HvacDesfazer = Record<symbol, never>;
 
+export type HvacDistribuicoesAr = Record<symbol, never>;
+
 export type HvacDuplicarAmbiente = { 
 /**
  * Id do original.
@@ -998,6 +1084,12 @@ id: number,
  * Id da abertura.
  */
 abertura: number, };
+
+export type HvacExcluirAguaGelada = { 
+/**
+ * Id.
+ */
+id: number, };
 
 export type HvacExcluirAmbiente = { 
 /**
@@ -1062,6 +1154,12 @@ export type HvacExcluirTrecho = {
 rede: number, 
 /**
  * Trecho.
+ */
+id: number, };
+
+export type HvacExcluirVrf = { 
+/**
+ * Id.
  */
 id: number, };
 
@@ -1161,6 +1259,12 @@ export type HvacSalvar = {
  */
 caminho?: string | null, };
 
+export type HvacSalvarAguaGelada = { 
+/**
+ * O sistema.
+ */
+sistema: SistemaAguaGelada, };
+
 export type HvacSalvarCategoria = { 
 /**
  * A regra.
@@ -1184,6 +1288,12 @@ export type HvacSalvarItem = {
  * O item.
  */
 item: ItemCadastro, };
+
+export type HvacSalvarVrf = { 
+/**
+ * O sistema.
+ */
+sistema: SistemaVrf, };
 
 export type HvacSeriesRts = Record<symbol, never>;
 
@@ -1273,7 +1383,23 @@ dreno: string,
 /**
  * Inclinação mínima do dreno (%), do manual do fabricante.
  */
-inclinacao_dreno_pct: number, };
+inclinacao_dreno_pct: number, 
+/**
+ * Vazão de água nominal (m³/h) de fancoil, chiller ou bomba. Zero = não informado.
+ */
+vazao_agua_m3h: number, 
+/**
+ * Perda de carga do lado da água (kPa) de fancoil ou chiller.
+ */
+perda_agua_kpa: number, 
+/**
+ * Altura manométrica da bomba na vazão nominal (mca).
+ */
+altura_mca: number, 
+/**
+ * Limites e tabela de tubulação da condensadora VRF.
+ */
+vrf: DadosVrf, };
 
 export type Levantamento = { 
 /**
@@ -1478,6 +1604,20 @@ pressao_kpa: number,
  * Observação sobre o dado.
  */
 nota: string, };
+
+export type OpcaoDistribuicao = { 
+/**
+ * Valor gravado no ambiente.
+ */
+valor: DistribuicaoAr, 
+/**
+ * Texto da opção.
+ */
+descricao: string, 
+/**
+ * Eficiência `Ez`.
+ */
+ez: number, };
 
 export type Painel = { 
 /**
@@ -1843,6 +1983,14 @@ escadas: Array<Escada>,
  */
 coifas: Array<Coifa>, 
 /**
+ * Sistemas VRF (cálculo em `hvac-central`).
+ */
+vrf: Array<SistemaVrf>, 
+/**
+ * Sistemas de água gelada (cálculo em `hvac-central`).
+ */
+agua_gelada: Array<SistemaAguaGelada>, 
+/**
  * Folhas de desenho: formato, escala, carimbo e camadas.
  */
 folhas: ConfigFolhas, 
@@ -1862,6 +2010,32 @@ memorial: ConfigMemorial,
  * Próximo id livre (ambientes, aberturas, redes, trechos, terminais). Nunca volta para trás.
  */
 proximo_id: number, };
+
+export type RamoVrf = { 
+/**
+ * Número do trecho no sistema (1, 2, 3…).
+ */
+id: number, 
+/**
+ * Trecho de onde este sai (0 = sai da condensadora).
+ */
+pai: number, 
+/**
+ * Comprimento real (m).
+ */
+comprimento_m: number, 
+/**
+ * Ambiente atendido na ponta (só nos trechos que terminam numa evaporadora).
+ */
+ambiente: number | null, 
+/**
+ * Evaporadora do cadastro na ponta.
+ */
+evaporadora: number | null, 
+/**
+ * Quantas evaporadoras iguais na ponta.
+ */
+quantidade: number, };
 
 export type Rede = { 
 /**
@@ -1896,6 +2070,64 @@ margem_pct: number,
  * Trechos (a ordem é a da tabela; a ligação é pelo `pai`).
  */
 trechos: Array<Trecho>, };
+
+export type ResultadoAgua = { 
+/**
+ * Nome do sistema.
+ */
+nome: string, 
+/**
+ * Chiller ("Marca Modelo").
+ */
+chiller: string, 
+/**
+ * Capacidade do chiller (kcal/h).
+ */
+capacidade_kcal_h: number, 
+/**
+ * Pico simultâneo dos ambientes (kcal/h).
+ */
+simultanea_kcal_h: number, 
+/**
+ * Hora do pico simultâneo (índice 0 a 23).
+ */
+hora_indice: number, 
+/**
+ * Vazão total de água (m³/h).
+ */
+vazao_m3h: number, 
+/**
+ * Os trechos.
+ */
+trechos: Array<TrechoAguaCalc>, 
+/**
+ * Perda do caminho mais desfavorável, sem margem (kPa).
+ */
+perda_caminho_kpa: number, 
+/**
+ * Trecho da ponta do caminho mais desfavorável.
+ */
+ponta_critica: number, 
+/**
+ * Altura manométrica exigida da bomba, com margem (mca).
+ */
+altura_mca: number, 
+/**
+ * Bomba ("Marca Modelo").
+ */
+bomba: string, 
+/**
+ * Calor a rejeitar na torre (kcal/h); zero sem condensação a água.
+ */
+rejeicao_kcal_h: number, 
+/**
+ * Torre ("Marca Modelo").
+ */
+torre: string, 
+/**
+ * Avisos.
+ */
+alertas: Array<string>, };
 
 export type ResultadoAmbiente = { 
 /**
@@ -2163,6 +2395,14 @@ escadas: Array<ResultadoEscada>,
  */
 coifas: Array<ResultadoCoifa>, 
 /**
+ * Sistemas VRF.
+ */
+vrf: Array<ResultadoVrf>, 
+/**
+ * Sistemas de água gelada.
+ */
+agua_gelada: Array<ResultadoAgua>, 
+/**
  * Alertas.
  */
 alertas: Array<Alerta>, };
@@ -2305,6 +2545,64 @@ vazao_terminais_m3h: Array<number>,
  */
 critico: boolean, };
 
+export type ResultadoVrf = { 
+/**
+ * Nome do sistema.
+ */
+nome: string, 
+/**
+ * Condensadora ("Marca Modelo"); vazio sem condensadora.
+ */
+condensadora: string, 
+/**
+ * Capacidade nominal da condensadora (kcal/h).
+ */
+capacidade_kcal_h: number, 
+/**
+ * Soma das evaporadoras (kcal/h).
+ */
+soma_evaporadoras_kcal_h: number, 
+/**
+ * Taxa de combinação (%).
+ */
+taxa_pct: number, 
+/**
+ * Pico simultâneo dos ambientes atendidos (kcal/h).
+ */
+simultanea_kcal_h: number, 
+/**
+ * Hora do pico simultâneo (índice 0 a 23).
+ */
+hora_indice: number, 
+/**
+ * Os trechos.
+ */
+trechos: Array<TrechoVrf>, 
+/**
+ * As derivações.
+ */
+derivacoes: Array<DerivacaoVrf>, 
+/**
+ * Comprimento total (m).
+ */
+total_m: number, 
+/**
+ * Maior comprimento real (m).
+ */
+maior_m: number, 
+/**
+ * Da primeira derivação à evaporadora mais distante (m).
+ */
+apos_primeira_m: number, 
+/**
+ * Carga adicional de fluido (kg).
+ */
+carga_adicional_kg: number, 
+/**
+ * Avisos.
+ */
+alertas: Array<string>, };
+
 export type ResumoIfc = { 
 /**
  * Pavimentos.
@@ -2429,6 +2727,78 @@ coeficiente: number,
  */
 quantidade: number, };
 
+export type SistemaAguaGelada = { 
+/**
+ * Identificador (dado pelo programa).
+ */
+id: number, 
+/**
+ * Nome ("AG-01").
+ */
+nome: string, 
+/**
+ * Chiller do cadastro.
+ */
+chiller: number | null, 
+/**
+ * Bomba de água gelada do cadastro.
+ */
+bomba: number | null, 
+/**
+ * Torre de resfriamento do cadastro (chiller com condensação a água).
+ */
+torre: number | null, 
+/**
+ * O chiller é de condensação a água (precisa de torre)?
+ */
+condensacao_agua: boolean, 
+/**
+ * Diferença de temperatura da água entre ida e volta (°C).
+ */
+dt_agua_c: number, 
+/**
+ * Velocidade máxima da água nos tubos (m/s).
+ */
+velocidade_max_m_s: number, 
+/**
+ * Perda de carga máxima nos tubos (Pa/m).
+ */
+perda_max_pa_m: number, 
+/**
+ * Margem sobre a altura manométrica da bomba (%).
+ */
+margem_bomba_pct: number, 
+/**
+ * Os trechos da rede.
+ */
+trechos: Array<TrechoAgua>, };
+
+export type SistemaVrf = { 
+/**
+ * Identificador (dado pelo programa).
+ */
+id: number, 
+/**
+ * Nome ("VRF-01 — 2º pavimento").
+ */
+nome: string, 
+/**
+ * Condensadora VRF do cadastro.
+ */
+condensadora: number | null, 
+/**
+ * Desnível entre a condensadora e a evaporadora mais distante na vertical (m).
+ */
+desnivel_m: number, 
+/**
+ * Maior desnível entre evaporadoras (m).
+ */
+desnivel_internas_m: number, 
+/**
+ * Os trechos da rede.
+ */
+ramos: Array<RamoVrf>, };
+
 export type TemaMemorial = "moderno" | "classico" | "corporativo";
 
 export type Terminal = { 
@@ -2503,7 +2873,7 @@ export type TipoCobertura = "condicionado" | "laje_exposta" | "telhado" | "forro
 
 export type TipoCoifa = "parede" | "ilha_simples" | "ilha_dupla";
 
-export type TipoItem = "evaporadora" | "condensadora" | "difusor" | "grelha" | "veneziana" | "filtro" | "ventilador" | "exaustor";
+export type TipoItem = "evaporadora" | "condensadora" | "difusor" | "grelha" | "veneziana" | "filtro" | "ventilador" | "exaustor" | "condensadora_vrf" | "fancoil" | "chiller" | "bomba" | "torre";
 
 export type TipoParede = "externa" | "interna" | "adiabatica";
 
@@ -2562,6 +2932,116 @@ isolamento_termico: boolean,
  * Isolamento acústico.
  */
 isolamento_acustico: boolean, };
+
+export type TrechoAgua = { 
+/**
+ * Número do trecho (1, 2, 3…).
+ */
+id: number, 
+/**
+ * Trecho de onde este sai (0 = sai do chiller).
+ */
+pai: number, 
+/**
+ * Comprimento real (m), só a ida.
+ */
+comprimento_m: number, 
+/**
+ * Perdas localizadas (curvas, registros, tês) como % do comprimento real.
+ */
+acessorios_pct: number, 
+/**
+ * Ambiente atendido na ponta (trecho que termina num fancoil).
+ */
+ambiente: number | null, 
+/**
+ * Fancoil do cadastro na ponta.
+ */
+fancoil: number | null, 
+/**
+ * Quantos fancoils iguais na ponta.
+ */
+quantidade: number, };
+
+export type TrechoAguaCalc = { 
+/**
+ * Número do trecho.
+ */
+id: number, 
+/**
+ * Trecho de onde sai (0 = chiller).
+ */
+pai: number, 
+/**
+ * Comprimento (m, só a ida).
+ */
+comprimento_m: number, 
+/**
+ * Vazão (m³/h).
+ */
+vazao_m3h: number, 
+/**
+ * Diâmetro nominal (DN).
+ */
+dn: number, 
+/**
+ * Velocidade (m/s).
+ */
+velocidade_m_s: number, 
+/**
+ * Perda por metro (Pa/m).
+ */
+perda_pa_m: number, 
+/**
+ * Perda do trecho, ida e volta, com acessórios (kPa).
+ */
+perda_kpa: number, 
+/**
+ * Ambiente na ponta.
+ */
+ambiente: string | null, 
+/**
+ * Fancoils na ponta ("2 × Marca Modelo").
+ */
+fancoil: string | null, };
+
+export type TrechoVrf = { 
+/**
+ * Número do trecho.
+ */
+id: number, 
+/**
+ * Trecho de onde sai (0 = condensadora).
+ */
+pai: number, 
+/**
+ * Comprimento (m).
+ */
+comprimento_m: number, 
+/**
+ * Capacidade a jusante (kcal/h).
+ */
+capacidade_kcal_h: number, 
+/**
+ * Tubo de líquido.
+ */
+liquido: string, 
+/**
+ * Tubo de gás.
+ */
+gas: string, 
+/**
+ * Carga adicional deste trecho (kg).
+ */
+carga_kg: number, 
+/**
+ * Ambiente na ponta.
+ */
+ambiente: string | null, 
+/**
+ * Evaporadoras na ponta ("2 × Marca Modelo").
+ */
+evaporadora: string | null, };
 
 export type VentiladorSelecionado = { 
 /**
@@ -2661,10 +3141,12 @@ export interface Comandos {
   hvac_definir_parede: { entrada: HvacDefinirParede; saida: Painel };
   hvac_definir_simulacao: { entrada: HvacDefinirSimulacao; saida: Painel };
   hvac_desfazer: { entrada: HvacDesfazer; saida: Painel };
+  hvac_distribuicoes_ar: { entrada: HvacDistribuicoesAr; saida: Array<OpcaoDistribuicao> };
   hvac_duplicar_ambiente: { entrada: HvacDuplicarAmbiente; saida: Painel };
   hvac_energyplus: { entrada: HvacEnergyplus; saida: string | null };
   hvac_escolher_equipamento: { entrada: HvacEscolherEquipamento; saida: Painel };
   hvac_excluir_abertura: { entrada: HvacExcluirAbertura; saida: Painel };
+  hvac_excluir_agua_gelada: { entrada: HvacExcluirAguaGelada; saida: Painel };
   hvac_excluir_ambiente: { entrada: HvacExcluirAmbiente; saida: Painel };
   hvac_excluir_categoria: { entrada: HvacExcluirCategoria; saida: Painel };
   hvac_excluir_coifa: { entrada: HvacExcluirCoifa; saida: Painel };
@@ -2674,6 +3156,7 @@ export interface Comandos {
   hvac_excluir_rede: { entrada: HvacExcluirRede; saida: Painel };
   hvac_excluir_terminal: { entrada: HvacExcluirTerminal; saida: Painel };
   hvac_excluir_trecho: { entrada: HvacExcluirTrecho; saida: Painel };
+  hvac_excluir_vrf: { entrada: HvacExcluirVrf; saida: Painel };
   hvac_exportar_csv: { entrada: HvacExportarCsv; saida: string };
   hvac_exportar_folha: { entrada: HvacExportarFolha; saida: string };
   hvac_exportar_memorial: { entrada: HvacExportarMemorial; saida: string };
@@ -2694,10 +3177,12 @@ export interface Comandos {
   hvac_remover_planta: { entrada: HvacRemoverPlanta; saida: Painel };
   hvac_restaurar_categorias: { entrada: HvacRestaurarCategorias; saida: Painel };
   hvac_salvar: { entrada: HvacSalvar; saida: Painel };
+  hvac_salvar_agua_gelada: { entrada: HvacSalvarAguaGelada; saida: Painel };
   hvac_salvar_categoria: { entrada: HvacSalvarCategoria; saida: Painel };
   hvac_salvar_coifa: { entrada: HvacSalvarCoifa; saida: Painel };
   hvac_salvar_escada: { entrada: HvacSalvarEscada; saida: Painel };
   hvac_salvar_item: { entrada: HvacSalvarItem; saida: Cadastro };
+  hvac_salvar_vrf: { entrada: HvacSalvarVrf; saida: Painel };
   hvac_series_rts: { entrada: HvacSeriesRts; saida: SeriesRts };
   hvac_simular: { entrada: HvacSimular; saida: SimulacaoComparada };
   hvac_versao: { entrada: HvacVersao; saida: string };

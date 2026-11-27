@@ -16,7 +16,7 @@ pub fn registrar(r: &mut Registro<Hvac>, modulo: &'static str) {
 }
 
 /// Põe `novo` na lista: com id 0 ganha id e entra no fim; com id, substitui o que tem o mesmo id.
-fn salvar<T>(
+pub(crate) fn salvar<T>(
     lista: &mut Vec<T>,
     mut novo: T,
     id: impl Fn(&mut T) -> &mut u64,

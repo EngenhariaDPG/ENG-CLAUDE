@@ -47,6 +47,10 @@ pub struct Projeto {
     pub escadas: Vec<Escada>,
     /// Coifas de cozinha profissional.
     pub coifas: Vec<Coifa>,
+    /// Sistemas VRF (cálculo em `hvac-central`).
+    pub vrf: Vec<crate::SistemaVrf>,
+    /// Sistemas de água gelada (cálculo em `hvac-central`).
+    pub agua_gelada: Vec<crate::SistemaAguaGelada>,
     /// Folhas de desenho: formato, escala, carimbo e camadas.
     pub folhas: ConfigFolhas,
     /// Simulação no EnergyPlus.
@@ -78,6 +82,8 @@ impl Default for Projeto {
             redes: Vec::new(),
             escadas: Vec::new(),
             coifas: Vec::new(),
+            vrf: Vec::new(),
+            agua_gelada: Vec::new(),
             folhas: ConfigFolhas::default(),
             simulacao: ConfigSimulacao::default(),
             local: LocalObra::default(),
