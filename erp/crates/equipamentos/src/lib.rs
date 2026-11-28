@@ -25,12 +25,16 @@
 //! | [`mudancas_servico`] | A importação revisada (F8-R13): receber, a lista "Vindos do celular", aceitar, recusar, aceitar tudo |
 //! | [`mudancas_aplicar`] | O que cada mudança aceita grava (pelas funções `*_na_transacao` das telas) |
 //! | [`mudancas_repositorio`] | O SQL das mudanças do celular (migração 0013) |
+//! | [`cno`] | A situação das obras no Cadastro Nacional de Obras da Receita (fase 9, F9-R02) |
+//! | [`cno_repositorio`] | O SQL da conferência no CNO (migração 0014) |
 //! | [`comandos`] | Os comandos `equipamento_*` e `obra_*` que as telas chamam |
 //! | [`comandos_mudancas`] | Os comandos `campo_mudanca*` da lista "Vindos do celular" |
 
 pub mod agenda;
 pub mod campo;
 pub mod campo_dados;
+pub mod cno;
+pub mod cno_repositorio;
 pub mod comandos;
 pub mod comandos_mudancas;
 pub mod inspecoes;

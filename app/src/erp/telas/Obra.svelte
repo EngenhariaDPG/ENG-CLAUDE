@@ -2,6 +2,7 @@
   // A ficha da obra (fase 8 do acabamento, F8-R01): a ficha (nome, endereço, construtora, contato no
   // canteiro), os equipamentos que estão nela agora, com a próxima inspeção, e os que já passaram.
   // A obra com equipamentos não se arquiva: marque a saída deles antes.
+  // Fase 9: o número do CNO na ficha (F9-R01) e o cartão do Cadastro Nacional de Obras (F9-R02, `NoCno`).
   import { chamar, executar, tratarErro } from '../api';
   import type { DadosObra, ObraCompleta } from '../gerado/api';
   import { paraErro } from '$lib/canal';
@@ -13,6 +14,7 @@
   import Carregando from '$lib/ui/Carregando.svelte';
   import CabecalhoFicha from '$lib/ui/ficha/CabecalhoFicha.svelte';
   import { periodicidade, SITUACAO } from './equipamentos/comum';
+  import NoCno from './equipamentos/NoCno.svelte';
 
   let { id }: { id?: number } = $props();
   let o = $state<ObraCompleta | null>(null);
@@ -58,6 +60,8 @@
       {#snippet detalhe()}{#if r.dados.construtora}<span>{r.dados.construtora}</span>{/if}{#if r.dados.cidade}<span> · {r.dados.cidade}</span>{/if}{/snippet}
     </CabecalhoFicha>
 
+    <NoCno numero={r.dados.cno} no_cno={r.no_cno} onconferido={() => chamar('obra_ver', { id: r.id }).then(mostrar, tratarErro)} />
+
     <div class="t-cartao" data-equipamentos-da-obra>
       <h2 class="mb-2 font-semibold">Equipamentos na obra</h2>
       {#if o.equipamentos.length}
@@ -95,6 +99,7 @@
         <Campo rotulo="UF"><input class="input w-20" bind:value={dados.uf} maxlength="2" /></Campo>
         <Campo rotulo="Contato no canteiro"><input class="input" bind:value={dados.contato_nome} maxlength="120" /></Campo>
         <Campo rotulo="Telefone do contato"><input class="input" bind:value={dados.contato_telefone} maxlength="40" /></Campo>
+        <Campo rotulo="Número do CNO" dica="O Cadastro Nacional de Obras da Receita: 00.000.00000/00" erro={erros.cno}><input class="input" bind:value={dados.cno} maxlength="16" placeholder="00.000.00000/00" data-cno /></Campo>
         <Campo rotulo="Observações" classe="inteiro"><textarea class="input min-h-20" bind:value={dados.observacoes}></textarea></Campo>
       </div>
       <div class="flex justify-end gap-2">

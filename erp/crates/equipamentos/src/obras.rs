@@ -21,6 +21,9 @@ pub struct ResumoObra {
     pub equipamentos: i64,
     /// Arquivada.
     pub arquivada: bool,
+    /// O que a última conferência no CNO achou (F9-R02); vazio sem número ou antes da primeira conferência.
+    #[ts(optional = nullable)]
+    pub no_cno: Option<crate::cno::NoCno>,
 }
 
 /// A obra com os equipamentos.
@@ -40,6 +43,7 @@ fn para_tela(l: &LinhaObra) -> ResumoObra {
         dados: l.dados(),
         equipamentos: l.equipamentos,
         arquivada: l.arquivado_em.is_some(),
+        no_cno: l.no_cno.conferido_em.is_some().then(|| l.no_cno.clone()),
     }
 }
 
@@ -89,6 +93,11 @@ pub async fn salvar_na_transacao(
     dados: DadosObra,
 ) -> Resultado<i64> {
     let d = modelo::conferir_obra(dados)?;
+    if let Some(cno) = &d.cno {
+        if let Some(outra) = Obras::cno_em_uso(tx, cno, id).await? {
+            return Err(Erro::validacao("cno", format!("Este número do CNO já está na obra {outra}")));
+        }
+    }
     match id {
         None => {
             let id = Obras::gravar(tx, None, &d).await?;

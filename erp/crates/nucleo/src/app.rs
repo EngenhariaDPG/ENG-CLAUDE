@@ -246,6 +246,17 @@ impl App {
                         tracing::warn!("Eng CRM: {e}");
                     }
                 }
+                // fase 9 (F9-R02): a conferência semanal das obras no CNO (uma vez por hora, vê se está na hora)
+                if minutos.is_multiple_of(60) {
+                    if let Ok(db) = app.db().await {
+                        if eng_erp_equipamentos::cno::precisa_conferir(&db).await.unwrap_or(false) {
+                            let token = app.config().await.receita.token;
+                            if let Err(e) = eng_erp_equipamentos::cno::comecar(db, token) {
+                                tracing::warn!("CNO: {e}");
+                            }
+                        }
+                    }
+                }
                 app.ia.desligar_se_ocioso(Duration::from_secs(600)).await;
                 let cfg = app.config().await;
                 let pronto = app.db.read().await.is_some();

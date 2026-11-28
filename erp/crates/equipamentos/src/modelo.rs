@@ -96,6 +96,11 @@ pub struct DadosObra {
     pub contato_telefone: Option<String>,
     /// Observações.
     pub observacoes: Option<String>,
+    /// O número do Cadastro Nacional de Obras (CNO) da Receita, 12 algarismos (F9-R01). Com ele, o ERP confere
+    /// a situação da obra no CNO (F9-R02). Vazio no JSON antigo do celular.
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub cno: Option<String>,
 }
 
 /// Levar o equipamento a uma obra (fecha a obra anterior, se houver).
@@ -288,6 +293,15 @@ pub fn conferir_obra(mut d: DadosObra) -> Resultado<DadosObra> {
     d.contato_nome = limpo(&d.contato_nome, 120);
     d.contato_telefone = limpo(&d.contato_telefone, 40);
     d.observacoes = limpo(&d.observacoes, 5000);
+    // F9-R01: 12 algarismos, com ou sem a máscara da Receita (00.000.00000/00)
+    d.cno = match limpo(&d.cno, 40) {
+        None => None,
+        Some(t) => Some(
+            eng_cno::numero(&t)
+                .filter(|_| t.chars().filter(char::is_ascii_digit).count() == 12)
+                .ok_or_else(|| Erro::validacao("cno", "O número do CNO tem 12 algarismos (00.000.00000/00)"))?,
+        ),
+    };
     Ok(d)
 }
 

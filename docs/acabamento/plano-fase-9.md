@@ -8,8 +8,8 @@ a situação"). Este arquivo guarda o plano, as decisões técnicas e onde parou
 | Etapa | O que | Requisitos | Situação | Commit |
 | --- | --- | --- | --- | --- |
 | A | Crate `eng-cno` (raiz): baixar o `cno.zip` (retomando, com o cabeçalho de navegador) e ler o `cno.csv` e o `cno_cnaes.csv` sem abrir tudo; o zip de exemplo (`exemplo.rs`, `eng-cno-exemplo`) | base de F9-R02 e F9-R03 | **feita** | este |
-| B | ERP: número do CNO na obra (ERP e Eng Campo), a conferência da situação (ação e semanal), a ficha e o Hoje | F9-R01, F9-R02 | em andamento | — |
-| C | Eng CRM: as obras das cidades escolhidas (migração, atualização em segundo plano) | F9-R03 | a fazer | — |
+| B | ERP: número do CNO na obra (ERP e Eng Campo), a conferência da situação (ação e semanal), a ficha e o Hoje (migração 0014, `cno.rs`, `NoCno.svelte`, `tests/cno.rs`) | F9-R01, F9-R02 | **feita** | este |
+| C | Eng CRM: as obras das cidades escolhidas (migração, atualização em segundo plano) | F9-R03 | em andamento | — |
 | D | Eng CRM: a lista "Obras do CNO" (Novas, Com interesse, Descartadas), "Tenho interesse" vira oportunidade, o Hoje | F9-R04 | a fazer | — |
 | E | Entrega: CRM 2.47.0, ERP 1.11.0, Eng Campo 1.2.0, testes, `fase9.py`, instaladores, APK | todos | a fazer | — |
 

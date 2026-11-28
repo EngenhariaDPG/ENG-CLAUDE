@@ -19,6 +19,8 @@
     ['construtora', 'Construtora', 'Quem alugou o equipamento'],
     ['contato_nome', 'Contato no canteiro', 'Nome'],
     ['contato_telefone', 'Telefone do contato', '(32) 90000-0000'],
+    // F9-R01: o número do Cadastro Nacional de Obras (o ERP confere a situação na Receita)
+    ['cno', 'Número do CNO', '00.000.00000/00'],
   ];
 </script>
 

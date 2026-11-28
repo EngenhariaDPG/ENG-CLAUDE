@@ -12,6 +12,7 @@ eng-sistema.workspace = true
 eng-erp-inspecao-base = { path = "../inspecao-base" }
 eng-erp-cadastro = { path = "../cadastro" }
 eng-erp-documentos = { path = "../documentos" }
+eng-cno.workspace = true
 base64.workspace = true
 getrandom = "0.2"
 qrcode = { version = "0.14", default-features = false, features = ["svg"] }

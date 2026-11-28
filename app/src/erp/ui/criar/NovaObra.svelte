@@ -11,7 +11,7 @@
 
   let { aberto = $bindable(false) }: { aberto?: boolean } = $props();
   const vazio = (): DadosObra => ({
-    nome: '', endereco: null, cidade: null, uf: null, construtora: null, contato_nome: null, contato_telefone: null, observacoes: null,
+    nome: '', endereco: null, cidade: null, uf: null, construtora: null, contato_nome: null, contato_telefone: null, observacoes: null, cno: null,
   });
   let d = $state<DadosObra>(vazio());
 
@@ -34,5 +34,6 @@
     <input class="input" bind:value={d.nome} maxlength="160" placeholder="Ex.: Residencial Exemplo, torre B" />
   </Campo>
   <Campo rotulo="Construtora" dica="A empresa da obra que alugou o equipamento"><input class="input" bind:value={d.construtora} maxlength="160" /></Campo>
+  <Campo rotulo="Número do CNO" dica="Opcional: o Cadastro Nacional de Obras da Receita (00.000.00000/00)"><input class="input" bind:value={d.cno} maxlength="16" placeholder="00.000.00000/00" /></Campo>
   <Campo rotulo="Cidade"><input class="input" bind:value={d.cidade} maxlength="120" /></Campo>
 </FormModal>

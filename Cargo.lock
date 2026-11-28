@@ -1679,6 +1679,7 @@ version = "1.10.0"
 dependencies = [
  "base64 0.22.1",
  "chrono",
+ "eng-cno",
  "eng-erp-cadastro",
  "eng-erp-documentos",
  "eng-erp-inspecao-base",
@@ -1763,6 +1764,7 @@ dependencies = [
  "base64 0.22.1",
  "chrono",
  "eng-assistente",
+ "eng-cno",
  "eng-erp-cadastro",
  "eng-erp-campo",
  "eng-erp-catalogo",

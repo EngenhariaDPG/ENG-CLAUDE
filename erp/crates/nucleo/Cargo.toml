@@ -36,6 +36,7 @@ ts-rs.workspace = true
 
 [dev-dependencies]
 eng-geo.workspace = true
+eng-cno.workspace = true
 rust_decimal_macros.workspace = true
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio", "query"] }
 rust_decimal.workspace = true

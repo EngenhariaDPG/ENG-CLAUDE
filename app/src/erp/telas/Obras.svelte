@@ -22,6 +22,9 @@
     }
   }
   onMount(carregar);
+  import Badge from '$lib/ui/Badge.svelte';
+  import NoCno from './equipamentos/NoCno.svelte';
+  import { chaveCno, SITUACAO_CNO } from './equipamentos/comum';
 </script>
 
 <MoldeLista titulo="Obras" explicacao="As obras das construtoras onde ficam os equipamentos das locadoras. A linha abre a obra com os equipamentos dela."
@@ -29,7 +32,7 @@
   {#snippet filtros()}
     <label class="flex items-center gap-2 t-legenda text-texto-2"><input type="checkbox" bind:checked={arquivadas} onchange={carregar} /> Ver arquivadas</label>
   {/snippet}
-  {#snippet acao()}<button class="btn btn-primario" onclick={() => criar('obra')}>Nova obra</button>{/snippet}
+  {#snippet acao()}<NoCno compacto onconferido={carregar} /><button class="btn btn-primario" onclick={() => criar('obra')}>Nova obra</button>{/snippet}
   {#if !lista}
     <Carregando />
   {:else if !lista.length}
@@ -39,7 +42,7 @@
   {:else}
     <div class="overflow-x-auto">
       <table class="tabela" data-obras>
-        <thead><tr><th>Obra</th><th>Construtora</th><th>Cidade</th><th>Contato no canteiro</th><th>Equipamentos</th></tr></thead>
+        <thead><tr><th>Obra</th><th>Construtora</th><th>Cidade</th><th>Contato no canteiro</th><th>No CNO</th><th>Equipamentos</th></tr></thead>
         <tbody>
           {#each lista as o (o.id)}
             <tr class="clicavel" onclick={() => ir(`/obras/${o.id}`)}>
@@ -47,6 +50,7 @@
               <td class="t-legenda">{o.dados.construtora ?? ''}</td>
               <td class="t-legenda">{o.dados.cidade ?? ''}{o.dados.uf ? `/${o.dados.uf}` : ''}</td>
               <td class="t-legenda">{o.dados.contato_nome ?? ''}{o.dados.contato_telefone ? ` · ${o.dados.contato_telefone}` : ''}</td>
+              <td>{#if chaveCno(o.no_cno)}{@const c = chaveCno(o.no_cno)!}<Badge texto={SITUACAO_CNO[c][0]} tom={SITUACAO_CNO[c][1]} />{:else if o.dados.cno}<span class="t-legenda text-texto-3">a conferir</span>{/if}</td>
               <td class="num t-legenda">{o.equipamentos}</td>
             </tr>
           {/each}

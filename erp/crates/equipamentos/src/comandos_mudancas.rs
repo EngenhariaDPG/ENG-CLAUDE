@@ -1,5 +1,6 @@
 //! Os comandos da lista "Vindos do celular" (F8-R13): listar, aceitar (criar novo ou "é o mesmo que"),
-//! recusar e "Aceitar tudo". O núcleo registra pelo [`crate::comandos::ModuloEquipamentos`].
+//! recusar e "Aceitar tudo"; e os da conferência no CNO (fase 9, F9-R02). O núcleo registra pelo
+//! [`crate::comandos::ModuloEquipamentos`].
 
 use crate::mudancas_servico::{self, ResultadoAceitarTudo, ResumoMudanca};
 use eng_plataforma::comando::Comando;
@@ -66,5 +67,44 @@ impl<C: Contexto> Comando<C> for CampoMudancasAceitarTudo {
     type Saida = ResultadoAceitarTudo;
     async fn executar(self, app: &C) -> Resultado<Self::Saida> {
         mudancas_servico::aceitar_tudo(&app.db().await?).await
+    }
+}
+
+/// Começa a conferência das obras no CNO (F9-R02), em segundo plano.
+#[derive(Debug, Deserialize, TS)]
+pub struct ObraCnoConferir {}
+
+impl<C: Contexto> Comando<C> for ObraCnoConferir {
+    const NOME: &'static str = "obra_cno_conferir";
+    type Saida = crate::cno::EstadoCno;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        let db = app.db().await?;
+        crate::cno::comecar(db.clone(), app.config().await.receita.token)?;
+        crate::cno::estado(&db).await
+    }
+}
+
+/// O andamento e o resultado da última conferência no CNO.
+#[derive(Debug, Deserialize, TS)]
+pub struct ObraCnoEstado {}
+
+impl<C: Contexto> Comando<C> for ObraCnoEstado {
+    const NOME: &'static str = "obra_cno_estado";
+    type Saida = crate::cno::EstadoCno;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        crate::cno::estado(&app.db().await?).await
+    }
+}
+
+/// Para a conferência no CNO que está rodando.
+#[derive(Debug, Deserialize, TS)]
+pub struct ObraCnoParar {}
+
+impl<C: Contexto> Comando<C> for ObraCnoParar {
+    const NOME: &'static str = "obra_cno_parar";
+    type Saida = crate::cno::EstadoCno;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        crate::cno::parar();
+        crate::cno::estado(&app.db().await?).await
     }
 }

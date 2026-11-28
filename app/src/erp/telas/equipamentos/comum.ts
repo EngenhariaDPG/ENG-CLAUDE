@@ -42,3 +42,26 @@ export const TIPOS_DE_CAMPO: [TipoCampo, string][] = [
   ['data', 'Data'],
   ['escolha', 'Escolha'],
 ];
+
+/** O número do CNO como a Receita mostra: 00.000.00000/00 (fase 9, F9-R01). */
+export function cnoFormatado(n: string | null | undefined): string {
+  if (!n || !/^\d{12}$/.test(n)) return n ?? '';
+  return `${n.slice(0, 2)}.${n.slice(2, 5)}.${n.slice(5, 10)}/${n.slice(10)}`;
+}
+
+/** A situação no CNO para a etiqueta (fase 9, F9-R02); "nao_encontrado" é o número que não está no CNO. */
+export const SITUACAO_CNO: Record<string, [string, Cor]> = {
+  ativa: ['Ativa no CNO', 'verde'],
+  suspensa: ['Suspensa no CNO', 'amarelo'],
+  paralisada: ['Paralisada no CNO', 'vermelho'],
+  encerrada: ['Encerrada no CNO', 'cinza'],
+  nula: ['Nula no CNO', 'cinza'],
+  outra: ['Outra situação no CNO', 'cinza'],
+  nao_encontrado: ['Não encontrado no CNO', 'vermelho'],
+};
+
+/** A chave de `SITUACAO_CNO` pelo que a conferência achou. */
+export function chaveCno(n: { achado?: boolean | null; situacao?: string | null } | null | undefined): string | null {
+  if (!n || n.achado == null) return null;
+  return n.achado ? (n.situacao ?? 'outra') : 'nao_encontrado';
+}

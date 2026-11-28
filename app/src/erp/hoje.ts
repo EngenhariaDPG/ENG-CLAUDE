@@ -92,6 +92,10 @@ export function pendencias(d: DadosHoje): Pendencia[] {
   if (f && Number(f.receber_vencido) > 0) add({ chave: 'fin-receber', gravidade: 'perigo', titulo: `A receber vencido: ${moeda(f.receber_vencido)}`, detalhe: f.cobrar_hoje ? `${plural(f.cobrar_hoje, 'cliente para cobrar hoje', 'clientes para cobrar hoje')}` : 'no Financeiro', acao: 'Cobrar', caminho: '/financeiro' });
   else if (!f && d.contratos.vencidas) add({ chave: 'parcelas', gravidade: 'perigo', titulo: `${plural(d.contratos.vencidas, 'parcela vencida', 'parcelas vencidas')}: ${moeda(d.contratos.vencidas_valor)}`, detalhe: 'dos contratos', acao: 'Ver', caminho: '/contratos' });
   if (f && Number(f.pagar_vencido) > 0) add({ chave: 'fin-pagar', gravidade: 'perigo', titulo: `A pagar vencido: ${moeda(f.pagar_vencido)}`, detalhe: 'no Financeiro', acao: 'Pagar', caminho: '/financeiro' });
+  // F9-R02: as obras com equipamento que pararam, acabaram ou não estão no Cadastro Nacional de Obras
+  for (const o of d.inspecoes.obras_no_cno ?? []) {
+    add({ chave: `cno-${o.obra_id}`, gravidade: 'alerta', titulo: `Obra ${o.nome}: ${o.situacao.toLowerCase().startsWith('não') ? o.situacao.toLowerCase() : `${o.situacao.toLowerCase()} no CNO`}`, detalhe: `${o.equipamentos} equipamento(s) nela${o.desde ? ` · desde ${o.desde.split('-').reverse().join('/')}` : ''}`, acao: 'Ver a obra', caminho: `/obras/${o.obra_id}` });
+  }
   // F8-R13: o que o Eng Campo mandou e espera a importação
   const doCelular = d.inspecoes.vindos_do_celular;
   if (doCelular) add({ chave: 'celular', gravidade: 'alerta', titulo: `${doCelular === 1 ? 'Chegou 1 mudança' : `Chegaram ${doCelular} mudanças`} do Eng Campo`, detalhe: 'obras, equipamentos e inspeções feitos no celular, para importar', acao: 'Ver', caminho: '/equipamentos/do-celular' });

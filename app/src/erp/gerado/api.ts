@@ -273,6 +273,32 @@ entidade: string,
  */
 id: number, };
 
+export type AvisoCno = { 
+/**
+ * A obra.
+ */
+obra_id: number, 
+/**
+ * O nome.
+ */
+nome: string, 
+/**
+ * O número, como a Receita mostra (00.000.00000/00).
+ */
+cno: string, 
+/**
+ * "Paralisada", "Encerrada", "Não encontrado no CNO"…
+ */
+situacao: string, 
+/**
+ * Desde quando.
+ */
+desde?: string | null, 
+/**
+ * Quantos equipamentos estão nela agora.
+ */
+equipamentos: number, };
+
 export type Avisos = { 
 /**
  * Recorrente perto do fim (dentro do aviso) ou já vencido: hora de renovar.
@@ -1235,7 +1261,12 @@ contato_telefone: string | null,
 /**
  * Observações.
  */
-observacoes: string | null, };
+observacoes: string | null, 
+/**
+ * O número do Cadastro Nacional de Obras (CNO) da Receita, 12 algarismos (F9-R01). Com ele, o ERP confere
+ * a situação da obra no CNO (F9-R02). Vazio no JSON antigo do celular.
+ */
+cno?: string | null, };
 
 export type DadosOrcamento = { 
 /**
@@ -2263,6 +2294,28 @@ periodicidade: Periodicidade,
  * A saída (vazia = está lá).
  */
 saida: string | null, };
+
+export type EstadoCno = { 
+/**
+ * O andamento do trabalho (baixando, lendo).
+ */
+progresso: Progresso, 
+/**
+ * Quantas obras em andamento têm o número do CNO.
+ */
+obras_com_numero: number, 
+/**
+ * A última conferência que deu certo.
+ */
+conferido_em?: string | null, 
+/**
+ * A versão do arquivo da Receita usada nela.
+ */
+versao?: string | null, 
+/**
+ * O erro da última tentativa (some quando uma dá certo).
+ */
+erro?: string | null, };
 
 export type Etapa = { 
 /**
@@ -3338,6 +3391,36 @@ gravidade: Gravidade,
  */
 recomendacao: string | null, };
 
+export type NoCno = { 
+/**
+ * `false` = o número não está no CNO (vazio = ainda não conferido).
+ */
+achado?: boolean | null, 
+/**
+ * ativa, suspensa, paralisada, encerrada, nula ou outra.
+ */
+situacao?: string | null, 
+/**
+ * Desde quando está nesta situação.
+ */
+situacao_data?: string | null, 
+/**
+ * O início da obra no CNO.
+ */
+inicio?: string | null, 
+/**
+ * O nome empresarial do responsável (vazio quando é pessoa física).
+ */
+responsavel?: string | null, 
+/**
+ * O CNPJ do responsável.
+ */
+responsavel_cnpj?: string | null, 
+/**
+ * Quando o ERP leu esta obra no arquivo da Receita.
+ */
+conferido_em?: string | null, };
+
 export type NovaInspecao = { 
 /**
  * O identificador que o celular deu (a mesma inspeção entra uma vez só).
@@ -3391,6 +3474,12 @@ id: number,
  * `true` arquiva.
  */
 arquivar: boolean, };
+
+export type ObraCnoConferir = Record<symbol, never>;
+
+export type ObraCnoEstado = Record<symbol, never>;
+
+export type ObraCnoParar = Record<symbol, never>;
 
 export type ObraCompleta = { 
 /**
@@ -3885,7 +3974,11 @@ proximas: Array<ResumoEquipamento>,
 /**
  * Quantas mudanças do celular esperam a importação (F8-R13 passo 8, "Vindos do celular").
  */
-vindos_do_celular: number, };
+vindos_do_celular: number, 
+/**
+ * As obras com equipamento que pararam, acabaram ou não estão no CNO (F9-R02 passo 5).
+ */
+obras_no_cno: Array<AvisoCno>, };
 
 export type PainelOs = { 
 /**
@@ -4922,7 +5015,11 @@ equipamentos: number,
 /**
  * Arquivada.
  */
-arquivada: boolean, };
+arquivada: boolean, 
+/**
+ * O que a última conferência no CNO achou (F9-R02); vazio sem número ou antes da primeira conferência.
+ */
+no_cno?: NoCno | null, };
 
 export type ResumoOrcamento = { 
 /**
@@ -5918,6 +6015,9 @@ export interface Comandos {
   mapa_clientes: { entrada: MapaClientes; saida: Mapa };
   mapa_localizar: { entrada: MapaLocalizar; saida: Localizados };
   obra_arquivar: { entrada: ObraArquivar; saida: ObraCompleta };
+  obra_cno_conferir: { entrada: ObraCnoConferir; saida: EstadoCno };
+  obra_cno_estado: { entrada: ObraCnoEstado; saida: EstadoCno };
+  obra_cno_parar: { entrada: ObraCnoParar; saida: EstadoCno };
   obra_listar: { entrada: ObraListar; saida: Array<ResumoObra> };
   obra_salvar: { entrada: ObraSalvar; saida: ObraCompleta };
   obra_ver: { entrada: ObraVer; saida: ObraCompleta };
