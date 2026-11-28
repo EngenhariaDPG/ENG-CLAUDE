@@ -6,7 +6,7 @@
   "pub_sem_doc": 0,
   "sql_fora_de_repositorio": 0,
   "ciclos_nucleo": 0,
-  "ligacoes_nucleo": 217,
+  "ligacoes_nucleo": 220,
   "telas_fora_de_modulo": [],
   "rodapes_a_mao": [
     "modulos/crm/AceiteProposta.svelte",

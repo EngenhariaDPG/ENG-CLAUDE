@@ -209,6 +209,8 @@ enum_texto!(
         Renovacao => "renovacao",
         Recorrente => "recorrente",
         Licitacao => "licitacao",
+        /// Uma obra nova do Cadastro Nacional de Obras da Receita (fase 9, F9-R04).
+        ObraCno => "obra_cno",
         Outro => "outro",
     }
 );
@@ -225,6 +227,7 @@ impl OrigemComercial {
             OrigemComercial::Renovacao => "Renovação",
             OrigemComercial::Recorrente => "Contrato recorrente",
             OrigemComercial::Licitacao => "Licitação",
+            OrigemComercial::ObraCno => "Obra nova (CNO)",
             OrigemComercial::Outro => "Outro",
         }
     }

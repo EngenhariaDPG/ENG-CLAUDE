@@ -68,6 +68,10 @@ export function pendenciasCrm(d: DadosHojeCrm): Pendencia[] {
   if (h.emails_pendentes.length) {
     add({ chave: 'emails', gravidade: 'alerta', titulo: plural(h.emails_pendentes.length, 'resposta de e-mail para conferir', 'respostas de e-mail para conferir'), detalhe: h.emails_pendentes.slice(0, 2).map((m) => m.nome_de ?? m.de).join(' · '), acao: 'Conferir', caminho: '/email' });
   }
+  // F9-R04: as obras novas do Cadastro Nacional de Obras (prospectar a construtora)
+  if (h.obras_cno_novas) {
+    add({ chave: 'obras-cno', gravidade: 'normal', titulo: plural(h.obras_cno_novas, 'obra nova no CNO', 'obras novas no CNO'), detalhe: 'das cidades escolhidas, com a construtora', acao: 'Ver', caminho: '/obras-cno' });
+  }
   if (d.carteira.resumo.vencendo) {
     add({ chave: 'carteira-vencendo', gravidade: 'normal', titulo: `${plural(d.carteira.resumo.vencendo, 'renovação', 'renovações')} em 90 dias`, detalhe: `${moeda(d.carteira.resumo.valor_vencendo)} na carteira`, acao: 'Ver', caminho: '/carteira?visao=vencendo' });
   }

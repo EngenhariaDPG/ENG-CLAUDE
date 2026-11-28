@@ -14,6 +14,7 @@ eng-plataforma.workspace = true
 eng-sistema.workspace = true
 eng-base.workspace = true
 eng-crm.workspace = true
+eng-cno.workspace = true
 eng-geo.workspace = true
 sqlx.workspace = true
 tokio.workspace = true

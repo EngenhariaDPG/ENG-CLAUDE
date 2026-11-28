@@ -6,6 +6,7 @@ import Carteira from './crm/telas/Carteira.svelte';
 import Entradas from './crm/telas/Entradas.svelte';
 import Parceiros from './crm/telas/Parceiros.svelte';
 import Licitacoes from './prospeccao/telas/Licitacoes.svelte';
+import ObrasCno from './prospeccao/telas/ObrasCno.svelte';
 import Empresas from './base/telas/Empresas.svelte';
 import Agenda from './base/telas/Agenda.svelte';
 import Cadastros from './base/telas/Cadastros.svelte';
@@ -53,6 +54,7 @@ const CASOS: [string, unknown, Record<string, unknown>][] = [
   ['/entradas', Entradas, {}],
   ['/parceiros', Parceiros, {}],
   ['/licitacoes', Licitacoes, {}],
+  ['/obras-cno', ObrasCno, {}],
   ['/config', Configuracoes, {}],
   ['/config?secao=ia', Configuracoes, {}],
 ];
@@ -79,7 +81,7 @@ describe('roteador por tabela', () => {
 
   it('o menu sai da tabela, na ordem, com as teclas (2.42: a Agenda guarda o Alt+2 como aba)', () => {
     expect(menu().map((m) => m.caminho)).toEqual([
-      '/', '/empresas', '/entradas', '/funil', '/campanhas', '/licitacoes', '/radar', '/propostas', '/carteira', '/parceiros', '/vendas', '/email',
+      '/', '/empresas', '/entradas', '/funil', '/campanhas', '/licitacoes', '/obras-cno', '/radar', '/propostas', '/carteira', '/parceiros', '/vendas', '/email',
     ]);
     const teclas = Object.fromEntries(menu().filter((m) => m.tecla).map((m) => [m.tecla, m.caminho]));
     expect(teclas).toEqual({
@@ -94,7 +96,7 @@ describe('roteador por tabela', () => {
       ['hoje', ['/']],
       ['vender', ['/entradas', '/funil', '/propostas', '/carteira']],
       ['clientes', ['/empresas', '/parceiros']],
-      ['prospectar', ['/campanhas', '/licitacoes', '/radar', '/email']],
+      ['prospectar', ['/campanhas', '/licitacoes', '/obras-cno', '/radar', '/email']],
       ['resultados', ['/vendas']],
     ]);
     // grupo sem tela do programa some

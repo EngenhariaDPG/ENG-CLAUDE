@@ -8,6 +8,7 @@ pub mod campanhas;
 pub mod editais;
 pub mod mapa;
 pub mod mercado;
+pub mod obras_cno;
 pub mod prospeccao;
 pub mod radar;
 pub mod sistema;

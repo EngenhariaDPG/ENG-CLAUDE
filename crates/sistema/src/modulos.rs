@@ -85,6 +85,8 @@ pub const MODULOS: &[Modulo] = &[
             // 2.44 (fase 5): os contratos ativos que o Eng ERP manda
             "contrato_erp",
             "edital",
+            // 2.47 (fase 9): as obras do Cadastro Nacional de Obras das cidades escolhidas
+            "obra_cno",
             "servico_pacote",
             "servico_relacionado",
             "servico_motivo",
@@ -134,6 +136,8 @@ pub const MODULOS: &[Modulo] = &[
             "manual",
             "correcao",
             "edital",
+            // 2.47 (fase 9): obra_cno_* (o dono é achado pela primeira palavra do comando)
+            "obra",
             "servico",
             "motivo",
             "segmento",
@@ -326,8 +330,8 @@ mod testes {
         }
         assert_eq!(
             vistas.len(),
-            98,
-            "o esquema tem 98 tabelas (2.41: + local_endereco; 2.44: + contrato_erp)"
+            99,
+            "o esquema tem 99 tabelas (2.41: + local_endereco; 2.44: + contrato_erp; 2.47: + obra_cno)"
         );
     }
 

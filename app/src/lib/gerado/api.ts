@@ -785,6 +785,16 @@ crm: number,
  */
 erp: number, };
 
+export type CidadeCno = { 
+/**
+ * A UF.
+ */
+uf: string, 
+/**
+ * O nome do município, como o Denys escreve ("Juiz de Fora"); a comparação é sem acento e sem maiúsculas.
+ */
+nome: string, };
+
 export type Classificacao = "interessado" | "retornar" | "sem_interesse" | "sair" | "auto_resposta" | "outro";
 
 export type Cnae = { 
@@ -1201,6 +1211,20 @@ na_rede: boolean,
  * A chave que o ERP manda em `Authorization: Bearer …` (gerada ao ligar).
  */
 chave: string, };
+
+export type ConfigObrasCno = { 
+/**
+ * As cidades (até 30).
+ */
+cidades: Array<CidadeCno>, 
+/**
+ * As situações (padrão: só as ativas).
+ */
+situacoes: Array<SituacaoCno>, 
+/**
+ * Só as obras que começaram nos últimos tantos meses (0 = todas).
+ */
+meses: number, };
 
 export type ConfigPrimeiraAbertura = { 
 /**
@@ -2060,6 +2084,16 @@ export type DadosInteresse = {
 servico_id?: number | null, 
 /**
  * Valor da sua proposta (vazio: o estimado do edital).
+ */
+valor_estimado: string | null, };
+
+export type DadosInteresseObra = { 
+/**
+ * O serviço do catálogo.
+ */
+servico_id?: number | null, 
+/**
+ * O valor estimado da proposta.
  */
 valor_estimado: string | null, };
 
@@ -4220,6 +4254,16 @@ limite?: number | null,
  * Página (começa em 1)
  */
 pagina?: number | null, };
+
+export type FiltroObrasCno = { 
+/**
+ * nova, interesse ou descartada (vazio = todas).
+ */
+marcacao?: string | null, 
+/**
+ * Um texto no nome, no responsável, no endereço, na cidade ou no número.
+ */
+texto?: string | null, };
 
 export type FiltroOportunidade = { 
 /**
@@ -6608,6 +6652,148 @@ rotulo: string,
  */
 resposta: string, };
 
+export type ObraCnoAtualizar = Record<symbol, never>;
+
+export type ObraCnoConfigSalvar = { 
+/**
+ * A configuração.
+ */
+config: ConfigObrasCno, };
+
+export type ObraCnoDescartar = { 
+/**
+ * Os números do CNO.
+ */
+cnos: Array<string>, 
+/**
+ * O motivo.
+ */
+motivo?: string | null, };
+
+export type ObraCnoEstado = Record<symbol, never>;
+
+export type ObraCnoInteresse = { 
+/**
+ * O número do CNO.
+ */
+cno: string, 
+/**
+ * O serviço e o valor.
+ */
+dados?: DadosInteresseObra | null, };
+
+export type ObraCnoPainel = { 
+/**
+ * A aba (nova, interesse, descartada) e o texto.
+ */
+filtro?: FiltroObrasCno | null, };
+
+export type ObraCnoParar = Record<symbol, never>;
+
+export type ObraCnoReabrir = { 
+/**
+ * O número do CNO.
+ */
+cno: string, };
+
+export type ObraNaLista = { 
+/**
+ * O número do CNO (12 algarismos).
+ */
+cno: string, 
+/**
+ * O nome da obra.
+ */
+nome?: string | null, 
+/**
+ * ativa, suspensa, paralisada, encerrada, nula ou outra.
+ */
+situacao: string, 
+/**
+ * Desde quando está nesta situação.
+ */
+situacao_data?: string | null, 
+/**
+ * O início da obra.
+ */
+inicio?: string | null, 
+/**
+ * O CNPJ do responsável (vazio quando é pessoa física).
+ */
+cnpj_responsavel?: string | null, 
+/**
+ * A qualificação do responsável (código da Receita).
+ */
+qualificacao?: string | null, 
+/**
+ * O nome empresarial do responsável.
+ */
+nome_empresarial?: string | null, 
+/**
+ * O município.
+ */
+municipio?: string | null, 
+/**
+ * A UF.
+ */
+uf?: string | null, 
+/**
+ * O CEP.
+ */
+cep?: string | null, 
+/**
+ * O endereço numa linha.
+ */
+endereco?: string | null, 
+/**
+ * A área total.
+ */
+area?: number | null, 
+/**
+ * A unidade da área.
+ */
+unidade?: string | null, 
+/**
+ * Os CNAEs da obra.
+ */
+cnaes: string[], 
+/**
+ * nova, interesse ou descartada.
+ */
+marcacao: string, 
+/**
+ * A oportunidade criada pelo interesse.
+ */
+oportunidade_id?: number | null, 
+/**
+ * O motivo do descarte.
+ */
+motivo?: string | null, 
+/**
+ * Quando o Eng CRM viu a obra pela primeira vez.
+ */
+encontrada_em: string, 
+/**
+ * Sumiu do arquivo da Receita na última atualização.
+ */
+fora_do_arquivo: boolean, 
+/**
+ * O telefone do responsável na base da Receita (CNPJ).
+ */
+telefone1?: string | null, 
+/**
+ * O segundo telefone.
+ */
+telefone2?: string | null, 
+/**
+ * O e-mail do responsável na base da Receita.
+ */
+email?: string | null, 
+/**
+ * A empresa do responsável, se já está cadastrada no Eng CRM.
+ */
+empresa_id?: number | null, };
+
 export type OfertaRelacionada = { 
 /**
  * Empresa (id).
@@ -6813,7 +6999,7 @@ valor: string | null,
  */
 recebido_em: string, };
 
-export type OrigemComercial = "campanha" | "indicacao" | "parceiro" | "procura" | "cliente_antigo" | "renovacao" | "recorrente" | "licitacao" | "outro";
+export type OrigemComercial = "campanha" | "indicacao" | "parceiro" | "procura" | "cliente_antigo" | "renovacao" | "recorrente" | "licitacao" | "obra_cno" | "outro";
 
 export type Pacote = { 
 /**
@@ -6937,9 +7123,43 @@ totais: Totais,
 /**
  * Tarefas do dia (agenda).
  */
-agenda: AgendaHoje, };
+agenda: AgendaHoje, 
+/**
+ * Obras novas do Cadastro Nacional de Obras desde a última vez que a lista foi aberta (fase 9, F9-R04).
+ */
+obras_cno_novas: number, };
 
 export type PainelHojeConsultar = Record<symbol, never>;
+
+export type PainelObrasCno = { 
+/**
+ * O que guardar.
+ */
+config: ConfigObrasCno, 
+/**
+ * O andamento da atualização (enquanto roda) ou o resultado da última.
+ */
+progresso: Progresso, 
+/**
+ * A última atualização que deu certo.
+ */
+atualizado_em?: string | null, 
+/**
+ * Quantas em cada aba.
+ */
+novas: number, 
+/**
+ * Com interesse.
+ */
+interesse: number, 
+/**
+ * Descartadas.
+ */
+descartadas: number, 
+/**
+ * As obras.
+ */
+obras: Array<ObraNaLista>, };
 
 export type ParDoCatalogo = { 
 /**
@@ -9329,6 +9549,8 @@ export type SistemaStatus = Record<symbol, never>;
 
 export type SistemaSupervisor = Record<symbol, never>;
 
+export type SituacaoCno = "ativa" | "suspensa" | "paralisada" | "encerrada" | "nula" | "outra";
+
 export type SituacaoDisco = { 
 /**
  * Pasta medida.
@@ -10376,6 +10598,14 @@ export interface Comandos {
   motivo_listar: { entrada: MotivoListar; saida: Array<Motivo> };
   motivo_salvar: { entrada: MotivoSalvar; saida: Motivo };
   municipio_buscar: { entrada: MunicipioBuscar; saida: Array<Municipio> };
+  obra_cno_atualizar: { entrada: ObraCnoAtualizar; saida: Progresso };
+  obra_cno_config_salvar: { entrada: ObraCnoConfigSalvar; saida: ConfigObrasCno };
+  obra_cno_descartar: { entrada: ObraCnoDescartar; saida: number };
+  obra_cno_estado: { entrada: ObraCnoEstado; saida: Progresso };
+  obra_cno_interesse: { entrada: ObraCnoInteresse; saida: Oportunidade };
+  obra_cno_painel: { entrada: ObraCnoPainel; saida: PainelObrasCno };
+  obra_cno_parar: { entrada: ObraCnoParar; saida: Progresso };
+  obra_cno_reabrir: { entrada: ObraCnoReabrir; saida: null };
   oportunidade_arquivar: { entrada: OportunidadeArquivar; saida: null };
   oportunidade_criar: { entrada: OportunidadeCriar; saida: Oportunidade };
   oportunidade_editar: { entrada: OportunidadeEditar; saida: Oportunidade };

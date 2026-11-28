@@ -19,6 +19,7 @@ pub mod fila;
 pub mod mapa;
 pub mod mensagens;
 pub mod mercado_ia;
+pub mod obras_cno;
 pub mod persona;
 pub mod pesquisa;
 pub mod publico;

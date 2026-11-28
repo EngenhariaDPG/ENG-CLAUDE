@@ -41,6 +41,8 @@ pub struct PainelHoje {
     pub totais: Totais,
     /// Tarefas do dia (agenda).
     pub agenda: crate::agenda::AgendaHoje,
+    /// Obras novas do Cadastro Nacional de Obras desde a última vez que a lista foi aberta (fase 9, F9-R04).
+    pub obras_cno_novas: i64,
 }
 
 /// O painel do dia.
@@ -79,6 +81,7 @@ pub async fn hoje_painel(db: &Db) -> Resultado<PainelHoje> {
         emails_pendentes,
         propostas_expiradas_agora: expiradas,
         agenda: crate::agenda::agenda_hoje(db).await?,
+        obras_cno_novas: eng_prospeccao::obras_cno::novas_para_ver(db).await?,
     })
 }
 

@@ -25,6 +25,7 @@ csv = "1"
 zip = { version = "2", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]
+eng-cno.workspace = true
 eng-prospeccao = { workspace = true, features = ["teste"] }
 eng-geo.workspace = true
 rust_decimal_macros.workspace = true

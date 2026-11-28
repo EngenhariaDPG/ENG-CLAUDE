@@ -179,6 +179,7 @@ export const ORIGENS_COMERCIAIS: Record<string, string> = {
   renovacao: 'Renovação',
   recorrente: 'Contrato recorrente',
   licitacao: 'Licitação',
+  obra_cno: 'Obra nova (CNO)',
   outro: 'Outro',
 };
 

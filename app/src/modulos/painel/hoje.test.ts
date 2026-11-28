@@ -9,6 +9,7 @@ function dados(extra: { hoje?: object; entradas?: object; carteira?: object; env
       hoje: '2026-11-20', atividades: [], followups: [], sem_followup: [], emails_pendentes: [], propostas_expiradas_agora: 0,
       totais: { funil_aberto: '0', funil_ponderado: '0', oportunidades_abertas: 0 },
       agenda: { hoje: '2026-11-20', dia_util: true, atrasadas: [], de_hoje: [], proximas: [], concluidas_hoje: 0, resumo: [] },
+      obras_cno_novas: 0,
       ...extra.hoje,
     },
     entradas: { sem_resposta: 0, atrasados: 0, canais: [], custos: [], ...extra.entradas },
