@@ -9,9 +9,9 @@ a situação"). Este arquivo guarda o plano, as decisões técnicas e onde parou
 | --- | --- | --- | --- | --- |
 | A | Crate `eng-cno` (raiz): baixar o `cno.zip` (retomando, com o cabeçalho de navegador) e ler o `cno.csv` e o `cno_cnaes.csv` sem abrir tudo; o zip de exemplo (`exemplo.rs`, `eng-cno-exemplo`) | base de F9-R02 e F9-R03 | **feita** | este |
 | B | ERP: número do CNO na obra (ERP e Eng Campo), a conferência da situação (ação e semanal), a ficha e o Hoje (migração 0014, `cno.rs`, `NoCno.svelte`, `tests/cno.rs`) | F9-R01, F9-R02 | **feita** | este |
-| C | Eng CRM: as obras das cidades escolhidas (migração, atualização em segundo plano) | F9-R03 | feita | (este) |
-| D | Eng CRM: a lista "Obras do CNO" (Novas, Com interesse, Descartadas), "Tenho interesse" vira oportunidade, o Hoje | F9-R04 | feita | (este) |
-| E | Entrega: CRM 2.47.0, ERP 1.11.0, Eng Campo 1.2.0, testes, `fase9.py`, instaladores, APK | todos | em andamento | — |
+| C | Eng CRM: as obras das cidades escolhidas (migração, atualização em segundo plano) | F9-R03 | feita | f936104 |
+| D | Eng CRM: a lista "Obras do CNO" (Novas, Com interesse, Descartadas), "Tenho interesse" vira oportunidade, o Hoje | F9-R04 | feita | f936104 |
+| E | Entrega: CRM 2.47.0, ERP 1.11.0, Eng Campo 1.2.0, testes, `fase9.py`, instaladores, APK | todos | **feita** (28/11: 428 testes do workspace, `fase9.py`, revisão limpa, `rastreio --entrega 9`; Wine: CRM 2.47.0 e ERP 1.11.0 por cima, `/S` código 0; APK 1.2.0 assinado; publicados com o Financeiro 1.6.0 sem mudança) | 41fdb32, este |
 
 ## A fonte (pesquisada em 28/11)
 

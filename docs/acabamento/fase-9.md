@@ -1,6 +1,6 @@
 # Fase 9 — o Cadastro Nacional de Obras (CNO)
 
-**Situação da fase:** em andamento
+**Situação da fase:** feita
 **Início:** 390c21c
 **Versões:** Eng CRM 2.47.0, Eng ERP 1.11.0 e Eng Campo 1.2.0
 

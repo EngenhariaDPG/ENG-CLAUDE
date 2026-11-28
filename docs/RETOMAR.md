@@ -1,4 +1,15 @@
-# Onde parou (27/11/2026, fase 8 entregue de novo: ERP 1.10.0 + Eng Campo 1.1.0)
+# Onde parou (28/11/2026, fase 9 entregue: CRM 2.47.0 + ERP 1.11.0 + Eng Campo 1.2.0)
+
+## Fase 9 — o Cadastro Nacional de Obras (CNO) (entregue 28/11)
+- Requisitos: `docs/acabamento/fase-9.md` (F9-R01 a F9-R04, feita). Tudo o que foi feito, a fonte (o `cno.zip` aberto
+  da Receita), as decisões e como conferir: **`docs/acabamento/plano-fase-9.md`**.
+- Eng CRM 2.47: Prospectar → "Obras do CNO" (as cidades escolhidas, "Tenho interesse" vira oportunidade com origem
+  "Obra nova (CNO)"). ERP 1.11: o número do CNO na obra, "Conferir no CNO" e o aviso do Hoje. Eng Campo 1.2: o campo
+  do número na obra. O crate novo `crates/cno` (`eng-cno`) baixa e lê o arquivo para os dois.
+- Publicado no ramo `instaladores`: CRM 2.47.0, ERP 1.11.0, Financeiro 1.6.0 (sem mudança) e `EngCampo.apk` 1.2.0.
+- Abertos: (1) o Denys conferir o download de verdade do `cno.zip` (cerca de 300 MB) e se as colunas batem (os nomes
+  vieram da documentação; se faltar coluna, a mensagem diz qual); (2) os abertos da fase 8 abaixo.
+
 
 ## Fase 8 — inspeção de equipamentos em obra, pelo celular (26/11: ERP 1.9.0; 27/11: ERP 1.10.0 + Eng Campo 1.1.0)
 - Requisitos: `docs/acabamento/fase-8.md` (F8-R01 a F8-R14, feita). Tudo o que foi feito, as decisões e como retomar:
