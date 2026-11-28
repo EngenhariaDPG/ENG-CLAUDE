@@ -153,6 +153,24 @@ seguir o que está estabelecido na etapa". Decisão:
 4. **Arquivos do equipamento** são documentos com o alvo `equipamento` (tipos novos: livro e manual); o celular baixa
    uma cópia de cada revisão e abre sem internet.
 
+## O que entrou no Eng CRM 2.47, no ERP 1.11 e no Eng Campo 1.2 (fase 9, F9-R01 a F9-R04, 28/11)
+
+1. **A fonte é o arquivo aberto da Receita.** O `cno.zip` (cerca de 300 MB, todo dia útil) fica na mesma pasta pública
+   da base do CNPJ. Nada pago (Serpro) e nenhum login (e-CAC). O site tem um filtro de robôs: o crate `eng-cno` usa o
+   cabeçalho de navegador, pergunta a versão (`HEAD`, `Last-Modified`) e baixa retomando de onde parou (`Range`).
+2. **Uma cópia para os dois programas**, em `%LOCALAPPDATA%\Eng Receita\cno` com a versão em `cno.json`: o ERP e o
+   Eng CRM só baixam de novo quando a Receita muda o arquivo.
+3. **Ler sem abrir tudo:** o `cno.csv` é lido linha a linha (latin-1, colunas achadas pelo nome sem acento) e só
+   ficam as linhas que interessam: no ERP, os números das obras; no Eng CRM, as cidades, as situações e o início
+   escolhidos.
+4. **ERP:** a situação vai para colunas da própria obra (migração 0014) e a auditoria só registra o que mudou. O Hoje
+   avisa só das obras com equipamento. A conferência semanal roda junto das tarefas do ERP.
+5. **Eng CRM:** as obras ficam em `crm.obra_cno` com a marcação nova, interesse ou descartada; a atualização nunca
+   troca a marcação nem apaga (a obra que sai do arquivo fica marcada). O interesse vira oportunidade com a origem
+   nova `obra_cno` ("Obra nova (CNO)").
+6. **Pessoa física:** o CNO não traz o CPF do responsável, e o Eng não pede nem guarda o CPF. A obra aparece, mas não
+   vira oportunidade sozinha.
+
 ## Fases seguintes
 
-Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5), CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6), CRM 2.46 + ERP 1.8 + Financeiro 1.6 (fase 7) e ERP 1.9 e 1.10 + Eng Campo 1.0 e 1.1 (fase 8). O que vier depois entra como fase nova em `docs/acabamento/`.
+Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5), CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6), CRM 2.46 + ERP 1.8 + Financeiro 1.6 (fase 7) ERP 1.9 e 1.10 + Eng Campo 1.0 e 1.1 (fase 8) e CRM 2.47 + ERP 1.11 + Eng Campo 1.2 (fase 9). O que vier depois entra como fase nova em `docs/acabamento/`.

@@ -13,7 +13,7 @@
   import Campo from '$lib/ui/Campo.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
   import CabecalhoFicha from '$lib/ui/ficha/CabecalhoFicha.svelte';
-  import { periodicidade, SITUACAO } from './equipamentos/comum';
+  import { cnoFormatado, periodicidade, SITUACAO } from './equipamentos/comum';
   import NoCno from './equipamentos/NoCno.svelte';
 
   let { id }: { id?: number } = $props();
@@ -21,14 +21,17 @@
   let dados = $state<DadosObra | null>(null);
   let erros = $state<Record<string, string>>({});
 
+  // [F9-R01] o número do CNO aparece com a máscara da Receita; a comparação (o "mudou") é sem ela
+  const semMascara = (d: DadosObra) => ({ ...d, cno: d.cno?.replace(/\D/g, '') || null });
   function mostrar(r: ObraCompleta) {
     o = r;
-    dados = structuredClone($state.snapshot(r.resumo.dados));
+    const d = structuredClone($state.snapshot(r.resumo.dados));
+    dados = { ...d, cno: d.cno ? cnoFormatado(d.cno) : d.cno };
   }
   $effect(() => {
     if (id) chamar('obra_ver', { id }).then(mostrar, tratarErro);
   });
-  const mudou = $derived(!!o && !!dados && JSON.stringify(dados) !== JSON.stringify(o.resumo.dados));
+  const mudou = $derived(!!o && !!dados && JSON.stringify(semMascara(dados)) !== JSON.stringify(semMascara(o.resumo.dados)));
 
   async function gravar() {
     if (!o || !dados) return;

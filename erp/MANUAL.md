@@ -43,7 +43,8 @@ obra da construtora que alugou. O ERP marca as inspeções e o celular faz o res
 1. **Configurações → Inspeções:** confira o tipo "Elevador cremalheira" (ou crie os seus): os campos próprios (texto,
    número, data ou escolha), o checklist modelo e a periodicidade padrão. Ali ficam também o aviso (7 dias) e o
    título, o rodapé e o logotipo do relatório.
-2. **Equipamentos → Obras → Nova obra:** o nome, a construtora e o contato no canteiro.
+2. **Equipamentos → Obras → Nova obra:** o nome, a construtora, o contato no canteiro e o **Número do CNO** (o
+   Cadastro Nacional de Obras da Receita, `00.000.00000/00`; veja abaixo).
 3. **Equipamentos → Novo equipamento:** a locadora, o tipo e como chamar ("Elevador 3"). Na ficha, complete os dados
    e use **Levar a uma obra** com a data da **liberação inicial** e a periodicidade ("a cada 1 mês", "a cada 15
    dias"). A próxima inspeção é a última feita (ou a liberação) mais o período. **Marcar a saída** para as inspeções;
@@ -88,6 +89,18 @@ obra da construtora que alugou. O ERP marca as inspeções e o celular faz o res
    que** uma ficha parecida; depois **Aceitar** uma a uma ou **Aceitar tudo**. **Recusar** arquiva junto o que
    depende dela (a ida para a obra recusada, a inspeção do equipamento recusado). Sincronize o celular de novo: ele
    troca o que fez pelas fichas do ERP.
+
+### A obra no Cadastro Nacional de Obras (1.11)
+
+1. **O número:** na ficha da obra (ou no celular), **Número do CNO**, com ou sem a máscara. O mesmo número não entra
+   em duas obras.
+2. **Conferir no CNO:** no cartão "Cadastro Nacional de Obras" da ficha (ou no botão da lista das obras). O ERP baixa
+   o arquivo aberto da Receita (cerca de 300 MB, em segundo plano, com o andamento e **Parar**) e mostra a situação
+   (ativa, paralisada, suspensa, encerrada ou nula), desde quando, o início e o responsável. Ele também confere
+   sozinho uma vez por semana; a cópia do arquivo fica no computador e serve enquanto a Receita não muda.
+3. **O Hoje avisa** de cada obra com equipamento que parou, acabou ou não está no CNO: confira com a construtora e,
+   se for o caso, marque a saída do equipamento. Se a Receita não responder, o cartão mostra o erro e a data da última
+   conferência boa.
 
 ## A primeira abertura (1.8)
 

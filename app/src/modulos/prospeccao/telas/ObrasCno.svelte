@@ -25,6 +25,8 @@
   /** A qualificação do responsável (códigos da Receita, os mesmos do crate eng-cno). */
   const QUALIFICACOES: Record<string, string> = { '70': 'Proprietário do imóvel', '57': 'Dono da obra', '64': 'Incorporador', '53': 'Construtora', '111': 'Sociedade líder de consórcio', '109': 'Consórcio', '110': 'Construção em nome coletivo' };
   const qualificacao = (q: string | null | undefined) => QUALIFICACOES[(q ?? '').replace(/^0+/, '')] ?? 'Responsável';
+  /** A unidade da área como se escreve ("M2" no arquivo da Receita → m²). */
+  const unidade = (u: string | null | undefined) => (!u || /^m2$/i.test(u) ? 'm²' : u.toLowerCase());
   /** 900000000001 → 90.000.00000/01 */
   const numeroCno = (c: string) => (c.length === 12 ? `${c.slice(0, 2)}.${c.slice(2, 5)}.${c.slice(5, 10)}/${c.slice(10)}` : c);
 
@@ -138,13 +140,15 @@
     carregar();
   });
   async function reabrir(o: ObraNaLista) {
-    if (await executar('obra_cno_reabrir', { cno: o.cno }, 'Obra de volta às novas')) carregar();
+    // o comando devolve null quando dá certo: recarrega sempre (no erro, a lista fica como estava)
+    await executar('obra_cno_reabrir', { cno: o.cno }, 'Obra de volta às novas');
+    carregar();
   }
 </script>
 
 <MoldeLista titulo="Obras do CNO" semFicha
   explicacao="Obras das cidades escolhidas no Cadastro Nacional de Obras da Receita, com a construtora. “Tenho interesse” cria a oportunidade com origem Obra nova (CNO)."
-  bind:busca={texto} dicaBusca="Buscar por obra, construtora, endereço ou número" onbuscar={carregar} {abas} bind:aba>
+  bind:busca={texto} dicaBusca="Buscar obra, construtora ou CNO" onbuscar={carregar} {abas} bind:aba>
   {#snippet numeros()}
     {#if p}
       <p class="t-legenda text-texto-3">
@@ -199,7 +203,7 @@
                   <div class="text-texto-3">Pessoa física (o CNO não traz o CPF)</div>
                 {/if}
               </td>
-              <td class="num t-legenda whitespace-nowrap">{o.area ? `${inteiro(Math.round(o.area))} ${o.unidade ?? 'm²'}` : '—'}</td>
+              <td class="num t-legenda whitespace-nowrap">{o.area ? `${inteiro(Math.round(o.area))} ${unidade(o.unidade)}` : '—'}</td>
               <td><div class="flex flex-col items-end gap-1">
                 {#if o.marcacao === 'nova'}
                   {#if o.cnpj_responsavel}<button class="btn btn-sm" onclick={() => interesse(o)}>Tenho interesse</button>{/if}
@@ -239,7 +243,7 @@
     <Campo rotulo="Serviço do catálogo" obrigatorio erro={formInteresse.de('servico_id', 'Escolha o serviço')}>
       <select class="input" bind:value={di.servico_id}><option value="">Escolha…</option>{#each servicos as s (s.id)}<option value={String(s.id)}>{s.nome}</option>{/each}</select>
     </Campo>
-    <Campo rotulo="Valor estimado" dica={alvo.area ? `obra de ${inteiro(Math.round(alvo.area))} ${alvo.unidade ?? 'm²'}; opcional` : 'opcional'}><input class="input" bind:value={di.valor} placeholder={moeda(0)} /></Campo>
+    <Campo rotulo="Valor estimado" dica={alvo.area ? `obra de ${inteiro(Math.round(alvo.area))} ${unidade(alvo.unidade)}; opcional` : 'opcional'}><input class="input" bind:value={di.valor} placeholder={moeda(0)} /></Campo>
   {/if}
 </FormModal>
 

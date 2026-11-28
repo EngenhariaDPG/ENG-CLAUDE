@@ -1,5 +1,23 @@
 # Changelog do Eng ERP
 
+## 1.11.0 — 2026-11-28 (com o Eng Campo 1.2.0)
+
+Fase 9 do acabamento, requisitos F9-R01 e F9-R02 (pedido do Denys em 28/11: "Cadastro nacional de obras, quero
+adicionar esses dados também" — para conferir a situação das obras).
+
+- **Número do CNO na obra:** o campo "Número do CNO" na ficha da obra, na janela de obra nova e no celular (Eng
+  Campo 1.2). Aceita com ou sem a máscara e mostra como a Receita (`00.000.00000/00`). O mesmo número em duas obras é
+  recusado.
+- **Conferir no CNO:** a ficha da obra mostra o que o Cadastro Nacional de Obras diz (a situação, desde quando, o
+  início e o responsável). A ação "Conferir no CNO" (na ficha e na lista das obras) baixa o arquivo aberto da Receita
+  em segundo plano, com o andamento e "Parar"; o ERP também confere sozinho uma vez por semana. A cópia do arquivo
+  fica no computador e serve enquanto a Receita não muda (o Eng CRM usa a mesma).
+- **O Hoje avisa** de cada obra com equipamento que ficou paralisada, suspensa, encerrada ou nula no CNO, e do número
+  que não está no cadastro ("Não encontrado no CNO"). Se a Receita não responde, o erro fica anotado e a última
+  conferência boa continua valendo.
+- Por dentro: migração 0014 (colunas `cno*` na obra e nos ajustes), crate novo `eng-cno`, comandos
+  `obra_cno_conferir`, `obra_cno_estado` e `obra_cno_parar`.
+
 ## 1.10.0 — 2026-11-27 (com o Eng Campo 1.1.0)
 
 Fase 8 do acabamento, requisitos F8-R11 a F8-R14 (pedido do Denys em 27/11: "presciso de mais autonomia no app

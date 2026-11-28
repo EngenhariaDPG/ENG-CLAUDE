@@ -7,6 +7,8 @@ INSTALAÇÃO E ATUALIZAÇÃO
 - O atalho "Eng CRM" abre o Eng CRM (o antigo Eng Comercial), com o painel do dia na primeira tela.
 - Na primeira abertura, um assistente pede o escritório, o catálogo, o e-mail e a IA local (os dois últimos
   podem ficar para depois). Ele volta em Configurações → Primeira abertura.
+- Obras do CNO (2.47): Prospectar → Obras do CNO acha as obras novas das suas cidades no Cadastro Nacional de
+  Obras da Receita, com a construtora; "Tenho interesse" cria a oportunidade.
 - Desde a 2.22 o Eng é só o Comercial. Os programas Eng Técnico, Eng Gestão, Eng Project, Eng BI, Eng Fluxos
   e o app Eng Campo saíram (o instalador apaga os programas e os atalhos). Os dados deles continuam no banco,
   intactos, mas sem telas.
@@ -34,6 +36,7 @@ ONDE FICA CADA COISA
 - Logs do Eng .......... %APPDATA%\eng\logs\
 - IA local ............. %LOCALAPPDATA%\Eng\ia   (llama.cpp + modelo; o desinstalador pergunta se apaga)
 - Backups .............. Documentos\Eng\backups\  (automático todo dia; 14 diários + 1 mensal)
+- Cadastro de obras .... %LOCALAPPDATA%\Eng Receita\cno   (a cópia do CNO da Receita, a mesma do Eng ERP; pode apagar)
 - Diagnóstico .......... Configurações → Sistema → Gerar diagnóstico (zip sem senhas, para suporte)
 - Linha de comando ..... cli\eng.exe painel   |   cli\eng.exe agenda hoje   |   cli\eng.exe vendas revisao
 

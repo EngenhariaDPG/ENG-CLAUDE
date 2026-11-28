@@ -190,6 +190,7 @@ fn f8_r01_obra() {
         contato_nome: None,
         contato_telefone: None,
         observacoes: None,
+        cno: None,
     };
     let o = conferir_obra(o).unwrap();
     assert_eq!(
@@ -201,4 +202,24 @@ fn f8_r01_obra() {
         ..o
     })
     .is_err());
+}
+
+/// [F9-R01] o número do CNO: com ou sem a máscara vira 12 algarismos; o curto é recusado; vazio fica sem número.
+#[test]
+fn f9_r01_numero_do_cno() {
+    let obra = |cno: &str| DadosObra {
+        nome: "Obra Exemplo".into(),
+        endereco: None,
+        cidade: None,
+        uf: None,
+        construtora: None,
+        contato_nome: None,
+        contato_telefone: None,
+        observacoes: None,
+        cno: Some(cno.into()),
+    };
+    assert_eq!(conferir_obra(obra("90.000.00000/01")).unwrap().cno.as_deref(), Some("900000000001"));
+    assert_eq!(conferir_obra(obra("900000000001")).unwrap().cno.as_deref(), Some("900000000001"));
+    assert_eq!(conferir_obra(obra("  ")).unwrap().cno, None);
+    assert!(format!("{:?}", conferir_obra(obra("90.000.0000/01"))).contains("12 algarismos"));
 }

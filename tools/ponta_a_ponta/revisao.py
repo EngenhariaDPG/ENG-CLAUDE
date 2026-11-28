@@ -22,7 +22,7 @@ OUT = f'/tmp/claude-0/e2e9/revisao-{PROGRAMA}/'
 import os; os.makedirs(OUT, exist_ok=True)
 
 ROTAS_CRM = ['/', '/agenda', '/empresas', '/empresas/1', '/cadastros', '/funil', '/oportunidades/1', '/entradas', '/propostas',
-             '/propostas/1', '/carteira', '/parceiros', '/campanhas', '/campanhas/nova', '/personas', '/licitacoes', '/radar',
+             '/propostas/1', '/carteira', '/parceiros', '/campanhas', '/campanhas/nova', '/personas', '/licitacoes', '/obras-cno', '/radar',
              '/email', '/vendas', '/mapa', '/config', '/config/servicos', '/config/obrigacoes', '/config?secao=inicio', '/config?secao=primeira']
 ROTAS_ERP = ['/', '/orcamentos', '/orcamentos/novo', '/orcamentos/1', '/contratos', '/contratos/novo', '/contratos/1',
          '/crm', '/os', '/os/nova', '/os/1', '/financeiro', '/clientes', '/clientes/novo', '/clientes/1',
@@ -34,7 +34,7 @@ ROTAS = ROTAS_ERP if PROGRAMA == 'erp' else ROTAS_CRM
 # [F6-R02] as telas de lista de cada programa: têm de estar no molde
 LISTAS = {
     'erp': {'/orcamentos', '/contratos', '/os', '/clientes', '/catalogo', '/documentos', '/projetos', '/custo-hora', '/equipamentos', '/obras'},
-    'crm': {'/empresas', '/propostas', '/carteira', '/entradas', '/parceiros', '/campanhas', '/personas', '/licitacoes'},
+    'crm': {'/empresas', '/propostas', '/carteira', '/entradas', '/parceiros', '/campanhas', '/personas', '/licitacoes', '/obras-cno'},
 }[PROGRAMA]
 
 # [F6-R02] o que o molde de lista promete (vale para toda tela que usa o molde)

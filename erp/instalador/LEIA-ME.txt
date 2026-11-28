@@ -5,6 +5,7 @@ Onde fica cada coisa neste computador:
   Dados ........... %LOCALAPPDATA%\Eng ERP (banco de dados, IA local, cofre de arquivos)
   Configuração .... %APPDATA%\eng-erp\eng-erp.toml (e os registros em logs\)
   Backups ......... Documentos\Eng ERP\backups
+  Cadastro de obras %LOCALAPPDATA%\Eng Receita\cno (a cópia do CNO da Receita, a mesma do Eng CRM; pode apagar)
 
 Na primeira abertura, um assistente pede a empresa, o custo da hora, o catálogo, os clientes e a tela inicial.
 Ele volta em Configurações → Primeira abertura.

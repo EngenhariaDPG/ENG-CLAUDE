@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.47.0 — 2026-11-28
+
+**Fase 9: o Cadastro Nacional de Obras (CNO)** (ADR 0049, `docs/acabamento/fase-9.md`, F9-R03 e F9-R04). Pedido do
+Denys: "Cadastro nacional de obras, quero adicionar esses dados também" — para achar obras novas.
+
+- **Obras do CNO (Prospectar):** as obras novas das cidades que você escolhe, tiradas do arquivo aberto do Cadastro
+  Nacional de Obras da Receita (`cno.zip`, cerca de 300 MB, atualizado todo dia útil). *O que guardar*: as cidades
+  (uma por linha, "Juiz de Fora/MG"), as situações (padrão: ativas) e o início mínimo (padrão: últimos 24 meses).
+  *Atualizar agora* baixa em segundo plano, com o andamento e *Parar*; a cópia do computador serve enquanto a Receita
+  não muda o arquivo (o Eng ERP usa a mesma cópia).
+- Cada obra mostra a cidade, o endereço, o início, a área, a situação e o responsável (a construtora, o incorporador
+  ou o dono), com o telefone e o e-mail quando a base da Receita (CNPJ) do Eng CRM tem a empresa.
+- **Tenho interesse:** acha a empresa pelo CNPJ (ou cadastra agora, com o contato da base da Receita) e cria a
+  oportunidade com a origem nova **Obra nova (CNO)**. *Descartar* guarda o motivo; *Reabrir* volta para as novas.
+  Nada é apagado: a obra que sai do arquivo da Receita fica marcada.
+- **O Hoje** conta as obras novas que chegaram desde a última vez que você abriu a lista.
+- Por dentro: migração 0029 (`crm.obra_cno`), crate novo `eng-cno` (baixa retomando de onde parou e lê o arquivo sem
+  abrir tudo na memória), comandos `obra_cno_*`.
+
 ## 2.46.0 — 2026-11-21
 
 **Banho de loja, fase 7: instalador e primeira abertura** (ADR 0049, `docs/acabamento/fase-7.md`). Nenhum dado muda.

@@ -6,7 +6,7 @@
   import { onDestroy, onMount } from 'svelte';
   import { chamar, tratarErro } from '../../api';
   import type { EstadoCno, NoCno } from '../../gerado/api';
-  import { data as dataBr, dataHora } from '$lib/formato';
+  import { cnpj, data as dataBr, dataHora } from '$lib/formato';
   import Badge from '$lib/ui/Badge.svelte';
   import BarraProgresso from '$lib/ui/BarraProgresso.svelte';
   import { chaveCno, cnoFormatado, SITUACAO_CNO } from './comum';
@@ -67,7 +67,7 @@
       <p class="t-legenda text-texto-2">
         {#if no_cno.situacao_data}Desde {dataBr(no_cno.situacao_data)}.{/if}
         {#if no_cno.inicio} Início da obra em {dataBr(no_cno.inicio)}.{/if}
-        {#if no_cno.responsavel} Responsável: {no_cno.responsavel}{no_cno.responsavel_cnpj ? ` (CNPJ ${no_cno.responsavel_cnpj})` : ''}.{/if}
+        {#if no_cno.responsavel} Responsável: {no_cno.responsavel}{no_cno.responsavel_cnpj ? ` (CNPJ ${cnpj(no_cno.responsavel_cnpj)})` : ''}.{/if}
       </p>
     {:else if no_cno?.achado === false}
       <p class="t-legenda text-perigo">Este número não está no cadastro da Receita. Confira o número na ficha da obra.</p>

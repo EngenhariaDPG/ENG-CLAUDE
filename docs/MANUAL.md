@@ -19,7 +19,7 @@ programas: cinza, azul, amarelo, vermelho e verde.
 | Hoje | o painel do dia, com a aba Agenda |
 | Vender | Entradas (quem chegou), Funil, Propostas, Carteira |
 | Clientes | Empresas (abas Lista e Mapa), Parceiros |
-| Prospectar | Campanhas (abas Personas e Setores), Licitações, Raio-X de negócios, E-mail |
+| Prospectar | Campanhas (abas Personas e Setores), Licitações, Obras do CNO, Raio-X de negócios, E-mail |
 | Resultados | meta do mês, revisão da semana, mercado e motivos de compra |
 
 À direita da barra ficam a busca (Ctrl K), o Prumo (Ctrl J) e a engrenagem, que abre as **Configurações**: dados do
@@ -186,6 +186,16 @@ buscar*: UFs, modalidades (pregão, dispensa, concorrência…), as palavras (um
 palavras que casaram e o valor estimado; *Abrir edital* leva ao portal; *Interesse* pede o serviço (e o valor da sua
 proposta) e cria a oportunidade com origem "Licitação" e o próximo passo 3 dias antes do fim; *Descartar* tira da lista
 (*Reabrir* desfaz).
+
+**Obras do CNO** (menu Prospectar, 2.47). As obras novas das suas cidades no Cadastro Nacional de Obras da Receita, com
+a construtora. *O que guardar*: as cidades (uma por linha, como "Juiz de Fora/MG", até 30), as situações (ativa,
+paralisada…) e o início nos últimos tantos meses. *Atualizar agora* baixa o arquivo da Receita (cerca de 300 MB; a
+primeira vez leva alguns minutos, depois só quando a Receita muda o arquivo) e guarda só as obras das suas cidades.
+Cada obra mostra o início, o nome, o endereço, a situação, o número do CNO, a área e o responsável, com o telefone e o
+e-mail quando a base da Receita (CNPJ) tem a empresa. *Tenho interesse* pede o serviço (e o valor, se souber), acha ou
+cadastra a empresa pelo CNPJ e cria a oportunidade com origem "Obra nova (CNO)". Quando o responsável é pessoa física,
+o CNO não traz o CPF: descarte ou cadastre a empresa à mão. *Descartar* pede o motivo (aba Descartadas); *Reabrir*
+volta para as novas. O Hoje conta as obras novas desde a última vez que você abriu a lista.
 
 **Qualificação** (na oportunidade). A ficha de cada oportunidade: por que precisa agora, detalhe (qual NR, qual
 fiscalização), até quando, quem decide (e se você já falou com ele), verba, concorrentes, tamanho, a data e o resumo da
