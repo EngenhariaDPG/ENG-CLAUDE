@@ -39,6 +39,16 @@ a situação"). Este arquivo guarda o plano, as decisões técnicas e onde parou
 - **CRM:** guarda as obras dos municípios escolhidos (tabela própria), marca a que aparece pela primeira vez como nova e
   nunca apaga (a que some do arquivo fica marcada). "Tenho interesse" segue o molde das licitações (`editais`).
 
+## Como conferir (etapa E)
+
+- Testes com o banco: `eng-cno` (o download cortado no meio retoma), `erp/crates/nucleo/tests/cno.rs` [F9-R01]
+  [F9-R02], `crates/core/tests/obras_cno.rs` [F9-R03] [F9-R04], `modelo_testes.rs` (`f9_r01_numero_do_cno`).
+- Ponta a ponta: `cargo build -p eng-cno --bin eng-cno-exemplo`, depois
+  `export ENG_CNO_URL=http://127.0.0.1:8795/cno.zip ENG_CNO_DIR=/tmp/claude-0/e2e8/cno ENG_CNO_ESPERA_MS=50`,
+  `so-erp.sh`, `so-crm.sh` e `fase9.py` (sobe a "Receita" de teste na porta 8795 com o zip de exemplo).
+- O que só o Denys confere: o download do `cno.zip` de verdade (daqui não se alcança a Receita) e se os nomes das
+  colunas do arquivo real batem com os da documentação. Se faltar coluna, a mensagem diz qual.
+
 ## Como retomar
 
 Leia `fase-9.md`, este plano e o `LEIA-ME.md` do acabamento. Siga a próxima etapa da tabela.
