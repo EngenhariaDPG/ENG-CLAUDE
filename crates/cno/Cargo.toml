@@ -1,0 +1,26 @@
+[package]
+name = "eng-cno"
+version = "1.0.0"
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Eng — o Cadastro Nacional de Obras (CNO) da Receita: baixar o cno.zip aberto e ler as obras sem abrir tudo na memória (fase 9: o Eng CRM acha obras novas, o Eng ERP confere a situação)"
+
+[dependencies]
+eng-plataforma.workspace = true
+serde.workspace = true
+ts-rs.workspace = true
+tokio.workspace = true
+chrono.workspace = true
+dirs.workspace = true
+tracing.workspace = true
+serde_json.workspace = true
+csv = "1"
+encoding_rs = "0.8"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-native-roots", "stream"] }
+futures-util = "0.3"
+
+
+[lints]
+workspace = true

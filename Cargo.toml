@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
     "crates/geo",
+    "crates/cno",
     "crates/protocolo",
     "crates/plataforma",
     "crates/sistema",
@@ -47,6 +48,7 @@ eng-core = { path = "crates/core" }
 eng-protocolo = { path = "crates/protocolo" }
 eng-plataforma = { path = "crates/plataforma" }
 eng-geo = { path = "crates/geo" }
+eng-cno = { path = "crates/cno" }
 eng-sistema = { path = "crates/sistema" }
 eng-base = { path = "crates/base" }
 eng-crm = { path = "crates/crm" }
