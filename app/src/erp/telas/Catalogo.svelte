@@ -13,6 +13,9 @@
   import Modal from '$lib/ui/Modal.svelte';
   import Vazio from '$lib/ui/Vazio.svelte';
   import { guardarModelo, UNIDADES } from './servico';
+  import ImportarSinapi from '../ui/ImportarSinapi.svelte';
+  // [F10-R07] os preços de referência da Caixa
+  let sinapi = $state(false);
 
   let lista = $state<ResumoServico[] | null>(null);
   let busca = $state('');
@@ -49,7 +52,7 @@
 <MoldeLista titulo="Catálogo de serviços" explicacao="O que a empresa vende, com o custo pela composição e a margem sobre o preço. A linha abre o serviço."
   bind:busca dicaBusca="Buscar por nome, código ou categoria" onbuscar={carregar}>
   {#snippet filtros()}<label class="flex items-center gap-2 t-legenda text-texto-2"><input type="checkbox" bind:checked={arquivados} onchange={carregar} /> Ver arquivados</label>{/snippet}
-  {#snippet outras()}<button class="btn" onclick={abrirModelos}>Começar de um modelo</button>{/snippet}
+  {#snippet outras()}<button class="btn" onclick={abrirModelos}>Começar de um modelo</button><button class="btn" onclick={() => (sinapi = true)}>Importar o SINAPI</button>{/snippet}
   {#snippet acao()}<a class="btn btn-primario" href="#/catalogo/novo">Novo</a>{/snippet}
     {#if !lista}
       <Carregando />
@@ -104,3 +107,5 @@
     </div>
   {/if}
 </Modal>
+
+<ImportarSinapi bind:aberto={sinapi} />

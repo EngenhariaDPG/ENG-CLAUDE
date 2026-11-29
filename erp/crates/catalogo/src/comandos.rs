@@ -21,6 +21,9 @@ impl<C: Contexto> Modulo<C> for Catalogo {
         r.registrar::<ServicoArquivar>(nome);
         r.registrar::<ServicoCusto>(nome);
         r.registrar::<ServicoModelos>(nome);
+        r.registrar::<SinapiImportar>(nome);
+        r.registrar::<SinapiEstado>(nome);
+        r.registrar::<SinapiBuscar>(nome);
     }
 }
 
@@ -122,5 +125,57 @@ impl<C: Contexto> Comando<C> for ServicoModelos {
     type Saida = Vec<DadosServico>;
     async fn executar(self, app: &C) -> Resultado<Self::Saida> {
         servico::modelos_prontos(&app.db().await?).await
+    }
+}
+
+// ------------------------------------------------------------------------------------------------ SINAPI (F10-R07)
+
+/// Importa o arquivo do SINAPI que o Denys baixou no site da Caixa (o zip do mês ou a planilha).
+#[derive(Debug, Deserialize, TS)]
+pub struct SinapiImportar {
+    /// O arquivo escolhido.
+    pub arquivo: crate::sinapi::ArquivoSinapi,
+}
+
+impl<C: Contexto> Comando<C> for SinapiImportar {
+    const NOME: &'static str = "sinapi_importar";
+    type Saida = crate::sinapi::EstadoSinapi;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        crate::sinapi::importar(&app.db().await?, self.arquivo).await
+    }
+}
+
+/// O mês do SINAPI importado.
+#[derive(Debug, Deserialize, TS)]
+pub struct SinapiEstado {}
+
+impl<C: Contexto> Comando<C> for SinapiEstado {
+    const NOME: &'static str = "sinapi_estado";
+    type Saida = crate::sinapi::EstadoSinapi;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        crate::sinapi::estado(&app.db().await?).await
+    }
+}
+
+/// Busca no SINAPI pelo código ou pela descrição, com o preço da UF.
+#[derive(Debug, Deserialize, TS)]
+pub struct SinapiBuscar {
+    /// O código ou as palavras da descrição.
+    pub texto: String,
+    /// A UF do preço.
+    pub uf: String,
+    /// Com desoneração da folha.
+    #[serde(default)]
+    pub desonerado: bool,
+    /// "insumo", "composicao" ou vazio (os dois).
+    #[ts(optional = nullable)]
+    pub tipo: Option<String>,
+}
+
+impl<C: Contexto> Comando<C> for SinapiBuscar {
+    const NOME: &'static str = "sinapi_buscar";
+    type Saida = crate::sinapi::BuscaSinapi;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        crate::sinapi::buscar(&app.db().await?, &self.texto, &self.uf, self.desonerado, self.tipo.as_deref()).await
     }
 }

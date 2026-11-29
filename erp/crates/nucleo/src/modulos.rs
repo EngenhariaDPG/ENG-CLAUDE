@@ -52,8 +52,9 @@ pub const MODULOS: &[Modulo] = &[
         id: "catalogo",
         nome: "Catálogo",
         schema: "catalogo",
-        tabelas: &["servico"],
-        comandos: &["servico"],
+        // fase 10 (F10-R07): os preços de referência do SINAPI
+        tabelas: &["servico", "sinapi_item", "sinapi_importacao"],
+        comandos: &["servico", "sinapi"],
     },
     Modulo {
         id: "orcamento",

@@ -14,6 +14,9 @@
   import Carregando from '$lib/ui/Carregando.svelte';
   import Confirmar from '$lib/ui/Confirmar.svelte';
   import { pegarModelo, TIPOS_CUSTO, UNIDADES } from './servico';
+  import BuscarSinapi from '../ui/BuscarSinapi.svelte';
+  // [F10-R07] "Buscar no SINAPI" acrescenta a linha com o preço de referência da Caixa
+  let sinapi = $state(false);
 
   let { id }: { id?: number } = $props();
 
@@ -153,7 +156,9 @@
         </section>
 
         <section class="card">
-          <div class="card-titulo">Composição padrão de custo <button type="button" class="btn btn-sm ml-auto" onclick={novaLinha}>+ Linha</button></div>
+          <div class="card-titulo">Composição padrão de custo
+            <button type="button" class="btn btn-sm ml-auto" onclick={() => (sinapi = true)}>Buscar no SINAPI</button>
+            <button type="button" class="btn btn-sm" onclick={novaLinha}>+ Linha</button></div>
           <div class="space-y-1.5 overflow-x-auto p-4">
             {#if !d.composicao.length}<p class="t-legenda text-texto-3">Horas, deslocamento, material, terceiros e a taxa da ART: é o ponto de partida do orçamento.</p>{/if}
             {#each d.composicao as l, i (i)}
@@ -210,3 +215,5 @@
   {/if}
 </div>
 <Confirmar bind:aberto={confirmarArquivo} titulo="Arquivar o serviço?" texto="Ele sai do catálogo, mas nada é apagado: dá para ver nos arquivados e reativar." rotulo="Arquivar" onconfirmar={arquivar} />
+
+<BuscarSinapi bind:aberto={sinapi} onescolher={(l) => d?.composicao.push(l)} />

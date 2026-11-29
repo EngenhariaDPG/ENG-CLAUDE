@@ -36,6 +36,9 @@ ts-rs.workspace = true
 
 [dev-dependencies]
 eng-geo.workspace = true
+# fase 10 (F10-R07): a planilha de exemplo do SINAPI
+rust_xlsxwriter = "0.104"
+base64.workspace = true
 eng-cno.workspace = true
 rust_decimal_macros.workspace = true
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio", "query"] }

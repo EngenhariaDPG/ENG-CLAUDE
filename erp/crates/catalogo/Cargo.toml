@@ -16,9 +16,15 @@ serde_json.workspace = true
 rust_decimal.workspace = true
 chrono.workspace = true
 ts-rs.workspace = true
+# fase 10 (F10-R07): a planilha do SINAPI
+calamine.workspace = true
+zip = { version = "2", default-features = false, features = ["deflate"] }
+base64.workspace = true
+tokio.workspace = true
 
 [dev-dependencies]
 rust_decimal_macros.workspace = true
+rust_xlsxwriter = "0.104"
 
 [lints]
 workspace = true

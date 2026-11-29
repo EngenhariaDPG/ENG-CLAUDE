@@ -9,6 +9,10 @@
   import { TIPOS_CUSTO } from '../servico';
   import { itemAvulso } from './comum';
   import SugerirItens from './SugerirItens.svelte';
+  import BuscarSinapi from '../../ui/BuscarSinapi.svelte';
+  // [F10-R07] o item cujo custo recebe a linha do SINAPI
+  let sinapiPara = $state<number | null>(null);
+  let sinapiAberto = $state(false);
 
   let {
     opcao = $bindable(),
@@ -80,7 +84,10 @@
                     {#if editavel}<button type="button" class="btn btn-fantasma btn-sm" onclick={() => item.composicao.splice(j, 1)}>×</button>{/if}
                   </div>
                 {/each}
-                {#if editavel}<button type="button" class="btn btn-sm" onclick={() => item.composicao.push({ tipo: 'outro', descricao: '', quantidade: '1', unidade: null, custo_unitario: '0', custo_hora_id: null })}>+ Linha de custo</button>{/if}
+                {#if editavel}
+                  <button type="button" class="btn btn-sm" onclick={() => item.composicao.push({ tipo: 'outro', descricao: '', quantidade: '1', unidade: null, custo_unitario: '0', custo_hora_id: null })}>+ Linha de custo</button>
+                  <button type="button" class="btn btn-sm" onclick={() => { sinapiPara = i; sinapiAberto = true; }}>Buscar no SINAPI</button>
+                {/if}
               </div>
             </td>
           </tr>
@@ -101,3 +108,5 @@
   </div>
   <SugerirItens bind:aberto={sugerindo} onadicionar={(l) => opcao.itens.push(...l)} />
 {/if}
+
+<BuscarSinapi bind:aberto={sinapiAberto} onescolher={(l) => { if (sinapiPara !== null) opcao.itens[sinapiPara]?.composicao.push(l); }} />

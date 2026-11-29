@@ -251,6 +251,20 @@ conteudo?: string | null,
  */
 observacao?: string | null, };
 
+export type ArquivoSinapi = { 
+/**
+ * O caminho no computador.
+ */
+caminho?: string | null, 
+/**
+ * O nome do arquivo (com `conteudo`).
+ */
+nome?: string | null, 
+/**
+ * O conteúdo em base64 (com ou sem o prefixo `data:`).
+ */
+conteudo?: string | null, };
+
 export type AssistenteExecutar = { 
 /**
  * a ação proposta
@@ -330,6 +344,16 @@ arquivos: Array<ArquivoBackup>,
  * o backup automático diário está ligado
  */
 automatico: boolean, };
+
+export type BuscaSinapi = { 
+/**
+ * O mês de referência dos preços.
+ */
+mes?: string | null, 
+/**
+ * Os itens (até 50).
+ */
+itens: Array<PrecoSinapi>, };
 
 export type Calculo = { 
 /**
@@ -2317,6 +2341,24 @@ versao?: string | null,
  */
 erro?: string | null, };
 
+export type EstadoSinapi = { 
+/**
+ * O mês mais novo importado.
+ */
+mes?: string | null, 
+/**
+ * O arquivo dele.
+ */
+arquivo?: string | null, 
+/**
+ * Quantos itens (insumos e composições, com e sem desoneração).
+ */
+itens: number, 
+/**
+ * Quando foi importado.
+ */
+importado_em?: string | null, };
+
 export type Etapa = { 
 /**
  * Id que não muda (as dependências apontam para ele).
@@ -4294,6 +4336,28 @@ unidade: Unidade, };
 
 export type Precisao = "endereco" | "cidade";
 
+export type PrecoSinapi = { 
+/**
+ * "insumo" ou "composicao".
+ */
+tipo: string, 
+/**
+ * O código da Caixa.
+ */
+codigo: string, 
+/**
+ * A descrição.
+ */
+descricao: string, 
+/**
+ * A unidade.
+ */
+unidade?: string | null, 
+/**
+ * O preço na UF escolhida (vazio: a Caixa não publicou para ela).
+ */
+preco: string | null, };
+
 export type Previa = { 
 /**
  * As parcelas.
@@ -5445,6 +5509,32 @@ export type ServicoVer = {
  */
 id: number, };
 
+export type SinapiBuscar = { 
+/**
+ * O código ou as palavras da descrição.
+ */
+texto: string, 
+/**
+ * A UF do preço.
+ */
+uf: string, 
+/**
+ * Com desoneração da folha.
+ */
+desonerado: boolean, 
+/**
+ * "insumo", "composicao" ou vazio (os dois).
+ */
+tipo?: string | null, };
+
+export type SinapiEstado = Record<symbol, never>;
+
+export type SinapiImportar = { 
+/**
+ * O arquivo escolhido.
+ */
+arquivo: ArquivoSinapi, };
+
 export type SistemaAbrir = { 
 /**
  * O endereço.
@@ -6079,6 +6169,9 @@ export interface Comandos {
   servico_modelos: { entrada: ServicoModelos; saida: Array<DadosServico> };
   servico_salvar: { entrada: ServicoSalvar; saida: Servico };
   servico_ver: { entrada: ServicoVer; saida: Servico };
+  sinapi_buscar: { entrada: SinapiBuscar; saida: BuscaSinapi };
+  sinapi_estado: { entrada: SinapiEstado; saida: EstadoSinapi };
+  sinapi_importar: { entrada: SinapiImportar; saida: EstadoSinapi };
   sistema_abrir: { entrada: SistemaAbrir; saida: null };
   sistema_abrir_pasta: { entrada: SistemaAbrirPasta; saida: null };
   sistema_status: { entrada: SistemaStatus; saida: StatusErp };

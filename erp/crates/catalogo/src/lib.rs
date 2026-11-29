@@ -10,3 +10,5 @@
 
 pub mod comandos;
 pub mod servico;
+/// Os preços de referência do SINAPI (fase 10, F10-R07).
+pub mod sinapi;

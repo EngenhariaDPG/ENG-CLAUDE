@@ -6,12 +6,12 @@ Requisitos em `fase-10.md` (F10-R01 a F10-R07). Este arquivo diz como fazer, em 
 
 | Etapa | O que | Requisitos | Situação | Commit |
 | --- | --- | --- | --- | --- |
-| A | Eng CRM: o que as bases novas têm em comum (o recurso mais novo de um portal CKAN, as colunas pelo nome, a planilha xlsx) e o CEIS/CNEP, com o aviso na ficha da empresa | F10-R01 | feita | (este) |
-| B | Eng CRM: RNTRC e Cadastur no Raio-X | F10-R02, F10-R03 | feita | (este) |
-| C | Eng CRM: os equipamentos do CNES no Raio-X | F10-R04 | feita | (este) |
-| D | Eng CRM: o filtro "Está na base" da campanha (SIF, RNTRC, Cadastur, CNES, CNO) | F10-R05 | feita | (este) |
-| E | Eng CRM: as obras do CNO no Raio-X e no filtro da campanha (o F10-R06, da Prefeitura de JF, saiu: o Denys quis o CNO) | F10-R08 | feita | (este) |
-| F | Eng ERP: importar o SINAPI e "Buscar no SINAPI" na composição | F10-R07 | a fazer | — |
+| A | Eng CRM: o que as bases novas têm em comum (o recurso mais novo de um portal CKAN, as colunas pelo nome, a planilha xlsx) e o CEIS/CNEP, com o aviso na ficha da empresa | F10-R01 | feita | 039cf02 |
+| B | Eng CRM: RNTRC e Cadastur no Raio-X | F10-R02, F10-R03 | feita | 039cf02 |
+| C | Eng CRM: os equipamentos do CNES no Raio-X | F10-R04 | feita | 039cf02 |
+| D | Eng CRM: o filtro "Está na base" da campanha (SIF, RNTRC, Cadastur, CNES, CNO) | F10-R05 | feita | 039cf02 |
+| E | Eng CRM: as obras do CNO no Raio-X e no filtro da campanha (o F10-R06, da Prefeitura de JF, saiu: o Denys quis o CNO) | F10-R08 | feita | 039cf02 |
+| F | Eng ERP: importar o SINAPI e "Buscar no SINAPI" na composição | F10-R07 | feita | (este) |
 | G | Entrega: CRM 2.48.0, ERP 1.12.0, testes, `fase10.py`, instaladores | todos | a fazer | — |
 
 ## As fontes (pesquisadas em 28 e 29/11)
