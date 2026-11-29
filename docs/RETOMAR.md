@@ -1,4 +1,15 @@
-# Onde parou (28/11/2026, fase 9 entregue: CRM 2.47.0 + ERP 1.11.0 + Eng Campo 1.2.0)
+# Onde parou (29/11/2026, fase 10 entregue: CRM 2.48.0 + ERP 1.12.0)
+
+## Fase 10 — mais bases públicas (entregue 29/11)
+- Requisitos: `docs/acabamento/fase-10.md` (F10-R01 a F10-R08; o R06, da Prefeitura de JF, saiu: o Denys quis o CNO).
+  As fontes, as decisões e como conferir: **`docs/acabamento/plano-fase-10.md`**.
+- Eng CRM 2.48: CEIS/CNEP (aviso na ficha), RNTRC, Cadastur e equipamentos do CNES em Configurações → Bases públicas;
+  o CNO no Raio-X; "Está na base" na campanha. ERP 1.12: Catálogo → Importar o SINAPI e "Buscar no SINAPI".
+- Publicado no ramo `instaladores`: CRM 2.48.0, ERP 1.12.0, Financeiro 1.6.0 e `EngCampo.apk` 1.2.0 (sem mudança).
+- Abertos: (1) o Denys conferir a primeira importação real de cada base (as colunas do RNTRC e do Cadastur não são
+  documentadas; se faltar coluna, a mensagem diz quais o arquivo tem); (2) o pedido dos "gatilhos mentais" nas
+  vendas (29/11): perguntado se é um guia para ele ou a IA do Eng CRM escrevendo com eles.
+
 
 ## Fase 9 — o Cadastro Nacional de Obras (CNO) (entregue 28/11)
 - Requisitos: `docs/acabamento/fase-9.md` (F9-R01 a F9-R04, feita). Tudo o que foi feito, a fonte (o `cno.zip` aberto

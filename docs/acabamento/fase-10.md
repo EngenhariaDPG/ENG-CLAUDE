@@ -1,6 +1,6 @@
 # Fase 10 — mais bases públicas: prospectar e conferir
 
-**Situação da fase:** em andamento
+**Situação da fase:** feita
 **Início:** 71b18a2
 **Versões:** Eng CRM 2.48.0 e Eng ERP 1.12.0
 
