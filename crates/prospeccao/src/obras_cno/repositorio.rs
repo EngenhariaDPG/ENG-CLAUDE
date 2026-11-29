@@ -144,4 +144,15 @@ impl ObrasCno {
             .rows_affected()
             > 0)
     }
+
+    /// [F10-R08] As obras em que a empresa é a responsável (pela raiz do CNPJ), as ativas e as mais novas primeiro.
+    pub async fn do_responsavel(db: &Db, cnpj: &str) -> Resultado<Vec<ObraNaLista>> {
+        Ok(sqlx::query_as(&format!(
+            "{SELECT} WHERE left(o.cnpj_responsavel, 8) = left($1, 8) \
+             ORDER BY (o.situacao = 'ativa') DESC, o.inicio DESC NULLS LAST LIMIT 50"
+        ))
+        .bind(cnpj)
+        .fetch_all(db)
+        .await?)
+    }
 }

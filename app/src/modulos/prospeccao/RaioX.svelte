@@ -26,6 +26,9 @@
     licitacoes: 'licitações (PNCP)', bndes: 'BNDES', djen: 'Diário de Justiça', pgfn: 'dívida ativa (PGFN)', sif: 'inspeção federal (SIF)',
     semad: 'licença ambiental (Semad)', instagram: 'Instagram', facebook: 'Facebook', redes: 'redes sociais',
     nr4: 'NR-4', obrigacoes: 'tabela de obrigações',
+    // fase 10 (F10-R01 a F10-R04, F10-R08)
+    sancoes: 'empresas punidas (CEIS e CNEP)', rntrc: 'transportadoras (RNTRC)', cadastur: 'hotéis (Cadastur)',
+    cnes_equip: 'equipamentos de saúde (CNES)', cno: 'obras (CNO)',
   };
   const TOM_SITUACAO: Record<string, 'verde' | 'cinza' | 'vermelho' | 'amarelo'> = { ok: 'verde', nada: 'cinza', pulado: 'cinza', falhou: 'vermelho', bloqueado: 'amarelo' };
   let evidenciaAberta = $state<number | null>(null);

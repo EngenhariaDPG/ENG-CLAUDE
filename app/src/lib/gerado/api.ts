@@ -323,6 +323,12 @@ fontes: Array<string>,
  */
 nao_previdenciaria: boolean, };
 
+export type BasesSancoes = { 
+/**
+ * O CNPJ da empresa (com ou sem a máscara).
+ */
+cnpj: string, };
+
 export type BasesStatus = Record<symbol, never>;
 
 export type BuscaGlobal = { 
@@ -4407,7 +4413,16 @@ excluir_clientes: boolean,
 /**
  * Tira quem já está em outra campanha.
  */
-excluir_outras_campanhas: boolean, };
+excluir_outras_campanhas: boolean, 
+/**
+ * [F10-R05] Só as empresas que estão em uma destas bases públicas (vazio = não filtra): "sif", "rntrc",
+ * "cadastur", "cnes_equip" (com equipamento de engenharia) e "cno" (com obra ativa).
+ */
+bases: Array<string>, 
+/**
+ * [F10-R05] Mantém as empresas punidas (CEIS e CNEP em vigor); por padrão elas saem do público.
+ */
+manter_punidas: boolean, };
 
 export type FonteContato = { 
 /**
@@ -10457,6 +10472,7 @@ export interface Comandos {
   atualizacao_verificar: { entrada: AtualizacaoVerificar; saida: StatusAtualizacao };
   bases_cancelar: { entrada: BasesCancelar; saida: StatusBasesPublicas };
   bases_importar: { entrada: BasesImportar; saida: StatusBasesPublicas };
+  bases_sancoes: { entrada: BasesSancoes; saida: Array<string> };
   bases_status: { entrada: BasesStatus; saida: StatusBasesPublicas };
   busca_global: { entrada: BuscaGlobal; saida: Array<ResultadoBusca> };
   campanha_arquivar: { entrada: CampanhaArquivar; saida: Feito };

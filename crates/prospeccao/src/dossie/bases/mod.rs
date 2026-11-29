@@ -6,12 +6,23 @@
 //! | Dívida ativa da União (PGFN) | [`pgfn`] | `dadosabertos.pgfn.gov.br`, zips por trimestre | 100 MB (FGTS + previdenciária); 1,4 GB a não previdenciária, opcional | trimestral |
 //! | Inspeção federal (SIF/MAPA) | [`sif`] | `dados.agricultura.gov.br`, CSV | 17 MB | mensal |
 //! | Licenças ambientais de MG (Semad) | [`semad`] | GeoServer da IDE-Sisema (WFS, JSON) | 20 MB | mensal |
+//! | Empresas punidas (CEIS e CNEP, F10-R01) | [`sancoes`] | Portal da Transparência, zip por dia | 10 MB | diária |
+//! | Transportadoras de carga (RNTRC, F10-R02) | [`rntrc`] | `dados.antt.gov.br` (CKAN), CSV | 130 MB | mensal |
+//! | Hotéis e pousadas (Cadastur, F10-R03) | [`cadastur`] | `dados.turismo.gov.br` (CKAN), xlsx | 3 MB | trimestral |
+//! | Equipamentos de saúde (CNES, F10-R04) | [`saude_equip`] | DATASUS, zip da base mensal | 740 MB | mensal |
 //!
 //! Cada importação apaga e regrava a cópia daquela base numa transação: é cache de dado público,
 //! não registro do escritório (sem auditoria nem arquivamento, como a Receita).
 
+pub mod cadastur;
+pub mod comum;
+pub mod obras;
 pub mod pgfn;
+pub mod registros_repositorio;
 pub mod repositorio;
+pub mod rntrc;
+pub mod sancoes;
+pub mod saude_equip;
 pub mod semad;
 pub mod sif;
 
@@ -44,7 +55,7 @@ pub struct BasePublica {
 }
 
 /// As bases, na ordem da tela.
-const BASES: [(&str, &str, &str, u64); 3] = [
+const BASES: [(&str, &str, &str, u64); 7] = [
     (
         "pgfn",
         "Dívida ativa da União (PGFN)",
@@ -62,6 +73,30 @@ const BASES: [(&str, &str, &str, u64); 3] = [
         "Licenças ambientais de MG (Semad)",
         "Empreendimentos licenciados em Minas Gerais, com atividade, classe e validade da licença: indústria por tipo e porte, postos e tanques de combustível.",
         20_000_000,
+    ),
+    (
+        "sancoes",
+        "Empresas punidas (CEIS e CNEP)",
+        "Empresas proibidas de contratar com o governo ou punidas pela Lei Anticorrupção (CGU). A ficha da empresa avisa em vermelho e as campanhas deixam de fora.",
+        10_000_000,
+    ),
+    (
+        "rntrc",
+        "Transportadoras de carga (RNTRC)",
+        "Empresas registradas na ANTT para transportar carga: munck, guindaste e transporte pesado (rigging, laudos, NR-11 e NR-12).",
+        130_000_000,
+    ),
+    (
+        "cadastur",
+        "Hotéis e pousadas (Cadastur)",
+        "Meios de hospedagem cadastrados no Ministério do Turismo: ar-condicionado em todos os quartos (PMOC).",
+        3_000_000,
+    ),
+    (
+        "cnes_equip",
+        "Equipamentos de saúde (CNES)",
+        "Hospitais e clínicas com ar-condicionado central, gerador, usina de oxigênio, caldeira ou autoclave (PMOC, NR-13, gases). Só as UFs da base da Receita.",
+        740_000_000,
     ),
 ];
 
@@ -120,6 +155,10 @@ pub async fn importar(
             "pgfn" => pgfn::importar(db, ufs, nao_previdenciaria, t).await?,
             "sif" => sif::importar(db, t).await?,
             "semad" => semad::importar(db, t).await?,
+            "sancoes" => sancoes::importar(db, t).await?,
+            "rntrc" => rntrc::importar(db, t).await?,
+            "cadastur" => cadastur::importar(db, t).await?,
+            "cnes_equip" => saude_equip::importar(db, ufs, t).await?,
             _ => continue,
         };
         feitos.push(format!(

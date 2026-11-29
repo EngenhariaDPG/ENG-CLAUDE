@@ -26,6 +26,10 @@ zip = { version = "2", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]
 eng-cno.workspace = true
+# fase 10: os arquivos de exemplo das bases públicas (zip, latin-1, xlsx)
+zip = { version = "2", default-features = false, features = ["deflate"] }
+encoding_rs = "0.8"
+rust_xlsxwriter = "0.104"
 eng-prospeccao = { workspace = true, features = ["teste"] }
 eng-geo.workspace = true
 rust_decimal_macros.workspace = true

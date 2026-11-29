@@ -44,6 +44,8 @@ license = "Proprietary"
 authors = ["Eng. Denys Pinto Gonçalves"]
 
 [workspace.dependencies]
+# planilhas xlsx (fase 10: o Cadastur no Eng CRM e o SINAPI no Eng ERP)
+calamine = "0.38"
 eng-core = { path = "crates/core" }
 eng-protocolo = { path = "crates/protocolo" }
 eng-plataforma = { path = "crates/plataforma" }

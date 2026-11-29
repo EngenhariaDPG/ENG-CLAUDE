@@ -121,6 +121,11 @@ pub const MODULOS: &[Modulo] = &[
             "email_recebido",
             // o mapa dos clientes (2.41): o guardado das posições dos endereços
             "local_endereco",
+            // 2.48 (fase 10): as bases públicas novas (CEIS/CNEP, RNTRC, Cadastur, equipamentos do CNES)
+            "sancao",
+            "rntrc_transportador",
+            "cadastur_hospedagem",
+            "cnes_equipamento",
         ],
         comandos: &[
             "oportunidade",
@@ -330,8 +335,8 @@ mod testes {
         }
         assert_eq!(
             vistas.len(),
-            99,
-            "o esquema tem 99 tabelas (2.41: + local_endereco; 2.44: + contrato_erp; 2.47: + obra_cno)"
+            103,
+            "o esquema tem 103 tabelas (2.41: + local_endereco; 2.44: + contrato_erp; 2.47: + obra_cno; 2.48: + 4 bases)"
         );
     }
 

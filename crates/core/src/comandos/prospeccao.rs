@@ -39,6 +39,7 @@ impl Modulo<App> for Prospeccao {
         r.registrar::<EditalBusca>(Self::NOME);
         r.registrar::<BasesImportar>(Self::NOME);
         r.registrar::<BasesCancelar>(Self::NOME);
+        r.registrar::<BasesSancoes>(Self::NOME);
         r.registrar::<RedesEntrar>(Self::NOME);
         r.registrar::<ValidacaoStatus>(Self::NOME);
         r.registrar::<ValidacaoTestarMaps>(Self::NOME);
@@ -279,6 +280,26 @@ impl Comando<App> for BasesStatus {
     type Saida = StatusBasesPublicas;
     async fn executar(self, app: &App) -> Resultado<Self::Saida> {
         app.bases_status().await
+    }
+}
+
+/// [F10-R01] As sanções em vigor da empresa no CEIS e no CNEP (o aviso em vermelho da ficha). Vazio quando a base
+/// não foi importada ou a empresa não tem sanção.
+#[derive(Debug, Deserialize, TS)]
+pub struct BasesSancoes {
+    /// O CNPJ da empresa (com ou sem a máscara).
+    pub cnpj: String,
+}
+
+impl Comando<App> for BasesSancoes {
+    const NOME: &'static str = "bases_sancoes";
+    type Saida = Vec<String>;
+    async fn executar(self, app: &App) -> Resultado<Self::Saida> {
+        let cnpj = eng_plataforma::texto::so_digitos(&self.cnpj);
+        if cnpj.len() != 14 {
+            return Ok(vec![]);
+        }
+        crate::dossie::bases::sancoes::em_vigor_do_cnpj(&app.db().await?, &cnpj).await
     }
 }
 

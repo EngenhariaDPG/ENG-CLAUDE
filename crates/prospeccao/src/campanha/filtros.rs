@@ -77,7 +77,17 @@ pub struct Filtros {
     /// Tira quem já está em outra campanha.
     #[serde(default = "sim")]
     pub excluir_outras_campanhas: bool,
+    /// [F10-R05] Só as empresas que estão em uma destas bases públicas (vazio = não filtra): "sif", "rntrc",
+    /// "cadastur", "cnes_equip" (com equipamento de engenharia) e "cno" (com obra ativa).
+    #[serde(default)]
+    pub bases: Vec<String>,
+    /// [F10-R05] Mantém as empresas punidas (CEIS e CNEP em vigor); por padrão elas saem do público.
+    #[serde(default)]
+    pub manter_punidas: bool,
 }
+
+/// [F10-R05] As bases do filtro "Está na base", na ordem da tela.
+pub const BASES_DO_FILTRO: [&str; 5] = ["sif", "rntrc", "cadastur", "cnes_equip", "cno"];
 
 impl Default for Filtros {
     fn default() -> Self {
@@ -98,6 +108,8 @@ impl Default for Filtros {
             excluir_individual: false,
             excluir_clientes: true,
             excluir_outras_campanhas: true,
+            bases: Vec::new(),
+            manter_punidas: false,
         }
     }
 }
@@ -125,6 +137,11 @@ impl Filtros {
             }
         }
         self.contato = self.contato.filter(|c| !c.is_empty());
+        if let Some(b) = self.bases.iter().find(|b| !BASES_DO_FILTRO.contains(&b.as_str())) {
+            return Err(Erro::validacao("bases", format!("Base desconhecida: {b}")));
+        }
+        self.bases.sort_unstable();
+        self.bases.dedup();
         self.setores.sort_unstable();
         self.setores.dedup();
         if self.setores.is_empty() && self.cnaes.is_empty() && self.palavras.is_none() {

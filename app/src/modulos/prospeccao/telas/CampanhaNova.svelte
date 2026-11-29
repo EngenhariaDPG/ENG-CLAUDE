@@ -45,7 +45,17 @@
     excluir_individual: true,
     excluir_clientes: true,
     excluir_outras_campanhas: true,
+    bases: [] as string[],
+    manter_punidas: false,
   });
+  // [F10-R05] "Está na base": as bases públicas que cruzam com a Receita pelo CNPJ (importadas em Configurações)
+  const BASES_FILTRO: [string, string][] = [
+    ['cno', 'Com obra ativa no CNO (construtoras)'],
+    ['rntrc', 'Transportadoras de carga (RNTRC)'],
+    ['cadastur', 'Hotéis e pousadas (Cadastur)'],
+    ['cnes_equip', 'Saúde com ar central, gerador ou oxigênio (CNES)'],
+    ['sif', 'Inspeção federal de alimentos (SIF)'],
+  ];
 
   // ---- abordagem
   let a = $state({
@@ -205,6 +215,8 @@
       excluir_individual: f.excluir_individual,
       excluir_clientes: f.excluir_clientes,
       excluir_outras_campanhas: f.excluir_outras_campanhas,
+      bases: f.bases,
+      manter_punidas: f.manter_punidas,
     };
   }
 
@@ -448,6 +460,16 @@
             <label class="flex items-center gap-2"><input type="checkbox" bind:checked={f.so_matriz} /> Só matrizes (sem filiais)</label>
             <label class="flex items-center gap-2"><input type="checkbox" bind:checked={f.excluir_clientes} /> Tirar quem já está nas minhas empresas</label>
             <label class="flex items-center gap-2"><input type="checkbox" bind:checked={f.excluir_outras_campanhas} /> Tirar quem já está em outra campanha</label>
+            <label class="flex items-center gap-2"><input type="checkbox" bind:checked={f.manter_punidas} /> Manter as empresas punidas (CEIS e CNEP)</label>
+          </div>
+          <div class="mt-3" data-filtro-bases>
+            <div class="rotulo">Está na base <span class="font-normal text-texto-3">(qualquer uma das marcadas; vazio = todas as empresas)</span></div>
+            <div class="mt-1 grid gap-1.5 t-texto sm:grid-cols-2">
+              {#each BASES_FILTRO as [k, v] (k)}
+                <label class="flex items-center gap-2"><input type="checkbox" checked={f.bases.includes(k)}
+                  onchange={() => (f.bases = f.bases.includes(k) ? f.bases.filter((b) => b !== k) : [...f.bases, k])} /> {v}</label>
+              {/each}
+            </div>
           </div>
         </section>
       {:else if passo === 2}

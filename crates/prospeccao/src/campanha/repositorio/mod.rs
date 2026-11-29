@@ -191,6 +191,38 @@ fn onde_empresa(q: &mut QueryBuilder<'_, Postgres>, f: &Filtros, campanha_id: i6
             .push(")");
     }
     q.push(" AND NOT EXISTS (SELECT 1 FROM nao_contatar n WHERE n.cnpj=e.cnpj)");
+    onde_bases(q, f);
+}
+
+/// [F10-R05] "Está na base" (em qualquer uma das escolhidas, pela raiz do CNPJ) e as empresas punidas fora.
+fn onde_bases(q: &mut QueryBuilder<'_, Postgres>, f: &Filtros) {
+    let condicoes: Vec<&str> = f
+        .bases
+        .iter()
+        .filter_map(|b| match b.as_str() {
+            "sif" => Some("EXISTS (SELECT 1 FROM sif_estabelecimento x WHERE left(x.cnpj, 8) = left(e.cnpj, 8))"),
+            "rntrc" => Some("EXISTS (SELECT 1 FROM rntrc_transportador x WHERE left(x.cnpj, 8) = left(e.cnpj, 8))"),
+            "cadastur" => Some("EXISTS (SELECT 1 FROM cadastur_hospedagem x WHERE x.cnpj = e.cnpj)"),
+            "cnes_equip" => Some(
+                "EXISTS (SELECT 1 FROM cnes_equipamento x WHERE x.cnpj = e.cnpj \
+                 OR left(x.cnpj_mantenedora, 8) = left(e.cnpj, 8))",
+            ),
+            "cno" => Some(
+                "EXISTS (SELECT 1 FROM obra_cno x WHERE x.situacao = 'ativa' \
+                 AND left(x.cnpj_responsavel, 8) = left(e.cnpj, 8))",
+            ),
+            _ => None,
+        })
+        .collect();
+    if !condicoes.is_empty() {
+        q.push(" AND (").push(condicoes.join(" OR ")).push(")");
+    }
+    if !f.manter_punidas {
+        q.push(
+            " AND NOT EXISTS (SELECT 1 FROM sancao s WHERE left(s.cnpj, 8) = left(e.cnpj, 8) \
+             AND (s.inicio IS NULL OR s.inicio <= CURRENT_DATE) AND (s.fim IS NULL OR s.fim >= CURRENT_DATE))",
+        );
+    }
 }
 
 /// Uma empresa da amostra: CNPJ, razão social, fantasia, cidade, UF, CNAE e prioridade.

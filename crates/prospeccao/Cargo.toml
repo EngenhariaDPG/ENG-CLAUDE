@@ -24,6 +24,8 @@ chrono.workspace = true
 rust_decimal.workspace = true
 tracing.workspace = true
 csv = "1"
+calamine.workspace = true
+encoding_rs = "0.8"
 getrandom = "0.2"
 zip = { version = "2", default-features = false, features = ["deflate"] }
 regex = { version = "1", default-features = false, features = ["std", "unicode-perl", "unicode-case"] }

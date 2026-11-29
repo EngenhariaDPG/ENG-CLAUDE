@@ -3012,8 +3012,8 @@ async fn tabelas_na_area_do_dono() {
     );
     assert_eq!(
         linhas.len(),
-        100,
-        "99 tabelas do Eng (2.41: + crm.local_endereco; 2.44: + crm.contrato_erp; 2.47: + crm.obra_cno) + _sqlx_migrations"
+        104,
+        "103 tabelas do Eng (2.41: + crm.local_endereco; 2.44: + crm.contrato_erp; 2.47: + crm.obra_cno; 2.48: + 4 bases) + _sqlx_migrations"
     );
     b.fim().await;
 }
@@ -3816,8 +3816,10 @@ async fn dossie_bases_em_lote_no_banco() {
         .await
         .unwrap();
     let situacao = bases::situacao(&b.db).await.unwrap();
+    // as três desta parte (as da fase 10 têm o teste delas: tests/bases_fase10.rs)
     assert!(situacao
         .iter()
+        .filter(|x| ["pgfn", "sif", "semad"].contains(&x.fonte.as_str()))
         .all(|x| x.importado_em.is_some() && x.registros == 1));
     assert!(Bases::importada(&b.db, "semad").await.unwrap());
 

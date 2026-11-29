@@ -68,11 +68,14 @@
     }
   }
 
+  let sancoes = $state<string[]>([]);
   async function carregar() {
     try {
       carregarRaio();
       f = await chamar('empresa_ficha', { id });
       tarefas = await chamar('tarefa_listar', { filtro: { empresa_id: id, estado: 'pendente' } });
+      // [F10-R01] as sanções em vigor no CEIS e no CNEP (vazio sem a base importada)
+      sancoes = f.empresa.cnpj ? await chamar('bases_sancoes', { cnpj: f.empresa.cnpj }).catch(() => []) : [];
     } catch (e) {
       tratarErro(e);
     }
@@ -125,6 +128,17 @@
         <button class="btn" onclick={() => (novaAtividade = true)}>Registrar atividade</button>
       {/snippet}
     </CabecalhoFicha>
+
+    {#if sancoes.length}
+      <!-- [F10-R01] a empresa punida: o aviso em vermelho antes de tudo -->
+      <div class="mb-4 rounded-[2px] border border-perigo/30 bg-perigo-suave px-4 py-3 t-texto" data-sancoes>
+        <div class="font-semibold text-perigo">Empresa punida: confira antes de fechar</div>
+        <ul class="mt-1 list-disc pl-5 t-legenda">
+          {#each sancoes as s (s)}<li>{s}</li>{/each}
+        </ul>
+        <p class="mt-1 t-legenda text-texto-3">Fonte: CEIS e CNEP da CGU (Configurações → Bases públicas).</p>
+      </div>
+    {/if}
 
     <div class="grid gap-4 lg:grid-cols-[1fr_340px]">
       <div class="card min-w-0">

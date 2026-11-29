@@ -148,6 +148,12 @@ pub async fn coletar(
     bases::pgfn::coletar(db, alvo, &mut x).await;
     bases::sif::coletar(db, alvo, &mut x).await;
     bases::semad::coletar(db, alvo, &mut x).await;
+    // fase 10 (F10-R01 a F10-R04): as bases públicas novas
+    bases::sancoes::coletar(db, alvo, &mut x).await;
+    bases::rntrc::coletar(db, alvo, &mut x).await;
+    bases::cadastur::coletar(db, alvo, &mut x).await;
+    bases::saude_equip::coletar(db, alvo, &mut x).await;
+    bases::obras::coletar(db, alvo, &mut x).await;
     let cfg = pesq.config().clone();
     if cfg.redes_com_login {
         t.texto("Lendo as redes sociais com a conta do escritório");

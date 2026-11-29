@@ -5,10 +5,10 @@
 **Versões:** Eng CRM 2.48.0 e Eng ERP 1.12.0
 
 **Objetivo:** o Denys acha mais clientes de engenharia mecânica e confere a empresa antes de fechar. O Eng CRM ganha
-cinco bases públicas novas. O Eng ERP ganha os preços de referência do SINAPI no orçamento.
+quatro bases públicas novas e usa o CNO no Raio-X. O Eng ERP ganha os preços de referência do SINAPI no orçamento.
 
 **Pedido do Denys (28/11 e 29/11):** "Adicione então aquelas 3 bases no CRM". Na escolha, o Denys marcou "As cinco
-juntas". Depois: "Quero a base de obras também".
+juntas". Depois: "Quero a base de obras também" e "Cadastro nacional de obras".
 
 **As bases:**
 
@@ -18,7 +18,7 @@ juntas". Depois: "Quero a base de obras também".
 | RNTRC | ANTT | A empresa é transportadora de carga registrada. | Rigging, munck, guindaste, NR-11 e NR-12 |
 | Cadastur | Ministério do Turismo | O hotel, a pousada ou o albergue tem cadastro de turismo. | PMOC e ar-condicionado |
 | CNES (equipamentos) | Ministério da Saúde | O estabelecimento de saúde tem ar-condicionado central, gerador ou usina de oxigênio. | PMOC, NR-13, gases medicinais |
-| Obras da Prefeitura de Juiz de Fora | Prefeitura (SISURB) | As certidões concedidas (habite-se e alvará) e os projetos aprovados. | Obra nova, elevador, PMOC |
+| CNO (já no Eng CRM 2.47) | Receita Federal | A empresa é responsável por obras ativas nas cidades escolhidas. | Obra, elevador, PMOC, NR-35 |
 | SINAPI | Caixa | O preço de referência de cada insumo e composição, por UF. | Orçamento do Eng ERP |
 
 **Limites:**
@@ -100,7 +100,7 @@ juntas". Depois: "Quero a base de obras também".
 **Requisito:** a campanha escolhe as empresas que estão numa base pública.
 
 **Como fazer:**
-1. Dê o filtro "Está na base" no público da campanha: SIF, RNTRC, Cadastur e CNES com equipamento.
+1. Dê o filtro "Está na base" no público da campanha: SIF, RNTRC, Cadastur, CNES com equipamento e CNO.
 2. Cruze a base da Receita com a base escolhida pelo CNPJ.
 3. Tire do público as empresas punidas (CEIS e CNEP), com a opção de manter.
 
@@ -108,18 +108,13 @@ juntas". Depois: "Quero a base de obras também".
 
 ### F10-R06 — Obras da Prefeitura de Juiz de Fora
 
-**Situação:** aceito
+**Situação:** retirado
+
+**Motivo:** o Denys disse que a base de obras é o Cadastro Nacional de Obras (29/11). O F10-R08 entra no lugar.
 
 **Requisito:** o Eng CRM mostra as certidões e os projetos aprovados da Prefeitura de Juiz de Fora.
 
-**Como fazer:**
-1. Dê a lista "Obras da Prefeitura (JF)" no grupo Prospectar.
-2. Baixe as camadas públicas do SISURB: as certidões concedidas e os projetos aprovados.
-3. Mostre o tipo, a data, o uso, o endereço, o bairro, as unidades e o número do alvará.
-4. Dê os filtros de tipo, ano, bairro e número mínimo de unidades.
-5. Dê a ação "Ver no mapa" com o endereço.
-
-**Como conferir:** teste do Eng CRM `[F10-R06]` com uma resposta de exemplo e ponta a ponta `fase10.py`.
+**Como conferir:** nada a conferir.
 
 ### F10-R07 — Preços SINAPI no orçamento do Eng ERP
 
@@ -136,3 +131,16 @@ juntas". Depois: "Quero a base de obras também".
 6. Mostre o mês de referência do preço na linha.
 
 **Como conferir:** teste do ERP `[F10-R07]` com uma planilha de exemplo e ponta a ponta `fase10.py`.
+
+### F10-R08 — Obras do CNO no Raio-X e na campanha
+
+**Situação:** aceito
+
+**Requisito:** o Raio-X e a campanha usam as obras do CNO que o Eng CRM já guarda.
+
+**Como fazer:**
+1. Mostre no Raio-X as obras do CNO em que a empresa é a responsável.
+2. Mostre o nome, a situação, o início e a área de cada obra.
+3. Dê o CNO no filtro "Está na base" da campanha: só as empresas com obra ativa.
+
+**Como conferir:** teste do Eng CRM `[F10-R08]`.
