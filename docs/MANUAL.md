@@ -197,6 +197,15 @@ cadastra a empresa pelo CNPJ e cria a oportunidade com origem "Obra nova (CNO)".
 o CNO não traz o CPF: descarte ou cadastre a empresa à mão. *Descartar* pede o motivo (aba Descartadas); *Reabrir*
 volta para as novas. O Hoje conta as obras novas desde a última vez que você abriu a lista.
 
+**Bases públicas** (Configurações → Bases públicas, 2.48). Marque as bases e clique em *Importar ou atualizar*; o
+Raio-X de cada empresa consulta a cópia local, sem internet. As da 2.48: *Empresas punidas (CEIS e CNEP)* — a ficha da
+empresa avisa em vermelho a sanção em vigor (confira antes de fechar); *Transportadoras de carga (RNTRC)*; *Hotéis e
+pousadas (Cadastur)*; *Equipamentos de saúde (CNES)* — ar-condicionado central, gerador e usina de oxigênio de
+hospitais e clínicas (a base tem cerca de 740 MB; guarda só as UFs da sua base da Receita). O Raio-X também mostra as
+obras ativas do CNO em que a empresa é a responsável (as cidades de Obras do CNO). Na campanha nova, *Está na base*
+deixa só as empresas de uma ou mais dessas bases; as empresas punidas ficam de fora, a não ser que você marque
+*Manter as empresas punidas*.
+
 **Qualificação** (na oportunidade). A ficha de cada oportunidade: por que precisa agora, detalhe (qual NR, qual
 fiscalização), até quando, quem decide (e se você já falou com ele), verba, concorrentes, tamanho, a data e o resumo da
 visita técnica. A nota (0 a 100) soma 25 para cada um destes: motivo, prazo, falou com quem decide, verba aprovada — e a

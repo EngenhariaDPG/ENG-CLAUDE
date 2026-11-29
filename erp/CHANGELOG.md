@@ -1,5 +1,18 @@
 # Changelog do Eng ERP
 
+## 1.12.0 — 2026-11-29
+
+Fase 10 do acabamento, requisito F10-R07: os preços de referência do SINAPI (Caixa).
+
+- **Catálogo → Importar o SINAPI:** escolha o pacote do mês baixado no site da Caixa (o zip ou a planilha
+  "SINAPI_Referência"). O ERP lê os insumos e as composições, com e sem desoneração, de todas as UFs. Os meses
+  anteriores ficam guardados.
+- **Buscar no SINAPI** na composição do serviço e do item do orçamento: pelo código ou pela descrição, com a UF e a
+  desoneração (lembradas no computador). "Usar" põe a linha com o código, a descrição, a unidade, o preço e o mês de
+  referência.
+- Por dentro: migração 0015 (`catalogo.sinapi_item`, `catalogo.sinapi_importacao`), comandos `sinapi_importar`,
+  `sinapi_estado` e `sinapi_buscar`.
+
 ## 1.11.0 — 2026-11-28 (com o Eng Campo 1.2.0)
 
 Fase 9 do acabamento, requisitos F9-R01 e F9-R02 (pedido do Denys em 28/11: "Cadastro nacional de obras, quero

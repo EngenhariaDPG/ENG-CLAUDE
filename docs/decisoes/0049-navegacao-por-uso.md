@@ -171,6 +171,18 @@ seguir o que está estabelecido na etapa". Decisão:
 6. **Pessoa física:** o CNO não traz o CPF do responsável, e o Eng não pede nem guarda o CPF. A obra aparece, mas não
    vira oportunidade sozinha.
 
+## O que entrou no Eng CRM 2.48 e no ERP 1.12 (fase 10, F10-R01 a F10-R08, 29/11)
+
+1. **No molde das bases públicas** (ADR 0027): CEIS/CNEP, RNTRC, Cadastur e os equipamentos do CNES são cópias locais
+   refeitas a cada importação, cruzadas pela raiz do CNPJ no Raio-X e no filtro "Está na base" da campanha.
+2. **Leitura que aguenta mudança:** o arquivo mais novo vem da API do portal CKAN (ANTT, Turismo); as colunas são
+   achadas pelo nome; o arquivo que ainda não saiu (o do dia da CGU, o do mês do CNES) é pulado sem as esperas do
+   download. O endereço de cada base troca por `ENG_BASE_<FONTE>` nos testes.
+3. **A empresa punida** é risco, não venda: aviso na ficha, "atenção" no Raio-X e fora das campanhas por padrão.
+4. **O SINAPI entra pelo arquivo** que o Denys baixa (o site da Caixa recusa programas); os preços das UFs ficam num
+   JSON por item, por mês, e a linha da composição leva o mês de referência no texto.
+5. **A base de obras é o CNO** (o Denys esclareceu): o F10-R06, das camadas da Prefeitura de Juiz de Fora, saiu.
+
 ## Fases seguintes
 
-Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5), CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6), CRM 2.46 + ERP 1.8 + Financeiro 1.6 (fase 7) ERP 1.9 e 1.10 + Eng Campo 1.0 e 1.1 (fase 8) e CRM 2.47 + ERP 1.11 + Eng Campo 1.2 (fase 9). O que vier depois entra como fase nova em `docs/acabamento/`.
+Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5), CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6), CRM 2.46 + ERP 1.8 + Financeiro 1.6 (fase 7) ERP 1.9 e 1.10 + Eng Campo 1.0 e 1.1 (fase 8) CRM 2.47 + ERP 1.11 + Eng Campo 1.2 (fase 9) e CRM 2.48 + ERP 1.12 (fase 10). O que vier depois entra como fase nova em `docs/acabamento/`.

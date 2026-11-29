@@ -66,7 +66,7 @@
     {/if}
     <form class="flex flex-wrap items-end gap-2" onsubmit={(e) => { e.preventDefault(); buscar(); }}>
       <label class="min-w-[220px] flex-1"><span class="rotulo">Código ou descrição</span><input class="input" bind:value={texto} placeholder="ex.: servente, 88316" /></label>
-      <label><span class="rotulo">UF</span><select class="input w-20" bind:value={uf}>{#each UFS as u (u)}<option value={u}>{u}</option>{/each}</select></label>
+      <label><span class="rotulo">UF</span><select class="input w-24" bind:value={uf}>{#each UFS as u (u)}<option value={u}>{u}</option>{/each}</select></label>
       <label><span class="rotulo">Tipo</span><select class="input" bind:value={tipo}><option value="">Os dois</option><option value="insumo">Insumo</option><option value="composicao">Composição</option></select></label>
       <label class="flex items-center gap-1.5 pb-2 t-legenda"><input type="checkbox" bind:checked={desonerado} /> Desonerado</label>
       <button class="btn btn-primario" type="submit" disabled={buscando}>Buscar</button>

@@ -102,6 +102,15 @@ obra da construtora que alugou. O ERP marca as inspeções e o celular faz o res
    se for o caso, marque a saída do equipamento. Se a Receita não responder, o cartão mostra o erro e a data da última
    conferência boa.
 
+## Preços de referência do SINAPI (1.12)
+
+1. **Importar:** em Catálogo, **Importar o SINAPI**. Abra a página do SINAPI na Caixa pelo link da janela, baixe o pacote
+   do mês (em Excel) e escolha o zip ou a planilha "SINAPI_Referência". O ERP mostra o mês e quantos itens leu.
+2. **Usar:** na composição do serviço (Catálogo) ou do item do orçamento, **Buscar no SINAPI**. Escreva o código ou
+   palavras da descrição, escolha a UF e se é desonerado, e clique em **Usar**: a linha entra com o código, a
+   descrição, a unidade, o preço e o mês de referência. Ajuste a quantidade e o tipo de custo.
+3. Importe o mês novo quando a Caixa publicar; os meses anteriores ficam guardados e a busca usa o mais novo.
+
 ## A primeira abertura (1.8)
 
 Na primeira vez, um assistente de cinco passos prepara o programa: a empresa (com o Eng CRM ligado, os dados de lá

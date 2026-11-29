@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.48.0 — 2026-11-29
+
+**Fase 10: mais bases públicas** (ADR 0049, `docs/acabamento/fase-10.md`, F10-R01 a F10-R05 e F10-R08). Pedido do
+Denys: as bases da pesquisa ("As cinco juntas") e o Cadastro Nacional de Obras também.
+
+- **Configurações → Bases públicas** ganha quatro bases, importadas e cruzadas pelo CNPJ como as outras:
+  - **Empresas punidas (CEIS e CNEP)**, da CGU: a ficha da empresa mostra um aviso em vermelho quando há sanção em
+    vigor, e o Raio-X põe a sanção em "atenção";
+  - **Transportadoras de carga (RNTRC)**, da ANTT: munck, guindaste e transporte pesado (rigging, NR-11 e NR-12);
+  - **Hotéis e pousadas (Cadastur)**, do Ministério do Turismo: PMOC;
+  - **Equipamentos de saúde (CNES)**: hospitais e clínicas com ar-condicionado central, gerador, usina de oxigênio,
+    caldeira ou autoclave (PMOC, NR-13, gases), só das UFs da base da Receita.
+- **O Raio-X** mostra o que cada base diz da empresa, e também as obras ativas do CNO em que ela é a responsável.
+- **Campanhas:** o filtro "Está na base" (obra ativa no CNO, RNTRC, Cadastur, CNES ou SIF) e as empresas punidas
+  fora do público por padrão (com a opção de manter).
+- Por dentro: migração 0030 e a leitura comum das bases (o arquivo mais novo dos portais de dados abertos, as colunas
+  pelo nome, CSV ou planilha xlsx).
+
 ## 2.47.0 — 2026-11-28
 
 **Fase 9: o Cadastro Nacional de Obras (CNO)** (ADR 0049, `docs/acabamento/fase-9.md`, F9-R03 e F9-R04). Pedido do

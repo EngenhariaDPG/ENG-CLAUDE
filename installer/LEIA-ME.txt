@@ -9,6 +9,8 @@ INSTALAÇÃO E ATUALIZAÇÃO
   podem ficar para depois). Ele volta em Configurações → Primeira abertura.
 - Obras do CNO (2.47): Prospectar → Obras do CNO acha as obras novas das suas cidades no Cadastro Nacional de
   Obras da Receita, com a construtora; "Tenho interesse" cria a oportunidade.
+- Bases públicas (2.48): Configurações → Bases públicas importa as empresas punidas (CEIS e CNEP), as transportadoras
+  (RNTRC), os hotéis (Cadastur) e os equipamentos de saúde (CNES); a ficha avisa a empresa punida.
 - Desde a 2.22 o Eng é só o Comercial. Os programas Eng Técnico, Eng Gestão, Eng Project, Eng BI, Eng Fluxos
   e o app Eng Campo saíram (o instalador apaga os programas e os atalhos). Os dados deles continuam no banco,
   intactos, mas sem telas.
