@@ -1,4 +1,4 @@
-"""Gera `erp/crates/equipamentos/src/pdf/metricas.rs`: a largura de cada letra da Helvetica e da Helvetica-Bold
+"""Gera `erp/crates/inspecao-base/src/pdf/metricas.rs`: a largura de cada letra da Helvetica, da Times e da Courier
 (as fontes que todo leitor de PDF já tem, sem embutir) na codificação WinAnsi (cp1252, os acentos do português),
 em milésimos do tamanho da letra. O relatório de inspeção (fase 8) usa para quebrar as linhas.
 
@@ -9,7 +9,7 @@ import pathlib, re
 from fontTools.agl import UV2AGL
 
 AFM = pathlib.Path('/usr/local/lib/python3.13/dist-packages/matplotlib/mpl-data/fonts/pdfcorefonts')
-SAIDA = pathlib.Path(__file__).resolve().parent.parent / 'erp/crates/equipamentos/src/pdf/metricas.rs'
+SAIDA = pathlib.Path(__file__).resolve().parent.parent / 'erp/crates/inspecao-base/src/pdf/metricas.rs'
 
 
 def larguras(arquivo):
@@ -40,9 +40,14 @@ def bloco(nome, valores):
     return f'pub const {nome}: [u16; 224] = [\n    {corpo},\n];\n'
 
 
-texto = ('//! Larguras da Helvetica e da Helvetica-Bold em WinAnsi (cp1252), bytes 32 a 255, em milésimos do\n'
-         '//! tamanho da letra. Gerado por `tools/gerar_metricas_pdf.py` a partir dos AFM da Adobe: não edite à mão.\n\n'
+texto = ('//! Larguras da Helvetica, da Times e da Courier (normal e negrito) em WinAnsi (cp1252), bytes 32 a 255, em\n'
+         '//! milésimos do tamanho da letra. Gerado por `tools/gerar_metricas_pdf.py` a partir dos AFM da Adobe: não edite à mão.\n'
+         '//! A Times e a Courier entraram na fase 11 (F11-R03: a fonte do relatório).\n\n'
          '/// Helvetica (texto normal).\n' + bloco('HELVETICA', por_byte(larguras('Helvetica.afm'))) +
-         '\n/// Helvetica-Bold (negrito).\n' + bloco('HELVETICA_NEGRITO', por_byte(larguras('Helvetica-Bold.afm'))))
+         '\n/// Helvetica-Bold (negrito).\n' + bloco('HELVETICA_NEGRITO', por_byte(larguras('Helvetica-Bold.afm'))) +
+         '\n/// Times-Roman.\n' + bloco('TIMES', por_byte(larguras('Times-Roman.afm'))) +
+         '\n/// Times-Bold.\n' + bloco('TIMES_NEGRITO', por_byte(larguras('Times-Bold.afm'))) +
+         '\n/// Courier.\n' + bloco('COURIER', por_byte(larguras('Courier.afm'))) +
+         '\n/// Courier-Bold.\n' + bloco('COURIER_NEGRITO', por_byte(larguras('Courier-Bold.afm'))))
 SAIDA.write_text(texto, encoding='utf-8')
 print('gerado', SAIDA)

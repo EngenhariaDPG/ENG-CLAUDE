@@ -2,7 +2,7 @@
 //! plano das pendências (quais abrem, quais continuam, quais fecham). O serviço (`inspecoes.rs`) grava o
 //! plano numa transação; o Eng Campo usa as mesmas regras no celular.
 
-use crate::checklist::ItemChecklist;
+use crate::checklist::{resposta_do_valor, DefinicaoItem, Formato, ItemChecklist};
 use chrono::NaiveDate;
 use eng_plataforma::enum_texto;
 use eng_plataforma::erro::{Erro, Resultado};
@@ -19,6 +19,8 @@ enum_texto! {
         NaoConforme => "nao_conforme",
         /// Não vale para este equipamento ou nesta visita.
         NaoSeAplica => "nao_se_aplica",
+        /// Só informa (a lista, o texto, o sim ou não sem resposta certa; F11-R01).
+        Informado => "informado",
     }
 }
 
@@ -41,6 +43,14 @@ pub struct ItemRespondido {
     pub texto: String,
     /// A resposta.
     pub resposta: Resposta,
+    /// O valor escrito: o número da medição, "sim" ou "nao", a opção da lista, o texto (F11-R01).
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub valor: Option<String>,
+    /// O formato da pergunta, a seção e o resto (vão junto: viram o checklist do equipamento).
+    #[serde(flatten)]
+    #[ts(flatten)]
+    pub definicao: DefinicaoItem,
     /// A observação.
     #[serde(default)]
     pub observacao: Option<String>,
@@ -64,6 +74,22 @@ pub struct RespostaPendencia {
     pub fotos: Vec<Foto>,
 }
 
+/// Uma assinatura da inspeção (F11-R05): o desenho com o dedo, em PNG no cofre, com o nome e o cargo. Nenhum CPF.
+#[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq)]
+#[ts(rename = "AssinaturaInspecao")]
+pub struct Assinatura {
+    /// O papel pedido pelo modelo ("Responsável na obra", "Responsável técnico").
+    pub papel: String,
+    /// Quem assinou.
+    pub nome: String,
+    /// O cargo ou o registro ("Mestre de obras", "CREA-MG 000000").
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub cargo: Option<String>,
+    /// O desenho (PNG).
+    pub imagem: Foto,
+}
+
 /// A inspeção como o celular (ou a tela do ERP) manda.
 #[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq)]
 pub struct NovaInspecao {
@@ -81,6 +107,10 @@ pub struct NovaInspecao {
     /// Observações gerais.
     #[serde(default)]
     pub observacoes: Option<String>,
+    /// As assinaturas (F11-R05).
+    #[serde(default)]
+    #[ts(as = "Option<Vec<Assinatura>>", optional)]
+    pub assinaturas: Vec<Assinatura>,
 }
 
 enum_texto! {
@@ -207,6 +237,16 @@ pub fn conferir(mut n: NovaInspecao, hoje: NaiveDate) -> Resultado<NovaInspecao>
         usados.insert(i.id.clone());
         i.observacao = limpo(&i.observacao, 2000);
         conferir_fotos(&i.fotos)?;
+        conferir_resposta(i)?;
+    }
+    for a in &mut n.assinaturas {
+        a.papel = a.papel.trim().chars().take(80).collect();
+        a.nome = a.nome.trim().chars().take(120).collect();
+        a.cargo = limpo(&a.cargo, 120);
+        if a.papel.is_empty() || a.nome.is_empty() {
+            return Err(Erro::validacao("assinaturas", "A assinatura está sem o nome de quem assinou"));
+        }
+        conferir_foto(&a.imagem)?;
     }
     for p in &mut n.pendencias {
         p.observacao = limpo(&p.observacao, 2000);
@@ -216,13 +256,35 @@ pub fn conferir(mut n: NovaInspecao, hoje: NaiveDate) -> Resultado<NovaInspecao>
     Ok(n)
 }
 
-/// O checklist que fica no equipamento depois da inspeção: os itens na ordem, sem as respostas.
+/// [F11-R01] A resposta pelo formato: o valor manda (a medição fora da faixa é não conforme, a resposta errada do
+/// sim ou não também); "não se aplica" vale em qualquer formato; a foto obrigatória é pedida; "informado" só nos
+/// formatos que informam.
+fn conferir_resposta(i: &mut ItemRespondido) -> Resultado<()> {
+    i.valor = limpo(&i.valor, 500);
+    let d = &i.definicao;
+    if i.resposta != Resposta::NaoSeAplica && d.formato != Formato::Conformidade {
+        let valor = i.valor.as_deref().unwrap_or("");
+        i.resposta = resposta_do_valor(d, valor).ok_or_else(|| {
+            Erro::validacao("itens", format!("A pergunta \"{}\" está sem resposta válida", i.texto))
+        })?;
+    }
+    if d.formato == Formato::Conformidade && i.resposta == Resposta::Informado {
+        return Err(Erro::validacao("itens", format!("Responda \"{}\": conforme, não conforme ou não se aplica", i.texto)));
+    }
+    if d.foto_obrigatoria && i.resposta != Resposta::NaoSeAplica && i.fotos.is_empty() {
+        return Err(Erro::validacao("itens", format!("A pergunta \"{}\" pede foto", i.texto)));
+    }
+    Ok(())
+}
+
+/// O checklist que fica no equipamento depois da inspeção: os itens na ordem, com o formato, sem as respostas.
 pub fn checklist_de(itens: &[ItemRespondido]) -> Vec<ItemChecklist> {
     itens
         .iter()
         .map(|i| ItemChecklist {
             id: i.id.clone(),
             texto: i.texto.clone(),
+            definicao: i.definicao.clone(),
         })
         .collect()
 }

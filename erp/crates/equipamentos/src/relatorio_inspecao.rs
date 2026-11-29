@@ -8,10 +8,14 @@ use crate::inspecao::{Foto, NovaInspecao, Pendencia, PlanoPendencias};
 use crate::inspecoes;
 use crate::inspecoes_repositorio::Inspecoes;
 use crate::modelo::{Ajustes, TipoCampo};
-use crate::pdf::relatorio::{self, DadosRelatorio, ItemDoRelatorio, PendenciaDoRelatorio};
+use crate::pdf::layout::CHAVES;
+use crate::pdf::relatorio::{
+    self, AssinaturaDoRelatorio, DadosRelatorio, ItemDoRelatorio, PendenciaDoRelatorio, Valor,
+};
 use crate::repositorio::{Equipamentos, Estadias, Obras, Tipos};
 use eng_erp_cadastro::empresa::modelo::Empresa;
 use eng_erp_documentos::modelo::{AlvoDocumento, DadosDocumento};
+use eng_erp_inspecao_base::checklist::valor_para_ler;
 use eng_plataforma::banco::auditar;
 use eng_plataforma::erro::{Erro, Resultado};
 use eng_plataforma::tempo::data_br;
@@ -65,75 +69,141 @@ fn valor_de_campo(tipo: TipoCampo, valor: &str) -> String {
     }
 }
 
-/// As linhas da ficha do relatório: a inspeção, a locadora, a obra, o equipamento e o RT.
-async fn ficha(
-    tx: &mut Tx<'_>,
-    n: &NovaInspecao,
-    f: &Fontes<'_>,
-) -> Resultado<(Vec<(String, String)>, i64, String)> {
+/// A ficha do relatório: os dados pela chave (o bloco de dados e as variáveis, F11-R03) e as linhas de sempre.
+struct Ficha {
+    /// As linhas da ficha de sempre (F8-R06).
+    linhas: Vec<(String, String)>,
+    /// Os dados pela chave.
+    valores: Vec<Valor>,
+    /// A locadora (o documento fica nela).
+    locadora: i64,
+    /// A identificação do equipamento.
+    identificacao: String,
+}
+
+/// Um dado pela chave, com o rótulo de [`CHAVES`]; o valor vazio fica de fora.
+fn guardar(valores: &mut Vec<Valor>, chave: &str, valor: Option<String>) {
+    let Some(v) = valor
+        .map(|v| v.trim().to_string())
+        .filter(|v| !v.is_empty())
+    else {
+        return;
+    };
+    let rotulo = CHAVES
+        .iter()
+        .find(|(k, _)| *k == chave)
+        .map(|(_, r)| *r)
+        .unwrap_or(chave);
+    valores.push(Valor {
+        chave: chave.into(),
+        rotulo: rotulo.into(),
+        valor: v,
+    });
+}
+
+/// O valor de uma chave já guardada.
+fn achar(valores: &[Valor], chave: &str) -> Option<String> {
+    valores
+        .iter()
+        .find(|v| v.chave == chave)
+        .map(|v| v.valor.clone())
+}
+
+/// Os dados da inspeção, da locadora, da obra, do equipamento e do RT.
+async fn ficha(tx: &mut Tx<'_>, n: &NovaInspecao, f: &Fontes<'_>) -> Resultado<Ficha> {
     let e = Equipamentos::travar(tx, n.equipamento_id).await?;
     let s = Estadias::travar(tx, f.estadia_id).await?;
     let obra = Obras::travar(tx, s.obra_id).await?.dados();
     let tipo = Tipos::travar(tx, e.tipo_id).await?.dados()?;
     let d = e.dados();
-    let mut linhas: Vec<(String, String)> = vec![
-        (
-            "Inspeção".into(),
-            format!("{} · {}", f.codigo, data_br(n.data)),
-        ),
-        ("Locadora".into(), e.parceiro_nome.clone()),
-        ("Obra".into(), s.obra_nome.clone()),
-    ];
-    let endereco: Vec<String> = [
-        obra.endereco,
-        obra.cidade.map(|c| {
-            format!(
-                "{c}{}",
-                obra.uf.map(|u| format!("/{u}")).unwrap_or_default()
-            )
-        }),
-    ]
-    .into_iter()
-    .flatten()
-    .collect();
-    let mut opcional = |rotulo: &str, valor: Option<String>| {
-        if let Some(v) = valor.filter(|v| !v.is_empty()) {
-            linhas.push((rotulo.into(), v));
-        }
-    };
-    opcional("Endereço da obra", Some(endereco.join(" — ")));
-    opcional("Construtora", s.construtora.clone());
-    opcional(
-        "Equipamento",
-        Some(format!(
-            "{} · {} · {}",
-            d.identificacao, e.codigo, tipo.nome
-        )),
-    );
-    opcional(
-        "Fabricante e modelo",
-        Some(
-            [d.fabricante, d.modelo]
-                .into_iter()
-                .flatten()
-                .collect::<Vec<_>>()
-                .join(" "),
-        ),
-    );
-    opcional("Número de série", d.numero_serie);
-    opcional("Capacidade", d.capacidade);
-    for c in &tipo.campos {
-        opcional(
-            &c.rotulo,
-            d.campos.get(&c.id).map(|v| valor_de_campo(c.tipo, v)),
-        );
-    }
+    let cidade = obra.cidade.map(|c| {
+        format!(
+            "{c}{}",
+            obra.uf.map(|u| format!("/{u}")).unwrap_or_default()
+        )
+    });
+    let endereco: Vec<String> = [obra.endereco, cidade].into_iter().flatten().collect();
     let rt = match (&f.empresa.responsavel_tecnico, &f.empresa.registro_crea) {
         (Some(nome), Some(crea)) => Some(format!("{nome} — CREA {crea}")),
         (nome, crea) => nome.clone().or(crea.clone()),
     };
-    opcional("Responsável técnico", rt);
-    Ok((linhas, e.parceiro_id, d.identificacao))
+    let mut v = Vec::new();
+    guardar(&mut v, "inspecao", Some(f.codigo.to_string()));
+    guardar(&mut v, "data", Some(data_br(n.data)));
+    guardar(&mut v, "cliente", Some(e.parceiro_nome.clone()));
+    guardar(&mut v, "obra", Some(s.obra_nome.clone()));
+    guardar(&mut v, "endereco", Some(endereco.join(" — ")));
+    guardar(&mut v, "construtora", s.construtora.clone());
+    guardar(&mut v, "equipamento", Some(d.identificacao.clone()));
+    guardar(&mut v, "codigo", Some(e.codigo.clone()));
+    guardar(&mut v, "tipo", Some(tipo.nome.clone()));
+    guardar(&mut v, "fabricante", d.fabricante.clone());
+    guardar(&mut v, "modelo", d.modelo.clone());
+    guardar(&mut v, "numero_serie", d.numero_serie.clone());
+    guardar(&mut v, "capacidade", d.capacidade.clone());
+    guardar(&mut v, "inspetor", f.empresa.responsavel_tecnico.clone());
+    guardar(&mut v, "crea", f.empresa.registro_crea.clone());
+    guardar(&mut v, "observacoes", n.observacoes.clone());
+    // os campos próprios do tipo: "campo:ID" no bloco de dados
+    let mut campos: Vec<(String, String)> = Vec::new();
+    for c in &tipo.campos {
+        let Some(valor) = d
+            .campos
+            .get(&c.id)
+            .map(|x| valor_de_campo(c.tipo, x))
+            .filter(|x| !x.is_empty())
+        else {
+            continue;
+        };
+        v.push(Valor {
+            chave: format!("campo:{}", c.id),
+            rotulo: c.rotulo.clone(),
+            valor: valor.clone(),
+        });
+        campos.push((c.rotulo.clone(), valor));
+    }
+    let linhas = linhas_de_sempre(&v, &campos, rt);
+    Ok(Ficha {
+        linhas,
+        valores: v,
+        locadora: e.parceiro_id,
+        identificacao: d.identificacao,
+    })
+}
+
+/// As linhas da ficha de sempre (F8-R06): a inspeção, a locadora, a obra, o equipamento, os campos e o RT.
+fn linhas_de_sempre(
+    v: &[Valor],
+    campos: &[(String, String)],
+    rt: Option<String>,
+) -> Vec<(String, String)> {
+    let junto = |chaves: &[&str], sep: &str| {
+        let partes: Vec<String> = chaves.iter().filter_map(|c| achar(v, c)).collect();
+        (!partes.is_empty()).then(|| partes.join(sep))
+    };
+    let mut linhas: Vec<(String, String)> = Vec::new();
+    let mut por = |rotulo: &str, valor: Option<String>| {
+        if let Some(x) = valor.filter(|x| !x.is_empty()) {
+            linhas.push((rotulo.into(), x));
+        }
+    };
+    por("Inspeção", junto(&["inspecao", "data"], " · "));
+    por("Locadora", achar(v, "cliente"));
+    por("Obra", achar(v, "obra"));
+    por("Endereço da obra", achar(v, "endereco"));
+    por("Construtora", achar(v, "construtora"));
+    por(
+        "Equipamento",
+        junto(&["equipamento", "codigo", "tipo"], " · "),
+    );
+    por("Fabricante e modelo", junto(&["fabricante", "modelo"], " "));
+    por("Número de série", achar(v, "numero_serie"));
+    por("Capacidade", achar(v, "capacidade"));
+    for (rotulo, valor) in campos {
+        por(rotulo, Some(valor.clone()));
+    }
+    por("Responsável técnico", rt);
+    linhas
 }
 
 /// As pendências do relatório: as novas (dos itens), as corrigidas e as que continuam (das abertas).
@@ -169,18 +239,47 @@ async fn pendencias(n: &NovaInspecao, f: &Fontes<'_>) -> [Vec<PendenciaDoRelator
     [novas, corrigidas, continuam]
 }
 
-/// Gera o PDF da inspeção, guarda no cofre e cria o documento da locadora, tudo na transação da inspeção.
-pub(crate) async fn gravar(tx: &mut Tx<'_>, n: &NovaInspecao, f: &Fontes<'_>) -> Resultado<()> {
-    let (linhas, locadora, identificacao) = ficha(tx, n, f).await?;
+/// As perguntas respondidas (com o valor pronto para ler) e as assinaturas, com os arquivos lidos do cofre.
+async fn itens_e_assinaturas(
+    n: &NovaInspecao,
+) -> (Vec<ItemDoRelatorio>, Vec<AssinaturaDoRelatorio>) {
     let mut itens = Vec::new();
     for i in &n.itens {
         itens.push(ItemDoRelatorio {
             texto: i.texto.clone(),
             resposta: Some(i.resposta),
+            secao: i.definicao.secao.clone(),
+            referencia: i.definicao.referencia.clone(),
+            valor: valor_para_ler(&i.definicao, i.valor.as_deref()),
             observacao: i.observacao.clone(),
             fotos: bytes(&i.fotos).await,
         });
     }
+    let mut assinaturas = Vec::new();
+    for a in &n.assinaturas {
+        // a assinatura cujo desenho sumiu do cofre fica de fora; o relatório não para por ela
+        let Ok(imagem) = inspecoes::ler_foto(&a.imagem).await else {
+            continue;
+        };
+        assinaturas.push(AssinaturaDoRelatorio {
+            papel: a.papel.clone(),
+            nome: a.nome.clone(),
+            cargo: a.cargo.clone(),
+            imagem,
+        });
+    }
+    (itens, assinaturas)
+}
+
+/// Gera o PDF da inspeção, guarda no cofre e cria o documento da locadora, tudo na transação da inspeção.
+pub(crate) async fn gravar(tx: &mut Tx<'_>, n: &NovaInspecao, f: &Fontes<'_>) -> Resultado<()> {
+    let Ficha {
+        linhas,
+        valores,
+        locadora,
+        identificacao,
+    } = ficha(tx, n, f).await?;
+    let (itens, assinaturas) = itens_e_assinaturas(n).await;
     let [novas, corrigidas, continuam] = pendencias(n, f).await;
     let empresa = f
         .empresa
@@ -193,13 +292,17 @@ pub(crate) async fn gravar(tx: &mut Tx<'_>, n: &NovaInspecao, f: &Fontes<'_>) ->
         rodape: f.ajustes.relatorio_rodape.clone(),
         logo: logo(f.ajustes).await,
         empresa,
-        ficha: linhas.clone(),
+        ficha: linhas,
         itens,
         novas,
         corrigidas,
         continuam,
         observacoes: n.observacoes.clone(),
+        valores,
+        imagens: vec![],
+        assinaturas,
     };
+    let dados_obra = dados.valores.clone();
     let pdf = tokio::task::spawn_blocking(move || relatorio::gerar(&dados))
         .await
         .map_err(|e| Erro::Regra(e.to_string()))??;
@@ -208,11 +311,7 @@ pub(crate) async fn gravar(tx: &mut Tx<'_>, n: &NovaInspecao, f: &Fontes<'_>) ->
     let g = tokio::task::spawn_blocking(move || arquivos::guardar_bytes(&n2, &pdf))
         .await
         .map_err(|e| Erro::Regra(e.to_string()))??;
-    let obra = linhas
-        .iter()
-        .find(|(r, _)| r == "Obra")
-        .map(|(_, v)| v.clone())
-        .unwrap_or_default();
+    let obra = achar(&dados_obra, "obra").unwrap_or_default();
     let ficha_doc = DadosDocumento {
         tipo: "relatorio".into(),
         titulo: format!("Inspeção de {identificacao} — {obra} — {}", data_br(n.data)),

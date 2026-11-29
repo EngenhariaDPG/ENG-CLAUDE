@@ -1,6 +1,7 @@
 //! Testes da inspeção sem banco: as conferências [F8-R04] e o plano das pendências [F8-R05].
 
 use super::*;
+use crate::checklist::{DefinicaoItem, Formato};
 
 fn dia(d: u32) -> NaiveDate {
     NaiveDate::from_ymd_opt(2026, 11, d).unwrap()
@@ -11,6 +12,8 @@ fn item(id: &str, resposta: Resposta) -> ItemRespondido {
         id: id.into(),
         texto: format!("Item {id}"),
         resposta,
+        valor: None,
+        definicao: Default::default(),
         observacao: None,
         fotos: vec![],
     }
@@ -24,6 +27,7 @@ fn inspecao(itens: Vec<ItemRespondido>, pendencias: Vec<RespostaPendencia>) -> N
         itens,
         pendencias,
         observacoes: None,
+        assinaturas: vec![],
     }
 }
 
@@ -185,4 +189,76 @@ fn f8_r05_resposta_invalida() {
         vec![resposta(10, true), resposta(10, false)],
     );
     assert!(planejar(&n, &[aberta(10, "c1")]).is_err());
+}
+
+/// Uma pergunta com formato e o valor escrito.
+fn com_valor(
+    id: &str,
+    d: DefinicaoItem,
+    valor: Option<&str>,
+    resposta: Resposta,
+) -> ItemRespondido {
+    ItemRespondido {
+        valor: valor.map(String::from),
+        definicao: d,
+        ..item(id, resposta)
+    }
+}
+
+/// [F11-R01] a conferência pelo formato: a medição fora da faixa vira não conforme (e abre pendência), o valor que
+/// falta é recusado, "não se aplica" vale sem valor, a foto obrigatória e a assinatura sem nome.
+#[test]
+fn f11_r01_conferir_pelo_formato() {
+    let med = DefinicaoItem {
+        formato: Formato::Medicao,
+        unidade: Some("Ω".into()),
+        maximo: Some(10.0),
+        ..Default::default()
+    };
+    let foto = DefinicaoItem {
+        foto_obrigatoria: true,
+        ..Default::default()
+    };
+    let n = inspecao(
+        vec![
+            com_valor("c1", med.clone(), Some("12,4"), Resposta::Conforme),
+            com_valor("c2", med.clone(), None, Resposta::NaoSeAplica),
+        ],
+        vec![],
+    );
+    let n = conferir(n, dia(22)).unwrap();
+    assert_eq!(
+        n.itens[0].resposta,
+        Resposta::NaoConforme,
+        "12,4 Ω passa do máximo"
+    );
+    assert_eq!(
+        planejar(&n, &[]).unwrap().novas,
+        vec![0],
+        "a medição fora da faixa abre pendência"
+    );
+    let sem_valor = inspecao(vec![com_valor("c1", med, None, Resposta::Conforme)], vec![]);
+    assert!(format!("{:?}", conferir(sem_valor, dia(22))).contains("sem resposta"));
+    let sem_foto = inspecao(
+        vec![com_valor("c1", foto, None, Resposta::Conforme)],
+        vec![],
+    );
+    assert!(format!("{:?}", conferir(sem_foto, dia(22))).contains("pede foto"));
+    let informado = inspecao(vec![item("c1", Resposta::Informado)], vec![]);
+    assert!(
+        conferir(informado, dia(22)).is_err(),
+        "conformidade não aceita 'informado'"
+    );
+    let mut assinada = inspecao(vec![item("c1", Resposta::Conforme)], vec![]);
+    let png = Foto {
+        sha256: "a".repeat(64),
+        extensao: "png".into(),
+    };
+    assinada.assinaturas = vec![Assinatura {
+        papel: "Responsável na obra".into(),
+        nome: " ".into(),
+        cargo: None,
+        imagem: png,
+    }];
+    assert!(format!("{:?}", conferir(assinada, dia(22))).contains("sem o nome"));
 }

@@ -8,7 +8,8 @@
 
 use base64::Engine;
 use eng_erp_inspecao_base::inspecao::Resposta;
-use eng_erp_inspecao_base::pdf::relatorio::{self, DadosRelatorio, ItemDoRelatorio, PendenciaDoRelatorio};
+use eng_erp_inspecao_base::pdf::layout::Layout;
+use eng_erp_inspecao_base::pdf::relatorio::{self, AssinaturaDoRelatorio, DadosRelatorio, ItemDoRelatorio, PendenciaDoRelatorio, Valor};
 use serde::Deserialize;
 use std::path::PathBuf;
 use tauri::Manager;
@@ -18,8 +19,32 @@ use tauri::Manager;
 pub struct ItemDaTela {
     texto: String,
     resposta: Resposta,
+    /// A seção, a referência e o valor já pronto para ler (F11-R05; o app 1.2 não manda).
+    #[serde(default)]
+    secao: Option<String>,
+    #[serde(default)]
+    referencia: Option<String>,
+    #[serde(default)]
+    valor: Option<String>,
     observacao: Option<String>,
     fotos: Vec<String>,
+}
+
+/// Um dado pela chave, como a tela manda (F11-R03).
+#[derive(Debug, Deserialize)]
+pub struct ValorDaTela {
+    chave: String,
+    rotulo: String,
+    valor: String,
+}
+
+/// Uma assinatura como a tela manda (o desenho em endereço `data:`; F11-R05).
+#[derive(Debug, Deserialize)]
+pub struct AssinaturaDaTela {
+    papel: String,
+    nome: String,
+    cargo: Option<String>,
+    imagem: String,
 }
 
 /// Uma pendência como a tela manda (a data já escrita como no Brasil).
@@ -44,6 +69,18 @@ pub struct RelatorioDaTela {
     corrigidas: Vec<PendenciaDaTela>,
     continuam: Vec<PendenciaDaTela>,
     observacoes: Option<String>,
+    /// Os blocos do modelo (sem modelo: o relatório de sempre).
+    #[serde(default)]
+    layout: Option<Layout>,
+    /// Os dados pela chave.
+    #[serde(default)]
+    valores: Vec<ValorDaTela>,
+    /// As imagens pela origem ("logo_cliente", "biblioteca:ID"), em endereço `data:`.
+    #[serde(default)]
+    imagens: Vec<(String, String)>,
+    /// As assinaturas.
+    #[serde(default)]
+    assinaturas: Vec<AssinaturaDaTela>,
 }
 
 /// Os bytes de um endereço `data:…;base64,…` (o que não decodifica fica de fora).
@@ -76,12 +113,30 @@ pub fn dados(r: &RelatorioDaTela) -> DadosRelatorio {
         itens: r
             .itens
             .iter()
-            .map(|i| ItemDoRelatorio { texto: i.texto.clone(), resposta: Some(i.resposta), observacao: i.observacao.clone(), fotos: fotos(&i.fotos) })
+            .map(|i| ItemDoRelatorio {
+                texto: i.texto.clone(),
+                resposta: Some(i.resposta),
+                secao: i.secao.clone(),
+                referencia: i.referencia.clone(),
+                valor: i.valor.clone(),
+                observacao: i.observacao.clone(),
+                fotos: fotos(&i.fotos),
+            })
             .collect(),
         novas: r.novas.iter().map(pendencia).collect(),
         corrigidas: r.corrigidas.iter().map(pendencia).collect(),
         continuam: r.continuam.iter().map(pendencia).collect(),
         observacoes: r.observacoes.clone(),
+        valores: r.valores.iter().map(|v| Valor { chave: v.chave.clone(), rotulo: v.rotulo.clone(), valor: v.valor.clone() }).collect(),
+        imagens: r.imagens.iter().filter_map(|(o, b)| Some((o.clone(), bytes_de(b)?))).collect(),
+        assinaturas: r
+            .assinaturas
+            .iter()
+            .filter_map(|a| {
+                let imagem = bytes_de(&a.imagem)?;
+                Some(AssinaturaDoRelatorio { papel: a.papel.clone(), nome: a.nome.clone(), cargo: a.cargo.clone(), imagem })
+            })
+            .collect(),
     }
 }
 
@@ -93,7 +148,9 @@ async fn gerar_pdf(app: tauri::AppHandle, nome: String, relatorio: RelatorioDaTe
     // só o nome do arquivo (sem pastas) entra no caminho
     let nome: String = nome.chars().filter(|c| c.is_ascii_alphanumeric() || "-_.".contains(*c)).collect();
     let caminho = pasta.join(if nome.ends_with(".pdf") { nome } else { format!("{nome}.pdf") });
-    let pdf = relatorio::gerar(&dados(&relatorio)).map_err(|e| e.to_string())?;
+    // o modelo que veio do ERP é conferido de novo; o que não passa volta ao relatório de sempre
+    let layout = relatorio.layout.clone().and_then(|l| l.conferir().ok()).unwrap_or_else(Layout::padrao);
+    let pdf = relatorio::gerar_com(&dados(&relatorio), &layout).map_err(|e| e.to_string())?;
     std::fs::write(&caminho, pdf).map_err(|e| e.to_string())?;
     Ok(caminho.to_string_lossy().into_owned())
 }
@@ -150,6 +207,30 @@ mod testes {
         assert_eq!(d.novas[0].texto, "Cabo de aço (aberta em 26/11/2026)");
         let pdf = relatorio::gerar(&d).unwrap();
         assert!(pdf.starts_with(b"%PDF-1.5"));
+    }
+
+    /// [F11-R05] o relatório da tela com o modelo: o valor, a seção, os dados, as imagens e as assinaturas.
+    #[test]
+    fn f11_r05_relatorio_com_modelo() {
+        const PNG: &str = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+        let mut layout = serde_json::to_value(Layout::padrao()).unwrap();
+        layout["cor"] = "#0f766e".into();
+        let r: RelatorioDaTela = serde_json::from_value(serde_json::json!({
+            "titulo": "Inspeção", "rodape": null, "logo": null, "empresa": "Engenharia Exemplo",
+            "ficha": [], "novas": [], "corrigidas": [], "continuam": [], "observacoes": null,
+            "itens": [{ "texto": "Tensão", "resposta": "conforme", "secao": "Elétrica", "valor": "220 V (de 200 a 240 V)",
+                        "observacao": null, "fotos": [] }],
+            "layout": layout,
+            "valores": [{ "chave": "obra", "rotulo": "Obra", "valor": "Residencial Exemplo" }],
+            "imagens": [["logo_cliente", PNG], ["biblioteca:3", "data:image/png;base64,@@@"]],
+            "assinaturas": [{ "papel": "Responsável na obra", "nome": "Fulano Exemplo", "cargo": null, "imagem": PNG }]
+        }))
+        .unwrap();
+        let d = dados(&r);
+        assert_eq!(d.itens[0].valor.as_deref(), Some("220 V (de 200 a 240 V)"));
+        assert_eq!(d.imagens.len(), 1, "a imagem quebrada fica de fora");
+        assert_eq!((d.valores.len(), d.assinaturas.len()), (1, 1));
+        assert_eq!(r.layout.unwrap().cor, "#0f766e");
     }
 
     /// [F8-R14] o nome do arquivo aberto no celular fica sem pastas e sem letras perigosas.

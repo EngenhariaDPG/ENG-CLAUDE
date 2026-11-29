@@ -33,6 +33,8 @@ export const RESPOSTA: Record<Resposta, [string, Cor]> = {
   conforme: ['Conforme', 'verde'],
   nao_conforme: ['Não conforme', 'vermelho'],
   nao_se_aplica: ['Não se aplica', 'cinza'],
+  // F11-R01: a lista e o texto só informam
+  informado: ['Informado', 'cinza'],
 };
 
 /** Os tipos de campo próprio (F8-R09). */

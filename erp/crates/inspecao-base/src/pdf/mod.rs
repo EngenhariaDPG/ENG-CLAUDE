@@ -9,7 +9,9 @@
 //! - Página A4 em pontos (1/72 de polegada), com a origem embaixo à esquerda, como o PDF usa. Quem desenha
 //!   (o [`relatorio`]) trabalha com um cursor `y` que desce e pede página nova com [`Pdf::garantir`].
 
+pub mod blocos;
 pub mod imagem;
+pub mod layout;
 pub mod metricas;
 pub mod relatorio;
 
@@ -36,6 +38,22 @@ pub enum Fonte {
     Negrito,
 }
 
+/// A família da letra (F11-R03): as três que todo leitor de PDF tem, sem embutir.
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize, ts_rs::TS,
+)]
+#[serde(rename_all = "snake_case")]
+#[ts(rename = "FontePdf")]
+pub enum Familia {
+    /// Helvetica (sem serifa, a de sempre).
+    #[default]
+    Helvetica,
+    /// Times (com serifa).
+    Times,
+    /// Courier (de máquina de escrever).
+    Courier,
+}
+
 /// Uma cor RGB de 0 a 1.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Cor(pub f32, pub f32, pub f32);
@@ -51,8 +69,13 @@ impl Cor {
     }
 }
 
-/// O texto em WinAnsi (cp1252); a letra que não existe lá vira "?".
+/// O texto em WinAnsi (cp1252); a letra que não existe lá vira "?". Os símbolos das medições que o cp1252 não tem
+/// viram texto: Ω → "ohm", ≤ → "<=", ≥ → ">=", ± → "+/-" já existe.
 pub fn winansi(texto: &str) -> Vec<u8> {
+    let texto = texto
+        .replace('Ω', "ohm")
+        .replace('≤', "<=")
+        .replace('≥', ">=");
     // as letras de 0x80 a 0x9F do cp1252 (a posição 0 é 0x80; 0 = não usada)
     const ESPECIAIS: [u32; 32] = [
         0x20AC, 0, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6, 0x2030, 0x0160, 0x2039,
@@ -75,11 +98,20 @@ pub fn winansi(texto: &str) -> Vec<u8> {
         .collect()
 }
 
-/// A largura do texto em pontos.
+/// A largura do texto em pontos (Helvetica).
 pub fn largura(texto: &str, fonte: Fonte, tamanho: f32) -> f32 {
-    let tabela = match fonte {
-        Fonte::Normal => &metricas::HELVETICA,
-        Fonte::Negrito => &metricas::HELVETICA_NEGRITO,
+    largura_em(Familia::Helvetica, texto, fonte, tamanho)
+}
+
+/// A largura do texto em pontos, na família pedida.
+pub fn largura_em(familia: Familia, texto: &str, fonte: Fonte, tamanho: f32) -> f32 {
+    let tabela = match (familia, fonte) {
+        (Familia::Helvetica, Fonte::Normal) => &metricas::HELVETICA,
+        (Familia::Helvetica, Fonte::Negrito) => &metricas::HELVETICA_NEGRITO,
+        (Familia::Times, Fonte::Normal) => &metricas::TIMES,
+        (Familia::Times, Fonte::Negrito) => &metricas::TIMES_NEGRITO,
+        (Familia::Courier, Fonte::Normal) => &metricas::COURIER,
+        (Familia::Courier, Fonte::Negrito) => &metricas::COURIER_NEGRITO,
     };
     let milesimos: u32 = winansi(texto)
         .iter()
@@ -91,7 +123,18 @@ pub fn largura(texto: &str, fonte: Fonte, tamanho: f32) -> f32 {
 /// Quebra o texto em linhas que cabem na `largura_max` (respeita as quebras de linha do texto; a palavra
 /// maior que a linha é cortada em pedaços).
 pub fn quebrar(texto: &str, fonte: Fonte, tamanho: f32, largura_max: f32) -> Vec<String> {
-    let cabe = |s: &str| largura(s, fonte, tamanho) <= largura_max;
+    quebrar_em(Familia::Helvetica, texto, fonte, tamanho, largura_max)
+}
+
+/// Como [`quebrar`], na família pedida.
+pub fn quebrar_em(
+    familia: Familia,
+    texto: &str,
+    fonte: Fonte,
+    tamanho: f32,
+    largura_max: f32,
+) -> Vec<String> {
+    let cabe = |s: &str| largura_em(familia, s, fonte, tamanho) <= largura_max;
     let mut linhas = Vec::new();
     for paragrafo in texto.lines() {
         let mut atual = String::new();
@@ -134,6 +177,8 @@ pub struct Pdf {
     pub y: f32,
     /// O texto do rodapé de todas as páginas.
     pub rodape: Option<String>,
+    /// A família da letra de todo o documento (F11-R03).
+    pub familia: Familia,
 }
 
 impl Default for Pdf {
@@ -150,6 +195,7 @@ impl Pdf {
             imagens: Vec::new(),
             y: ALTURA - MARGEM,
             rodape: None,
+            familia: Familia::Helvetica,
         }
     }
 
@@ -177,11 +223,17 @@ impl Pdf {
 
     /// Escreve uma linha de texto com a base em (`x`, `y`).
     pub fn texto(&mut self, x: f32, y: f32, texto: &str, fonte: Fonte, tamanho: f32, cor: Cor) {
-        let nome = if fonte == Fonte::Negrito { "F2" } else { "F1" };
+        // F1/F2 Helvetica, F3/F4 Times, F5/F6 Courier (normal/negrito)
+        let base = match self.familia {
+            Familia::Helvetica => 1,
+            Familia::Times => 3,
+            Familia::Courier => 5,
+        };
+        let nome = format!("F{}", base + usize::from(fonte == Fonte::Negrito));
         let ops = vec![
             Operation::new("rg", vec![cor.0.into(), cor.1.into(), cor.2.into()]),
             Operation::new("BT", vec![]),
-            Operation::new("Tf", vec![nome.into(), tamanho.into()]),
+            Operation::new("Tf", vec![Object::Name(nome.into_bytes()), tamanho.into()]),
             Operation::new("Td", vec![x.into(), y.into()]),
             Operation::new(
                 "Tj",
@@ -204,7 +256,7 @@ impl Pdf {
         cor: Cor,
     ) -> usize {
         let entrelinha = tamanho * 1.3;
-        let linhas = quebrar(texto, fonte, tamanho, largura_max);
+        let linhas = quebrar_em(self.familia, texto, fonte, tamanho, largura_max);
         for l in &linhas {
             self.garantir(entrelinha);
             self.y -= entrelinha;
@@ -221,6 +273,22 @@ impl Pdf {
             Operation::new("f", vec![]),
         ];
         self.ops().extend(ops);
+    }
+
+    /// A largura do texto na família do documento.
+    pub fn largura(&self, texto: &str, fonte: Fonte, tamanho: f32) -> f32 {
+        largura_em(self.familia, texto, fonte, tamanho)
+    }
+
+    /// As linhas do texto na família do documento.
+    pub fn quebrar(
+        &self,
+        texto: &str,
+        fonte: Fonte,
+        tamanho: f32,
+        largura_max: f32,
+    ) -> Vec<String> {
+        quebrar_em(self.familia, texto, fonte, tamanho, largura_max)
     }
 
     /// Uma linha reta.
@@ -268,7 +336,7 @@ impl Pdf {
             0.5,
         );
         let pagina = format!("Página {n} de {total}");
-        let lp = largura(&pagina, Fonte::Normal, 8.0);
+        let lp = self.largura(&pagina, Fonte::Normal, 8.0);
         self.texto(
             LARGURA - MARGEM - lp,
             MARGEM + 10.0,
@@ -278,7 +346,7 @@ impl Pdf {
             cinza,
         );
         if let Some(r) = self.rodape.clone() {
-            let linhas = quebrar(&r, Fonte::Normal, 7.5, LARGURA - 2.0 * MARGEM - lp - 16.0);
+            let linhas = self.quebrar(&r, Fonte::Normal, 7.5, LARGURA - 2.0 * MARGEM - lp - 16.0);
             for (k, l) in linhas.iter().take(2).enumerate() {
                 self.texto(
                     MARGEM,
@@ -312,16 +380,24 @@ fn montar(paginas: Vec<Vec<Operation>>, imagens: &[Imagem]) -> Resultado<Vec<u8>
     let mut doc = Document::with_version("1.5");
     let pai = doc.new_object_id();
     let fonte = |base: &str| dictionary! { "Type" => "Font", "Subtype" => "Type1", "BaseFont" => base, "Encoding" => "WinAnsiEncoding" };
-    let f1 = doc.add_object(fonte("Helvetica"));
-    let f2 = doc.add_object(fonte("Helvetica-Bold"));
+    let mut fontes = Dictionary::new();
+    let nomes = [
+        "Helvetica",
+        "Helvetica-Bold",
+        "Times-Roman",
+        "Times-Bold",
+        "Courier",
+        "Courier-Bold",
+    ];
+    for (k, base) in nomes.iter().enumerate() {
+        fontes.set(format!("F{}", k + 1), doc.add_object(fonte(base)));
+    }
     let mut xobjetos = Dictionary::new();
     for (k, i) in imagens.iter().enumerate() {
         let id = doc.add_object(i.stream());
         xobjetos.set(format!("Im{k}"), id);
     }
-    let recursos = doc.add_object(
-        dictionary! { "Font" => dictionary! { "F1" => f1, "F2" => f2 }, "XObject" => xobjetos },
-    );
+    let recursos = doc.add_object(dictionary! { "Font" => fontes, "XObject" => xobjetos });
     let mut filhas: Vec<Object> = Vec::new();
     for ops in paginas {
         let conteudo = Content { operations: ops }.encode().map_err(erro)?;

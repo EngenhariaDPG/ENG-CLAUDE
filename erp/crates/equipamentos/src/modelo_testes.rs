@@ -14,10 +14,7 @@ fn campo(id: &str, tipo: TipoCampo, opcoes: &[&str]) -> CampoTipo {
 }
 
 fn item(id: &str, texto: &str) -> ItemChecklist {
-    ItemChecklist {
-        id: id.into(),
-        texto: texto.into(),
-    }
+    ItemChecklist::simples(id, texto)
 }
 
 fn equipamento(campos: &[(&str, &str)]) -> DadosEquipamento {

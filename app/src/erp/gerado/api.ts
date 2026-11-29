@@ -265,6 +265,24 @@ nome?: string | null,
  */
 conteudo?: string | null, };
 
+export type AssinaturaInspecao = { 
+/**
+ * O papel pedido pelo modelo ("Responsável na obra", "Responsável técnico").
+ */
+papel: string, 
+/**
+ * Quem assinou.
+ */
+nome: string, 
+/**
+ * O cargo ou o registro ("Mestre de obras", "CREA-MG 000000").
+ */
+cargo?: string | null, 
+/**
+ * O desenho (PNG).
+ */
+imagem: FotoInspecao, };
+
 export type AssistenteExecutar = { 
 /**
  * a ação proposta
@@ -2601,6 +2619,8 @@ export type FinanceiroSituacao = {
  */
 chaves: Array<string>, };
 
+export type Formato = "conformidade" | "medicao" | "sim_nao" | "lista" | "texto";
+
 export type Foto = { 
 /**
  * O SHA-256 do arquivo no cofre.
@@ -2937,7 +2957,47 @@ id: string,
 /**
  * O que verificar.
  */
-texto: string, };
+texto: string, 
+/**
+ * O formato da resposta (sem nada: conformidade).
+ */
+formato?: Formato, 
+/**
+ * A seção ("Estrutura", "Freios", "Elétrica").
+ */
+secao?: string | null, 
+/**
+ * A referência da norma ("NR-18", "NBR 16200").
+ */
+referencia?: string | null, 
+/**
+ * A ajuda para quem inspeciona (como medir, o que olhar).
+ */
+ajuda?: string | null, 
+/**
+ * A unidade da medição ("V", "mm", "kgf").
+ */
+unidade?: string | null, 
+/**
+ * O menor valor aceitável da medição.
+ */
+minimo?: number | null, 
+/**
+ * O maior valor aceitável da medição.
+ */
+maximo?: number | null, 
+/**
+ * As opções da lista.
+ */
+opcoes?: Array<string>, 
+/**
+ * No sim ou não, a resposta certa (`true` = sim). Sem ela, a resposta só informa.
+ */
+esperado?: boolean | null, 
+/**
+ * O item só fecha com foto (a não ser "não se aplica").
+ */
+foto_obrigatoria?: boolean, };
 
 export type ItemComposicao = { 
 /**
@@ -3101,13 +3161,57 @@ texto: string,
  */
 resposta: Resposta, 
 /**
+ * O valor escrito: o número da medição, "sim" ou "nao", a opção da lista, o texto (F11-R01).
+ */
+valor?: string | null, 
+/**
  * A observação.
  */
 observacao: string | null, 
 /**
  * As fotos.
  */
-fotos: Array<FotoInspecao>, };
+fotos: Array<FotoInspecao>, 
+/**
+ * O formato da resposta (sem nada: conformidade).
+ */
+formato?: Formato, 
+/**
+ * A seção ("Estrutura", "Freios", "Elétrica").
+ */
+secao?: string | null, 
+/**
+ * A referência da norma ("NR-18", "NBR 16200").
+ */
+referencia?: string | null, 
+/**
+ * A ajuda para quem inspeciona (como medir, o que olhar).
+ */
+ajuda?: string | null, 
+/**
+ * A unidade da medição ("V", "mm", "kgf").
+ */
+unidade?: string | null, 
+/**
+ * O menor valor aceitável da medição.
+ */
+minimo?: number | null, 
+/**
+ * O maior valor aceitável da medição.
+ */
+maximo?: number | null, 
+/**
+ * As opções da lista.
+ */
+opcoes?: Array<string>, 
+/**
+ * No sim ou não, a resposta certa (`true` = sim). Sem ela, a resposta só informa.
+ */
+esperado?: boolean | null, 
+/**
+ * O item só fecha com foto (a não ser "não se aplica").
+ */
+foto_obrigatoria?: boolean, };
 
 export type ItemSugerido = { 
 /**
@@ -3487,7 +3591,11 @@ pendencias: Array<RespostaPendencia>,
 /**
  * Observações gerais.
  */
-observacoes: string | null, };
+observacoes: string | null, 
+/**
+ * As assinaturas (F11-R05).
+ */
+assinaturas?: Array<AssinaturaInspecao>, };
 
 export type NovaParcela = { 
 /**
@@ -4662,7 +4770,7 @@ reajuste: string | null,
  */
 obs: string | null, };
 
-export type Resposta = "conforme" | "nao_conforme" | "nao_se_aplica";
+export type Resposta = "conforme" | "nao_conforme" | "nao_se_aplica" | "informado";
 
 export type RespostaPendencia = { 
 /**
