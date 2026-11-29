@@ -6,9 +6,9 @@ Requisitos em `fase-11.md` (F11-R01 a F11-R06). Este arquivo diz como fazer, em 
 
 | Etapa | O que | Requisitos | Situação | Commit |
 | --- | --- | --- | --- | --- |
-| A | `inspecao-base`: o formato da pergunta (conformidade, medição, sim ou não, lista, texto), a resposta automática, o "informado", as assinaturas da inspeção | F11-R01 | feita | (este) |
+| A | `inspecao-base`: o formato da pergunta (conformidade, medição, sim ou não, lista, texto), a resposta automática, o "informado", as assinaturas da inspeção | F11-R01 | feita | b7776b0 |
 | B | ERP: os modelos de checklist (banco, regras, comandos), o modelo no tipo, a inspeção nova pelo modelo, o logo do cliente | F11-R02, F11-R04 | a fazer | — |
-| C | `inspecao-base::pdf`: o relatório pelos blocos do modelo, as imagens, as assinaturas (a prévia vem na etapa D) | F11-R03, F11-R04 | feita | (este) |
+| C | `inspecao-base::pdf`: o relatório pelos blocos do modelo, as imagens, as assinaturas (a prévia vem na etapa D) | F11-R03, F11-R04 | feita | b7776b0 |
 | D | ERP, telas: "Modelos de checklist" (as perguntas e o relatório com a prévia), a biblioteca de imagens, o modelo no tipo, o logo na ficha do cliente | F11-R02 a F11-R04 | a fazer | — |
 | E | Eng Campo: os modelos na sincronia, os formatos, a foto obrigatória, as assinaturas com o dedo, o PDF pelo modelo | F11-R05 | a fazer | — |
 | F | Os modelos prontos por norma | F11-R06 | a fazer | — |
