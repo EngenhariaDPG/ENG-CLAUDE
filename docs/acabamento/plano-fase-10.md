@@ -12,7 +12,7 @@ Requisitos em `fase-10.md` (F10-R01 a F10-R07). Este arquivo diz como fazer, em 
 | D | Eng CRM: o filtro "Está na base" da campanha (SIF, RNTRC, Cadastur, CNES, CNO) | F10-R05 | feita | 039cf02 |
 | E | Eng CRM: as obras do CNO no Raio-X e no filtro da campanha (o F10-R06, da Prefeitura de JF, saiu: o Denys quis o CNO) | F10-R08 | feita | 039cf02 |
 | F | Eng ERP: importar o SINAPI e "Buscar no SINAPI" na composição | F10-R07 | feita | 7703b3e |
-| G | Entrega: CRM 2.48.0, ERP 1.12.0, testes, `fase10.py`, instaladores | todos | **feita** (29/11: 437 testes, `fase10.py`, revisão limpa, `rastreio --entrega 10`; instaladores no Wine) | (este) |
+| G | Entrega: CRM 2.48.0, ERP 1.12.0, testes, `fase10.py`, instaladores | todos | **feita** (29/11: 437 testes, `fase10.py`, revisão limpa, `rastreio --entrega 10`; Wine: CRM 2.48.0 e ERP 1.12.0 por cima, `/S` código 0, registro e `--version` certos; publicados) | 365e615, 374f21b |
 
 ## As fontes (pesquisadas em 28 e 29/11)
 
