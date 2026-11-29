@@ -140,6 +140,17 @@ impl Default for TrechoAgua {
     }
 }
 
+/// Material da tubulação de água gelada.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+pub enum MaterialTubo {
+    /// Aço carbono Schedule 40 (rosca, solda ou ranhura), nomeado pelo DN.
+    #[default]
+    AcoSch40,
+    /// PVC rígido soldável para água fria (NBR 5648, PN 750 kPa), nomeado pelo diâmetro externo.
+    PvcSoldavel,
+}
+
 /// Um sistema de água gelada.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(default)]
@@ -156,6 +167,8 @@ pub struct SistemaAguaGelada {
     pub torre: Option<u64>,
     /// O chiller é de condensação a água (precisa de torre)?
     pub condensacao_agua: bool,
+    /// Material dos tubos (tabela de diâmetros e rugosidade).
+    pub material: MaterialTubo,
     /// Diferença de temperatura da água entre ida e volta (°C).
     pub dt_agua_c: f64,
     /// Velocidade máxima da água nos tubos (m/s).
@@ -177,6 +190,7 @@ impl Default for SistemaAguaGelada {
             bomba: None,
             torre: None,
             condensacao_agua: false,
+            material: MaterialTubo::AcoSch40,
             // 7 °C → 12 °C, o par mais usado nos catálogos.
             dt_agua_c: 5.0,
             // Limites usuais de projeto (ruído e erosão; perda de 4 mca a cada 100 m).

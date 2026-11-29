@@ -1,5 +1,11 @@
 # Changelog
 
+## Eng HVAC 0.11.1 — 2026-11-29
+
+**Água gelada em PVC** (ADR 0050, `hvac/`), com instalador: cada sistema escolhe a tubulação, aço carbono
+Schedule 40 ou PVC soldável da NBR 5648 (DE 20 a 110, PN 750 kPa, rugosidade 0,0015 mm). No PVC, aviso para somar a
+coluna estática à altura da bomba e alerta quando ela passa de 75 mca ou a vazão não cabe no DE 110.
+
 ## Eng HVAC 0.11.0 — 2026-11-27
 
 **VRF, água gelada e Ez** (ADR 0050, `hvac/`), com instalador.

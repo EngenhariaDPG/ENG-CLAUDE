@@ -1549,6 +1549,8 @@ quantidade: number,
  */
 unidade: string, };
 
+export type MaterialTubo = "aco_sch40" | "pvc_soldavel";
+
 export type MetodoCarga = "carrier" | "rts";
 
 export type Norma = { 
@@ -2753,6 +2755,10 @@ torre: number | null,
  */
 condensacao_agua: boolean, 
 /**
+ * Material dos tubos (tabela de diâmetros e rugosidade).
+ */
+material: MaterialTubo, 
+/**
  * Diferença de temperatura da água entre ida e volta (°C).
  */
 dt_agua_c: number, 
@@ -2981,9 +2987,13 @@ comprimento_m: number,
  */
 vazao_m3h: number, 
 /**
- * Diâmetro nominal (DN).
+ * Diâmetro nominal: DN no aço, diâmetro externo (mm) no PVC.
  */
 dn: number, 
+/**
+ * O diâmetro escrito como se compra ("DN 50", "PVC DE 60").
+ */
+diametro: string, 
 /**
  * Velocidade (m/s).
  */

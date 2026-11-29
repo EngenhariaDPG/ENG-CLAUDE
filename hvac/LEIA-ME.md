@@ -5,7 +5,7 @@ externo, exaustão e pressurização, seleção de equipamentos e terminais, red
 venezianas, filtros, ventiladores), memorial, especificação e folhas. É um **terceiro produto** no repositório do
 Eng, ao lado do Eng CRM e do Eng ERP, e usa a mesma base (ADR 0050, `docs/decisoes/`).
 
-**Situação (27/11/2026): versão 0.11.0 com instalador (`EngHVAC-0.11.0-setup.exe`, com o EnergyPlus e o WebView2 dentro).** Fundação (fase 0) e o núcleo da carga térmica
+**Situação (27/11/2026): versão 0.11.1 com instalador (`EngHVAC-0.11.1-setup.exe`, com o EnergyPlus e o WebView2 dentro).** Fundação (fase 0) e o núcleo da carga térmica
 (fase 1, método Carrier) prontos e testados: arquivo `.enghvac`, desfazer e refazer, planta DXF de fundo, contorno à
 mão com paredes e orientação automáticas, janelas e portas com altura digitada, regras normativas editáveis, ar
 externo, carga hora a hora, pico simultâneo e memorial; na 0.2.0, seleção de equipamentos e terminais pelo cadastro, linha
@@ -45,7 +45,7 @@ regrava `app/src/hvac/gerado/api.ts`.
 | `hvac-ducts` | redes de dutos: vazões pela árvore de trechos, igual perda (fórmulas da planilha de dutos), caminho crítico, pressão, bitola, material |
 | `hvac-select` | seleção no cadastro: equipamento do ambiente, difusores e grelhas, ventilador, exaustor, veneziana |
 | `hvac-refrig` | linha frigorígena (limites e carga adicional de fluido pelo cadastro) e dreno (faixas editáveis) |
-| `hvac-central` | sistemas VRF (diâmetros e derivações pela tabela do fabricante, taxa de combinação, comprimentos, carga de fluido) e água gelada (DN dos tubos, bomba, chiller, torre) |
+| `hvac-central` | sistemas VRF (diâmetros e derivações pela tabela do fabricante, taxa de combinação, comprimentos, carga de fluido) e água gelada (tubos de aço ou PVC, bomba, chiller, torre) |
 | `hvac-io-sheet` | importa a planilha de carga térmica antiga (abas PROJETO e C1…Cn, .xls ou .xlsx, com o calamine) como projeto com áreas digitadas |
 | `hvac-drawing` | folhas A0 a A3 (NBR 10068): planta com ambientes, dutos em linha dupla, terminais, frigorígena, quadro de cargas, notas, norte e carimbo; detalhes típicos; saída DXF R12 e SVG |
 | `hvac-io-ifc` | IFC em texto (STEP): IfcSpace por pavimento (extrusão ou brep facetado, posicionamentos em cadeia, unidades), paredes como fundo, sugestão de paredes externas |

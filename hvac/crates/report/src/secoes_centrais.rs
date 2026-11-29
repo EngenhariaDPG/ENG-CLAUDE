@@ -143,9 +143,10 @@ pub fn agua(h: &mut String, r: &ResultadoProjeto) {
     }
     h.push_str(
         "<p class=\"nota\">Vazão de água V = Q / (ρ·c·ΔT) (ou a de catálogo do fancoil). Tubos de aço \
-         Schedule 40: o menor diâmetro dentro dos limites de velocidade e de perda por metro. Perda \
-         distribuída por Darcy-Weisbach com o fator de atrito de Swamee-Jain (rugosidade 0,045 mm, \
-         água a 10 °C); as perdas localizadas entram como porcentagem do comprimento. A altura da \
+         Schedule 40 ou de PVC soldável (ABNT NBR 5648, PN 750 kPa), conforme o sistema: o menor \
+         diâmetro dentro dos limites de velocidade e de perda por metro. Perda distribuída por \
+         Darcy-Weisbach com o fator de atrito de Swamee-Jain (rugosidade 0,045 mm no aço e \
+         0,0015 mm no PVC; água a 10 °C); as perdas localizadas entram como porcentagem do comprimento. A altura da \
          bomba é a do caminho mais desfavorável (ida e volta, fancoil da ponta e chiller), com a \
          margem do sistema. A torre rejeita 1,25 × a capacidade do chiller.</p>",
     );
@@ -178,7 +179,7 @@ pub fn agua(h: &mut String, r: &ResultadoProjeto) {
                     format!("{} (de {})", t.id, t.pai),
                     br(t.comprimento_m, 1),
                     br(t.vazao_m3h, 2),
-                    format!("DN {}", t.dn),
+                    esc(&t.diametro),
                     br(t.velocidade_m_s, 2),
                     br(t.perda_pa_m, 0),
                     br(t.perda_kpa, 2),

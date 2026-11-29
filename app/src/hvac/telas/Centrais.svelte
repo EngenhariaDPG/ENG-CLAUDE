@@ -19,7 +19,7 @@
   function novoAgua() {
     alterar('hvac_salvar_agua_gelada', {
       sistema: {
-        id: 0, nome: `AG-${String(p.projeto.agua_gelada.length + 1).padStart(2, '0')}`, chiller: null, bomba: null, torre: null, condensacao_agua: false,
+        id: 0, nome: `AG-${String(p.projeto.agua_gelada.length + 1).padStart(2, '0')}`, chiller: null, bomba: null, torre: null, condensacao_agua: false, material: 'aco_sch40',
         dt_agua_c: 5, velocidade_max_m_s: 2.4, perda_max_pa_m: 400, margem_bomba_pct: 15, trechos: [],
       },
     });

@@ -2,7 +2,7 @@
      dimensionamento, a tabela de trechos (cada um diz de qual sai; o que tem ambiente na ponta leva
      o fancoil) e o resultado do núcleo (DN, velocidade, perda, altura da bomba). -->
 <script lang="ts">
-  import type { ItemCadastro, ResultadoAgua, SistemaAguaGelada, TipoItem, TrechoAgua } from '../gerado/api';
+  import type { ItemCadastro, MaterialTubo, ResultadoAgua, SistemaAguaGelada, TipoItem, TrechoAgua } from '../gerado/api';
   import { estado, alterar, copia } from '../estado.svelte';
   import { br, HORAS } from '../formato';
   import CampoNumero from './CampoNumero.svelte';
@@ -57,6 +57,12 @@
         </select>
       </label>
     {/each}
+    <label><span class="rotulo">Tubulação</span>
+      <select class="input" value={s.material} onchange={(e) => mudar((x) => (x.material = e.currentTarget.value as MaterialTubo))}>
+        <option value="aco_sch40">Aço carbono Schedule 40</option>
+        <option value="pvc_soldavel">PVC soldável (NBR 5648)</option>
+      </select>
+    </label>
     <label class="flex items-end gap-2 t-texto"><input type="checkbox" checked={s.condensacao_agua} onchange={(e) => mudar((x) => (x.condensacao_agua = e.currentTarget.checked))} /> Condensação a água</label>
     {#each LIMITES as [rotulo, campo, casas]}
       <label><span class="rotulo">{rotulo}</span><CampoNumero valor={s[campo]} {casas} min={0} aoMudar={(v) => v !== null && mudar((x) => (x[campo] = v))} /></label>
@@ -64,7 +70,7 @@
   </div>
 
   <table class="tabela mt-2">
-    <thead><tr><th class="num">Trecho</th><th class="num">Sai de</th><th class="num">m</th><th class="num" title="Perdas localizadas em % do comprimento">Acess. %</th><th>Ambiente</th><th>Fancoil</th><th class="num">Qtd</th><th class="num">m³/h</th><th class="num">DN</th><th class="num">m/s</th><th class="num">Pa/m</th><th></th></tr></thead>
+    <thead><tr><th class="num">Trecho</th><th class="num">Sai de</th><th class="num">m</th><th class="num" title="Perdas localizadas em % do comprimento">Acess. %</th><th>Ambiente</th><th>Fancoil</th><th class="num">Qtd</th><th class="num">m³/h</th><th class="num">Diâmetro</th><th class="num">m/s</th><th class="num">Pa/m</th><th></th></tr></thead>
     <tbody>
       {#each s.trechos as t, i (t.id)}
         {@const c = calc(t.id)}
@@ -86,7 +92,7 @@
             </select>
           </td>
           <td class="w-16"><CampoNumero valor={t.quantidade} casas={0} min={1} classe="h-7" aoMudar={(v) => trecho(i, (x) => (x.quantidade = v ?? 1))} /></td>
-          <td class="num">{br(c?.vazao_m3h, 2)}</td><td class="num">{c?.dn ?? ''}</td><td class="num">{br(c?.velocidade_m_s, 2)}</td><td class="num">{br(c?.perda_pa_m)}</td>
+          <td class="num">{br(c?.vazao_m3h, 2)}</td><td class="num">{c?.diametro ?? ''}</td><td class="num">{br(c?.velocidade_m_s, 2)}</td><td class="num">{br(c?.perda_pa_m)}</td>
           <td><button class="btn btn-sm btn-fantasma" onclick={() => mudar((x) => x.trechos.splice(i, 1))}>✕</button></td>
         </tr>
       {/each}

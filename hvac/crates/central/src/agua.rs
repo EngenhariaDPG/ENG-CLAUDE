@@ -3,9 +3,10 @@
 //! 1. **Vazão de cada fancoil**: a do catálogo (m³/h × quantidade); sem ela, a da capacidade:
 //!    `V = Q / (ρ·c·ΔT)` = kcal/h ÷ (1000 × ΔT) m³/h (água: 1 kcal/kg·°C, 1000 kg/m³).
 //! 2. **Vazão do trecho** = soma dos fancoils a jusante.
-//! 3. **Diâmetro**: o menor DN de aço (Schedule 40) em que a velocidade e a perda por metro
-//!    ficam dentro dos limites do sistema. Perda de Darcy-Weisbach, `f` de Swamee-Jain
-//!    (rugosidade 0,045 mm, água a 10 °C: ν = 1,31 × 10⁻⁶ m²/s).
+//! 3. **Diâmetro**: o menor tubo do material do sistema (aço Schedule 40 ou PVC soldável da
+//!    NBR 5648) em que a velocidade e a perda por metro ficam dentro dos limites. Perda de
+//!    Darcy-Weisbach, `f` de Swamee-Jain (rugosidade 0,045 mm no aço e 0,0015 mm no PVC; água a
+//!    10 °C: ν = 1,31 × 10⁻⁶ m²/s).
 //! 4. **Bomba**: o caminho mais desfavorável — Σ trechos (ida e volta, com os acessórios em % do
 //!    comprimento) + fancoil da ponta + chiller — com a margem do sistema.
 //! 5. **Chiller** contra o pico simultâneo dos ambientes e **torre** com o calor rejeitado
@@ -13,7 +14,7 @@
 
 use crate::arvore::Arvore;
 use crate::{br, item, nome_item, simultaneo, CargaAmbiente};
-use hvac_model::{Cadastro, SistemaAguaGelada, TipoItem, TrechoAgua};
+use hvac_model::{Cadastro, MaterialTubo, SistemaAguaGelada, TipoItem, TrechoAgua};
 use serde::Serialize;
 use std::collections::BTreeMap;
 use ts_rs::TS;
@@ -36,8 +37,34 @@ pub const TUBOS_ACO: [(u32, f64); 14] = [
     (300, 303.2),
 ];
 
-/// Rugosidade do aço comercial (m).
-const RUGOSIDADE_M: f64 = 0.045e-3;
+/// Tubos de PVC rígido soldável para água fria, NBR 5648 (PN 750 kPa): (diâmetro externo em mm,
+/// diâmetro interno em mm). Vão até DE 110; acima disso, aço.
+pub const TUBOS_PVC: [(u32, f64); 9] = [
+    (20, 17.0),
+    (25, 21.6),
+    (32, 27.8),
+    (40, 35.2),
+    (50, 44.0),
+    (60, 53.4),
+    (75, 66.6),
+    (85, 75.6),
+    (110, 97.8),
+];
+
+/// Pressão nominal do PVC soldável da NBR 5648 (mca): 750 kPa.
+pub const PN_PVC_MCA: f64 = 75.0;
+
+/// O que o cálculo precisa de um material: tabela (nominal, interno mm), rugosidade (m) e como
+/// o diâmetro é escrito.
+pub type DadosMaterial = (&'static [(u32, f64)], f64, fn(u32) -> String);
+
+/// Os dados de cada material.
+pub fn material(m: MaterialTubo) -> DadosMaterial {
+    match m {
+        MaterialTubo::AcoSch40 => (&TUBOS_ACO, 0.045e-3, |d| format!("DN {d}")),
+        MaterialTubo::PvcSoldavel => (&TUBOS_PVC, 0.0015e-3, |d| format!("PVC DE {d}")),
+    }
+}
 /// Viscosidade cinemática da água a 10 °C (m²/s).
 const NU_M2_S: f64 = 1.31e-6;
 /// Massa específica da água (kg/m³).
@@ -47,8 +74,8 @@ pub const FATOR_TORRE: f64 = 1.25;
 /// kPa por metro de coluna d'água.
 const KPA_POR_MCA: f64 = 9.80665;
 
-/// Velocidade (m/s) e perda por metro (Pa/m) de uma vazão num tubo.
-pub fn escoamento(vazao_m3h: f64, d_interno_mm: f64) -> (f64, f64) {
+/// Velocidade (m/s) e perda por metro (Pa/m) de uma vazão num tubo de rugosidade `eps` (m).
+pub fn escoamento(vazao_m3h: f64, d_interno_mm: f64, eps: f64) -> (f64, f64) {
     let d = d_interno_mm / 1000.0;
     let v = vazao_m3h / 3600.0 / (std::f64::consts::PI * d * d / 4.0);
     if v <= 0.0 {
@@ -58,9 +85,7 @@ pub fn escoamento(vazao_m3h: f64, d_interno_mm: f64) -> (f64, f64) {
     let f = if re < 2000.0 {
         64.0 / re
     } else {
-        0.25 / (RUGOSIDADE_M / (3.7 * d) + 5.74 / re.powf(0.9))
-            .log10()
-            .powi(2)
+        0.25 / (eps / (3.7 * d) + 5.74 / re.powf(0.9)).log10().powi(2)
     };
     (v, f / d * RHO * v * v / 2.0)
 }
@@ -76,8 +101,10 @@ pub struct TrechoAguaCalc {
     pub comprimento_m: f64,
     /// Vazão (m³/h).
     pub vazao_m3h: f64,
-    /// Diâmetro nominal (DN).
+    /// Diâmetro nominal: DN no aço, diâmetro externo (mm) no PVC.
     pub dn: u32,
+    /// O diâmetro escrito como se compra ("DN 50", "PVC DE 60").
+    pub diametro: String,
     /// Velocidade (m/s).
     pub velocidade_m_s: f64,
     /// Perda por metro (Pa/m).
@@ -130,18 +157,20 @@ fn escolher_dn(
     id: u32,
     al: &mut Vec<String>,
 ) -> (u32, f64, f64) {
-    let ok = TUBOS_ACO.iter().find_map(|&(dn, di)| {
-        let (v, j) = escoamento(vazao, di);
+    let (tubos, eps, _) = material(s.material);
+    let ok = tubos.iter().find_map(|&(dn, di)| {
+        let (v, j) = escoamento(vazao, di, eps);
         (v <= s.velocidade_max_m_s && j <= s.perda_max_pa_m).then_some((dn, v, j))
     });
     ok.unwrap_or_else(|| {
+        let (dn, di) = tubos[tubos.len() - 1];
         al.push(format!(
-            "{}: o trecho {id} ({} m³/h) passa dos limites até no DN 300",
+            "{}: o trecho {id} ({} m³/h) passa dos limites até no maior tubo ({}); use aço ou divida a rede",
             s.nome,
-            br(vazao, 1)
+            br(vazao, 1),
+            (material(s.material).2)(dn)
         ));
-        let (dn, di) = TUBOS_ACO[TUBOS_ACO.len() - 1];
-        let (v, j) = escoamento(vazao, di);
+        let (v, j) = escoamento(vazao, di, eps);
         (dn, v, j)
     })
 }
@@ -258,6 +287,7 @@ fn trecho(
         comprimento_m: t.comprimento_m.max(0.0),
         vazao_m3h: vazao,
         dn,
+        diametro: (material(s.material).2)(dn),
         velocidade_m_s: v,
         perda_pa_m: j,
         // Ida e volta pelo mesmo percurso.
@@ -279,6 +309,20 @@ fn conferir_equipamentos(
     al: &mut Vec<String>,
 ) {
     let n = &s.nome;
+    // O PVC soldável aguenta 75 mca; a bomba mais a coluna estática não podem passar disso.
+    if s.material == MaterialTubo::PvcSoldavel && r.altura_mca > PN_PVC_MCA {
+        al.push(format!(
+            "{n}: a bomba ({} mca) passa da pressão nominal do PVC soldável ({} mca); use aço",
+            br(r.altura_mca, 1),
+            br(PN_PVC_MCA, 0)
+        ));
+    } else if s.material == MaterialTubo::PvcSoldavel {
+        al.push(format!(
+            "{n}: PVC soldável (PN {} mca): some a coluna estática do prédio à altura da bomba ({} mca) e confira",
+            br(PN_PVC_MCA, 0),
+            br(r.altura_mca, 1)
+        ));
+    }
     match item(cad, s.chiller) {
         None => al.push(format!("{n}: escolha o chiller no cadastro")),
         Some(c) if c.capacidade_kcal_h * 1.001 < r.simultanea_kcal_h => al.push(format!(

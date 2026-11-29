@@ -6,10 +6,10 @@ use hvac_model::ItemCadastro;
 #[test]
 fn escoamento_confere_com_a_conta_manual() {
     // 10 m³/h em DN 50 (52,5 mm): v = 1,283 m/s; Re ≈ 51 000; f ≈ 0,0225 → ≈ 350 Pa/m.
-    let (v, j) = escoamento(10.0, 52.5);
+    let (v, j) = escoamento(10.0, 52.5, 0.045e-3);
     assert!((v - 1.283).abs() < 0.005, "{v}");
     assert!((330.0..380.0).contains(&j), "{j}");
-    assert_eq!(escoamento(0.0, 52.5), (0.0, 0.0));
+    assert_eq!(escoamento(0.0, 52.5, 0.045e-3), (0.0, 0.0));
 }
 
 fn cadastro() -> Cadastro {
@@ -104,4 +104,47 @@ fn avisa_torre_chiller_e_bomba() {
     assert!(tem("a bomba"));
     assert!(tem("sem torre"));
     assert_eq!(r.rejeicao_kcal_h, 37500.0);
+}
+
+#[test]
+fn rede_em_pvc() {
+    let h = [9000.0; 24];
+    let cargas: Vec<CargaAmbiente> = [10, 11, 12]
+        .iter()
+        .map(|&id| CargaAmbiente {
+            id,
+            nome: "Sala",
+            horaria: &h,
+        })
+        .collect();
+    let s = SistemaAguaGelada {
+        material: MaterialTubo::PvcSoldavel,
+        ..sistema()
+    };
+    let r = calcular_agua(&s, &cadastro(), &cargas);
+    // Diâmetros da NBR 5648 e dentro dos limites.
+    for t in &r.trechos {
+        assert!(TUBOS_PVC.iter().any(|x| x.0 == t.dn), "{t:?}");
+        assert!(t.diametro.starts_with("PVC DE "));
+        assert!(t.velocidade_m_s <= 2.4 && t.perda_pa_m <= 400.0);
+    }
+    // PVC é mais liso: no mesmo diâmetro interno perde menos que o aço.
+    assert!(escoamento(6.0, 44.0, 0.0015e-3).1 < escoamento(6.0, 44.0, 0.045e-3).1);
+    // Lembra de conferir a pressão nominal.
+    assert!(
+        r.alertas.iter().any(|a| a.contains("PN 75 mca")),
+        "{:?}",
+        r.alertas
+    );
+    // Vazão grande demais para o PVC: alerta de maior tubo.
+    let mut cad = cadastro();
+    cad.itens[1].vazao_agua_m3h = 40.0;
+    let r = calcular_agua(&s, &cad, &cargas);
+    assert!(
+        r.alertas
+            .iter()
+            .any(|a| a.contains("maior tubo (PVC DE 110)")),
+        "{:?}",
+        r.alertas
+    );
 }
