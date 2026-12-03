@@ -1,19 +1,10 @@
 <script lang="ts">
   // A assinatura com o dedo na tela (fase 11, F11-R05): o quadro de desenho, o nome e o cargo de quem assina. O
-  // desenho vira PNG (fundo transparente) e é guardado como as fotos (no cofre do ERP ou no aparelho, pelo
+  // desenho vira PNG (fundo branco) e é guardado como as fotos (no cofre do ERP ou no aparelho, pelo
   // `ServicoInspecao`). Nenhum CPF. "Limpar" apaga o desenho para assinar de novo.
   import type { FotoInspecao } from '../../gerado/api';
   import { toast } from '$lib/toast.svelte';
   import type { ServicoInspecao } from './servico';
-
-  /** A assinatura enquanto a tela trabalha (o desenho vazio até guardar). */
-  export interface AssinaturaTela {
-    papel: string;
-    obrigatoria: boolean;
-    nome: string;
-    cargo: string | null;
-    imagem: FotoInspecao | null;
-  }
 
   let { assinatura = $bindable(), servico, imagens = $bindable({}) }: {
     assinatura: AssinaturaTela;
@@ -64,7 +55,14 @@
     if (!assinatura.nome.trim()) return toast.erro('Escreva o nome de quem assinou');
     guardando = true;
     try {
-      const conteudo = quadro.toDataURL('image/png');
+      // o desenho sobre o fundo branco (o papel do relatório): sem a transparência, todo leitor de PDF mostra igual
+      const branco = document.createElement('canvas');
+      [branco.width, branco.height] = [quadro.width, quadro.height];
+      const ctx = branco.getContext('2d')!;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, branco.width, branco.height);
+      ctx.drawImage(quadro, 0, 0);
+      const conteudo = branco.toDataURL('image/png');
       const f = await servico.guardarFoto('assinatura.png', conteudo);
       imagens[f.sha256] = conteudo;
       assinatura.imagem = f;
@@ -74,6 +72,19 @@
       guardando = false;
     }
   }
+</script>
+
+<script module lang="ts">
+  import type { FotoInspecao as Foto } from '../../gerado/api';
+  /** A assinatura enquanto a tela trabalha (o desenho vazio até guardar). */
+  export interface AssinaturaTela {
+    papel: string;
+    obrigatoria: boolean;
+    nome: string;
+    cargo: string | null;
+    imagem: Foto | null;
+  }
+
 </script>
 
 <div class="t-cartao space-y-2" data-assinatura={assinatura.papel} data-assinada={assinatura.imagem ? 'sim' : 'nao'}>

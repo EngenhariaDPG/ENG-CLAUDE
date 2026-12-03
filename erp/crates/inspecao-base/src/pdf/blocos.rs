@@ -747,12 +747,14 @@ fn assinaturas(
     if lista.is_empty() {
         return;
     }
+    let altura = 64.0 + 3.0 * e.t * 1.3 + 10.0;
     if let Some(t) = titulo {
+        // o título não fica sozinho no pé da página: ele e a primeira fileira de assinaturas cabem juntos
+        pdf.garantir(altura + e.subtitulo.t + 34.0);
         titulo_de_secao(pdf, t, e);
     }
     let w = (UTIL - 24.0 * (colunas - 1) as f32) / colunas as f32;
     for fila in lista.chunks(colunas) {
-        let altura = 64.0 + 3.0 * e.t * 1.3 + 10.0;
         pdf.garantir(altura);
         let topo = pdf.y;
         for (k, a) in fila.iter().enumerate() {

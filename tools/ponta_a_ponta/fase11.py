@@ -9,15 +9,18 @@
 #   [F11-R04] a biblioteca recebe o PNG; o logo do cliente entra pela ficha do cliente.
 #   [F11-R05] a inspeção no tamanho de celular: a medição com o teclado de números e a faixa, o sim ou não, a foto
 #             obrigatória e a assinatura com o dedo travam o "Concluir" até estarem feitas; o PDF sai pelo modelo.
+#             O Eng Campo (servido de app/dist-campo) recebe o modelo, inspeciona sem rede com as assinaturas, o
+#             relatório do celular leva o tema, o logo do cliente e as assinaturas, e a sincronia leva tudo ao ERP.
 #
 # Como rodar (o ERP zerado):
-#   (cd app && pnpm build:erp) && bash tools/ponta_a_ponta/so-erp.sh && python3 tools/ponta_a_ponta/fase11.py
+#   (cd app && pnpm build:erp && pnpm build:campo) && bash tools/ponta_a_ponta/so-erp.sh && python3 tools/ponta_a_ponta/fase11.py
 # Dados fictícios. As capturas ficam em /tmp/claude-0/e2e8/f11-*.png.
-import datetime, json, re, sys
+import datetime, json, re, subprocess, sys
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
 ERP = 'http://127.0.0.1:8799/'
+CAMPO = 'http://127.0.0.1:8796/campo.html'
 F = '/tmp/claude-0/e2e8/'
 erros = []
 
@@ -211,6 +214,107 @@ def logo_do_cliente(pg, tipo_id):
     return eid
 
 
+def assinar(cel, papel, nome):
+    """[F11-R05] a assinatura com o dedo: um traço no quadro, o nome e "Guardar a assinatura"."""
+    a = cel.locator(f'[data-assinatura="{papel}"]')
+    a.locator('input[aria-label="Nome de quem assina"]').fill(nome)
+    quadro = a.locator('canvas')
+    quadro.scroll_into_view_if_needed()
+    c = quadro.bounding_box()
+    cel.mouse.move(c['x'] + 20, c['y'] + c['height'] / 2)
+    cel.mouse.down()
+    for k in range(1, 12):
+        cel.mouse.move(c['x'] + 20 + k * 20, c['y'] + c['height'] / 2 + (12 if k % 2 else -12))
+    cel.mouse.up()
+    a.locator('[data-guardar-assinatura]').click()
+    a.locator('img').wait_for(timeout=10000)
+
+
+def inspecao_no_celular(b, eid):
+    """[F11-R05] a inspeção no tamanho de celular, pelas perguntas do modelo; o PDF sai pelos blocos dele."""
+    cel = b.new_page(viewport={'width': 390, 'height': 844}, has_touch=True)
+    cel.goto(ERP + f'#/equipamentos/{eid}/inspecao')
+    insp = cel.locator('[data-fazer-inspecao]')
+    insp.wait_for(timeout=15000)
+    conferir(insp.locator('[data-secao-inspecao]').count() == 2, '[F11-R05] as seções do modelo não aparecem')
+    med = insp.locator('[data-item="1"]')
+    conferir(med.locator('[data-valor]').get_attribute('inputmode') == 'decimal', '[F11-R05] a medição sem o teclado de números')
+    conferir('de 200 a 240 V' in med.locator('[data-faixa]').inner_text(), '[F11-R05] a faixa aceitável não aparece')
+    med.locator('[data-valor]').fill('250')
+    conferir(med.get_attribute('data-resposta') == 'nao_conforme', '[F11-R05] 250 V fora da faixa devia ser não conforme')
+    insp.locator('[data-item="2"] [data-valor-opcao="sim"]').click()
+    freio = insp.locator('[data-item="3"]')
+    freio.locator('[data-responder="conforme"]').click()
+    concluir = insp.locator('[data-concluir]')
+    conferir('1 foto' in concluir.inner_text() and '2 assinatura' in concluir.inner_text() and concluir.is_disabled(),
+             f'[F11-R05] o "Concluir" devia esperar a foto e as assinaturas: {concluir.inner_text()}')
+    freio.locator('input[type=file]').set_input_files(png(F + 'foto-freio.png', (120, 120, 120), (400, 300)))
+    freio.locator('img').wait_for(timeout=10000)
+    assinar(cel, 'Responsável técnico', 'Eng. Fulano de Tal')
+    assinar(cel, 'Responsável na obra', 'Beltrano Exemplo')
+    cel.screenshot(path=F + 'f11-inspecao-celular.png', full_page=True)
+    conferir(concluir.is_enabled(), f'[F11-R05] o "Concluir" continua travado: {concluir.inner_text()}')
+    concluir.click()
+    cel.wait_for_url(f'**/#/equipamentos/{eid}', timeout=20000)
+    i = api(cel, 'equipamento_ver', {'id': eid})['inspecoes'][0]
+    completa = api(cel, 'inspecao_ver', {'id': i['id']})
+    conferir([a['nome'] for a in completa['assinaturas']] == ['Eng. Fulano de Tal', 'Beltrano Exemplo'], '[F11-R05] as assinaturas não chegaram')
+    conferir(completa['itens'][0]['valor'] == '250' and completa['itens'][0]['resposta'] == 'nao_conforme', '[F11-R05] a medição gravou errado')
+    conferir(completa['modelo_id'] is not None, '[F11-R05] a inspeção não guardou o modelo')
+    print('Inspeção no celular: medição, sim ou não, foto obrigatória e duas assinaturas com o dedo')
+    cel.close()
+
+
+def eng_campo(b, eid):
+    """[F11-R05] o Eng Campo sem rede: o modelo veio na sincronia; a inspeção pelos formatos, com as assinaturas; o
+    relatório do celular leva o tema, o logo do cliente e as assinaturas; com rede, o ERP recebe tudo."""
+    pg = b.new_page()
+    pg.goto(ERP)
+    p = api(pg, 'campo_salvar', {'ligado': True, 'porta': 8797})
+    chave = re.search(r'chave=([0-9a-f]+)', p.get('link_ics') or '')
+    conferir(chave, '[F11-R05] o ERP não deu a chave do Eng Campo')
+    if not chave:
+        return
+    pg.wait_for_timeout(6000)  # o vigia liga o servidor de campo em até 5 segundos
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+    cel = ctx.new_page()
+    cel.goto(CAMPO)
+    cel.locator('[data-texto-qr]').fill(json.dumps({'url': 'http://127.0.0.1:8797', 'chave': chave.group(1)}))
+    cel.locator('[data-parear-texto]').click()
+    cel.locator(f'[data-equipamento="{eid}"]').wait_for(timeout=15000)
+    ctx.set_offline(True)
+    cel.locator(f'[data-equipamento="{eid}"]').click()
+    cel.locator('[data-inspecionar]').click()
+    insp = cel.locator('[data-fazer-inspecao]')
+    insp.wait_for()
+    insp.locator('[data-item="1"] [data-valor]').fill('220')
+    insp.locator('[data-item="2"] [data-valor-opcao="nao"]').click()
+    insp.locator('[data-item="3"] [data-responder="nao_se_aplica"]').click()
+    assinar(cel, 'Responsável técnico', 'Eng. Fulano de Tal')
+    assinar(cel, 'Responsável na obra', 'Ciclano Exemplo')
+    insp.locator('[data-concluir]').click()
+    cel.locator(f'[data-na-fila="{eid}"]').wait_for(timeout=10000)
+    cel.locator('[data-relatorio]').first.click()
+    cel.wait_for_timeout(1500)
+    r = ((cel.evaluate('() => window.__campo') or {}).get('pdfs') or [{}])[0]
+    conferir((r.get('layout') or {}).get('tema') == 'Laudos da fase 11', f'[F11-R05] o relatório do celular sem o tema do modelo: {(r.get("layout") or {}).get("tema")}')
+    conferir([a['nome'] for a in r.get('assinaturas', [])] == ['Eng. Fulano de Tal', 'Ciclano Exemplo'], '[F11-R05] o relatório do celular sem as assinaturas')
+    conferir(any(o == 'logo_cliente' for o, _ in r.get('imagens', [])), '[F11-R05] o relatório do celular sem o logo do cliente')
+    conferir(r.get('itens', [{}])[0].get('valor') == '220 V (de 200 a 240 V)', f'[F11-R05] o valor no relatório do celular: {r.get("itens", [{}])[0].get("valor")}')
+    ctx.set_offline(False)
+    cel.locator('[data-sincronizar]').click()
+    cel.wait_for_timeout(5000)
+    conferir(cel.locator('[data-na-fila]').count() == 0, '[F11-R05] a fila do celular não esvaziou')
+    ultima = api(pg, 'equipamento_ver', {'id': eid})['inspecoes'][0]
+    i = api(pg, 'inspecao_ver', {'id': ultima['id']})
+    conferir(i['resumo']['origem'] == 'celular' and len(i['assinaturas']) == 2 and i['modelo_id'] is not None,
+             f'[F11-R05] a inspeção do celular chegou sem as assinaturas ou o modelo: {i["resumo"]["origem"]}, {len(i["assinaturas"])}')
+    conferir(i['itens'][1]['resposta'] == 'nao_conforme', '[F11-R05] o "não" com a certa "sim" devia ser não conforme')
+    print('Eng Campo: o modelo, os formatos, as assinaturas e o tema no relatório do celular; a sincronia levou tudo')
+    ctx.close()
+    pg.close()
+
+
 def main():
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -226,6 +330,13 @@ def main():
                 comeco = api(pg, 'inspecao_comecar', {'equipamento_id': eid})
                 conferir([i['texto'] for i in comeco['checklist']][0] == 'Tensão no painel', '[F11-R02] a inspeção não começou pelo modelo')
                 conferir(comeco['modelo']['id'] == m['id'], '[F11-R02] a inspeção não traz o modelo')
+                inspecao_no_celular(b, eid)
+                servidor = subprocess.Popen([sys.executable, '-m', 'http.server', '8796', '-d', 'app/dist-campo'],
+                                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                try:
+                    eng_campo(b, eid)
+                finally:
+                    servidor.terminate()
         b.close()
     print('\nfase11.py:', 'OK' if not erros else f'{len(erros)} falha(s)')
     sys.exit(1 if erros else 0)

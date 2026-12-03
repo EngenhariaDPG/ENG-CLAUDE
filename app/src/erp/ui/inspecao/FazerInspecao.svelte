@@ -5,12 +5,16 @@
   //      fotografar, mudar de ordem, tirar e acrescentar itens;
   //   3. "Concluir a inspeção": registra (com um `uuid`, a sincronia não duplica) e o ERP gera o PDF.
   // O rascunho fica guardado neste aparelho enquanto a inspeção não termina (sair da tela não perde nada).
+  // Fase 11 (F11-R05): as perguntas pelas seções do modelo, com o formato de cada uma; as assinaturas pedidas pelo
+  // modelo, com o dedo; o "Concluir" espera as respostas, as fotos obrigatórias e as assinaturas obrigatórias.
   import { onMount } from 'svelte';
   import type { ComecoInspecao, FotoInspecao, InspecaoCompleta, NovaInspecao, RespostaPendencia } from '../../gerado/api';
   import { data as dataBr, hojeISO } from '$lib/formato';
   import { toast } from '$lib/toast.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
   import ItemInspecao, { type ItemRespondidoTela } from './ItemInspecao.svelte';
+  import AssinaturaComDedo, { type AssinaturaTela } from './AssinaturaComDedo.svelte';
+  import { faltaFoto } from './formato';
   import { novoUuid, reduzirFoto, type ServicoInspecao } from './servico';
 
   let { equipamento, servico, onconcluida }: { equipamento: number; servico: ServicoInspecao; onconcluida: (i: InspecaoCompleta) => void } = $props();
@@ -22,6 +26,8 @@
     itens: ItemRespondidoTela[];
     pendencias: (RespostaPendencia & { respondida: boolean })[];
     observacoes: string;
+    /** as assinaturas pedidas pelo modelo (F11-R05; o rascunho antigo não tem) */
+    assinaturas?: AssinaturaTela[];
   }
   const CHAVE = `eng-inspecao-rascunho-${equipamento}`;
   let comeco = $state<ComecoInspecao | null>(null);
@@ -40,10 +46,13 @@
       }
       r = guardado ?? {
         uuid: novoUuid(), data: hojeISO(), observacoes: '',
-        itens: comeco.checklist.map((c) => ({ id: c.id, texto: c.texto, resposta: null, observacao: null, fotos: [] })),
+        // a pergunta leva a definição dela (o formato, a faixa, a seção…) e começa sem resposta
+        itens: comeco.checklist.map((c) => ({ ...c, resposta: null, valor: null, observacao: null, fotos: [] })),
+        assinaturas: (comeco.modelo?.assinaturas ?? []).map((a) => ({ papel: a.papel, obrigatoria: a.obrigatoria, nome: '', cargo: null, imagem: null })),
         pendencias: comeco.pendencias.map((p) => ({ pendencia_id: p.id, corrigida: false, observacao: null, fotos: [], respondida: false })),
       };
-      for (const f of [...r.itens.flatMap((i) => i.fotos), ...r.pendencias.flatMap((p) => p.fotos)]) {
+      r.assinaturas ??= [];
+      for (const f of [...r.itens.flatMap((i) => i.fotos), ...r.pendencias.flatMap((p) => p.fotos), ...r.assinaturas.flatMap((a) => (a.imagem ? [a.imagem] : []))]) {
         servico.verFoto(f).then((u) => (fotos[f.sha256] = u), () => {});
       }
     } catch (e) {
@@ -68,6 +77,15 @@
     r.itens = l;
   }
   const faltam = $derived(r ? r.itens.filter((i) => !i.resposta).length : 0);
+  // F11-R05: as fotos obrigatórias e as assinaturas obrigatórias que ainda faltam
+  const faltamFotos = $derived(r ? r.itens.filter(faltaFoto).length : 0);
+  const faltamAssinaturas = $derived(r ? (r.assinaturas ?? []).filter((a) => a.obrigatoria && !a.imagem).length : 0);
+  /** O que ainda trava o "Concluir", em texto (vazio = pode concluir). */
+  const pendente = $derived(
+    [faltam && `${faltam} resposta(s)`, faltamFotos && `${faltamFotos} foto(s)`, faltamAssinaturas && `${faltamAssinaturas} assinatura(s)`].filter(Boolean).join(', '),
+  );
+  /** A seção muda: o subtítulo aparece quando a seção é diferente da pergunta de cima. */
+  const secaoNova = (k: number) => !!r?.itens[k].secao && r.itens[k].secao !== r.itens[k - 1]?.secao;
   const textoDa = (id: number) => comeco?.pendencias.find((p) => p.id === id);
 
   async function fotoDaPendencia(k: number, lista: FileList | null) {
@@ -81,13 +99,16 @@
   }
 
   async function concluir() {
-    if (!r || faltam) return;
+    if (!r || pendente) return;
     enviando = true;
     try {
       const dados: NovaInspecao = {
         uuid: r.uuid, equipamento_id: equipamento, data: r.data, observacoes: r.observacoes || null,
         itens: r.itens.map((i) => ({ ...i, resposta: i.resposta! })),
         pendencias: r.pendencias.filter((p) => p.respondida).map(({ respondida: _, ...p }) => p),
+        // as assinaturas feitas (a não obrigatória sem desenho fica de fora) e o modelo seguido
+        assinaturas: (r.assinaturas ?? []).filter((a) => a.imagem).map((a) => ({ papel: a.papel, nome: a.nome.trim(), cargo: a.cargo, imagem: a.imagem! })),
+        modelo_id: comeco?.modelo?.id ?? null,
       };
       const i = await servico.registrar(dados);
       try {
@@ -143,6 +164,7 @@
       <h2 class="font-semibold">Checklist</h2>
       <ol class="space-y-2">
         {#each r.itens as _, k (r.itens[k].id + k)}
+          {#if secaoNova(k)}<li class="pt-2 t-legenda font-semibold uppercase tracking-wide text-acento" data-secao-inspecao>{r.itens[k].secao}</li>{/if}
           <ItemInspecao bind:item={r.itens[k]} numero={k + 1} {servico} bind:fotos
             onsubir={k > 0 ? () => mover(k, -1) : undefined} ondescer={k < r.itens.length - 1 ? () => mover(k, 1) : undefined}
             ontirar={() => r && (r.itens = r.itens.filter((_, j) => j !== k))} />
@@ -153,8 +175,16 @@
     </section>
 
     <textarea class="input w-full" rows="3" placeholder="Observações gerais (vão no relatório)" bind:value={r.observacoes}></textarea>
-    <button class="btn btn-primario min-h-12 w-full justify-center" disabled={!!faltam || enviando || !r.itens.length} data-concluir onclick={concluir}>
-      {enviando ? 'Registrando…' : faltam ? `Faltam ${faltam} resposta(s)` : 'Concluir a inspeção'}
+    {#if r.assinaturas?.length}
+      <section class="space-y-2" data-assinaturas>
+        <h2 class="font-semibold">Assinaturas</h2>
+        {#each r.assinaturas as _, k (k)}
+          <AssinaturaComDedo bind:assinatura={r.assinaturas[k]} {servico} bind:imagens={fotos} />
+        {/each}
+      </section>
+    {/if}
+    <button class="btn btn-primario min-h-12 w-full justify-center" disabled={!!pendente || enviando || !r.itens.length} data-concluir onclick={concluir}>
+      {enviando ? 'Registrando…' : pendente ? `Faltam ${pendente}` : 'Concluir a inspeção'}
     </button>
   </div>
 {/if}

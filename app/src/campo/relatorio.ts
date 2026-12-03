@@ -1,8 +1,11 @@
 // O relatório em PDF feito no celular (fase 8, F8-R06): junta a inspeção da fila e a cópia dos dados do
 // ERP no formato que o lado nativo (Rust, `eng-erp-inspecao-base::pdf`) desenha. O PDF sai igual ao que
 // o ERP gera na sincronia. As fotos vão como endereço `data:` (o Rust decodifica).
+// Fase 11 (F11-R05): com o modelo do tipo, o PDF sai pelos blocos dele, com os dados pela chave, as imagens (o logo
+// do cliente e as da biblioteca) e as assinaturas.
 
-import type { EquipamentoNoCampo, ItemRespondido, Resposta } from '../erp/gerado/api';
+import type { EquipamentoNoCampo, ItemRespondido, LayoutRelatorio, Resposta } from '../erp/gerado/api';
+import { valorParaLer } from '../erp/ui/inspecao/formato';
 import { data as dataBr } from '$lib/formato';
 import { ler } from './armazem';
 import { campo, equipamento, type NaFila } from './nucleo.svelte';
@@ -22,11 +25,19 @@ export interface RelatorioCampo {
   logo: string | null;
   empresa: string;
   ficha: [string, string][];
-  itens: { texto: string; resposta: Resposta; observacao: string | null; fotos: string[] }[];
+  itens: { texto: string; resposta: Resposta; secao: string | null; referencia: string | null; valor: string | null; observacao: string | null; fotos: string[] }[];
   novas: PendenciaDoRelatorio[];
   corrigidas: PendenciaDoRelatorio[];
   continuam: PendenciaDoRelatorio[];
   observacoes: string | null;
+  /** F11-R03: os blocos do modelo (vazio = o relatório de sempre) */
+  layout: LayoutRelatorio | null;
+  /** os dados pela chave (o bloco de dados e as variáveis `{chave}`) */
+  valores: { chave: string; rotulo: string; valor: string }[];
+  /** as imagens pela origem ("logo_cliente", "biblioteca:ID"), em endereço `data:` */
+  imagens: [string, string][];
+  /** as assinaturas, com o desenho em endereço `data:` */
+  assinaturas: { papel: string; nome: string; cargo: string | null; imagem: string }[];
 }
 
 /** As fotos guardadas no aparelho, como `data:` (a que sumiu fica de fora). */
@@ -60,6 +71,43 @@ function ficha(e: EquipamentoNoCampo, data: string): [string, string][] {
   return linhas;
 }
 
+/** Os dados pela chave, como o ERP monta (`relatorio_inspecao.rs`); o vazio fica de fora. */
+function valores(e: EquipamentoNoCampo, data: string, observacoes: string | null) {
+  const d = campo.dados!;
+  const o = e.obra;
+  const pares: [string, string, string | null | undefined][] = [
+    ['inspecao', 'Inspeção', 'a enviar ao ERP'],
+    ['data', 'Data da inspeção', dataBr(data)],
+    ['cliente', 'Cliente', e.resumo.parceiro_nome],
+    ['obra', 'Obra', o?.nome],
+    ['endereco', 'Endereço da obra', [o?.endereco, o?.cidade && `${o.cidade}${o.uf ? `/${o.uf}` : ''}`].filter(Boolean).join(' — ')],
+    ['construtora', 'Construtora', o?.construtora],
+    ['equipamento', 'Equipamento', e.dados.identificacao],
+    ['codigo', 'Código', e.resumo.codigo],
+    ['tipo', 'Tipo', e.tipo.nome],
+    ['fabricante', 'Fabricante', e.dados.fabricante],
+    ['modelo', 'Modelo', e.dados.modelo],
+    ['numero_serie', 'Número de série', e.dados.numero_serie],
+    ['capacidade', 'Capacidade', e.dados.capacidade],
+    ['inspetor', 'Responsável técnico', d.rt_nome],
+    ['crea', 'CREA', d.rt_crea],
+    ['observacoes', 'Observações', observacoes],
+    ...e.tipo.campos.map((c): [string, string, string | undefined] => [`campo:${c.id}`, c.rotulo, e.dados.campos[c.id]]),
+  ];
+  return pares.filter(([, , v]) => v && String(v).trim()).map(([chave, rotulo, valor]) => ({ chave, rotulo, valor: String(valor) }));
+}
+
+/** As imagens que o relatório do modelo usa: o logo do cliente do equipamento e as da biblioteca. */
+function imagens(e: EquipamentoNoCampo, layout: LayoutRelatorio | undefined): [string, string][] {
+  if (!layout) return [];
+  const d = campo.dados!;
+  const saida: [string, string][] = [];
+  const logo = d.logos_clientes?.find(([id]) => id === e.resumo.parceiro_id);
+  if (logo) saida.push(['logo_cliente', logo[1]]);
+  for (const [origem, endereco] of d.imagens ?? []) saida.push([origem, endereco]);
+  return saida;
+}
+
 /** Monta o relatório de uma inspeção da fila. As pendências seguem a regra do ERP (F8-R05). */
 export async function montarRelatorio(f: NaFila): Promise<RelatorioCampo> {
   const e = equipamento(f.nova.equipamento_id);
@@ -82,10 +130,22 @@ export async function montarRelatorio(f: NaFila): Promise<RelatorioCampo> {
     novas.push(await pend(i.texto, n.data, i.observacao, i.fotos));
   }
   const itens = [];
-  for (const i of n.itens) itens.push({ texto: i.texto, resposta: i.resposta, observacao: i.observacao, fotos: await fotos(i.fotos) });
+  for (const i of n.itens) {
+    itens.push({
+      texto: i.texto, resposta: i.resposta, secao: i.secao ?? null, referencia: i.referencia ?? null,
+      valor: valorParaLer(i, i.valor), observacao: i.observacao, fotos: await fotos(i.fotos),
+    });
+  }
   const a = campo.dados.ajustes;
+  const modelo = campo.dados.modelos?.find((m) => m.id === n.modelo_id);
+  const assinaturas = [];
+  for (const x of n.assinaturas ?? []) {
+    const [imagem] = await fotos([x.imagem]);
+    if (imagem) assinaturas.push({ papel: x.papel, nome: x.nome, cargo: x.cargo ?? null, imagem });
+  }
   return {
     titulo: a.relatorio_titulo, rodape: a.relatorio_rodape, logo: campo.dados.logo, empresa: campo.dados.empresa,
     ficha: ficha(e, n.data), itens, novas, corrigidas, continuam, observacoes: n.observacoes,
+    layout: modelo?.dados.relatorio ?? null, valores: valores(e, n.data, n.observacoes), imagens: imagens(e, modelo?.dados.relatorio), assinaturas,
   };
 }

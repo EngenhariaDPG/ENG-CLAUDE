@@ -178,7 +178,9 @@ async function subirFotos(fotos: FotoInspecao[]): Promise<FotoInspecao[]> {
     }
     const conteudo = await ler<string>('fotos', foto.sha256);
     if (!conteudo) continue; // a foto sumiu do aparelho: a inspeção vai sem ela
-    saida.push(await pedir<FotoInspecao>('/campo/foto', { nome: 'foto.jpg', conteudo }));
+    // a assinatura é PNG (F11-R05); a foto da câmera, JPEG
+    const nome = conteudo.startsWith('data:image/png') ? 'assinatura.png' : 'foto.jpg';
+    saida.push(await pedir<FotoInspecao>('/campo/foto', { nome, conteudo }));
   }
   return saida;
 }
@@ -189,13 +191,21 @@ async function comFotosNoErp(f: NaFila): Promise<NovaInspecao> {
   const nova = $state.snapshot(f.nova) as NovaInspecao;
   for (const i of nova.itens) i.fotos = await subirFotos(i.fotos);
   for (const p of nova.pendencias) p.fotos = await subirFotos(p.fotos);
+  // F11-R05: o desenho de cada assinatura sobe como as fotos (o que sumiu do aparelho fica de fora)
+  const assinaturas = [];
+  for (const a of nova.assinaturas ?? []) {
+    const [imagem] = await subirFotos([a.imagem]);
+    if (imagem) assinaturas.push({ ...a, imagem });
+  }
+  nova.assinaturas = assinaturas;
   return nova;
 }
 
 /** Apaga do celular a inspeção que o ERP já recebeu, com as fotos locais dela. */
 async function tirarDaFila(f: NaFila): Promise<void> {
   await apagar('fila', f.nova.uuid);
-  for (const id of [...f.nova.itens.flatMap((i) => i.fotos), ...f.nova.pendencias.flatMap((p) => p.fotos)].map((x) => x.sha256)) {
+  const locais = [...f.nova.itens.flatMap((i) => i.fotos), ...f.nova.pendencias.flatMap((p) => p.fotos), ...(f.nova.assinaturas ?? []).map((a) => a.imagem)];
+  for (const id of locais.map((x) => x.sha256)) {
     if (id.startsWith('local-')) await apagar('fotos', id);
   }
 }
@@ -299,12 +309,15 @@ export const servicoDoCampo: ServicoInspecao = {
     if (campo.fila.some((f) => f.nova.equipamento_id === id)) {
       throw new Error('A última inspeção deste equipamento ainda não foi para o ERP: sincronize antes de começar outra');
     }
-    return { equipamento: e.resumo, checklist: e.checklist, pendencias: e.pendencias };
+    // F11-R05: o modelo do tipo (as assinaturas pedidas e o id, que vai na inspeção)
+    const m = campo.dados?.modelos?.find((x) => x.id === e.tipo.modelo_id);
+    const modelo = m ? { id: m.id, nome: m.dados.nome, assinaturas: m.dados.assinaturas } : null;
+    return { equipamento: e.resumo, checklist: e.checklist, pendencias: e.pendencias, modelo };
   },
   async guardarFoto(_nome: string, conteudo: string): Promise<FotoInspecao> {
     const id = idLocal();
     await gravar('fotos', id, conteudo);
-    return { sha256: id, extensao: 'jpg' };
+    return { sha256: id, extensao: conteudo.startsWith('data:image/png') ? 'png' : 'jpg' };
   },
   async verFoto(f: FotoInspecao): Promise<string> {
     const c = await ler<string>('fotos', f.sha256);
