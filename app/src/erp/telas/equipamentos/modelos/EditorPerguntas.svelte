@@ -46,7 +46,7 @@
         <input class="input w-44" value={i.secao ?? ''} oninput={(e) => (i.secao = e.currentTarget.value || null)} maxlength="80" placeholder="Seção (ex.: Elétrica)" aria-label="Seção" data-secao />
         <input class="input w-52" value={i.referencia ?? ''} oninput={(e) => (i.referencia = e.currentTarget.value || null)} maxlength="120" placeholder="Norma (ex.: NR-18)" aria-label="Referência da norma" data-referencia />
         {#if i.formato === 'medicao'}
-          <input class="input w-20" value={i.unidade ?? ''} oninput={(e) => (i.unidade = e.currentTarget.value || null)} maxlength="12" placeholder="Unidade" aria-label="Unidade" data-unidade />
+          <input class="input w-24" value={i.unidade ?? ''} oninput={(e) => (i.unidade = e.currentTarget.value || null)} maxlength="12" placeholder="Unidade" aria-label="Unidade" data-unidade />
           <input class="input w-24" inputmode="decimal" value={i.minimo ?? ''} oninput={(e) => (i.minimo = numeroOuNada(e.currentTarget.value))} placeholder="Mínimo" aria-label="Mínimo aceitável" data-minimo />
           <input class="input w-24" inputmode="decimal" value={i.maximo ?? ''} oninput={(e) => (i.maximo = numeroOuNada(e.currentTarget.value))} placeholder="Máximo" aria-label="Máximo aceitável" data-maximo />
         {:else if i.formato === 'sim_nao'}

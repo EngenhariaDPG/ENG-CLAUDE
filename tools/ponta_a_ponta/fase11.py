@@ -155,7 +155,7 @@ def relatorio(pg):
     r = pg.locator('[data-editor-relatorio]')
     # [F11-R07] o tema pronto e depois a cor dos títulos: vira personalizado
     r.locator('[data-escolher-tema]').select_option('Clássico com serifa')
-    r.locator('[data-cor]').fill('#0f766e')
+    r.locator('[data-cor-principal]').fill('#0f766e')
     r.locator('[data-parte="titulos"] [data-cor-parte]').fill('#b91c1c')
     r.locator('[data-parte="subtitulos"] [data-tamanho]').fill('14')
     # e guarda como tema do Denys

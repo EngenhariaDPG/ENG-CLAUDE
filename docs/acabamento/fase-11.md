@@ -1,6 +1,6 @@
 # Fase 11 — modelos de checklist e de relatório
 
-**Situação da fase:** em andamento
+**Situação da fase:** feita
 **Início:** 8f9d23c
 **Versões:** Eng ERP 1.13.0 e Eng Campo 1.3.0
 

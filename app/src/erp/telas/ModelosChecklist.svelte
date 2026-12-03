@@ -114,7 +114,10 @@
           {#each temas as t (t.id)}
             <div class="w-56 space-y-1 rounded-[2px] border border-borda p-2" data-tema-guardado={t.nome}>
               <div class="h-1.5 rounded-[2px]" style="background: {t.dados.cor}"></div>
-              <p class="font-medium" style="color: {t.dados.titulos.cor}">{t.nome}</p>
+              <p class="flex items-center gap-1 font-medium">
+                {#each [t.dados.titulos.cor, t.dados.subtitulos.cor, t.dados.texto.cor] as c, k (k)}<span class="inline-block h-3 w-3 rounded-[2px] border border-borda" style="background: {c}"></span>{/each}
+                {t.nome}
+              </p>
               <p class="t-legenda text-texto-3">{t.dados.titulos.fonte} {t.dados.titulos.tamanho} · {t.dados.subtitulos.fonte} {t.dados.subtitulos.tamanho} · {t.dados.texto.fonte} {t.dados.texto.tamanho}</p>
               <button class="btn btn-fantasma w-full t-legenda text-perigo" onclick={() => arquivarTema(t)}>Arquivar</button>
             </div>

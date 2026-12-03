@@ -1,5 +1,33 @@
 # Changelog do Eng ERP
 
+## 1.13.0 — 2026-12-03 (com o Eng Campo 1.3.0)
+
+Fase 11 do acabamento, requisitos F11-R01 a F11-R07 (pedidos do Denys em 29/11 e 02/12: os modelos de checklist
+feitos por ele, o relatório do jeito dele, com o logo, e os temas).
+
+- **Equipamentos → Modelos de checklist:** os modelos com o nome, a norma, as seções e as perguntas. Cada pergunta tem
+  o formato da resposta: conformidade, medição (o número com a unidade e a faixa aceitável), sim ou não (com a
+  resposta certa), lista ou texto; a referência da norma, a ajuda e a foto obrigatória. As perguntas sobem, descem,
+  copiam e saem. O modelo pede as assinaturas (o papel e se é obrigatória). Copiar e arquivar; nada é apagado.
+- **O relatório montado com blocos:** cabeçalho, imagens (até três lado a lado), título, dados (escolhidos, em 1 a 3
+  colunas), checklist (pelas seções, com a referência, a observação e as fotos), pendências, fotos, texto livre,
+  assinaturas, filete e página nova. O título, o texto e o rodapé aceitam `{equipamento}`, `{data}`, `{obra}`… A
+  prévia em PDF, com dados de exemplo, refaz a cada mudança.
+- **Temas (F11-R07):** a cor principal e, nos títulos, nos subtítulos e no texto comum, a fonte (Helvetica, Times ou
+  Courier), o tamanho, a cor e o negrito. Sete temas prontos; "Salvar como meu tema" guarda o seu com um nome.
+- **Imagens:** a biblioteca do relatório (o logo, o selo do CREA, o carimbo; PNG ou JPEG) e o logo do cliente na ficha
+  do cliente (aba Equipamentos).
+- **O tipo de equipamento escolhe o modelo:** a inspeção nova começa pelas perguntas dele e o PDF sai pelos blocos
+  dele. Sem modelo, tudo continua como antes.
+- **Oito modelos prontos por norma:** betoneira, mini grua, guincho de coluna, elevador de cremalheira, balancim e
+  andaime suspenso, linha de vida, vaso de pressão (NR-13) e PMOC. Confira cada um antes do primeiro uso.
+- **A tela da inspeção e o Eng Campo 1.3:** a medição com o teclado de números e a faixa, o sim ou não, a lista e o
+  texto; a assinatura com o dedo (nome e cargo, sem CPF); o "Concluir" espera as fotos e as assinaturas obrigatórias.
+  O PDF do celular sai pelo modelo, com o tema, o logo do cliente e as assinaturas.
+- Por dentro: migração 0016 (`equipamento.modelo_checklist`, `imagem_relatorio`, `tema_relatorio`, `logo_cliente`;
+  `tipo.modelo_id`; `inspecao.modelo_id` e `assinaturas`), comandos `equipamento_modelo_*`, `equipamento_imagem_*`,
+  `equipamento_tema_*` e `equipamento_logo_cliente_*`.
+
 ## 1.12.0 — 2026-11-29
 
 Fase 10 do acabamento, requisito F10-R07: os preços de referência do SINAPI (Caixa).

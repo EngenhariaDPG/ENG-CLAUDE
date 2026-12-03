@@ -1499,7 +1499,7 @@ dependencies = [
 
 [[package]]
 name = "eng-campo"
-version = "1.2.0"
+version = "1.3.0"
 dependencies = [
  "base64 0.22.1",
  "eng-erp-inspecao-base",
@@ -1609,7 +1609,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-cadastro"
-version = "1.12.0"
+version = "1.13.0"
 dependencies = [
  "chrono",
  "eng-geo",
@@ -1626,7 +1626,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-campo"
-version = "1.12.0"
+version = "1.13.0"
 dependencies = [
  "axum",
  "eng-erp-documentos",
@@ -1641,7 +1641,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-catalogo"
-version = "1.12.0"
+version = "1.13.0"
 dependencies = [
  "base64 0.22.1",
  "calamine",
@@ -1662,7 +1662,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-complemento"
-version = "1.12.0"
+version = "1.13.0"
 dependencies = [
  "chrono",
  "ed25519-dalek",
@@ -1678,7 +1678,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-contrato"
-version = "1.12.0"
+version = "1.13.0"
 dependencies = [
  "chrono",
  "eng-erp-cadastro",
@@ -1696,7 +1696,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-desktop"
-version = "1.12.0"
+version = "1.13.0"
 dependencies = [
  "chrono",
  "eng-erp-nucleo",
@@ -1715,7 +1715,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-documentos"
-version = "1.12.0"
+version = "1.13.0"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -1734,7 +1734,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-equipamentos"
-version = "1.12.0"
+version = "1.13.0"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -1779,7 +1779,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-inspecao-base"
-version = "1.12.0"
+version = "1.13.0"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -1793,7 +1793,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-integracao"
-version = "1.12.0"
+version = "1.13.0"
 dependencies = [
  "chrono",
  "eng-erp-cadastro",
@@ -1818,7 +1818,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-nucleo"
-version = "1.12.0"
+version = "1.13.0"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -1857,7 +1857,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-orcamento"
-version = "1.12.0"
+version = "1.13.0"
 dependencies = [
  "chrono",
  "eng-erp-cadastro",
@@ -1874,7 +1874,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-os"
-version = "1.12.0"
+version = "1.13.0"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -1895,7 +1895,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-projetos"
-version = "1.12.0"
+version = "1.13.0"
 dependencies = [
  "chrono",
  "eng-erp-cadastro",
@@ -1913,7 +1913,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-servidor"
-version = "1.12.0"
+version = "1.13.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -1930,7 +1930,7 @@ dependencies = [
 
 [[package]]
 name = "eng-erp-sugestoes"
-version = "1.12.0"
+version = "1.13.0"
 dependencies = [
  "chrono",
  "eng-erp-catalogo",

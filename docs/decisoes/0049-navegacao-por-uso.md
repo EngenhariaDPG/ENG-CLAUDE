@@ -183,6 +183,20 @@ seguir o que está estabelecido na etapa". Decisão:
    JSON por item, por mês, e a linha da composição leva o mês de referência no texto.
 5. **A base de obras é o CNO** (o Denys esclareceu): o F10-R06, das camadas da Prefeitura de Juiz de Fora, saiu.
 
+## O que entrou no ERP 1.13 e no Eng Campo 1.3 (fase 11, F11-R01 a F11-R07, 29/11 a 03/12)
+
+1. **A pergunta leva o formato** (`DefinicaoItem`, achatada no JSON): o checklist antigo (`{id, texto}`) continua
+   valendo como conformidade, e a medição e o sim ou não calculam a conformidade pelo valor; a pendência continua
+   nascendo só do "não conforme". A regra fica em `inspecao-base` e no espelho `formato.ts`.
+2. **O relatório é uma lista de blocos** guardada no modelo; o mesmo desenhador em Rust faz o PDF do ERP, da prévia e
+   do celular. O relatório de sempre é `Layout::padrao`.
+3. **O tema** é a cor principal e a letra de três partes (títulos, subtítulos, texto), só com as fontes padrão do PDF
+   (nada embutido). Os temas do Denys ficam numa tabela própria; o modelo guarda a cópia das cores e das letras.
+4. **Com o modelo no tipo, a inspeção nova começa pelas perguntas atuais do modelo.** O checklist próprio do
+   equipamento (F8-R04) vale para o tipo sem modelo.
+5. **As assinaturas** são PNG no cofre, com o nome e o cargo; nenhum CPF. O ERP aceita a inspeção do celular mesmo se
+   o modelo sumiu (o PDF sai no padrão); as obrigatórias são conferidas no celular ao concluir.
+
 ## Fases seguintes
 
-Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5), CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6), CRM 2.46 + ERP 1.8 + Financeiro 1.6 (fase 7) ERP 1.9 e 1.10 + Eng Campo 1.0 e 1.1 (fase 8) CRM 2.47 + ERP 1.11 + Eng Campo 1.2 (fase 9) e CRM 2.48 + ERP 1.12 (fase 10). O que vier depois entra como fase nova em `docs/acabamento/`.
+Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5), CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6), CRM 2.46 + ERP 1.8 + Financeiro 1.6 (fase 7) ERP 1.9 e 1.10 + Eng Campo 1.0 e 1.1 (fase 8) CRM 2.47 + ERP 1.11 + Eng Campo 1.2 (fase 9) CRM 2.48 + ERP 1.12 (fase 10) e ERP 1.13 + Eng Campo 1.3 (fase 11). O que vier depois entra como fase nova em `docs/acabamento/`.

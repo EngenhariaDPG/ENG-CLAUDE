@@ -1,4 +1,14 @@
-# Onde parou (29/11/2026, fase 10 entregue: CRM 2.48.0 + ERP 1.12.0)
+# Onde parou (03/12/2026, fase 11 entregue: ERP 1.13.0 + Eng Campo 1.3.0)
+
+## Fase 11 — modelos de checklist e o relatório do jeito do Denys (entregue 03/12)
+- Requisitos: `docs/acabamento/fase-11.md` (F11-R01 a F11-R07; o R07, dos temas, entrou a pedido em 02/12).
+  As etapas, as decisões e como conferir: **`docs/acabamento/plano-fase-11.md`**.
+- ERP 1.13: Equipamentos → Modelos de checklist (perguntas com formato, assinaturas pedidas, relatório com blocos e
+  prévia, temas prontos e "Meus temas", biblioteca de imagens, oito modelos prontos); o tipo escolhe o modelo; o logo
+  do cliente na ficha (aba Equipamentos). Eng Campo 1.3: os formatos, a assinatura com o dedo e o PDF pelo modelo.
+- Abertos: (1) o Denys conferir os modelos prontos com as normas em vigor; (2) o Eng Campo 1.3 no M52 (a assinatura
+  com o dedo e o PDF no aparelho); (3) o pedido dos "gatilhos mentais" (29/11) ainda espera a resposta dele.
+
 
 ## Fase 10 — mais bases públicas (entregue 29/11)
 - Requisitos: `docs/acabamento/fase-10.md` (F10-R01 a F10-R08; o R06, da Prefeitura de JF, saiu: o Denys quis o CNO).

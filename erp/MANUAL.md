@@ -102,6 +102,20 @@ obra da construtora que alugou. O ERP marca as inspeções e o celular faz o res
    se for o caso, marque a saída do equipamento. Se a Receita não responder, o cartão mostra o erro e a data da última
    conferência boa.
 
+## Modelos de checklist (1.13)
+
+1. **Começar:** em Equipamentos → **Modelos de checklist**, use um modelo pronto ("Usar este") ou **Novo modelo**. O
+   modelo pronto é um ponto de partida: confira as perguntas com a norma em vigor e com o manual do fabricante.
+2. **Perguntas:** escreva o texto, escolha o formato (conformidade, medição, sim ou não, lista, texto), a seção e a
+   norma. Na medição, a unidade e a faixa aceitável: fora dela, a resposta é "não conforme". Marque a foto obrigatória
+   onde precisar. Em **Assinaturas pedidas**, quem assina no fim (o responsável na obra, por exemplo).
+3. **Relatório:** acrescente, suba, desça e tire os blocos. Escolha um **tema** (ou ajuste a fonte, o tamanho e a cor
+   dos títulos, dos subtítulos e do texto) e guarde o seu em **Salvar como meu tema**. A prévia ao lado mostra o PDF.
+4. **Imagens:** ponha o logo, o selo do CREA e o carimbo em **Imagens do relatório**; o logo de cada cliente fica na
+   ficha do cliente, aba Equipamentos.
+5. **Usar:** em Configurações → Inspeções, no tipo de equipamento, escolha o **Modelo de checklist**. A próxima
+   inspeção (no ERP ou no Eng Campo, depois de sincronizar) começa pelas perguntas dele.
+
 ## Preços de referência do SINAPI (1.12)
 
 1. **Importar:** em Catálogo, **Importar o SINAPI**. Abra a página do SINAPI na Caixa pelo link da janela, baixe o pacote

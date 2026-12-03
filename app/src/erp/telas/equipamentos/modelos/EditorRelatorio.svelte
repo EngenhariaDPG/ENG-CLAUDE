@@ -85,7 +85,7 @@
       </Campo>
       <Campo rotulo="Cor principal" dica="Os filetes e as barras dos títulos dos blocos">
         <div class="flex items-center gap-2">
-          <input type="color" class="h-8 w-12 cursor-pointer rounded-[2px] border border-borda" value={relatorio.cor} oninput={(e) => mudar(() => (relatorio.cor = e.currentTarget.value))} aria-label="Cor principal" data-cor />
+          <input type="color" class="h-8 w-12 cursor-pointer rounded-[2px] border border-borda" value={relatorio.cor} oninput={(e) => mudar(() => (relatorio.cor = e.currentTarget.value))} aria-label="Cor principal" data-cor-principal />
           <input class="input w-28" value={relatorio.cor} oninput={(e) => mudar(() => (relatorio.cor = e.currentTarget.value))} maxlength="7" aria-label="Cor principal em hexadecimal" />
         </div>
       </Campo>
@@ -189,8 +189,9 @@
 
   <div class="flex flex-wrap items-center gap-2">
     <select class="input w-64" bind:value={novo} aria-label="Bloco novo" data-tipo-bloco-novo>
-      {#each BLOCOS as b (b.tipo)}<option value={b.tipo} title={b.explicacao}>{b.rotulo} — {b.explicacao}</option>{/each}
+      {#each BLOCOS as b (b.tipo)}<option value={b.tipo} title={b.explicacao}>{b.rotulo}</option>{/each}
     </select>
     <button class="btn" onclick={acrescentar} data-acrescentar-bloco>Acrescentar bloco</button>
+    <span class="t-legenda text-texto-3">{BLOCOS.find((b) => b.tipo === novo)?.explicacao}</span>
   </div>
 </div>
