@@ -43,6 +43,10 @@ export const CHAVES: [string, string][] = [
   ['empresa', 'Empresa'],
   ['proxima', 'Próxima inspeção'],
   ['observacoes', 'Observações'],
+  // fase 12: os dados do laudo (vazios no relatório da inspeção)
+  ['laudo', 'Laudo'],
+  ['conclusao', 'Conclusão'],
+  ['norma', 'Norma'],
 ];
 
 /** As variáveis para a dica dos campos de texto: "{equipamento}, {data}…". */
@@ -112,7 +116,7 @@ export const TEMAS: { nome: string; aplicar: () => Tema }[] = [
 export type TipoBloco = Bloco['bloco'];
 
 /** O catálogo dos blocos: o rótulo, a explicação e o bloco novo com os valores de partida. */
-export const BLOCOS: { tipo: TipoBloco; rotulo: string; explicacao: string; novo: () => Bloco }[] = [
+export const BLOCOS: { tipo: TipoBloco; rotulo: string; explicacao: string; novo: () => Bloco; soLaudo?: boolean }[] = [
   {
     tipo: 'cabecalho', rotulo: 'Cabeçalho', explicacao: 'Uma imagem à esquerda, o título e a linha de baixo ao lado',
     novo: () => ({ bloco: 'cabecalho', imagem: 'logo_empresa', titulo: '{titulo}', subtitulo: '{empresa}' }),
@@ -131,6 +135,11 @@ export const BLOCOS: { tipo: TipoBloco; rotulo: string; explicacao: string; novo
   { tipo: 'fotos', rotulo: 'Fotos', explicacao: 'Todas as fotos juntas, com o número da pergunta', novo: () => ({ bloco: 'fotos', titulo: 'Fotos', por_linha: 3 }) },
   { tipo: 'texto', rotulo: 'Texto', explicacao: 'Um texto livre (aceita as variáveis)', novo: () => ({ bloco: 'texto', titulo: null, texto: '' }) },
   { tipo: 'assinaturas', rotulo: 'Assinaturas', explicacao: 'As assinaturas da inspeção', novo: () => ({ bloco: 'assinaturas', titulo: 'Assinaturas', colunas: 2 }) },
+  // fase 12 (F12-R02): só no laudo (o relatório vai para o Eng Campo 1.3, que não conhece o bloco)
+  {
+    tipo: 'conclusao', rotulo: 'Conclusão', explicacao: 'A situação do laudo, o parecer e as recomendações', soLaudo: true,
+    novo: () => ({ bloco: 'conclusao', titulo: 'Conclusão' }),
+  },
   { tipo: 'linha', rotulo: 'Linha', explicacao: 'Um filete de margem a margem', novo: () => ({ bloco: 'linha' }) },
   { tipo: 'pagina', rotulo: 'Página nova', explicacao: 'O resto começa na página seguinte', novo: () => ({ bloco: 'pagina' }) },
 ];
@@ -155,6 +164,27 @@ export function relatorioPadrao(): LayoutRelatorio {
   };
 }
 
+/** O laudo de sempre (o mesmo de `Layout::laudo_padrao`, F12-R02). */
+export function laudoPadrao(): LayoutRelatorio {
+  const texto = (titulo: string, texto: string): Bloco => ({ bloco: 'texto', titulo, texto });
+  return {
+    ...TEMAS[0].aplicar(),
+    rodape: null,
+    blocos: [
+      { bloco: 'cabecalho', imagem: 'logo_empresa', titulo: 'Laudo técnico {laudo}', subtitulo: '{empresa}' },
+      { bloco: 'dados', titulo: null, chaves: [], colunas: 1 },
+      texto('Objetivo', 'Avaliar as condições de segurança e de operação do equipamento {equipamento}, instalado na obra {obra}, a partir da inspeção {inspecao} de {data}.'),
+      texto('Normas de referência', '{norma}'),
+      texto('Metodologia', 'Inspeção visual e funcional do equipamento, com as medições e o registro fotográfico, pelo checklist do modelo.'),
+      { bloco: 'checklist', titulo: 'Resultado da inspeção', por_secao: true, referencia: true, observacao: true, fotos: false, resumo: true },
+      { bloco: 'pendencias', titulo: 'Não conformidades' },
+      { bloco: 'conclusao', titulo: 'Conclusão' },
+      { bloco: 'fotos', titulo: 'Registro fotográfico', por_linha: 3 },
+      { bloco: 'assinaturas', titulo: 'Assinaturas', colunas: 2 },
+    ],
+  };
+}
+
 /** O modelo novo: uma pergunta vazia, a assinatura do RT e o relatório de sempre. */
 export function modeloNovo(): DadosModelo {
   return {
@@ -164,6 +194,7 @@ export function modeloNovo(): DadosModelo {
     itens: [perguntaNova()],
     assinaturas: [{ papel: 'Responsável técnico', obrigatoria: true }],
     relatorio: relatorioPadrao(),
+    laudo: laudoPadrao(),
   };
 }
 

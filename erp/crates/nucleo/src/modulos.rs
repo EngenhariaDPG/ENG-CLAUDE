@@ -107,6 +107,8 @@ pub const MODULOS: &[Modulo] = &[
             "tipo", "equipamento", "obra", "estadia", "ajuste", "inspecao", "pendencia", "mudanca_campo",
             // fase 11: os modelos de checklist, a biblioteca de imagens e o logo do cliente (F11-R02 a F11-R04)
             "modelo_checklist", "imagem_relatorio", "logo_cliente", "tema_relatorio",
+            // fase 12: o laudo técnico (F12-R01)
+            "laudo",
         ],
         comandos: &["equipamento", "obra", "inspecao", "campo"],
     },

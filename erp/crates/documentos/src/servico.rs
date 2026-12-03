@@ -304,8 +304,51 @@ pub async fn criar_na_transacao(
         observacao: None,
     };
     let n = Documentos::nova_revisao(tx, id, &rev).await?;
-    auditar::<(), _>(tx, "documento", id, &format!("revisao_{n}"), None, Some(&rev)).await?;
+    auditar::<(), _>(
+        tx,
+        "documento",
+        id,
+        &format!("revisao_{n}"),
+        None,
+        Some(&rev),
+    )
+    .await?;
     Ok(id)
+}
+
+/// Põe a revisão nova no documento `id` com um arquivo que já está no cofre, dentro da transação de quem chama: o
+/// laudo emitido de novo (fase 12, F12-R01) vira a revisão seguinte do mesmo documento. O documento arquivado
+/// recusa. Devolve o número da revisão.
+pub async fn revisar_na_transacao(
+    tx: &mut eng_plataforma::Tx<'_>,
+    id: i64,
+    nome_arquivo: &str,
+    g: &Guardado,
+    observacao: Option<String>,
+) -> Resultado<i32> {
+    if Documentos::travar(tx, id).await?.arquivado_em.is_some() {
+        return Err(Erro::Regra(
+            "Documento arquivado: desarquive para anexar".into(),
+        ));
+    }
+    let rev = NovaRevisao {
+        sha256: g.sha256.clone(),
+        extensao: g.extensao.clone(),
+        nome_arquivo: arquivos::nome_seguro(nome_arquivo),
+        tamanho: g.tamanho as i64,
+        observacao,
+    };
+    let n = Documentos::nova_revisao(tx, id, &rev).await?;
+    auditar::<(), _>(
+        tx,
+        "documento",
+        id,
+        &format!("revisao_{n}"),
+        None,
+        Some(&rev),
+    )
+    .await?;
+    Ok(n)
 }
 
 /// Arquiva (sai das listas e dos avisos; nada se perde) ou desarquiva.

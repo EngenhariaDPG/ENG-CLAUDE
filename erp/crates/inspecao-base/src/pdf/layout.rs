@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 /// Os dados que o bloco de dados e as variáveis dos textos conhecem: (chave, rótulo).
-pub const CHAVES: [(&str, &str); 18] = [
+pub const CHAVES: [(&str, &str); 21] = [
     ("cliente", "Cliente"),
     ("obra", "Obra"),
     ("construtora", "Construtora"),
@@ -33,6 +33,10 @@ pub const CHAVES: [(&str, &str); 18] = [
     ("empresa", "Empresa"),
     ("proxima", "Próxima inspeção"),
     ("observacoes", "Observações"),
+    // fase 12: o laudo (vazios no relatório da inspeção)
+    ("laudo", "Laudo"),
+    ("conclusao", "Conclusão"),
+    ("norma", "Norma"),
 ];
 
 /// O alinhamento de um título ou de uma fileira de imagens.
@@ -146,6 +150,12 @@ pub enum Bloco {
         titulo: Option<String>,
         /// Quantas por linha (1 a 3).
         colunas: u8,
+    },
+    /// A conclusão do laudo (fase 12, F12-R02): a situação, o parecer e as recomendações. Só no laudo.
+    Conclusao {
+        /// O título do bloco.
+        #[ts(optional = nullable)]
+        titulo: Option<String>,
     },
     /// Um filete de margem a margem.
     Linha,
@@ -309,6 +319,56 @@ impl Layout {
                 },
             ],
         }
+    }
+
+    /// O laudo de sempre (fase 12, F12-R02): o cabeçalho, os dados, o objetivo, as normas, a metodologia, o
+    /// checklist sem as fotos, as pendências, a conclusão, o registro fotográfico e as assinaturas.
+    pub fn laudo_padrao() -> Self {
+        let texto = |titulo: &str, texto: &str| Bloco::Texto {
+            titulo: Some(titulo.into()),
+            texto: texto.into(),
+        };
+        Layout {
+            blocos: vec![
+                Bloco::Cabecalho {
+                    imagem: Some("logo_empresa".into()),
+                    titulo: "Laudo técnico {laudo}".into(),
+                    subtitulo: Some("{empresa}".into()),
+                },
+                Bloco::Dados { titulo: None, chaves: vec![], colunas: 1 },
+                texto(
+                    "Objetivo",
+                    "Avaliar as condições de segurança e de operação do equipamento {equipamento}, instalado na obra \
+                     {obra}, a partir da inspeção {inspecao} de {data}.",
+                ),
+                texto("Normas de referência", "{norma}"),
+                texto(
+                    "Metodologia",
+                    "Inspeção visual e funcional do equipamento, com as medições e o registro fotográfico, pelo \
+                     checklist do modelo.",
+                ),
+                Bloco::Checklist {
+                    titulo: Some("Resultado da inspeção".into()),
+                    por_secao: true,
+                    referencia: true,
+                    observacao: true,
+                    fotos: false,
+                    resumo: true,
+                },
+                Bloco::Pendencias { titulo: Some("Não conformidades".into()) },
+                Bloco::Conclusao { titulo: Some("Conclusão".into()) },
+                Bloco::Fotos { titulo: Some("Registro fotográfico".into()), por_linha: 3 },
+                Bloco::Assinaturas { titulo: Some("Assinaturas".into()), colunas: 2 },
+            ],
+            ..Layout::padrao()
+        }
+    }
+
+    /// O relatório tem o bloco de conclusão (só o laudo pode ter: o Eng Campo 1.3 não conhece o bloco).
+    pub fn tem_conclusao(&self) -> bool {
+        self.blocos
+            .iter()
+            .any(|b| matches!(b, Bloco::Conclusao { .. }))
     }
 
     /// Confere e acerta os números (cor válida, tamanhos e colunas nas faixas). Recusa o relatório sem blocos.

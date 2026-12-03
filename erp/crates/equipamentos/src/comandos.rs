@@ -67,6 +67,8 @@ impl<C: Contexto> Modulo<C> for ModuloEquipamentos {
         r.registrar::<crate::comandos_mudancas::CampoMudancasAceitarTudo>(nome);
         // fase 11: os modelos de checklist, a biblioteca de imagens e o logo do cliente
         crate::comandos_modelos::registrar(r, nome);
+        // fase 12: o laudo técnico
+        crate::comandos_laudos::registrar(r, nome);
     }
 }
 

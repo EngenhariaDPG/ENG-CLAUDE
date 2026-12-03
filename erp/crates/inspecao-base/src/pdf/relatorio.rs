@@ -6,6 +6,7 @@
 use super::layout::Layout;
 use super::Cor;
 use crate::inspecao::Resposta;
+use crate::laudo::Conclusao;
 use chrono::NaiveDate;
 use eng_plataforma::erro::Resultado;
 
@@ -77,6 +78,19 @@ pub struct DadosRelatorio {
     pub imagens: Vec<(String, Vec<u8>)>,
     /// As assinaturas (F11-R05).
     pub assinaturas: Vec<AssinaturaDoRelatorio>,
+    /// A conclusão do laudo (fase 12; vazio no relatório da inspeção).
+    pub conclusao: Option<ConclusaoDoRelatorio>,
+}
+
+/// A conclusão do laudo no PDF.
+#[derive(Debug, Clone)]
+pub struct ConclusaoDoRelatorio {
+    /// A situação.
+    pub situacao: Conclusao,
+    /// O parecer.
+    pub parecer: String,
+    /// As recomendações, na ordem.
+    pub recomendacoes: Vec<String>,
 }
 
 /// Um dado da inspeção pela chave (`equipamento`, `obra`, `campo:altura`…).

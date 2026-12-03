@@ -137,6 +137,8 @@ pub fn dados(r: &RelatorioDaTela) -> DadosRelatorio {
                 Some(AssinaturaDoRelatorio { papel: a.papel.clone(), nome: a.nome.clone(), cargo: a.cargo.clone(), imagem })
             })
             .collect(),
+        // o laudo é só do ERP (fase 12)
+        conclusao: None,
     }
 }
 

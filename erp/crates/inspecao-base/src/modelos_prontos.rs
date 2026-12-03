@@ -141,6 +141,7 @@ impl Montador {
                 },
             ],
             relatorio: Layout::padrao(),
+            laudo: Layout::laudo_padrao(),
         }
     }
 }

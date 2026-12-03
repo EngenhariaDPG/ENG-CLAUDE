@@ -38,6 +38,9 @@ pub struct DadosModelo {
     /// O relatório.
     #[serde(default)]
     pub relatorio: Layout,
+    /// O laudo técnico (fase 12, F12-R02); o modelo antigo ganha o laudo padrão.
+    #[serde(default = "Layout::laudo_padrao")]
+    pub laudo: Layout,
 }
 
 /// Confere o modelo: o nome, ao menos uma pergunta, as perguntas pelo formato, as assinaturas e o relatório.
@@ -80,6 +83,14 @@ pub fn conferir_modelo(mut d: DadosModelo) -> Resultado<DadosModelo> {
         return Err(Erro::validacao("assinaturas", "No máximo seis assinaturas"));
     }
     d.relatorio = d.relatorio.conferir()?;
+    // o bloco de conclusão é só do laudo (o relatório vai para o Eng Campo, que não conhece o bloco)
+    if d.relatorio.tem_conclusao() {
+        return Err(Erro::validacao(
+            "relatorio",
+            "O bloco Conclusão é só do laudo",
+        ));
+    }
+    d.laudo = d.laudo.conferir()?;
     Ok(d)
 }
 
@@ -90,6 +101,7 @@ impl DadosModelo {
             .relatorio
             .blocos
             .iter()
+            .chain(&self.laudo.blocos)
             .flat_map(|b| match b {
                 Bloco::Imagens { imagens, .. } => {
                     imagens.iter().map(|i| i.origem.clone()).collect()
@@ -136,6 +148,7 @@ mod testes {
                 obrigatoria: true,
             }],
             relatorio: Layout::padrao(),
+            laudo: Layout::laudo_padrao(),
         }
     }
 

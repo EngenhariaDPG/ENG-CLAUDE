@@ -484,6 +484,7 @@ fn f11_r03_previa_com_dados_de_exemplo() {
             ],
             ..Layout::padrao()
         },
+        laudo: Layout::laudo_padrao(),
     };
     let d = super::exemplo::dados_de_exemplo(&m, "Relatório", "Engenharia Exemplo", None);
     assert_eq!(d.itens[0].valor.as_deref(), Some("220 V (de 200 a 240 V)"));
@@ -542,4 +543,61 @@ fn f11_r07_tema_por_parte() {
     );
     let json = serde_json::to_value(&l).unwrap();
     assert_eq!(json["subtitulos"]["fonte"], "helvetica");
+}
+
+/// [F12-R02] o laudo padrão com os dados de exemplo: o número no título, a norma, a conclusão sugerida com as
+/// recomendações; o relatório da inspeção não aceita o bloco de conclusão.
+#[test]
+fn f12_r02_laudo_padrao() {
+    use crate::checklist::ItemChecklist;
+    use crate::modelo_checklist::{conferir_modelo, AssinaturaPedida, DadosModelo};
+    let m = DadosModelo {
+        nome: "Betoneira".into(),
+        norma: Some("NR-12, NR-18".into()),
+        descricao: None,
+        itens: ["Correia", "Coroa", "Tambor", "Freio"]
+            .iter()
+            .enumerate()
+            .map(|(k, t)| ItemChecklist::simples(format!("i{k}"), *t))
+            .collect(),
+        assinaturas: vec![AssinaturaPedida {
+            papel: "Responsável técnico".into(),
+            obrigatoria: true,
+        }],
+        relatorio: Layout::padrao(),
+        laudo: Layout::laudo_padrao(),
+    };
+    let d = super::exemplo::dados_de_exemplo(&m, "Relatório", "Engenharia Exemplo", None);
+    let pdf = gerar_com(&d, &m.laudo).unwrap();
+    if let Some(caminho) = std::env::var_os("ENG_PDF_AMOSTRA_12") {
+        std::fs::write(caminho, &pdf).unwrap();
+    }
+    let doc = lopdf::Document::load_mem(&pdf).unwrap();
+    let paginas: Vec<u32> = doc.get_pages().keys().copied().collect();
+    let texto = doc.extract_text(&paginas).unwrap();
+    for esperado in [
+        "Laudo técnico LAU-2026-0001",
+        "NR-12, NR-18",
+        "APTO COM RESTRIÇÃO",
+        "Recomendações",
+        "1. Corrigir: Freio",
+    ] {
+        assert!(
+            texto.contains(esperado),
+            "falta \"{esperado}\" no laudo: {texto}"
+        );
+    }
+    // o relatório da inspeção com o bloco de conclusão: recusado (o Eng Campo 1.3 não conhece o bloco)
+    let mut ruim = m.clone();
+    ruim.relatorio
+        .blocos
+        .push(Bloco::Conclusao { titulo: None });
+    assert!(conferir_modelo(ruim).is_err());
+    // o modelo antigo, sem o laudo no JSON, ganha o laudo padrão
+    let mut json = serde_json::to_value(&m).unwrap();
+    json.as_object_mut().unwrap().remove("laudo");
+    assert_eq!(
+        serde_json::from_value::<DadosModelo>(json).unwrap().laudo,
+        Layout::laudo_padrao()
+    );
 }

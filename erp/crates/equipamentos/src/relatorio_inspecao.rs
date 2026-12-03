@@ -286,8 +286,24 @@ async fn itens_e_assinaturas(
     (itens, assinaturas)
 }
 
-/// Gera o PDF da inspeção, guarda no cofre e cria o documento da locadora, tudo na transação da inspeção.
-pub(crate) async fn gravar(tx: &mut Tx<'_>, n: &NovaInspecao, f: &Fontes<'_>) -> Resultado<()> {
+/// O relatório montado: os dados para o PDF, a locadora (o documento fica nela) e a identificação do equipamento.
+pub(crate) struct Montado {
+    /// Os dados do PDF.
+    pub dados: DadosRelatorio,
+    /// A locadora.
+    pub locadora: i64,
+    /// A identificação do equipamento.
+    pub identificacao: String,
+}
+
+/// Monta os dados do relatório da inspeção: a ficha, as perguntas, as `pendencias` (novas, corrigidas, continuam),
+/// as assinaturas e as imagens do modelo. O mesmo serve ao PDF da inspeção e ao laudo (fase 12).
+pub(crate) async fn montar(
+    tx: &mut Tx<'_>,
+    n: &NovaInspecao,
+    f: &Fontes<'_>,
+    pendencias: [Vec<PendenciaDoRelatorio>; 3],
+) -> Resultado<Montado> {
     let Ficha {
         linhas,
         valores,
@@ -295,21 +311,17 @@ pub(crate) async fn gravar(tx: &mut Tx<'_>, n: &NovaInspecao, f: &Fontes<'_>) ->
         identificacao,
     } = ficha(tx, n, f).await?;
     let (itens, assinaturas) = itens_e_assinaturas(n).await;
-    let [novas, corrigidas, continuam] = pendencias(n, f).await;
-    let empresa = nome_da_empresa(f.empresa);
-    // o relatório do modelo: os blocos e as imagens dele (o logo do cliente e as da biblioteca)
-    let (layout, imagens) = match f.modelo {
-        Some(m) => (
-            m.relatorio.clone(),
-            imagens::do_relatorio(tx, m, locadora).await?,
-        ),
-        None => (Layout::padrao(), vec![]),
+    let [novas, corrigidas, continuam] = pendencias;
+    // as imagens do modelo (o logo do cliente e as da biblioteca, do relatório e do laudo)
+    let imagens = match f.modelo {
+        Some(m) => imagens::do_relatorio(tx, m, locadora).await?,
+        None => vec![],
     };
     let dados = DadosRelatorio {
         titulo: f.ajustes.relatorio_titulo.clone(),
         rodape: f.ajustes.relatorio_rodape.clone(),
         logo: logo(f.ajustes).await,
-        empresa,
+        empresa: nome_da_empresa(f.empresa),
         ficha: linhas,
         itens,
         novas,
@@ -319,7 +331,28 @@ pub(crate) async fn gravar(tx: &mut Tx<'_>, n: &NovaInspecao, f: &Fontes<'_>) ->
         valores,
         imagens,
         assinaturas,
+        conclusao: None,
     };
+    Ok(Montado {
+        dados,
+        locadora,
+        identificacao,
+    })
+}
+
+/// Gera o PDF da inspeção, guarda no cofre e cria o documento da locadora, tudo na transação da inspeção.
+pub(crate) async fn gravar(tx: &mut Tx<'_>, n: &NovaInspecao, f: &Fontes<'_>) -> Resultado<()> {
+    let pendencias = pendencias(n, f).await;
+    let Montado {
+        dados,
+        locadora,
+        identificacao,
+    } = montar(tx, n, f, pendencias).await?;
+    // o relatório do modelo (sem modelo, o de sempre)
+    let layout = f
+        .modelo
+        .map(|m| m.relatorio.clone())
+        .unwrap_or_else(Layout::padrao);
     let dados_obra = dados.valores.clone();
     let pdf = tokio::task::spawn_blocking(move || relatorio::gerar_com(&dados, &layout))
         .await

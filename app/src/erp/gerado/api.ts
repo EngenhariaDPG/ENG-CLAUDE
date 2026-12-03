@@ -471,7 +471,11 @@ titulo?: string | null,
 /**
  * Quantas por linha (1 a 3).
  */
-colunas: number, } | { "bloco": "linha" } | { "bloco": "pagina" };
+colunas: number, } | { "bloco": "conclusao", 
+/**
+ * O título do bloco.
+ */
+titulo?: string | null, } | { "bloco": "linha" } | { "bloco": "pagina" };
 
 export type BuscaSinapi = { 
 /**
@@ -644,6 +648,8 @@ recebido_por: string | null,
  * O cargo dessa pessoa.
  */
 cargo: string | null, };
+
+export type ConclusaoLaudo = "apto" | "apto_com_restricao" | "inapto";
 
 export type Conexao = { 
 /**
@@ -1363,6 +1369,20 @@ campos: { [key in string]: string },
  */
 observacoes: string | null, };
 
+export type DadosLaudo = { 
+/**
+ * A situação do equipamento.
+ */
+conclusao: ConclusaoLaudo, 
+/**
+ * O parecer.
+ */
+parecer: string, 
+/**
+ * As recomendações, na ordem.
+ */
+recomendacoes: Array<string>, };
+
 export type DadosModelo = { 
 /**
  * O nome ("Betoneira — NR-12").
@@ -1387,7 +1407,11 @@ assinaturas: Array<AssinaturaPedida>,
 /**
  * O relatório.
  */
-relatorio: LayoutRelatorio, };
+relatorio: LayoutRelatorio, 
+/**
+ * O laudo técnico (fase 12, F12-R02); o modelo antigo ganha o laudo padrão.
+ */
+laudo: LayoutRelatorio, };
 
 export type DadosNota = { 
 /**
@@ -2317,6 +2341,38 @@ export type EquipamentoImagemListar = {
  * As arquivadas em vez das em uso.
  */
 arquivadas?: boolean, };
+
+export type EquipamentoLaudoDaInspecao = { 
+/**
+ * A inspeção.
+ */
+inspecao_id: number, };
+
+export type EquipamentoLaudoEmitir = { 
+/**
+ * A inspeção.
+ */
+inspecao_id: number, 
+/**
+ * A conclusão, o parecer e as recomendações.
+ */
+dados: DadosLaudo, };
+
+export type EquipamentoLaudoListar = { 
+/**
+ * O equipamento.
+ */
+equipamento_id: number, };
+
+export type EquipamentoLaudoPrevia = { 
+/**
+ * A inspeção.
+ */
+inspecao_id: number, 
+/**
+ * A conclusão, o parecer e as recomendações como estão na tela.
+ */
+dados: DadosLaudo, };
 
 export type EquipamentoLevar = { 
 /**
@@ -3578,6 +3634,58 @@ quantidade: string,
 motivo: string | null, };
 
 export type JsonValue = number | string | boolean | Array<JsonValue> | { [key in string]: JsonValue } | null;
+
+export type Laudo = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * O número (LAU-2026-0001).
+ */
+codigo: string, 
+/**
+ * A inspeção de onde veio.
+ */
+inspecao_id: number, 
+/**
+ * O equipamento.
+ */
+equipamento_id: number, 
+/**
+ * A conclusão, o parecer e as recomendações.
+ */
+dados: DadosLaudo, 
+/**
+ * O documento do cliente com o PDF.
+ */
+documento_id?: number | null, 
+/**
+ * A data da última emissão.
+ */
+emitido_em: string, 
+/**
+ * Quantas vezes foi emitido.
+ */
+emissoes: number, };
+
+export type LaudoDaInspecao = { 
+/**
+ * A inspeção.
+ */
+inspecao: ResumoInspecao, 
+/**
+ * O laudo já emitido.
+ */
+laudo?: Laudo | null, 
+/**
+ * A conclusão sugerida pela inspeção.
+ */
+sugestao: DadosLaudo, 
+/**
+ * O nome do modelo de checklist que a inspeção seguiu (o laudo sai pelos blocos dele).
+ */
+modelo?: string | null, };
 
 export type LayoutRelatorio = { 
 /**
@@ -6639,6 +6747,10 @@ export interface Comandos {
   equipamento_imagem_arquivar: { entrada: EquipamentoImagemArquivar; saida: ImagemRelatorio };
   equipamento_imagem_guardar: { entrada: EquipamentoImagemGuardar; saida: ImagemRelatorio };
   equipamento_imagem_listar: { entrada: EquipamentoImagemListar; saida: Array<ImagemRelatorio> };
+  equipamento_laudo_da_inspecao: { entrada: EquipamentoLaudoDaInspecao; saida: LaudoDaInspecao };
+  equipamento_laudo_emitir: { entrada: EquipamentoLaudoEmitir; saida: Laudo };
+  equipamento_laudo_listar: { entrada: EquipamentoLaudoListar; saida: Array<Laudo> };
+  equipamento_laudo_previa: { entrada: EquipamentoLaudoPrevia; saida: string };
   equipamento_levar: { entrada: EquipamentoLevar; saida: EquipamentoCompleto };
   equipamento_listar: { entrada: EquipamentoListar; saida: Array<ResumoEquipamento> };
   equipamento_logo_cliente_salvar: { entrada: EquipamentoLogoClienteSalvar; saida: string | null };

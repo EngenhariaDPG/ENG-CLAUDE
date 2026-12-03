@@ -2,6 +2,8 @@
 //! `y` do [`Pdf`] e desce o cursor; quem não cabe pede página nova. O relatório de sempre (fase 8) é só uma lista de
 //! blocos ([`Layout::padrao`]): o mesmo desenho do cabeçalho, da ficha, dos itens com as fotos e das pendências.
 
+mod fim;
+
 use super::layout::{preencher, Alinhamento, Bloco, EstiloTexto, Layout};
 use super::relatorio::{
     selo, AssinaturaDoRelatorio, DadosRelatorio, ItemDoRelatorio, PendenciaDoRelatorio,
@@ -11,6 +13,7 @@ use super::{Cor, Familia, Fonte, Pdf, ALTURA, LARGURA, MARGEM};
 use crate::inspecao::Resposta;
 use eng_plataforma::erro::Resultado;
 use eng_plataforma::tempo::data_br;
+use fim::{assinaturas, conclusao, galeria, texto_livre};
 
 const FILETE: Cor = Cor::hex(0xd1d5db);
 const FUNDO_ROTULO: Cor = Cor::hex(0xf3f4f6);
@@ -96,6 +99,10 @@ pub fn desenhar(d: &DadosRelatorio, layout: &Layout) -> Resultado<Vec<u8>> {
 fn valor(d: &DadosRelatorio, chave: &str) -> Option<String> {
     match chave {
         "titulo" => Some(d.titulo.clone()),
+        "conclusao" => d
+            .conclusao
+            .as_ref()
+            .map(|c| c.situacao.rotulo().to_string()),
         "empresa" => Some(d.empresa.clone()),
         "observacoes" => d.observacoes.clone(),
         _ => d
@@ -171,6 +178,7 @@ fn bloco(pdf: &mut Pdf, d: &DadosRelatorio, b: &Bloco, e: Estilo) {
         Bloco::Assinaturas { titulo, colunas } => {
             assinaturas(pdf, &d.assinaturas, titulo.as_deref(), *colunas as usize, e)
         }
+        Bloco::Conclusao { titulo } => conclusao(pdf, d, titulo.as_deref(), e),
         Bloco::Linha => filete(pdf, e),
         Bloco::Pagina => {
             // a página que acabou de começar não pula de novo
@@ -666,119 +674,4 @@ fn pendencia(pdf: &mut Pdf, p: &PendenciaDoRelatorio, e: Estilo) {
     }
     fotos(pdf, &guardadas, 2, MARGEM + 22.0);
     pdf.y -= 4.0;
-}
-
-/// Todas as fotos das perguntas juntas, com o número e o texto da pergunta embaixo.
-fn galeria(
-    pdf: &mut Pdf,
-    itens: &[ItemDoRelatorio],
-    titulo: Option<&str>,
-    por_linha: usize,
-    e: Estilo,
-) {
-    let todas: Vec<(usize, &str, &Vec<u8>)> = itens
-        .iter()
-        .enumerate()
-        .flat_map(|(k, i)| i.fotos.iter().map(move |f| (k + 1, i.texto.as_str(), f)))
-        .collect();
-    if todas.is_empty() {
-        return;
-    }
-    if let Some(t) = titulo {
-        titulo_de_secao(pdf, t, e);
-    }
-    let coluna = coluna_de_foto(por_linha, 0.0);
-    let guardadas: Vec<(FotoNaPagina, String)> = todas
-        .iter()
-        .filter_map(|(n, texto, b)| {
-            let (num, l, a) = pdf.guardar_imagem(b)?;
-            let escala = (coluna / l as f32).min(ALTURA_MAXIMA_FOTO / a as f32);
-            Some((
-                (num, l as f32 * escala, a as f32 * escala),
-                format!("{n}. {texto}"),
-            ))
-        })
-        .collect();
-    for fila in guardadas.chunks(por_linha) {
-        let altura = fila.iter().map(|(f, _)| f.2).fold(0.0, f32::max);
-        pdf.garantir(altura + 30.0);
-        pdf.y -= ESPACO_FOTOS;
-        for (k, ((num, l, a), legenda)) in fila.iter().enumerate() {
-            let x = MARGEM + k as f32 * (coluna + ESPACO_FOTOS);
-            pdf.imagem(*num, x, pdf.y - a, *l, *a);
-            let linha = pdf
-                .quebrar(legenda, Fonte::Normal, e.t - 2.0, coluna)
-                .into_iter()
-                .next()
-                .unwrap_or_default();
-            pdf.texto(
-                x,
-                pdf.y - altura - 10.0,
-                &linha,
-                Fonte::Normal,
-                e.t - 2.0,
-                CINZA,
-            );
-        }
-        pdf.y -= altura + 14.0;
-    }
-}
-
-/// O texto livre (com as variáveis já trocadas); some quando fica vazio.
-fn texto_livre(pdf: &mut Pdf, titulo: Option<&str>, texto: &str, e: Estilo) {
-    if texto.trim().is_empty() {
-        return;
-    }
-    if let Some(t) = titulo {
-        titulo_de_secao(pdf, t, e);
-    }
-    pdf.paragrafo(MARGEM, UTIL, texto.trim(), Fonte::Normal, e.t, e.tx);
-    pdf.y -= 6.0;
-}
-
-/// As assinaturas em `colunas`: o desenho, a linha, o nome, o cargo e o papel. Sem assinatura, o bloco some.
-fn assinaturas(
-    pdf: &mut Pdf,
-    lista: &[AssinaturaDoRelatorio],
-    titulo: Option<&str>,
-    colunas: usize,
-    e: Estilo,
-) {
-    if lista.is_empty() {
-        return;
-    }
-    let altura = 64.0 + 3.0 * e.t * 1.3 + 10.0;
-    if let Some(t) = titulo {
-        // o título não fica sozinho no pé da página: ele e a primeira fileira de assinaturas cabem juntos
-        pdf.garantir(altura + e.subtitulo.t + 34.0);
-        titulo_de_secao(pdf, t, e);
-    }
-    let w = (UTIL - 24.0 * (colunas - 1) as f32) / colunas as f32;
-    for fila in lista.chunks(colunas) {
-        pdf.garantir(altura);
-        let topo = pdf.y;
-        for (k, a) in fila.iter().enumerate() {
-            let x = MARGEM + k as f32 * (w + 24.0);
-            if let Some((n, l, al)) = pdf.guardar_imagem(&a.imagem) {
-                let escala = (w / l as f32).min(56.0 / al as f32);
-                let (lw, ah) = (l as f32 * escala, al as f32 * escala);
-                pdf.imagem(
-                    n,
-                    x + (w - lw) / 2.0,
-                    topo - 60.0 + (56.0 - ah) / 2.0,
-                    lw,
-                    ah,
-                );
-            }
-            pdf.linha((x, topo - 62.0), (x + w, topo - 62.0), e.tx, 0.6);
-            pdf.y = topo - 62.0;
-            pdf.paragrafo(x, w, &a.nome, Fonte::Negrito, e.t, e.tx);
-            let baixo: Vec<&str> = [a.cargo.as_deref(), Some(a.papel.as_str())]
-                .into_iter()
-                .flatten()
-                .collect();
-            pdf.paragrafo(x, w, &baixo.join(" · "), Fonte::Normal, e.t - 1.5, CINZA);
-        }
-        pdf.y = topo - altura;
-    }
 }

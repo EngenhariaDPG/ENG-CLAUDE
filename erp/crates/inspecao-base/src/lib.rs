@@ -14,6 +14,7 @@ pub mod checklist;
 pub mod evento;
 pub mod ics;
 pub mod inspecao;
+pub mod laudo;
 pub mod modelo_checklist;
 pub mod modelos_prontos;
 pub mod pdf;

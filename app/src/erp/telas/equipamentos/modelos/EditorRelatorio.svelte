@@ -9,7 +9,14 @@
   import Campo from '$lib/ui/Campo.svelte';
   import { ALINHAMENTOS, BLOCOS, CHAVES, FONTES, mover, nomeDaOrigem, PARTES, rotuloDoBloco, TEMAS, tirar, VARIAVEIS, type TipoBloco } from './comum';
 
-  let { relatorio = $bindable(), biblioteca }: { relatorio: LayoutRelatorio; biblioteca: ImagemRelatorio[] } = $props();
+  let { relatorio = $bindable(), biblioteca, laudo = false }: {
+    relatorio: LayoutRelatorio;
+    biblioteca: ImagemRelatorio[];
+    /** o editor do laudo (F12-R02): oferece o bloco "Conclusão" */
+    laudo?: boolean;
+  } = $props();
+  // os blocos que este editor oferece (a conclusão é só do laudo)
+  const oferecidos = $derived(BLOCOS.filter((b) => laudo || !b.soLaudo));
   let novo = $state<TipoBloco>('texto');
 
   // [F11-R07] os temas do Denys, guardados com nome (os prontos vêm de `TEMAS`)
@@ -130,7 +137,7 @@
         <button class="btn btn-fantasma" title="Descer" aria-label="Descer bloco" disabled={k === relatorio.blocos.length - 1} onclick={() => (relatorio.blocos = mover(relatorio.blocos, k, 1))}>↓</button>
         <button class="btn btn-fantasma text-perigo" disabled={relatorio.blocos.length === 1} onclick={() => (relatorio.blocos = tirar(relatorio.blocos, k))}>Tirar</button>
       </div>
-      {#if ['dados', 'checklist', 'pendencias', 'fotos', 'texto', 'assinaturas'].includes(b.bloco)}
+      {#if ['dados', 'checklist', 'pendencias', 'fotos', 'texto', 'assinaturas', 'conclusao'].includes(b.bloco)}
         <input class="input w-full" value={titulo(b)} oninput={(e) => mudarTitulo(b, e.currentTarget.value)} maxlength="120" placeholder="Título do bloco (vazio = sem título)" aria-label="Título do bloco" />
       {/if}
       {#if b.bloco === 'cabecalho'}
@@ -189,7 +196,7 @@
 
   <div class="flex flex-wrap items-center gap-2">
     <select class="input w-64" bind:value={novo} aria-label="Bloco novo" data-tipo-bloco-novo>
-      {#each BLOCOS as b (b.tipo)}<option value={b.tipo} title={b.explicacao}>{b.rotulo}</option>{/each}
+      {#each oferecidos as b (b.tipo)}<option value={b.tipo} title={b.explicacao}>{b.rotulo}</option>{/each}
     </select>
     <button class="btn" onclick={acrescentar} data-acrescentar-bloco>Acrescentar bloco</button>
     <span class="t-legenda text-texto-3">{BLOCOS.find((b) => b.tipo === novo)?.explicacao}</span>

@@ -1,12 +1,14 @@
-//! A prévia do relatório (F11-R03): os dados de exemplo de uma inspeção feita com o modelo, para o Denys ver o PDF a
+//! A prévia do relatório (F11-R03) e do laudo (F12-R02): os dados de exemplo de uma inspeção feita com o modelo, para o Denys ver o PDF a
 //! cada mudança antes de usar o modelo na obra. Tudo fictício (LGPD): a obra, o cliente, o RT e as assinaturas.
 
 use super::layout::CHAVES;
 use super::relatorio::{
-    AssinaturaDoRelatorio, DadosRelatorio, ItemDoRelatorio, PendenciaDoRelatorio, Valor,
+    AssinaturaDoRelatorio, ConclusaoDoRelatorio, DadosRelatorio, ItemDoRelatorio,
+    PendenciaDoRelatorio, Valor,
 };
 use crate::checklist::{resposta_do_valor, valor_para_ler, DefinicaoItem, Formato};
 use crate::inspecao::Resposta;
+use crate::laudo::sugerir;
 use crate::modelo_checklist::DadosModelo;
 
 /// A assinatura de exemplo (um traço à mão, PNG).
@@ -35,6 +37,7 @@ fn valor_de_exemplo(chave: &str) -> &'static str {
         "empresa" => "Sua empresa",
         "proxima" => "01/01/2027",
         "observacoes" => "Observações gerais de exemplo.",
+        "laudo" => "LAU-2026-0001",
         _ => "",
     }
 }
@@ -75,6 +78,51 @@ fn resposta_de_exemplo(d: &DefinicaoItem, k: usize) -> (Option<Resposta>, Option
     )
 }
 
+/// Os dados de exemplo pela chave (com a empresa dos ajustes e a norma do modelo) e a conclusão do laudo de exemplo
+/// (F12-R02): a sugerida pelas não conformidades de exemplo.
+fn valores_e_conclusao(
+    m: &DadosModelo,
+    empresa: &str,
+    itens: &[ItemDoRelatorio],
+) -> (Vec<Valor>, ConclusaoDoRelatorio) {
+    let mut valores: Vec<Valor> = CHAVES
+        .iter()
+        .map(|(c, r)| Valor {
+            chave: c.to_string(),
+            rotulo: r.to_string(),
+            valor: valor_de_exemplo(c).to_string(),
+        })
+        .collect();
+    // a empresa dos ajustes; sem cadastro, fica a de exemplo (quem chama já trocou o vazio)
+    if let Some(v) = valores.iter_mut().find(|v| v.chave == "empresa") {
+        v.valor = empresa.to_string();
+    }
+    // o laudo de exemplo (F12-R02): a conclusão sugerida pelas não conformidades de exemplo e a norma do modelo
+    let abertas: Vec<String> = itens
+        .iter()
+        .filter(|i| i.resposta == Some(Resposta::NaoConforme))
+        .map(|i| i.texto.clone())
+        .collect();
+    let (situacao, parecer, recomendacoes) = sugerir(&abertas);
+    for (chave, valor) in [
+        ("conclusao", situacao.rotulo().to_string()),
+        ("norma", m.norma.clone().unwrap_or_default()),
+    ] {
+        if let Some(v) = valores.iter_mut().find(|v| v.chave == chave) {
+            v.valor = valor;
+        }
+    }
+    valores.retain(|v| !v.valor.is_empty());
+    (
+        valores,
+        ConclusaoDoRelatorio {
+            situacao,
+            parecer,
+            recomendacoes,
+        },
+    )
+}
+
 /// Os dados de uma inspeção de exemplo feita com o modelo. `titulo`, `empresa` e `logo` são os dos ajustes.
 pub fn dados_de_exemplo(
     m: &DadosModelo,
@@ -109,26 +157,16 @@ pub fn dados_de_exemplo(
             ..Default::default()
         })
         .collect();
-    let mut valores: Vec<Valor> = CHAVES
-        .iter()
-        .map(|(c, r)| Valor {
-            chave: c.to_string(),
-            rotulo: r.to_string(),
-            valor: valor_de_exemplo(c).to_string(),
-        })
-        .collect();
-    // a empresa dos ajustes; sem cadastro, fica a de exemplo
     let empresa = if empresa.trim().is_empty() {
         valor_de_exemplo("empresa")
     } else {
         empresa
     };
-    if let Some(v) = valores.iter_mut().find(|v| v.chave == "empresa") {
-        v.valor = empresa.to_string();
-    }
+    let (valores, conclusao) = valores_e_conclusao(m, empresa, &itens);
     let ficha = valores
         .iter()
-        .filter(|v| v.chave != "observacoes")
+        // a ficha de sempre: sem as observações (têm bloco próprio) e sem os dados do laudo
+        .filter(|v| !["observacoes", "laudo", "conclusao", "norma"].contains(&v.chave.as_str()))
         .map(|v| (v.rotulo.clone(), v.valor.clone()))
         .collect();
     let assinaturas = m
@@ -152,6 +190,7 @@ pub fn dados_de_exemplo(
         valores,
         imagens: vec![("logo_cliente".into(), LOGO_CLIENTE.to_vec())],
         assinaturas,
+        conclusao: Some(conclusao),
         ..Default::default()
     }
 }

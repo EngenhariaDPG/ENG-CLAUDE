@@ -1,7 +1,7 @@
 // Testes das peças da tela dos modelos de checklist da fase 11 (docs/acabamento/fase-11.md). O código do requisito
 // vai no nome do teste para o `tools/rastreio.py` achar.
 import { describe, expect, it } from 'vitest';
-import { BLOCOS, copiar, mover, modeloNovo, nomeDaOrigem, PARTES, relatorioPadrao, TEMAS, tirar } from './comum';
+import { BLOCOS, copiar, laudoPadrao, mover, modeloNovo, nomeDaOrigem, PARTES, relatorioPadrao, TEMAS, tirar } from './comum';
 
 describe('modelos de checklist da fase 11', () => {
   it('[F11-R02] subir, descer, copiar e tirar a pergunta', () => {
@@ -36,6 +36,14 @@ describe('modelos de checklist da fase 11', () => {
     }
     // o relatório de sempre usa o primeiro tema (o mesmo de `Layout::padrao`)
     expect(relatorioPadrao().titulos).toEqual({ fonte: 'helvetica', tamanho: 16, cor: '#111827', negrito: true });
+  });
+
+  it('[F12-R02] o laudo padrão e o bloco de conclusão só no laudo', () => {
+    // o mesmo de `Layout::laudo_padrao` no Rust
+    expect(laudoPadrao().blocos.map((b) => b.bloco)).toEqual(['cabecalho', 'dados', 'texto', 'texto', 'texto', 'checklist', 'pendencias', 'conclusao', 'fotos', 'assinaturas']);
+    expect(BLOCOS.filter((b) => b.soLaudo).map((b) => b.tipo)).toEqual(['conclusao']);
+    expect(relatorioPadrao().blocos.some((b) => b.bloco === 'conclusao')).toBe(false);
+    expect(modeloNovo().laudo.blocos[0]).toMatchObject({ titulo: 'Laudo técnico {laudo}' });
   });
 
   it('[F11-R04] o nome de cada origem de imagem', () => {
