@@ -13,7 +13,7 @@ Requisitos em `fase-11.md` (F11-R01 a F11-R06). Este arquivo diz como fazer, em 
 | E | Eng Campo: os modelos na sincronia, os formatos, a foto obrigatória, as assinaturas com o dedo, o PDF pelo modelo | F11-R05 | feita | fb0fb2f |
 | F | Os modelos prontos por norma (o conteúdo e os comandos; a tela vem na etapa D) | F11-R06 | feita | 212841b |
 | — | O tema do relatório e os temas do Denys (pedido de 02/12) | F11-R07 | feita | d036651 |
-| G | Entrega: ERP 1.13.0, Eng Campo 1.3.0, testes (449 no workspace), `fase11.py`, `revisao.py erp`, instalador e APK | todos | feita | (este) |
+| G | Entrega: ERP 1.13.0, Eng Campo 1.3.0, testes (449 no workspace), `fase11.py`, `revisao.py erp`, instalador e APK | todos | feita | 5e5d499 |
 
 ## Decisões técnicas
 
