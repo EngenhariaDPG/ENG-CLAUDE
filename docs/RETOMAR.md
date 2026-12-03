@@ -6,6 +6,9 @@
 - ERP 1.13: Equipamentos → Modelos de checklist (perguntas com formato, assinaturas pedidas, relatório com blocos e
   prévia, temas prontos e "Meus temas", biblioteca de imagens, oito modelos prontos); o tipo escolhe o modelo; o logo
   do cliente na ficha (aba Equipamentos). Eng Campo 1.3: os formatos, a assinatura com o dedo e o PDF pelo modelo.
+- Publicado no ramo `instaladores`: CRM 2.48.0 (sem mudança), ERP 1.13.0, Financeiro 1.6.0 (sem mudança) e
+  `EngCampo.apk` 1.3.0 (versionCode 1003000, a mesma assinatura). No Wine: o instalador do ERP registrou 1.13.0, o
+  EngERP.exe instalado é igual ao da pasta de saída e `--version` diz "Eng ERP 1.13.0".
 - Abertos: (1) o Denys conferir os modelos prontos com as normas em vigor; (2) o Eng Campo 1.3 no M52 (a assinatura
   com o dedo e o PDF no aparelho); (3) o pedido dos "gatilhos mentais" (29/11) ainda espera a resposta dele.
 
