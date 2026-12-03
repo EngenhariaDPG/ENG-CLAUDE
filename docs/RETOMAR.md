@@ -4,6 +4,9 @@
 - Requisitos: `docs/acabamento/fase-12.md` (F12-R01 a F12-R04). Etapas e decisões: **`docs/acabamento/plano-fase-12.md`**.
 - ERP 1.14: "Laudo técnico" na inspeção (conclusão sugerida, parecer, recomendações, prévia, emitir e emitir de novo
   com revisão do documento), o laudo no modelo de checklist (bloco Conclusão) e na ficha do equipamento.
+- Publicado no ramo `instaladores`: CRM 2.48.0, ERP 1.14.0, Financeiro 1.6.0 e Eng Campo 1.3.0 (os três sem
+  mudança). No Wine: o instalador registrou 1.14.0, o EngERP.exe instalado é igual ao da saída e `--version` diz
+  "Eng ERP 1.14.0".
 - Abertos: (1) o Denys conferir o texto do laudo padrão (objetivo, metodologia) e os modelos prontos com as normas;
   (2) o Eng Campo 1.3 no M52; (3) os "gatilhos mentais" (29/11) esperam a resposta dele.
 
