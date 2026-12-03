@@ -9,7 +9,7 @@ Requisitos em `fase-11.md` (F11-R01 a F11-R06). Este arquivo diz como fazer, em 
 | A | `inspecao-base`: o formato da pergunta (conformidade, medição, sim ou não, lista, texto), a resposta automática, o "informado", as assinaturas da inspeção | F11-R01 | feita | b7776b0 |
 | B | ERP: os modelos de checklist (banco, regras, comandos), o modelo no tipo, a inspeção nova pelo modelo, o logo do cliente, a prévia, a sincronia do celular | F11-R02, F11-R04 | feita | 212841b |
 | C | `inspecao-base::pdf`: o relatório pelos blocos do modelo, as imagens, as assinaturas (a prévia vem na etapa D) | F11-R03, F11-R04 | feita | b7776b0 |
-| D | ERP, telas: "Modelos de checklist" (as perguntas e o relatório com a prévia), a biblioteca de imagens, o modelo no tipo, o logo na ficha do cliente (aba Equipamentos), os modelos prontos | F11-R02 a F11-R04, F11-R06 | feita | (este) |
+| D | ERP, telas: "Modelos de checklist" (as perguntas e o relatório com a prévia), a biblioteca de imagens, o modelo no tipo, o logo na ficha do cliente (aba Equipamentos), os modelos prontos | F11-R02 a F11-R04, F11-R06 | feita | dee166e |
 | E | Eng Campo: os modelos na sincronia, os formatos, a foto obrigatória, as assinaturas com o dedo, o PDF pelo modelo | F11-R05 | a fazer | — |
 | F | Os modelos prontos por norma (o conteúdo e os comandos; a tela vem na etapa D) | F11-R06 | feita | 212841b |
 | G | Entrega: ERP 1.13.0, Eng Campo 1.3.0, testes, `fase11.py`, instalador e APK | todos | a fazer | — |
