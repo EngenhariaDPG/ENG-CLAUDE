@@ -456,7 +456,8 @@ fn checklist(pdf: &mut Pdf, itens: &[ItemDoRelatorio], por_secao: bool, o: Opcoe
     for (k, i) in itens.iter().enumerate() {
         let s = i.secao.as_deref().filter(|s| !s.trim().is_empty());
         if por_secao && s.is_some() && s != secao_atual {
-            pdf.garantir(50.0);
+            // a seção não fica sozinha no pé da página: o subtítulo e a primeira pergunta cabem juntos
+            pdf.garantir(90.0);
             pdf.y -= 6.0;
             // a seção na letra dos subtítulos, um pouco menor que o título do bloco
             let l = e.subtitulo;

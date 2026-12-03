@@ -2456,7 +2456,11 @@ export type EquipamentoModeloPrevia = {
 /**
  * O modelo como está na tela (ainda sem gravar).
  */
-dados: DadosModelo, };
+dados: DadosModelo, 
+/**
+ * A prévia do laudo em vez do relatório da inspeção (fase 12).
+ */
+laudo?: boolean, };
 
 export type EquipamentoModeloProntos = Record<symbol, never>;
 

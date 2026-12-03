@@ -3,7 +3,7 @@
 // semanas"), as respostas do checklist e os rótulos dos tipos de campo próprio.
 
 import type { Cor } from '$lib/situacao';
-import type { Periodicidade, Resposta, Situacao as SituacaoInspecao, TipoCampo, Unidade } from '../../gerado/api';
+import type { ConclusaoLaudo, Periodicidade, Resposta, Situacao as SituacaoInspecao, TipoCampo, Unidade } from '../../gerado/api';
 
 /** A situação do prazo: rótulo e cor (F8-R03: vermelho atrasada, amarelo na semana, azul depois, verde feita). */
 export const SITUACAO: Record<SituacaoInspecao, [string, Cor]> = {
@@ -67,3 +67,10 @@ export function chaveCno(n: { achado?: boolean | null; situacao?: string | null 
   if (!n || n.achado == null) return null;
   return n.achado ? (n.situacao ?? 'outra') : 'nao_encontrado';
 }
+
+/** A conclusão do laudo (fase 12): rótulo e cor da etiqueta. */
+export const CONCLUSAO: Record<ConclusaoLaudo, [string, Cor]> = {
+  apto: ['Apto', 'verde'],
+  apto_com_restricao: ['Apto com restrição', 'amarelo'],
+  inapto: ['Inapto', 'vermelho'],
+};

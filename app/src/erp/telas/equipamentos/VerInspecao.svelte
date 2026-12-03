@@ -2,7 +2,7 @@
   // Uma inspeção aberta na ficha do equipamento (F8-R08): cada item com a resposta, a observação e as
   // fotos (lidas do cofre), as pendências que abriram, continuaram ou fecharam nela e o botão do
   // relatório em PDF (o documento da locadora). "Arquivar" serve para a inspeção lançada por engano:
-  // a arquivada não conta para o prazo.
+  // a arquivada não conta para o prazo. "Laudo técnico" abre o laudo da inspeção (fase 12).
   import { chamar, executar, tratarErro } from '../../api';
   import type { FotoInspecao, InspecaoCompleta, Pendencia } from '../../gerado/api';
   import { data as dataBr } from '$lib/formato';
@@ -91,7 +91,9 @@
   {#snippet rodape()}
     {#if i}
       <button class="btn btn-fantasma mr-auto" onclick={arquivar}>{i.resumo.arquivada ? 'Desarquivar' : 'Arquivar'}</button>
-      {#if i.resumo.documento_id}<button class="btn btn-primario" onclick={() => ir(`/documentos/${i?.resumo.documento_id}`)}>Abrir o relatório em PDF</button>{/if}
+      {#if i.resumo.documento_id}<button class="btn" onclick={() => ir(`/documentos/${i?.resumo.documento_id}`)}>Abrir o relatório em PDF</button>{/if}
+      <!-- fase 12 (F12-R01): o laudo técnico sai da inspeção -->
+      {#if !i.resumo.arquivada}<button class="btn btn-primario" onclick={() => ir(`/equipamentos/inspecoes/${i?.resumo.id}/laudo`)} data-fazer-laudo>Laudo técnico</button>{/if}
     {/if}
   {/snippet}
 </Modal>

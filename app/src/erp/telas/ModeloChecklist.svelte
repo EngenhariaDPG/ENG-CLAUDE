@@ -1,5 +1,5 @@
 <script lang="ts">
-  // A ficha do modelo de checklist (fase 11, F11-R02 a F11-R04): o nome, a norma, a descrição, as perguntas, as
+  // A ficha do modelo de checklist (fase 11, F11-R02 a F11-R04; o laudo, fase 12, F12-R02): o nome, a norma, a descrição, as perguntas, as
   // assinaturas pedidas e o relatório montado com blocos, com a prévia em PDF ao lado. A prévia usa dados de exemplo
   // e refaz meio segundo depois da última mudança. O modelo que veio pronto mostra o aviso de conferir antes de usar.
   import { onDestroy, onMount } from 'svelte';
@@ -24,6 +24,8 @@
   let previa = $state<string | null>(null);
   let motivo = $state<string | null>(null);
   let gerando = $state(false);
+  // a prévia mostra o relatório da inspeção ou o laudo (fase 12)
+  let qual = $state<'relatorio' | 'laudo'>('relatorio');
 
   function mostrar(m: ModeloChecklist | null) {
     modelo = m;
@@ -40,13 +42,14 @@
   let espera: ReturnType<typeof setTimeout> | undefined;
   $effect(() => {
     const atual = dados ? JSON.stringify(dados) : null;
+    void qual;
     clearTimeout(espera);
     if (atual) espera = setTimeout(() => gerarPrevia(atual), 500);
   });
   async function gerarPrevia(json: string) {
     gerando = true;
     try {
-      const url = await chamar('equipamento_modelo_previa', { dados: JSON.parse(json) });
+      const url = await chamar('equipamento_modelo_previa', { dados: JSON.parse(json), laudo: qual === 'laudo' });
       const blob = await (await fetch(url)).blob();
       if (previa) URL.revokeObjectURL(previa);
       previa = URL.createObjectURL(blob);
@@ -150,11 +153,23 @@
           {#if erros.relatorio || erros.blocos || erros.cor}<p class="t-legenda text-perigo">{erros.relatorio ?? erros.blocos ?? erros.cor}</p>{/if}
           <EditorRelatorio bind:relatorio={dados.relatorio} biblioteca={imagens} />
         </section>
+
+        <!-- fase 12 (F12-R02): o laudo técnico, com os mesmos blocos e o bloco "Conclusão" -->
+        <section class="t-cartao space-y-2" data-editor-laudo>
+          <h2 class="font-semibold">Laudo técnico</h2>
+          <p class="t-legenda text-texto-2">O laudo que sai de cada inspeção deste modelo. Aceita também {'{laudo}'}, {'{conclusao}'} e {'{norma}'}.</p>
+          {#if erros.laudo}<p class="t-legenda text-perigo">{erros.laudo}</p>{/if}
+          <EditorRelatorio bind:relatorio={dados.laudo} biblioteca={imagens} laudo />
+        </section>
       </div>
 
       <section class="t-cartao space-y-2 xl:sticky xl:top-4 xl:self-start" data-previa>
         <div class="flex items-center justify-between">
           <h2 class="font-semibold">Prévia</h2>
+          <select class="input w-48" bind:value={qual} aria-label="Prévia de qual documento" data-qual-previa>
+            <option value="relatorio">Relatório da inspeção</option>
+            <option value="laudo">Laudo técnico</option>
+          </select>
           <span class="t-legenda text-texto-3">{gerando ? 'Refazendo…' : 'Dados de exemplo'}</span>
         </div>
         {#if motivo}<p class="t-legenda text-alerta" data-motivo-previa>{motivo}</p>{/if}

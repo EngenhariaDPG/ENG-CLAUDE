@@ -173,6 +173,20 @@ async fn modelo_gravado(app: &App, imagem: i64) -> Value {
         .as_str()
         .unwrap()
         .starts_with("data:application/pdf;base64,"));
+    // [F12-R02] a prévia do laudo do modelo
+    let laudo = ok(
+        app,
+        "equipamento_modelo_previa",
+        json!({ "dados": m["dados"], "laudo": true }),
+    )
+    .await;
+    assert!(
+        laudo
+            .as_str()
+            .unwrap()
+            .starts_with("data:application/pdf;base64,")
+            && laudo != previa
+    );
     m
 }
 

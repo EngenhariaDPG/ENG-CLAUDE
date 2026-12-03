@@ -172,9 +172,9 @@ pub async fn arquivar(db: &Db, id: i64, arquivar: bool) -> Resultado<ModeloCheck
     ver(db, id).await
 }
 
-/// A prévia do relatório (F11-R03): o PDF com os dados de exemplo, os ajustes e as imagens da biblioteca, como
+/// A prévia do relatório (F11-R03) ou do laudo (`laudo`, F12-R02): o PDF com os dados de exemplo, os ajustes e as imagens da biblioteca, como
 /// endereço `data:application/pdf;base64,…` (a tela mostra num quadro).
-pub async fn previa(db: &Db, dados: DadosModelo) -> Resultado<String> {
+pub async fn previa(db: &Db, dados: DadosModelo, laudo: bool) -> Resultado<String> {
     let d = conferir(db, dados).await?;
     let ajustes = LinhaAjustes::ler(db).await?;
     let empresa = eng_erp_cadastro::empresa::ver(db).await?;
@@ -189,7 +189,8 @@ pub async fn previa(db: &Db, dados: DadosModelo) -> Resultado<String> {
     exemplo.imagens.extend(
         imagens::da_biblioteca(Imagens::varias(db, &d.imagens_da_biblioteca()).await?).await,
     );
-    let layout = d.relatorio;
+    // o relatório da inspeção ou o laudo (fase 12, F12-R02)
+    let layout = if laudo { d.laudo } else { d.relatorio };
     let pdf = tokio::task::spawn_blocking(move || relatorio::gerar_com(&exemplo, &layout))
         .await
         .map_err(|e| Erro::Regra(e.to_string()))??;

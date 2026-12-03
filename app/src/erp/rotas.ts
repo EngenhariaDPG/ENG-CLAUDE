@@ -32,6 +32,7 @@ import VindosDoCelular from './telas/VindosDoCelular.svelte';
 import Obra from './telas/Obra.svelte';
 import ModelosChecklist from './telas/ModelosChecklist.svelte';
 import ModeloChecklist from './telas/ModeloChecklist.svelte';
+import LaudoDaInspecao from './telas/LaudoDaInspecao.svelte';
 
 /**
  * Os grupos do menu do topo do ERP, na ordem. 1.4 (ADR 0049, o "banho de loja"): o menu segue o
@@ -113,6 +114,8 @@ export const ROTAS: RotaErp[] = [
   { padrao: '/equipamentos/modelos', tela: ModelosChecklist, secao: 'equipamentos', aba: { grupo: '/equipamentos', rotulo: 'Modelos de checklist', ordem: 5 } },
   { padrao: '/equipamentos/modelos/novo', tela: ModeloChecklist, secao: 'equipamentos', props: () => ({}) },
   { padrao: '/equipamentos/modelos/:id', tela: ModeloChecklist, secao: 'equipamentos', props: (p) => ({ id: Number(p.id) }) },
+  // fase 12 (F12-R01): o laudo técnico de uma inspeção
+  { padrao: '/equipamentos/inspecoes/:id/laudo', tela: LaudoDaInspecao, secao: 'equipamentos', props: (p) => ({ inspecao: Number(p.id) }) },
   { padrao: '/obras/novo', tela: CriarPelaRota, props: () => ({ tipo: 'obra' }) },
   { padrao: '/obras/:id', tela: Obra, secao: 'equipamentos' },
   { padrao: '/equipamentos/novo', tela: CriarPelaRota, props: () => ({ tipo: 'equipamento' }) },

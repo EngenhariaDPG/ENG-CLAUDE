@@ -120,13 +120,17 @@ impl<C: Contexto> Comando<C> for EquipamentoModeloArquivar {
 pub struct EquipamentoModeloPrevia {
     /// O modelo como está na tela (ainda sem gravar).
     pub dados: DadosModelo,
+    /// A prévia do laudo em vez do relatório da inspeção (fase 12).
+    #[serde(default)]
+    #[ts(optional)]
+    pub laudo: Option<bool>,
 }
 
 impl<C: Contexto> Comando<C> for EquipamentoModeloPrevia {
     const NOME: &'static str = "equipamento_modelo_previa";
     type Saida = String;
     async fn executar(self, app: &C) -> Resultado<Self::Saida> {
-        modelos::previa(&app.db().await?, self.dados).await
+        modelos::previa(&app.db().await?, self.dados, self.laudo.unwrap_or(false)).await
     }
 }
 
