@@ -52,6 +52,7 @@ pub mod obras;
 pub mod relatorio_inspecao;
 pub mod repositorio;
 pub mod servico;
+pub mod temas;
 pub mod tipos;
 
 // o que roda também no celular mora no `eng-erp-inspecao-base` (fase 8, etapa E1); os caminhos de antes

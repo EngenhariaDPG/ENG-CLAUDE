@@ -1,7 +1,7 @@
 // Testes das peças da tela dos modelos de checklist da fase 11 (docs/acabamento/fase-11.md). O código do requisito
 // vai no nome do teste para o `tools/rastreio.py` achar.
 import { describe, expect, it } from 'vitest';
-import { BLOCOS, copiar, mover, modeloNovo, nomeDaOrigem, relatorioPadrao, tirar } from './comum';
+import { BLOCOS, copiar, mover, modeloNovo, nomeDaOrigem, PARTES, relatorioPadrao, TEMAS, tirar } from './comum';
 
 describe('modelos de checklist da fase 11', () => {
   it('[F11-R02] subir, descer, copiar e tirar a pergunta', () => {
@@ -20,6 +20,22 @@ describe('modelos de checklist da fase 11', () => {
     expect(relatorioPadrao().blocos.map((b) => b.bloco)).toEqual(['cabecalho', 'dados', 'checklist', 'pendencias', 'texto', 'assinaturas']);
     for (const b of BLOCOS) expect(b.novo().bloco).toBe(b.tipo);
     expect(BLOCOS.map((b) => b.tipo)).toContain('pagina');
+  });
+
+  it('[F11-R07] os temas prontos: cada parte na faixa do servidor e com a cor #rrggbb', () => {
+    expect(TEMAS.length).toBeGreaterThanOrEqual(5);
+    for (const t of TEMAS) {
+      const a = t.aplicar();
+      expect(a.tema).toBe(t.nome);
+      expect(a.cor).toMatch(/^#[0-9a-f]{6}$/);
+      for (const p of PARTES) {
+        expect(a[p.chave].tamanho).toBeGreaterThanOrEqual(p.min);
+        expect(a[p.chave].tamanho).toBeLessThanOrEqual(p.max);
+        expect(a[p.chave].cor).toMatch(/^#[0-9a-f]{6}$/);
+      }
+    }
+    // o relatório de sempre usa o primeiro tema (o mesmo de `Layout::padrao`)
+    expect(relatorioPadrao().titulos).toEqual({ fonte: 'helvetica', tamanho: 16, cor: '#111827', negrito: true });
   });
 
   it('[F11-R04] o nome de cada origem de imagem', () => {

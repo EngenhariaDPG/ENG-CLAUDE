@@ -1,0 +1,75 @@
+// O formato da pergunta na tela da inspeção (fase 11, F11-R01 e F11-R05), igual no Eng ERP e no Eng Campo: a
+// resposta que o valor dá (a medição fora da faixa e o sim ou não diferente do certo são "não conforme"), a faixa
+// aceitável em texto e o valor como sai no relatório. É o espelho de `inspecao-base/src/checklist.rs`: o servidor
+// confere de novo ao registrar, então a tela e o PDF do celular mostram o mesmo que o ERP grava.
+
+import type { ItemChecklistEquipamento, Resposta } from '../../gerado/api';
+
+/** A definição da pergunta (o formato e o que ele pede). */
+export type Definicao = Pick<ItemChecklistEquipamento, 'formato' | 'unidade' | 'minimo' | 'maximo' | 'opcoes' | 'esperado'>;
+
+/** O número escrito no celular ("12,5", "12.5", " 230 "); `null` quando não é número. */
+export function numero(valor: string): number | null {
+  const t = valor.trim().replace(',', '.');
+  if (!t) return null;
+  const n = Number(t);
+  return Number.isFinite(n) ? n : null;
+}
+
+/** A resposta que o valor dá; `null` quando o formato não calcula (conformidade) ou o valor não serve. */
+export function respostaDoValor(d: Definicao, valor: string | null | undefined): Resposta | null {
+  const v = (valor ?? '').trim();
+  switch (d.formato ?? 'conformidade') {
+    case 'conformidade':
+      return null;
+    case 'medicao': {
+      const n = numero(v);
+      if (n === null) return null;
+      const dentro = (d.minimo == null || n >= d.minimo) && (d.maximo == null || n <= d.maximo);
+      return dentro ? 'conforme' : 'nao_conforme';
+    }
+    case 'sim_nao': {
+      if (v !== 'sim' && v !== 'nao') return null;
+      if (d.esperado == null) return 'informado';
+      return (v === 'sim') === d.esperado ? 'conforme' : 'nao_conforme';
+    }
+    case 'lista':
+      return (d.opcoes ?? []).includes(v) ? 'informado' : null;
+    case 'texto':
+      return v ? 'informado' : null;
+  }
+}
+
+/** O número com vírgula ("2,5"). */
+const comVirgula = (n: number) => String(n).replace('.', ',');
+
+/** A faixa aceitável da medição ("de 200 a 240 V", "até 10 ohm", "a partir de 1500 kgf"); `null` sem limites. */
+export function faixa(d: Definicao): string | null {
+  const u = d.unidade ? ` ${d.unidade}` : '';
+  const [a, b] = [d.minimo, d.maximo];
+  if (a != null && b != null) return `de ${comVirgula(a)} a ${comVirgula(b)}${u}`;
+  if (b != null) return `até ${comVirgula(b)}${u}`;
+  if (a != null) return `a partir de ${comVirgula(a)}${u}`;
+  return null;
+}
+
+/** O valor como sai no relatório ("232 V (de 200 a 240 V)", "Sim"); `null` quando não há valor. */
+export function valorParaLer(d: Definicao, valor: string | null | undefined): string | null {
+  const v = (valor ?? '').trim();
+  if (!v) return null;
+  switch (d.formato ?? 'conformidade') {
+    case 'medicao': {
+      const u = d.unidade ? ` ${d.unidade}` : '';
+      const f = faixa(d);
+      return f ? `${v}${u} (${f})` : `${v}${u}`;
+    }
+    case 'sim_nao':
+      return v === 'sim' ? 'Sim' : v === 'nao' ? 'Não' : v;
+    default:
+      return v;
+  }
+}
+
+/** A pergunta pede foto e ainda não tem (o "não se aplica" dispensa). */
+export const faltaFoto = (i: { foto_obrigatoria?: boolean; resposta: Resposta | null; fotos: unknown[] }) =>
+  !!i.foto_obrigatoria && i.resposta !== 'nao_se_aplica' && !i.fotos.length;

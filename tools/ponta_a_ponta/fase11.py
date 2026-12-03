@@ -4,7 +4,8 @@
 #   [F11-R02] o modelo novo pela tela: nome, norma, pergunta de medição com a faixa, seção, referência, pergunta copiada,
 #             mudança de ordem e a assinatura pedida; o tipo de equipamento escolhe o modelo; a inspeção nova começa
 #             pelas perguntas dele.
-#   [F11-R03] o relatório com blocos: bloco novo, subir, tirar, a cor e a fonte; a prévia em PDF refaz a cada mudança.
+#   [F11-R03] o relatório com blocos: bloco novo, subir, tirar; a prévia em PDF refaz a cada mudança.
+#   [F11-R07] o tema pronto e depois a cor e o tamanho de uma parte; "Salvar como meu tema" guarda o tema do Denys.
 #   [F11-R04] a biblioteca recebe o PNG; o logo do cliente entra pela ficha do cliente.
 #   [F11-R05] a inspeção no tamanho de celular: a medição com o teclado de números e a faixa, o sim ou não, a foto
 #             obrigatória e a assinatura com o dedo travam o "Concluir" até estarem feitas; o PDF sai pelo modelo.
@@ -135,7 +136,10 @@ def modelo_novo(pg):
     conferir([(x['papel'], x['obrigatoria']) for x in d['assinaturas']] == [('Responsável técnico', True), ('Responsável na obra', True)],
              f'[F11-R02] as assinaturas: {d["assinaturas"]}')
     r = d['relatorio']
-    conferir((r['cor'], r['fonte']) == ('#0f766e', 'times'), f'[F11-R03] a cor e a fonte: {r["cor"]}, {r["fonte"]}')
+    conferir((r['cor'], r['texto']['fonte'], r['titulos']['fonte']) == ('#0f766e', 'times', 'times'), f'[F11-R07] o tema: {r["cor"]}, {r["texto"]}')
+    conferir((r['titulos']['cor'], r['subtitulos']['tamanho'], r['tema']) == ('#b91c1c', 14, 'Laudos da fase 11'), f'[F11-R07] as partes: {r["titulos"]}, {r["subtitulos"]}, {r["tema"]}')
+    t = api(pg, 'equipamento_tema_listar')
+    conferir(len(t) == 1 and t[0]['nome'] == 'Laudos da fase 11' and t[0]['dados']['titulos']['cor'] == '#b91c1c', f'[F11-R07] o tema do Denys: {t}')
     blocos = [b['bloco'] for b in r['blocos']]
     conferir(blocos[0] == 'imagens' and 'pendencias' not in blocos, f'[F11-R03] os blocos: {blocos}')
     pg.screenshot(path=F + 'f11-modelo-novo.png', full_page=True)
@@ -146,8 +150,16 @@ def modelo_novo(pg):
 def relatorio(pg):
     """[F11-R03] [F11-R04] o relatório: a cor, a fonte, o bloco de imagens no alto com o logo do cliente, sem pendências."""
     r = pg.locator('[data-editor-relatorio]')
+    # [F11-R07] o tema pronto e depois a cor dos títulos: vira personalizado
+    r.locator('[data-escolher-tema]').select_option('Clássico com serifa')
     r.locator('[data-cor]').fill('#0f766e')
-    r.locator('[data-fonte]').select_option('times')
+    r.locator('[data-parte="titulos"] [data-cor-parte]').fill('#b91c1c')
+    r.locator('[data-parte="subtitulos"] [data-tamanho]').fill('14')
+    # e guarda como tema do Denys
+    r.locator('[data-salvar-tema]').click()
+    r.locator('[data-nome-tema]').fill('Laudos da fase 11')
+    r.locator('[data-guardar-tema]').click()
+    pg.wait_for_timeout(600)
     r.locator('[data-tipo-bloco-novo]').select_option('imagens')
     r.locator('[data-acrescentar-bloco]').click()
     novo = r.locator('[data-bloco="imagens"]').last

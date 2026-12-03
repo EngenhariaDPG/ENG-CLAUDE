@@ -7,6 +7,7 @@ import type {
   Alinhamento,
   Bloco,
   DadosModelo,
+  EstiloTexto,
   FontePdf,
   Formato,
   ItemChecklistEquipamento,
@@ -62,6 +63,51 @@ export const ALINHAMENTOS: [Alinhamento, string][] = [
   ['espalhado', 'Espalhadas (imagens)'],
 ];
 
+/** A letra de uma parte: a fonte, o tamanho, a cor e o negrito. */
+const letra = (fonte: FontePdf, tamanho: number, cor: string, negrito: boolean): EstiloTexto => ({ fonte, tamanho, cor, negrito });
+
+/** As partes do relatório que o tema ajusta (F11-R07), com a faixa do tamanho de cada uma (a mesma do servidor). */
+export const PARTES: { chave: 'titulos' | 'subtitulos' | 'texto'; rotulo: string; explicacao: string; min: number; max: number }[] = [
+  { chave: 'titulos', rotulo: 'Títulos', explicacao: 'O título do cabeçalho e os blocos de título', min: 12, max: 28 },
+  { chave: 'subtitulos', rotulo: 'Subtítulos', explicacao: 'O título de cada bloco, as seções e os grupos das pendências', min: 9, max: 18 },
+  { chave: 'texto', rotulo: 'Texto comum', explicacao: 'Os dados, as perguntas, as observações e o rodapé', min: 8, max: 12 },
+];
+
+/** O que o tema dá ao relatório: a cor principal e a letra de cada parte. */
+export type Tema = Pick<LayoutRelatorio, 'tema' | 'cor' | 'titulos' | 'subtitulos' | 'texto'>;
+
+/** Os temas prontos (F11-R07): o Denys escolhe um e ajusta as partes. O primeiro é o relatório de sempre. */
+export const TEMAS: { nome: string; aplicar: () => Tema }[] = [
+  {
+    nome: 'Padrão azul',
+    aplicar: () => ({ tema: 'Padrão azul', cor: '#3b82f6', titulos: letra('helvetica', 16, '#111827', true), subtitulos: letra('helvetica', 12, '#111827', true), texto: letra('helvetica', 10, '#111827', false) }),
+  },
+  {
+    nome: 'Técnico verde',
+    aplicar: () => ({ tema: 'Técnico verde', cor: '#0f766e', titulos: letra('helvetica', 18, '#0f766e', true), subtitulos: letra('helvetica', 12, '#134e4a', true), texto: letra('helvetica', 10, '#1f2937', false) }),
+  },
+  {
+    nome: 'Clássico com serifa',
+    aplicar: () => ({ tema: 'Clássico com serifa', cor: '#1f2937', titulos: letra('times', 20, '#111827', true), subtitulos: letra('times', 13, '#374151', true), texto: letra('times', 11, '#111827', false) }),
+  },
+  {
+    nome: 'Sóbrio cinza',
+    aplicar: () => ({ tema: 'Sóbrio cinza', cor: '#6b7280', titulos: letra('helvetica', 15, '#374151', true), subtitulos: letra('helvetica', 11, '#4b5563', true), texto: letra('helvetica', 9.5, '#111827', false) }),
+  },
+  {
+    nome: 'Segurança vermelho',
+    aplicar: () => ({ tema: 'Segurança vermelho', cor: '#b91c1c', titulos: letra('helvetica', 18, '#b91c1c', true), subtitulos: letra('helvetica', 12, '#7f1d1d', true), texto: letra('helvetica', 10, '#111827', false) }),
+  },
+  {
+    nome: 'Laranja de obra',
+    aplicar: () => ({ tema: 'Laranja de obra', cor: '#ea580c', titulos: letra('helvetica', 18, '#c2410c', true), subtitulos: letra('helvetica', 12, '#9a3412', true), texto: letra('helvetica', 10, '#1c1917', false) }),
+  },
+  {
+    nome: 'Máquina de escrever',
+    aplicar: () => ({ tema: 'Máquina de escrever', cor: '#111827', titulos: letra('courier', 16, '#111827', true), subtitulos: letra('courier', 12, '#111827', true), texto: letra('courier', 9.5, '#111827', false) }),
+  },
+];
+
 /** O tipo de um bloco ("cabecalho", "imagens"…). */
 export type TipoBloco = Bloco['bloco'];
 
@@ -96,9 +142,7 @@ export const rotuloDoBloco = (t: TipoBloco) => BLOCOS.find((b) => b.tipo === t)?
 export function relatorioPadrao(): LayoutRelatorio {
   const de = (t: TipoBloco) => BLOCOS.find((b) => b.tipo === t)!.novo();
   return {
-    cor: '#3b82f6',
-    fonte: 'helvetica',
-    tamanho: 10,
+    ...TEMAS[0].aplicar(),
     rodape: null,
     blocos: [
       de('cabecalho'),

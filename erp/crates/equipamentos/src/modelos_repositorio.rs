@@ -1,8 +1,9 @@
 //! Repositório dos modelos de checklist, da biblioteca de imagens do relatório e do logo do cliente (fase 11,
-//! migração 0016): só o SQL. As regras ficam em `inspecao-base::modelo_checklist` e em `modelos.rs`.
+//! dos temas do Denys (migração 0016): só o SQL. As regras ficam em `inspecao-base::modelo_checklist` e em `modelos.rs`.
 
 use chrono::NaiveDateTime;
 use eng_erp_inspecao_base::modelo_checklist::DadosModelo;
+use eng_erp_inspecao_base::pdf::layout::TemaRelatorio;
 use eng_plataforma::erro::{Erro, Resultado};
 use eng_plataforma::Tx;
 use eng_sistema::db::Db;
@@ -281,5 +282,91 @@ impl LogosClientes {
         .execute(&mut **tx)
         .await?;
         Ok(antes)
+    }
+}
+
+// ------------------------------------------------------------------ temas do Denys
+
+/// Um tema guardado (F11-R07).
+#[derive(Debug, Clone, sqlx::FromRow)]
+pub struct LinhaTema {
+    /// Id.
+    pub id: i64,
+    /// O nome.
+    pub nome: String,
+    /// A cor principal e a letra de cada parte.
+    pub dados: Json<TemaRelatorio>,
+    /// Arquivado em.
+    pub arquivado_em: Option<NaiveDateTime>,
+}
+
+const SELECT_TEMA: &str = "SELECT id, nome, dados, arquivado_em FROM equipamento.tema_relatorio";
+
+/// O SQL dos temas do Denys.
+pub struct Temas;
+
+impl Temas {
+    /// Os temas em uso (ou os arquivados), pelo nome.
+    pub async fn listar(db: &Db, arquivados: bool) -> Resultado<Vec<LinhaTema>> {
+        Ok(sqlx::query_as(&format!(
+            "{SELECT_TEMA} WHERE (arquivado_em IS NOT NULL) = $1 ORDER BY eng_norm(nome)"
+        ))
+        .bind(arquivados)
+        .fetch_all(db)
+        .await?)
+    }
+
+    /// O tema `id` travado.
+    pub async fn travar(tx: &mut Tx<'_>, id: i64) -> Resultado<LinhaTema> {
+        sqlx::query_as(&format!("{SELECT_TEMA} WHERE id=$1 FOR UPDATE"))
+            .bind(id)
+            .fetch_optional(&mut **tx)
+            .await?
+            .ok_or_else(|| Erro::NaoEncontrado("Tema".into()))
+    }
+
+    /// Outro tema em uso já tem este nome.
+    pub async fn nome_usado(tx: &mut Tx<'_>, nome: &str, fora: Option<i64>) -> Resultado<bool> {
+        Ok(sqlx::query_scalar(
+            "SELECT EXISTS (SELECT 1 FROM equipamento.tema_relatorio WHERE eng_norm(nome) = eng_norm($1) \
+             AND arquivado_em IS NULL AND ($2::bigint IS NULL OR id <> $2))",
+        )
+        .bind(nome)
+        .bind(fora)
+        .fetch_one(&mut **tx)
+        .await?)
+    }
+
+    /// Grava o tema novo ou o `id`; devolve o id.
+    pub async fn gravar(
+        tx: &mut Tx<'_>,
+        id: Option<i64>,
+        nome: &str,
+        d: &TemaRelatorio,
+    ) -> Resultado<i64> {
+        Ok(sqlx::query_scalar(
+            "INSERT INTO equipamento.tema_relatorio AS t (id, nome, dados) \
+             VALUES (coalesce($1, nextval(pg_get_serial_sequence('equipamento.tema_relatorio', 'id'))), $2, $3) \
+             ON CONFLICT (id) DO UPDATE SET nome=EXCLUDED.nome, dados=EXCLUDED.dados, \
+             atualizado_em=LOCALTIMESTAMP(3) RETURNING t.id",
+        )
+        .bind(id)
+        .bind(nome)
+        .bind(Json(d))
+        .fetch_one(&mut **tx)
+        .await?)
+    }
+
+    /// Arquiva ou desarquiva.
+    pub async fn arquivar(tx: &mut Tx<'_>, id: i64, arquivar: bool) -> Resultado<()> {
+        sqlx::query(
+            "UPDATE equipamento.tema_relatorio SET arquivado_em = CASE WHEN $2 THEN LOCALTIMESTAMP(3) END, \
+             atualizado_em=LOCALTIMESTAMP(3) WHERE id=$1",
+        )
+        .bind(id)
+        .bind(arquivar)
+        .execute(&mut **tx)
+        .await?;
+        Ok(())
     }
 }

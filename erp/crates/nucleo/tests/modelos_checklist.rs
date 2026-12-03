@@ -3,6 +3,8 @@
 //!             modelo e a inspeção nova começa pelas perguntas dele, com as assinaturas pedidas;
 //!   [F11-R03] o PDF da inspeção sai pelos blocos do modelo, com a medição, a seção e a assinatura; a prévia abre;
 //!   [F11-R04] a biblioteca guarda só PNG e JPEG; o logo do cliente entra no relatório; o celular recebe os dois;
+//!   [F11-R07] o tema: a fonte, o tamanho e a cor dos títulos, dos subtítulos e do texto; os temas do Denys
+//!             gravados com nome, mudados e arquivados;
 //!   [F11-R06] o modelo pronto vira um modelo do Denys com a marca de onde veio.
 //! Dados fictícios.
 
@@ -35,7 +37,11 @@ fn modelo(imagem_id: i64) -> Value {
         ],
         "assinaturas": [{ "papel": "Responsável na obra", "obrigatoria": true }],
         "relatorio": {
-            "cor": "#0f766e", "fonte": "times", "tamanho": 10, "rodape": "{equipamento} · {data}",
+            "cor": "#0f766e",
+            "titulos": { "fonte": "courier", "tamanho": 18, "cor": "#b91c1c", "negrito": true },
+            "subtitulos": { "fonte": "times", "tamanho": 12, "cor": "#0f766e", "negrito": true },
+            "texto": { "fonte": "times", "tamanho": 10, "cor": "#111827" },
+            "rodape": "{equipamento} · {data}",
             "blocos": [
                 { "bloco": "imagens", "alinhamento": "espalhado",
                   "imagens": [{ "origem": format!("biblioteca:{imagem_id}"), "altura": 30 },
@@ -67,10 +73,11 @@ async fn f11_modelos_de_checklist() {
     inspecao_pelo_modelo(&app, equipamento, &m).await;
     celular(&app, &m).await;
     prontos(&app).await;
+    temas(&app).await;
     // a auditoria de cada gravação, na mesma transação
     let n: i64 = sqlx::query_scalar(
         "SELECT count(*) FROM auditoria WHERE entidade IN ('equipamento_modelo', 'equipamento_imagem', \
-         'logo_cliente')",
+         'logo_cliente', 'equipamento_tema')",
     )
     .fetch_one(&db)
     .await
@@ -116,7 +123,11 @@ async fn modelo_gravado(app: &App, imagem: i64) -> Value {
     )
     .await;
     assert_eq!(m["dados"]["itens"].as_array().unwrap().len(), 2);
-    assert_eq!(m["dados"]["relatorio"]["fonte"], "times");
+    assert_eq!(m["dados"]["relatorio"]["texto"]["fonte"], "times");
+    assert_eq!(
+        m["dados"]["relatorio"]["titulos"]["cor"], "#b91c1c",
+        "[F11-R07] a letra de cada parte"
+    );
     assert!(
         app.chamar(
             "equipamento_modelo_salvar",
@@ -331,4 +342,61 @@ async fn prontos(app: &App) {
     )
     .await;
     assert_eq!(de_novo["dados"]["nome"], "Betoneira (cópia)");
+}
+
+/// [F11-R07] os temas do Denys: grava com nome, recusa o nome repetido e a cor errada, muda e arquiva.
+async fn temas(app: &App) {
+    let tema = |cor: &str| {
+        json!({ "cor": cor,
+            "titulos": { "fonte": "times", "tamanho": 40, "cor": "#1f2937", "negrito": true },
+            "subtitulos": { "fonte": "times", "tamanho": 13, "cor": "#374151", "negrito": true },
+            "texto": { "fonte": "helvetica", "tamanho": 10, "cor": "#111827" } })
+    };
+    let t = ok(
+        app,
+        "equipamento_tema_salvar",
+        json!({ "nome": "Laudos da locadora", "dados": tema("#0F766E") }),
+    )
+    .await;
+    assert_eq!(t["dados"]["cor"], "#0f766e");
+    assert_eq!(
+        t["dados"]["titulos"]["tamanho"], 28.0,
+        "o título vai até 28 pontos"
+    );
+    let repetido = json!({ "nome": "laudos da locadora", "dados": tema("#000000") });
+    assert!(app
+        .chamar("equipamento_tema_salvar", repetido)
+        .await
+        .is_err());
+    let sem_cor = json!({ "nome": "Outro", "dados": tema("verde") });
+    assert!(app
+        .chamar("equipamento_tema_salvar", sem_cor)
+        .await
+        .is_err());
+    let mudado = json!({ "id": t["id"], "nome": "Laudos da locadora", "dados": tema("#b91c1c") });
+    assert_eq!(
+        ok(app, "equipamento_tema_salvar", mudado).await["dados"]["cor"],
+        "#b91c1c"
+    );
+    ok(
+        app,
+        "equipamento_tema_arquivar",
+        json!({ "id": t["id"], "arquivar": true }),
+    )
+    .await;
+    assert_eq!(
+        ok(app, "equipamento_tema_listar", json!({}))
+            .await
+            .as_array()
+            .unwrap()
+            .len(),
+        0
+    );
+    let arquivados = ok(
+        app,
+        "equipamento_tema_listar",
+        json!({ "arquivados": true }),
+    )
+    .await;
+    assert_eq!(arquivados.as_array().unwrap().len(), 1, "nada é apagado");
 }

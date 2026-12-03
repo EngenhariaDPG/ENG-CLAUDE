@@ -4,7 +4,7 @@
   // o modelo. Copiar e arquivar ficam na linha; nada é apagado (o arquivado volta em "Ver arquivados").
   import { onMount } from 'svelte';
   import { chamar, executar, tratarErro } from '../api';
-  import type { ImagemRelatorio, ModeloChecklist, ModeloPronto } from '../gerado/api';
+  import type { ImagemRelatorio, ModeloChecklist, ModeloPronto, TemaGuardado } from '../gerado/api';
   import { ir } from '$lib/rota.svelte';
   import MoldeLista from '$lib/ui/lista/MoldeLista.svelte';
   import Badge from '$lib/ui/Badge.svelte';
@@ -15,6 +15,8 @@
   let lista = $state<ModeloChecklist[] | null>(null);
   let prontos = $state<ModeloPronto[]>([]);
   let imagens = $state<ImagemRelatorio[]>([]);
+  // F11-R07: os temas do Denys (criados na ficha do modelo, em "Salvar como meu tema")
+  let temas = $state<TemaGuardado[]>([]);
   let busca = $state('');
   let arquivados = $state(false);
 
@@ -29,7 +31,11 @@
     carregar();
     chamar('equipamento_modelo_prontos', {}).then((p) => (prontos = p), tratarErro);
     chamar('equipamento_imagem_listar', {}).then((i) => (imagens = i), tratarErro);
+    chamar('equipamento_tema_listar', {}).then((t) => (temas = t), tratarErro);
   });
+  async function arquivarTema(t: TemaGuardado) {
+    if (await executar('equipamento_tema_arquivar', { id: t.id, arquivar: true }, 'Tema arquivado')) temas = temas.filter((x) => x.id !== t.id);
+  }
   const vistos = $derived(
     (lista ?? []).filter((m) => !busca || `${m.dados.nome} ${m.dados.norma ?? ''}`.toLowerCase().includes(busca.toLowerCase())),
   );
@@ -99,6 +105,24 @@
           {/each}
         </tbody>
       </table>
+    </section>
+    <section class="t-cartao mt-4 space-y-2" data-meus-temas>
+      <h2 class="font-semibold">Meus temas</h2>
+      <p class="t-legenda text-texto-2">As cores e as letras que você guardou na ficha de um modelo ("Salvar como meu tema"). Cada modelo escolhe o tema dele.</p>
+      {#if temas.length}
+        <div class="flex flex-wrap gap-3">
+          {#each temas as t (t.id)}
+            <div class="w-56 space-y-1 rounded-[2px] border border-borda p-2" data-tema-guardado={t.nome}>
+              <div class="h-1.5 rounded-[2px]" style="background: {t.dados.cor}"></div>
+              <p class="font-medium" style="color: {t.dados.titulos.cor}">{t.nome}</p>
+              <p class="t-legenda text-texto-3">{t.dados.titulos.fonte} {t.dados.titulos.tamanho} · {t.dados.subtitulos.fonte} {t.dados.subtitulos.tamanho} · {t.dados.texto.fonte} {t.dados.texto.tamanho}</p>
+              <button class="btn btn-fantasma w-full t-legenda text-perigo" onclick={() => arquivarTema(t)}>Arquivar</button>
+            </div>
+          {/each}
+        </div>
+      {:else}
+        <p class="t-legenda text-texto-3">Nenhum tema seu ainda.</p>
+      {/if}
     </section>
     <section class="t-cartao mt-4 space-y-2">
       <h2 class="font-semibold">Imagens do relatório</h2>

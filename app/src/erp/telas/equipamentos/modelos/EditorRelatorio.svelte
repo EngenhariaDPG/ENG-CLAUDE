@@ -1,14 +1,59 @@
 <script lang="ts">
-  // O relatório montado com blocos (fase 11, F11-R03 e F11-R04): a cor principal, a fonte, o tamanho da letra e o
-  // rodapé; os blocos de cima para baixo, cada um com o que ele pede, e as ações de subir, descer e tirar. O título,
+  // O relatório montado com blocos (fase 11, F11-R03, F11-R04 e F11-R07): o tema (a cor principal e, em cada parte —
+  // títulos, subtítulos e texto comum —, a fonte, o tamanho, a cor e o negrito) e o rodapé; os blocos de cima para baixo, cada um com o que ele pede, e as ações de subir, descer e tirar. O título,
   // o texto e o rodapé aceitam as variáveis `{equipamento}`, `{data}`… O bloco de imagens põe até três imagens lado a
   // lado (o logo da empresa, o do cliente ou uma da biblioteca), cada uma na altura escolhida.
-  import type { Bloco, ImagemRelatorio, LayoutRelatorio } from '../../../gerado/api';
+  import { onMount } from 'svelte';
+  import { chamar, executar, tratarErro } from '../../../api';
+  import type { Bloco, FontePdf, ImagemRelatorio, LayoutRelatorio, TemaGuardado } from '../../../gerado/api';
   import Campo from '$lib/ui/Campo.svelte';
-  import { ALINHAMENTOS, BLOCOS, CHAVES, FONTES, mover, nomeDaOrigem, rotuloDoBloco, tirar, VARIAVEIS, type TipoBloco } from './comum';
+  import { ALINHAMENTOS, BLOCOS, CHAVES, FONTES, mover, nomeDaOrigem, PARTES, rotuloDoBloco, TEMAS, tirar, VARIAVEIS, type TipoBloco } from './comum';
 
   let { relatorio = $bindable(), biblioteca }: { relatorio: LayoutRelatorio; biblioteca: ImagemRelatorio[] } = $props();
   let novo = $state<TipoBloco>('texto');
+
+  // [F11-R07] os temas do Denys, guardados com nome (os prontos vêm de `TEMAS`)
+  let meus = $state<TemaGuardado[]>([]);
+  let nomeNovo = $state<string | null>(null);
+  onMount(() => {
+    chamar('equipamento_tema_listar', {}).then((t) => (meus = t), tratarErro);
+  });
+
+  /** Aplica o tema escolhido (`pronto:Nome` ou `meu:id`): a cor principal e a letra de cada parte. */
+  function escolherTema(valor: string) {
+    const [origem, chave] = [valor.slice(0, valor.indexOf(':')), valor.slice(valor.indexOf(':') + 1)];
+    if (origem === 'pronto') {
+      const t = TEMAS.find((x) => x.nome === chave);
+      if (t) Object.assign(relatorio, t.aplicar());
+    } else {
+      const t = meus.find((x) => String(x.id) === chave);
+      if (t) Object.assign(relatorio, structuredClone($state.snapshot(t.dados)), { tema: t.nome });
+    }
+  }
+  /** O valor do seletor para o tema atual (o nome guardado no relatório). */
+  const temaAtual = $derived.by(() => {
+    if (!relatorio.tema) return '';
+    const meu = meus.find((t) => t.nome === relatorio.tema);
+    if (meu) return `meu:${meu.id}`;
+    return TEMAS.some((t) => t.nome === relatorio.tema) ? `pronto:${relatorio.tema}` : '';
+  });
+  /** Guarda as cores e as letras de agora como tema do Denys; o nome de um tema dele atualiza aquele tema. */
+  async function salvarTema() {
+    const nome = (nomeNovo ?? '').trim();
+    if (!nome) return;
+    const existente = meus.find((t) => t.nome.toLowerCase() === nome.toLowerCase());
+    const dados = $state.snapshot({ cor: relatorio.cor, titulos: relatorio.titulos, subtitulos: relatorio.subtitulos, texto: relatorio.texto });
+    const t = await executar('equipamento_tema_salvar', { id: existente?.id ?? null, nome, dados }, existente ? 'Tema atualizado' : 'Tema guardado');
+    if (!t) return;
+    meus = [...meus.filter((x) => x.id !== t.id), t].sort((a, b) => a.nome.localeCompare(b.nome));
+    relatorio.tema = t.nome;
+    nomeNovo = null;
+  }
+  /** Uma mudança numa parte: o tema deixa de ser o pronto e vira personalizado. */
+  function mudar(f: () => void) {
+    f();
+    relatorio.tema = null;
+  }
 
   /** As origens de imagem que a tela oferece: os dois logos e as imagens da biblioteca em uso. */
   const origens = $derived<[string, string][]>([
@@ -29,21 +74,50 @@
 </script>
 
 <div class="space-y-3" data-editor-relatorio>
-  <div class="grade-form">
-    <Campo rotulo="Cor principal" dica="Os títulos dos blocos e os filetes">
-      <div class="flex items-center gap-2">
-        <input type="color" class="h-8 w-12 cursor-pointer rounded-[2px] border border-borda" bind:value={relatorio.cor} aria-label="Cor principal" data-cor />
-        <input class="input w-28" bind:value={relatorio.cor} maxlength="7" aria-label="Cor em hexadecimal" />
-      </div>
-    </Campo>
-    <Campo rotulo="Fonte">
-      <select class="input" bind:value={relatorio.fonte} data-fonte>{#each FONTES as [v, r] (v)}<option value={v}>{r}</option>{/each}</select>
-    </Campo>
-    <Campo rotulo="Tamanho da letra" dica="De 8 a 12 pontos">
-      <input class="input w-24" type="number" min="8" max="12" step="0.5" bind:value={relatorio.tamanho} data-tamanho />
-    </Campo>
-    <Campo rotulo="Rodapé" classe="inteiro" dica="Vazio = o rodapé dos ajustes. Aceita {VARIAVEIS}">
-      <input class="input" value={relatorio.rodape ?? ''} oninput={(e) => (relatorio.rodape = e.currentTarget.value || null)} maxlength="400" data-rodape />
+  <div class="space-y-2" data-tema>
+    <div class="flex flex-wrap items-end gap-3">
+      <Campo rotulo="Tema" dica="Um tema pronto ou um dos seus; a mudança numa parte vira personalizado">
+        <select class="input w-64" value={temaAtual} onchange={(e) => escolherTema(e.currentTarget.value)} data-escolher-tema>
+          <option value="" disabled>Personalizado</option>
+          <optgroup label="Temas prontos">{#each TEMAS as t (t.nome)}<option value="pronto:{t.nome}">{t.nome}</option>{/each}</optgroup>
+          {#if meus.length}<optgroup label="Meus temas">{#each meus as t (t.id)}<option value="meu:{t.id}">{t.nome}</option>{/each}</optgroup>{/if}
+        </select>
+      </Campo>
+      <Campo rotulo="Cor principal" dica="Os filetes e as barras dos títulos dos blocos">
+        <div class="flex items-center gap-2">
+          <input type="color" class="h-8 w-12 cursor-pointer rounded-[2px] border border-borda" value={relatorio.cor} oninput={(e) => mudar(() => (relatorio.cor = e.currentTarget.value))} aria-label="Cor principal" data-cor />
+          <input class="input w-28" value={relatorio.cor} oninput={(e) => mudar(() => (relatorio.cor = e.currentTarget.value))} maxlength="7" aria-label="Cor principal em hexadecimal" />
+        </div>
+      </Campo>
+      {#if nomeNovo === null}
+        <button class="btn" onclick={() => (nomeNovo = meus.some((t) => t.nome === relatorio.tema) ? (relatorio.tema ?? '') : '')} data-salvar-tema>Salvar como meu tema</button>
+      {:else}
+        <div class="flex items-center gap-2">
+          <input class="input w-56" bind:value={nomeNovo} maxlength="60" placeholder="Nome do tema" aria-label="Nome do tema" data-nome-tema />
+          <button class="btn btn-primario" disabled={!nomeNovo?.trim()} onclick={salvarTema} data-guardar-tema>
+            {meus.some((t) => t.nome.toLowerCase() === (nomeNovo ?? '').trim().toLowerCase()) ? 'Atualizar o tema' : 'Guardar o tema'}
+          </button>
+          <button class="btn btn-fantasma" onclick={() => (nomeNovo = null)}>Cancelar</button>
+        </div>
+      {/if}
+    </div>
+    <table class="tabela" data-partes>
+      <thead><tr><th>Parte</th><th>Fonte</th><th>Tamanho</th><th>Cor</th><th>Negrito</th></tr></thead>
+      <tbody>
+        {#each PARTES as p (p.chave)}
+          {@const l = relatorio[p.chave]}
+          <tr data-parte={p.chave}>
+            <td><span class="font-medium">{p.rotulo}</span><br /><span class="t-legenda text-texto-3">{p.explicacao}</span></td>
+            <td><select class="input w-56" value={l.fonte} onchange={(e) => mudar(() => (l.fonte = e.currentTarget.value as FontePdf))} aria-label="Fonte dos {p.rotulo}" data-fonte>{#each FONTES as [v, r] (v)}<option value={v}>{r}</option>{/each}</select></td>
+            <td><input class="input w-20" type="number" min={p.min} max={p.max} step="0.5" value={l.tamanho} oninput={(e) => mudar(() => (l.tamanho = Number(e.currentTarget.value)))} aria-label="Tamanho dos {p.rotulo}" data-tamanho /></td>
+            <td><input type="color" class="h-8 w-12 cursor-pointer rounded-[2px] border border-borda" value={l.cor} oninput={(e) => mudar(() => (l.cor = e.currentTarget.value))} aria-label="Cor dos {p.rotulo}" data-cor-parte /></td>
+            <td><input type="checkbox" checked={l.negrito} onchange={(e) => mudar(() => (l.negrito = e.currentTarget.checked))} aria-label="Negrito nos {p.rotulo}" /></td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+    <Campo rotulo="Rodapé" dica="Vazio = o rodapé dos ajustes. Aceita {VARIAVEIS}">
+      <input class="input w-full" value={relatorio.rodape ?? ''} oninput={(e) => (relatorio.rodape = e.currentTarget.value || null)} maxlength="400" data-rodape />
     </Campo>
   </div>
 

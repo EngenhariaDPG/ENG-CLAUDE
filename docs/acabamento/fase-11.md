@@ -16,6 +16,9 @@ Antes: "Checklists por norma", com betoneira, mini grua e guincho de coluna.
 3. O relatório leva várias imagens: o logo do Denys, o logo do cliente, o selo do CREA e o carimbo.
 4. O Denys cria e muda os modelos no ERP. O celular recebe os modelos na sincronia.
 
+**Pedido do Denys (02/12):** temas no relatório, com as cores, as fontes e os tamanhos de cada parte (F11-R07).
+Ele escolheu os temas guardados por ele, para usar um tema diferente em cada modelo.
+
 **Termos desta fase:**
 
 | Termo | Significado | Não use |
@@ -117,3 +120,20 @@ Antes: "Checklists por norma", com betoneira, mini grua e guincho de coluna.
 4. Avise que o Denys confere o modelo antes do primeiro uso.
 
 **Como conferir:** teste `[F11-R06]`: cada modelo pronto passa na conferência do modelo.
+
+### F11-R07 — O tema do relatório
+
+**Situação:** aceito (pedido do Denys em 02/12/2026, durante a fase)
+
+**Requisito:** o modelo de checklist escolhe um tema para o relatório e ajusta cada parte.
+
+**Como fazer:**
+1. Dê os temas prontos, cada um com as cores, as fontes e os tamanhos da letra.
+2. Dê a fonte, o tamanho, a cor e o negrito de cada parte.
+3. As partes são os títulos, os subtítulos e o texto comum.
+4. Mostre o tema escolhido. A mudança numa parte vira um tema personalizado.
+5. Dê "Meus temas": o Denys guarda o tema com um nome, muda e arquiva.
+6. Cada modelo escolhe um tema pronto ou um dos temas do Denys.
+7. A prévia em PDF mostra o tema a cada mudança.
+
+**Como conferir:** teste `[F11-R07]` do desenho do PDF e ponta a ponta `fase11.py`.

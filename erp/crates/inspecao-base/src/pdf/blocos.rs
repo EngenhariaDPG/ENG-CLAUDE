@@ -2,17 +2,16 @@
 //! `y` do [`Pdf`] e desce o cursor; quem não cabe pede página nova. O relatório de sempre (fase 8) é só uma lista de
 //! blocos ([`Layout::padrao`]): o mesmo desenho do cabeçalho, da ficha, dos itens com as fotos e das pendências.
 
-use super::layout::{preencher, Alinhamento, Bloco, Layout};
+use super::layout::{preencher, Alinhamento, Bloco, EstiloTexto, Layout};
 use super::relatorio::{
     selo, AssinaturaDoRelatorio, DadosRelatorio, ItemDoRelatorio, PendenciaDoRelatorio,
 };
 use super::relatorio::{CINZA, VERDE, VERMELHO};
-use super::{Cor, Fonte, Pdf, ALTURA, LARGURA, MARGEM};
+use super::{Cor, Familia, Fonte, Pdf, ALTURA, LARGURA, MARGEM};
 use crate::inspecao::Resposta;
 use eng_plataforma::erro::Resultado;
 use eng_plataforma::tempo::data_br;
 
-const TEXTO: Cor = Cor::hex(0x111827);
 const FILETE: Cor = Cor::hex(0xd1d5db);
 const FUNDO_ROTULO: Cor = Cor::hex(0xf3f4f6);
 const BRANCO: Cor = Cor(1.0, 1.0, 1.0);
@@ -21,27 +20,72 @@ const ALTURA_MAXIMA_FOTO: f32 = 210.0;
 /// A largura entre as margens.
 const UTIL: f32 = LARGURA - 2.0 * MARGEM;
 
-/// A cor principal e o tamanho da letra do modelo.
+/// A letra de uma parte (F11-R07): a família, o tamanho, a cor e o peso.
+#[derive(Clone, Copy)]
+struct Letra {
+    familia: Familia,
+    t: f32,
+    cor: Cor,
+    fonte: Fonte,
+}
+
+impl Letra {
+    /// A letra da parte do tema.
+    fn de(e: &EstiloTexto) -> Self {
+        let fonte = if e.negrito {
+            Fonte::Negrito
+        } else {
+            Fonte::Normal
+        };
+        Letra {
+            familia: e.fonte,
+            t: e.tamanho,
+            cor: Cor::hex(e.cor_hex()),
+            fonte,
+        }
+    }
+}
+
+/// O tema do relatório no desenho: a cor principal, o tamanho e a cor do texto comum (os atalhos `t` e `tx`, os
+/// mais usados) e a letra de cada parte.
 #[derive(Clone, Copy)]
 struct Estilo {
     cor: Cor,
     t: f32,
+    tx: Cor,
+    texto: Letra,
+    titulo: Letra,
+    subtitulo: Letra,
+}
+
+/// Escreve com a letra `l` e volta à letra do texto comum.
+fn escrever<T>(pdf: &mut Pdf, e: Estilo, l: Letra, desenho: impl FnOnce(&mut Pdf) -> T) -> T {
+    pdf.familia = l.familia;
+    let r = desenho(pdf);
+    pdf.familia = e.texto.familia;
+    r
 }
 
 /// Desenha o relatório com os blocos do `layout`.
 pub fn desenhar(d: &DadosRelatorio, layout: &Layout) -> Resultado<Vec<u8>> {
     let mut pdf = Pdf::novo();
-    pdf.familia = layout.fonte;
     let rodape = layout
         .rodape
         .as_deref()
         .map(|r| preencher(r, |k| valor(d, k)))
         .filter(|r| !r.trim().is_empty());
     pdf.rodape = rodape.or_else(|| d.rodape.clone());
+    let texto = Letra::de(&layout.texto);
     let e = Estilo {
         cor: Cor::hex(layout.cor_hex()),
-        t: layout.tamanho,
+        t: texto.t,
+        tx: texto.cor,
+        texto,
+        titulo: Letra::de(&layout.titulos),
+        subtitulo: Letra::de(&layout.subtitulos),
     };
+    // o texto comum é a letra de partida (o rodapé também sai nela)
+    pdf.familia = texto.familia;
     for b in &layout.blocos {
         bloco(&mut pdf, d, b, e);
     }
@@ -110,6 +154,7 @@ fn bloco(pdf: &mut Pdf, d: &DadosRelatorio, b: &Bloco, e: Estilo) {
             &preencher(texto, |k| valor(d, k)),
             *tamanho,
             *alinhamento,
+            e,
         ),
         Bloco::Dados { .. } => bloco_de_dados(pdf, d, b, e),
         Bloco::Checklist { .. } => bloco_de_checklist(pdf, d, b, e),
@@ -207,7 +252,7 @@ fn dados_do_bloco(d: &DadosRelatorio, chaves: &[String]) -> Vec<(String, String)
 
 /// O cabeçalho: a imagem (até 110 × 48), o título e a linha de baixo ao lado, um filete embaixo.
 fn cabecalho(pdf: &mut Pdf, img: Option<&[u8]>, titulo: &str, sub: Option<&str>, e: Estilo) {
-    pdf.garantir(70.0);
+    pdf.garantir(70.0 + e.titulo.t);
     let topo = pdf.y;
     let mut x = MARGEM;
     if let Some((n, l, a)) = img.and_then(|b| pdf.guardar_imagem(b)) {
@@ -216,11 +261,18 @@ fn cabecalho(pdf: &mut Pdf, img: Option<&[u8]>, titulo: &str, sub: Option<&str>,
         pdf.imagem(n, MARGEM, topo - ah, lw, ah);
         x = MARGEM + lw + 14.0;
     }
-    pdf.texto(x, topo - 18.0, titulo, Fonte::Negrito, e.t + 6.0, TEXTO);
+    // a linha de base do título desce com o tamanho dele; a de baixo vem logo depois
+    let base = topo - e.titulo.t - 2.0;
+    let l = e.titulo;
+    escrever(pdf, e, l, |pdf| {
+        pdf.texto(x, base, titulo, l.fonte, l.t, l.cor)
+    });
+    let mut fim = base - 8.0;
     if let Some(s) = sub.filter(|s| !s.trim().is_empty()) {
-        pdf.texto(x, topo - 36.0, s, Fonte::Normal, e.t, CINZA);
+        fim = base - e.t - 8.0;
+        pdf.texto(x, fim, s, Fonte::Normal, e.t, CINZA);
     }
-    pdf.y = topo - 56.0;
+    pdf.y = (topo - 56.0).min(fim - 12.0);
     pdf.linha((MARGEM, pdf.y), (LARGURA - MARGEM, pdf.y), FILETE, 0.8);
     pdf.y -= 10.0;
 }
@@ -263,47 +315,42 @@ fn fileira_de_imagens(pdf: &mut Pdf, lista: &[(&[u8], f32)], alinhamento: Alinha
 }
 
 /// Um título, quebrando a linha, no alinhamento pedido.
-fn titulo(pdf: &mut Pdf, texto: &str, tamanho: f32, alinhamento: Alinhamento) {
+fn titulo(pdf: &mut Pdf, texto: &str, tamanho: f32, alinhamento: Alinhamento, e: Estilo) {
     if texto.trim().is_empty() {
         return;
     }
-    let linhas = pdf.quebrar(texto, Fonte::Negrito, tamanho, UTIL);
+    // a letra dos títulos do tema, no tamanho do bloco
+    let l = e.titulo;
+    pdf.familia = l.familia;
+    let linhas = pdf.quebrar(texto, l.fonte, tamanho, UTIL);
     pdf.y -= 4.0;
-    for l in linhas {
+    for linha in linhas {
         pdf.garantir(tamanho * 1.35);
         pdf.y -= tamanho * 1.3;
-        let w = pdf.largura(&l, Fonte::Negrito, tamanho);
+        let w = pdf.largura(&linha, l.fonte, tamanho);
         let x = match alinhamento {
             Alinhamento::Centro => MARGEM + (UTIL - w) / 2.0,
             Alinhamento::Direita => LARGURA - MARGEM - w,
             _ => MARGEM,
         };
-        pdf.texto(
-            x,
-            pdf.y + tamanho * 0.25,
-            &l,
-            Fonte::Negrito,
-            tamanho,
-            TEXTO,
-        );
+        pdf.texto(x, pdf.y + tamanho * 0.25, &linha, l.fonte, tamanho, l.cor);
     }
+    pdf.familia = e.texto.familia;
     pdf.y -= 6.0;
 }
 
 /// O título de um bloco, com o filete na cor do modelo.
 fn titulo_de_secao(pdf: &mut Pdf, t: &str, e: Estilo) {
-    pdf.garantir(60.0);
+    let l = e.subtitulo;
+    pdf.garantir(48.0 + l.t);
     pdf.y -= 10.0;
-    pdf.retangulo(MARGEM, pdf.y - 16.0, 3.0, 14.0, e.cor);
-    pdf.texto(
-        MARGEM + 9.0,
-        pdf.y - 13.0,
-        t,
-        Fonte::Negrito,
-        e.t + 2.0,
-        TEXTO,
-    );
-    pdf.y -= 24.0;
+    // a barra na cor principal, da altura da letra do subtítulo
+    pdf.retangulo(MARGEM, pdf.y - l.t - 4.0, 3.0, l.t + 2.0, e.cor);
+    let y = pdf.y - l.t - 1.0;
+    escrever(pdf, e, l, |pdf| {
+        pdf.texto(MARGEM + 9.0, y, t, l.fonte, l.t, l.cor)
+    });
+    pdf.y -= l.t + 12.0;
 }
 
 /// A ficha em uma coluna: o rótulo cinza à esquerda, o valor à direita (quebrando a linha).
@@ -332,7 +379,7 @@ fn ficha(pdf: &mut Pdf, linhas: &[(String, String)], e: Estilo) {
             v,
             Fonte::Normal,
             e.t,
-            TEXTO,
+            e.tx,
         );
         pdf.y = y - altura;
         pdf.linha((MARGEM, pdf.y), (LARGURA - MARGEM, pdf.y), FILETE, 0.4);
@@ -363,7 +410,7 @@ fn grade(pdf: &mut Pdf, linhas: &[(String, String)], colunas: usize, e: Estilo) 
                 CINZA,
             );
             pdf.y = topo - 13.0;
-            pdf.paragrafo(x + 4.0, w - 8.0, v, Fonte::Normal, e.t, TEXTO);
+            pdf.paragrafo(x + 4.0, w - 8.0, v, Fonte::Normal, e.t, e.tx);
         }
         pdf.y = topo - altura - 6.0;
     }
@@ -383,7 +430,7 @@ fn resumo(pdf: &mut Pdf, itens: &[ItemDoRelatorio], e: Estilo) {
     if conta(Resposta::Informado) > 0 {
         texto.push_str(&format!(" · {} informados", conta(Resposta::Informado)));
     }
-    pdf.paragrafo(MARGEM, UTIL, &texto, Fonte::Negrito, e.t, TEXTO);
+    pdf.paragrafo(MARGEM, UTIL, &texto, Fonte::Negrito, e.t, e.tx);
     pdf.y -= 6.0;
 }
 
@@ -403,14 +450,12 @@ fn checklist(pdf: &mut Pdf, itens: &[ItemDoRelatorio], por_secao: bool, o: Opcoe
         if por_secao && s.is_some() && s != secao_atual {
             pdf.garantir(50.0);
             pdf.y -= 6.0;
-            pdf.paragrafo(
-                MARGEM,
-                UTIL,
-                s.unwrap_or(""),
-                Fonte::Negrito,
-                e.t + 0.5,
-                e.cor,
-            );
+            // a seção na letra dos subtítulos, um pouco menor que o título do bloco
+            let l = e.subtitulo;
+            let t = (l.t - 1.5).max(e.t);
+            escrever(pdf, e, l, |pdf| {
+                pdf.paragrafo(MARGEM, UTIL, s.unwrap_or(""), l.fonte, t, l.cor)
+            });
             pdf.y -= 2.0;
             secao_atual = s;
         }
@@ -460,7 +505,7 @@ fn item(pdf: &mut Pdf, numero: usize, i: &ItemDoRelatorio, o: Opcoes, e: Estilo)
         &i.texto,
         Fonte::Negrito,
         e.t,
-        TEXTO,
+        e.tx,
     );
     detalhes(pdf, i, o, e);
     fotos(pdf, &guardadas, 2, MARGEM + 22.0);
@@ -486,7 +531,7 @@ fn detalhes(pdf: &mut Pdf, i: &ItemDoRelatorio, o: Opcoes, e: Estilo) {
             &format!("Resposta: {v}"),
             Fonte::Normal,
             e.t - 0.5,
-            TEXTO,
+            e.tx,
         );
     }
     if let Some(r) = cheio(&i.referencia).filter(|_| o.referencia) {
@@ -575,7 +620,11 @@ fn pendencias(pdf: &mut Pdf, d: &DadosRelatorio, titulo: Option<&str>, e: Estilo
         }
         pdf.garantir(40.0);
         pdf.y -= 4.0;
-        pdf.paragrafo(MARGEM, UTIL, t, Fonte::Negrito, e.t + 0.5, cor);
+        let l = e.subtitulo;
+        let tam = (l.t - 1.5).max(e.t);
+        escrever(pdf, e, l, |pdf| {
+            pdf.paragrafo(MARGEM, UTIL, t, l.fonte, tam, cor)
+        });
         for p in lista.iter() {
             pendencia(pdf, p, e);
         }
@@ -593,7 +642,7 @@ fn pendencia(pdf: &mut Pdf, p: &PendenciaDoRelatorio, e: Estilo) {
         &format!("• {}", p.texto),
         Fonte::Negrito,
         e.t,
-        TEXTO,
+        e.tx,
     );
     if let Some(d) = p.aberta_em {
         pdf.paragrafo(
@@ -683,7 +732,7 @@ fn texto_livre(pdf: &mut Pdf, titulo: Option<&str>, texto: &str, e: Estilo) {
     if let Some(t) = titulo {
         titulo_de_secao(pdf, t, e);
     }
-    pdf.paragrafo(MARGEM, UTIL, texto.trim(), Fonte::Normal, e.t, TEXTO);
+    pdf.paragrafo(MARGEM, UTIL, texto.trim(), Fonte::Normal, e.t, e.tx);
     pdf.y -= 6.0;
 }
 
@@ -719,9 +768,9 @@ fn assinaturas(
                     ah,
                 );
             }
-            pdf.linha((x, topo - 62.0), (x + w, topo - 62.0), TEXTO, 0.6);
+            pdf.linha((x, topo - 62.0), (x + w, topo - 62.0), e.tx, 0.6);
             pdf.y = topo - 62.0;
-            pdf.paragrafo(x, w, &a.nome, Fonte::Negrito, e.t, TEXTO);
+            pdf.paragrafo(x, w, &a.nome, Fonte::Negrito, e.t, e.tx);
             let baixo: Vec<&str> = [a.cargo.as_deref(), Some(a.papel.as_str())]
                 .into_iter()
                 .flatten()

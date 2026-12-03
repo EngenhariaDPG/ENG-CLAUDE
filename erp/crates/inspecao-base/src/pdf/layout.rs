@@ -2,6 +2,9 @@
 //! desenhador ([`super::blocos`]) segue. Fica no JSON do modelo; sem modelo vale [`Layout::padrao`], igual ao
 //! relatório da fase 8.
 //!
+//! O tema (F11-R07) dá a cor principal e a letra de cada parte: os títulos, os subtítulos e o texto comum, cada um com
+//! a fonte, o tamanho, a cor e o negrito.
+//!
 //! Os textos do título, do texto livre e do rodapé aceitam os dados da inspeção entre chaves: `{equipamento}`,
 //! `{data}`, `{obra}`… (as chaves de [`CHAVES`]).
 
@@ -150,16 +153,104 @@ pub enum Bloco {
     Pagina,
 }
 
-/// O relatório inteiro.
+/// A letra de uma parte do relatório (F11-R07): a fonte, o tamanho, a cor e o negrito.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+pub struct EstiloTexto {
+    /// A família da letra.
+    pub fonte: Familia,
+    /// O tamanho em pontos.
+    pub tamanho: f32,
+    /// A cor, `#rrggbb`.
+    pub cor: String,
+    /// Em negrito.
+    #[serde(default)]
+    pub negrito: bool,
+}
+
+impl EstiloTexto {
+    /// Uma letra Helvetica na cor do texto de sempre.
+    fn helvetica(tamanho: f32, negrito: bool) -> Self {
+        EstiloTexto {
+            fonte: Familia::Helvetica,
+            tamanho,
+            cor: "#111827".into(),
+            negrito,
+        }
+    }
+
+    /// A cor em número.
+    pub fn cor_hex(&self) -> u32 {
+        hex(&self.cor).unwrap_or(0x111827)
+    }
+
+    /// Confere a cor e põe o tamanho na faixa da parte.
+    fn conferir(&mut self, campo: &str, minimo: f32, maximo: f32) -> Resultado<()> {
+        self.cor = cor_conferida(&self.cor, campo)?;
+        self.tamanho = if self.tamanho.is_finite() {
+            self.tamanho.clamp(minimo, maximo)
+        } else {
+            minimo
+        };
+        Ok(())
+    }
+}
+
+/// Um tema do Denys (F11-R07): a cor principal e a letra de cada parte, guardado com um nome para usar em vários
+/// modelos.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+pub struct TemaRelatorio {
+    /// A cor principal, `#rrggbb`.
+    pub cor: String,
+    /// Os títulos.
+    pub titulos: EstiloTexto,
+    /// Os subtítulos.
+    pub subtitulos: EstiloTexto,
+    /// O texto comum.
+    pub texto: EstiloTexto,
+}
+
+impl TemaRelatorio {
+    /// Confere as cores e põe os tamanhos nas faixas de cada parte (as mesmas do relatório).
+    pub fn conferir(mut self) -> Resultado<Self> {
+        self.cor = cor_conferida(&self.cor, "cor")?;
+        self.titulos.conferir("titulos", 12.0, 28.0)?;
+        self.subtitulos.conferir("subtitulos", 9.0, 18.0)?;
+        self.texto.conferir("texto", 8.0, 12.0)?;
+        Ok(self)
+    }
+}
+
+/// O número de uma cor `#rrggbb` (ou `rrggbb`).
+fn hex(cor: &str) -> Option<u32> {
+    let h = cor.trim().trim_start_matches('#');
+    (h.len() == 6)
+        .then(|| u32::from_str_radix(h, 16).ok())
+        .flatten()
+}
+
+/// A cor em `#rrggbb` minúsculo; recusa o que não é cor.
+fn cor_conferida(cor: &str, campo: &str) -> Resultado<String> {
+    hex(cor)
+        .map(|n| format!("#{n:06x}"))
+        .ok_or_else(|| Erro::validacao(campo, "A cor é #rrggbb (ex.: #1f4e79)"))
+}
+
+/// O relatório inteiro: o tema (a cor principal e a letra de cada parte), o rodapé e os blocos.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(rename = "LayoutRelatorio")]
 pub struct Layout {
-    /// A cor principal, `#rrggbb` (os títulos dos blocos e os filetes).
+    /// O nome do tema pronto de onde as cores e as letras vieram (só para a tela; vazio = personalizado).
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub tema: Option<String>,
+    /// A cor principal, `#rrggbb` (os filetes e as barras dos títulos dos blocos).
     pub cor: String,
-    /// A família da letra.
-    pub fonte: Familia,
-    /// O tamanho da letra do texto (8 a 12).
-    pub tamanho: f32,
+    /// Os títulos: o do cabeçalho e o bloco de título (F11-R07).
+    pub titulos: EstiloTexto,
+    /// Os subtítulos: o título de cada bloco, as seções do checklist e os grupos das pendências.
+    pub subtitulos: EstiloTexto,
+    /// O texto comum: os dados, as perguntas, as observações, o texto livre e o rodapé.
+    pub texto: EstiloTexto,
     /// O rodapé de todas as páginas (aceita as variáveis; vazio = o dos ajustes).
     #[serde(default)]
     #[ts(optional = nullable)]
@@ -179,9 +270,12 @@ impl Layout {
     /// as observações; mais as assinaturas, que só saem quando a inspeção tem.
     pub fn padrao() -> Self {
         Layout {
+            // o mesmo nome do primeiro tema pronto da tela (`TEMAS` em `modelos/comum.ts`)
+            tema: Some("Padrão azul".into()),
             cor: "#3b82f6".into(),
-            fonte: Familia::Helvetica,
-            tamanho: 10.0,
+            titulos: EstiloTexto::helvetica(16.0, true),
+            subtitulos: EstiloTexto::helvetica(12.0, true),
+            texto: EstiloTexto::helvetica(10.0, false),
             rodape: None,
             blocos: vec![
                 Bloco::Cabecalho {
@@ -219,12 +313,20 @@ impl Layout {
 
     /// Confere e acerta os números (cor válida, tamanhos e colunas nas faixas). Recusa o relatório sem blocos.
     pub fn conferir(mut self) -> Resultado<Layout> {
-        let hex = self.cor.trim().trim_start_matches('#');
-        if hex.len() != 6 || u32::from_str_radix(hex, 16).is_err() {
-            return Err(Erro::validacao("cor", "A cor é #rrggbb (ex.: #1f4e79)"));
-        }
-        self.cor = format!("#{}", hex.to_lowercase());
-        self.tamanho = self.tamanho.clamp(8.0, 12.0);
+        // a cor e as faixas de cada parte: as mesmas do tema guardado
+        let tema = TemaRelatorio {
+            cor: self.cor,
+            titulos: self.titulos,
+            subtitulos: self.subtitulos,
+            texto: self.texto,
+        };
+        let t = tema.conferir()?;
+        (self.cor, self.titulos, self.subtitulos, self.texto) =
+            (t.cor, t.titulos, t.subtitulos, t.texto);
+        self.tema = self
+            .tema
+            .map(|t| t.trim().chars().take(60).collect::<String>())
+            .filter(|t| !t.is_empty());
         self.rodape = self
             .rodape
             .map(|r| r.trim().chars().take(400).collect::<String>())
@@ -246,7 +348,7 @@ impl Layout {
 
     /// A cor principal em número (`#3b82f6` → 0x3b82f6).
     pub fn cor_hex(&self) -> u32 {
-        u32::from_str_radix(self.cor.trim_start_matches('#'), 16).unwrap_or(0x3b82f6)
+        hex(&self.cor).unwrap_or(0x3b82f6)
     }
 }
 

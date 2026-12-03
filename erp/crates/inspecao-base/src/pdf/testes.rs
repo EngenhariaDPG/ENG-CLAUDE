@@ -1,7 +1,7 @@
 //! Testes do gerador de PDF [F8-R06]: o texto em WinAnsi, a quebra de linha, as fotos (JPEG e PNG) e o
 //! relatório inteiro, aberto de novo com o `lopdf` para conferir as páginas e o texto.
 
-use super::layout::{preencher, Alinhamento, Bloco, ImagemDoBloco, Layout};
+use super::layout::{preencher, Alinhamento, Bloco, EstiloTexto, ImagemDoBloco, Layout};
 use super::relatorio::{
     gerar, gerar_com, AssinaturaDoRelatorio, DadosRelatorio, ItemDoRelatorio, PendenciaDoRelatorio,
     Valor,
@@ -198,12 +198,21 @@ fn dados_fase_11() -> DadosRelatorio {
     }
 }
 
-/// Um modelo com letra Times, título centrado, dados em grade, seções, página nova, fotos e assinaturas.
+/// Um modelo com o texto em Times, os títulos em Courier vermelho, título centrado, dados em grade, seções, página
+/// nova, fotos e assinaturas.
 fn layout_de_teste() -> Layout {
+    let letra = |fonte, tamanho, cor: &str, negrito| EstiloTexto {
+        fonte,
+        tamanho,
+        cor: cor.into(),
+        negrito,
+    };
     Layout {
+        tema: Some("Personalizado".into()),
         cor: "#1f4e79".into(),
-        fonte: Familia::Times,
-        tamanho: 11.0,
+        titulos: letra(Familia::Courier, 20.0, "#b91c1c", true),
+        subtitulos: letra(Familia::Times, 13.0, "#1f4e79", true),
+        texto: letra(Familia::Times, 11.0, "#111827", false),
         rodape: Some("{equipamento} · {data}".into()),
         blocos: vec![
             Bloco::Titulo {
@@ -294,8 +303,16 @@ fn f11_r03_relatorio_pelos_blocos() {
             "falta \"{esperado}\" na página 2: {p2}"
         );
     }
-    let bruto = String::from_utf8_lossy(&pdf);
-    assert!(bruto.contains("Times-Roman") && bruto.contains("Times-Bold"));
+    // [F11-R07] cada parte na letra do tema: o título em Courier negrito (F6), o texto em Times (F3)
+    let fontes = fontes_usadas(&doc, 1);
+    assert!(
+        fontes.contains(&"F6".to_string()) && fontes.contains(&"F3".to_string()),
+        "{fontes:?}"
+    );
+    assert!(
+        !fontes.contains(&"F1".to_string()),
+        "nada em Helvetica: {fontes:?}"
+    );
 }
 
 /// [F11-R03] o relatório padrão continua igual ao de sempre e as assinaturas só saem quando a inspeção tem.
@@ -363,9 +380,18 @@ fn f11_r04_imagens_pela_origem() {
 fn f11_r03_conferir_layout() {
     let mut l = Layout::padrao();
     l.cor = "1F4E79".into();
-    l.tamanho = 30.0;
+    l.texto.tamanho = 30.0;
+    l.titulos.tamanho = 5.0;
+    l.subtitulos.cor = "#ABCDEF".into();
     let l = l.conferir().unwrap();
-    assert_eq!((l.cor.as_str(), l.tamanho), ("#1f4e79", 12.0));
+    assert_eq!(
+        (l.cor.as_str(), l.texto.tamanho, l.titulos.tamanho),
+        ("#1f4e79", 12.0, 12.0)
+    );
+    assert_eq!(l.subtitulos.cor, "#abcdef");
+    let mut sem_cor = Layout::padrao();
+    sem_cor.titulos.cor = "vermelho".into();
+    assert!(sem_cor.conferir().is_err());
     assert!(Layout {
         cor: "azul".into(),
         ..Layout::padrao()
@@ -474,4 +500,46 @@ fn f11_r03_previa_com_dados_de_exemplo() {
         texto.contains("Nome de exemplo") && texto.contains("Responsável na obra"),
         "{texto}"
     );
+}
+
+/// As fontes (F1 a F6) que a página `n` usa.
+fn fontes_usadas(doc: &lopdf::Document, n: u32) -> Vec<String> {
+    let id = doc.get_pages()[&n];
+    let conteudo = doc.get_and_decode_page_content(id).unwrap();
+    let mut f: Vec<String> = conteudo
+        .operations
+        .iter()
+        .filter(|o| o.operator == "Tf")
+        .filter_map(|o| {
+            o.operands
+                .first()?
+                .as_name()
+                .ok()
+                .map(|n| String::from_utf8_lossy(n).to_string())
+        })
+        .collect();
+    f.sort();
+    f.dedup();
+    f
+}
+
+/// [F11-R07] o tema padrão: os títulos e os subtítulos em Helvetica negrito, o texto em Helvetica; o JSON de cada
+/// parte vai e volta.
+#[test]
+fn f11_r07_tema_por_parte() {
+    let l = Layout::padrao();
+    assert_eq!(
+        (l.titulos.tamanho, l.subtitulos.tamanho, l.texto.tamanho),
+        (16.0, 12.0, 10.0)
+    );
+    assert!(l.titulos.negrito && !l.texto.negrito);
+    let doc = lopdf::Document::load_mem(&gerar(&dados(1)).unwrap()).unwrap();
+    let fontes = fontes_usadas(&doc, 1);
+    assert_eq!(
+        fontes,
+        vec!["F1".to_string(), "F2".to_string()],
+        "só Helvetica"
+    );
+    let json = serde_json::to_value(&l).unwrap();
+    assert_eq!(json["subtitulos"]["fonte"], "helvetica");
 }

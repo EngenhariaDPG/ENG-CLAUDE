@@ -1,10 +1,12 @@
 //! Comandos dos modelos de checklist, da biblioteca de imagens do relatório e do logo do cliente (fase 11,
-//! F11-R02 a F11-R04, F11-R06). Os nomes começam por `equipamento_` (o dono no registro).
+//! F11-R02 a F11-R04, F11-R06) e dos temas do Denys (F11-R07). Os nomes começam por `equipamento_` (o dono no registro).
 
 use crate::imagens::{self, ImagemRelatorio};
 use crate::modelos::{self, ModeloChecklist};
+use crate::temas::{self, TemaGuardado};
 use eng_erp_inspecao_base::modelo_checklist::DadosModelo;
 use eng_erp_inspecao_base::modelos_prontos::ModeloPronto;
+use eng_erp_inspecao_base::pdf::layout::TemaRelatorio;
 use eng_plataforma::comando::{Comando, Registro};
 use eng_plataforma::erro::Resultado;
 use eng_sistema::contexto::Contexto;
@@ -26,6 +28,9 @@ pub fn registrar<C: Contexto>(r: &mut Registro<C>, nome: &'static str) {
     r.registrar::<EquipamentoImagemArquivar>(nome);
     r.registrar::<EquipamentoLogoClienteVer>(nome);
     r.registrar::<EquipamentoLogoClienteSalvar>(nome);
+    r.registrar::<EquipamentoTemaListar>(nome);
+    r.registrar::<EquipamentoTemaSalvar>(nome);
+    r.registrar::<EquipamentoTemaArquivar>(nome);
 }
 
 /// Os modelos de checklist em uso (ou os arquivados).
@@ -245,5 +250,59 @@ impl<C: Contexto> Comando<C> for EquipamentoLogoClienteSalvar {
             self.conteudo.as_deref(),
         )
         .await
+    }
+}
+
+/// Os temas do Denys em uso (ou os arquivados).
+#[derive(Debug, Deserialize, TS)]
+pub struct EquipamentoTemaListar {
+    /// Os arquivados em vez dos em uso.
+    #[serde(default)]
+    #[ts(optional)]
+    pub arquivados: Option<bool>,
+}
+
+impl<C: Contexto> Comando<C> for EquipamentoTemaListar {
+    const NOME: &'static str = "equipamento_tema_listar";
+    type Saida = Vec<TemaGuardado>;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        temas::listar(&app.db().await?, self.arquivados.unwrap_or(false)).await
+    }
+}
+
+/// Grava o tema (sem `id`, cria).
+#[derive(Debug, Deserialize, TS)]
+pub struct EquipamentoTemaSalvar {
+    /// Id; vazio = novo.
+    #[ts(optional = nullable)]
+    pub id: Option<i64>,
+    /// O nome do tema.
+    pub nome: String,
+    /// A cor principal e a letra de cada parte.
+    pub dados: TemaRelatorio,
+}
+
+impl<C: Contexto> Comando<C> for EquipamentoTemaSalvar {
+    const NOME: &'static str = "equipamento_tema_salvar";
+    type Saida = TemaGuardado;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        temas::salvar(&app.db().await?, self.id, &self.nome, self.dados).await
+    }
+}
+
+/// Arquiva ou desarquiva o tema.
+#[derive(Debug, Deserialize, TS)]
+pub struct EquipamentoTemaArquivar {
+    /// Id.
+    pub id: i64,
+    /// `true` arquiva, `false` desarquiva.
+    pub arquivar: bool,
+}
+
+impl<C: Contexto> Comando<C> for EquipamentoTemaArquivar {
+    const NOME: &'static str = "equipamento_tema_arquivar";
+    type Saida = TemaGuardado;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        temas::arquivar(&app.db().await?, self.id, self.arquivar).await
     }
 }

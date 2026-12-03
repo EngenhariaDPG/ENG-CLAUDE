@@ -2472,6 +2472,36 @@ id?: number | null,
  */
 dados: DadosEquipamento, };
 
+export type EquipamentoTemaArquivar = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * `true` arquiva, `false` desarquiva.
+ */
+arquivar: boolean, };
+
+export type EquipamentoTemaListar = { 
+/**
+ * Os arquivados em vez dos em uso.
+ */
+arquivados?: boolean, };
+
+export type EquipamentoTemaSalvar = { 
+/**
+ * Id; vazio = novo.
+ */
+id?: number | null, 
+/**
+ * O nome do tema.
+ */
+nome: string, 
+/**
+ * A cor principal e a letra de cada parte.
+ */
+dados: TemaRelatorio, };
+
 export type EquipamentoTipoArquivar = { 
 /**
  * Id.
@@ -2635,6 +2665,24 @@ itens: number,
  * Quando foi importado.
  */
 importado_em?: string | null, };
+
+export type EstiloTexto = { 
+/**
+ * A família da letra.
+ */
+fonte: FontePdf, 
+/**
+ * O tamanho em pontos.
+ */
+tamanho: number, 
+/**
+ * A cor, `#rrggbb`.
+ */
+cor: string, 
+/**
+ * Em negrito.
+ */
+negrito: boolean, };
 
 export type Etapa = { 
 /**
@@ -3533,17 +3581,25 @@ export type JsonValue = number | string | boolean | Array<JsonValue> | { [key in
 
 export type LayoutRelatorio = { 
 /**
- * A cor principal, `#rrggbb` (os títulos dos blocos e os filetes).
+ * O nome do tema pronto de onde as cores e as letras vieram (só para a tela; vazio = personalizado).
+ */
+tema?: string | null, 
+/**
+ * A cor principal, `#rrggbb` (os filetes e as barras dos títulos dos blocos).
  */
 cor: string, 
 /**
- * A família da letra.
+ * Os títulos: o do cabeçalho e o bloco de título (F11-R07).
  */
-fonte: FontePdf, 
+titulos: EstiloTexto, 
 /**
- * O tamanho da letra do texto (8 a 12).
+ * Os subtítulos: o título de cada bloco, as seções do checklist e os grupos das pendências.
  */
-tamanho: number, 
+subtitulos: EstiloTexto, 
+/**
+ * O texto comum: os dados, as perguntas, as observações, o texto livre e o rodapé.
+ */
+texto: EstiloTexto, 
 /**
  * O rodapé de todas as páginas (aceita as variáveis; vazio = o dos ajustes).
  */
@@ -6278,6 +6334,42 @@ pendentes: number,
  */
 saidas: Array<Saida>, };
 
+export type TemaGuardado = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * O nome ("Laudos da JF").
+ */
+nome: string, 
+/**
+ * A cor principal e a letra de cada parte.
+ */
+dados: TemaRelatorio, 
+/**
+ * Arquivado.
+ */
+arquivado: boolean, };
+
+export type TemaRelatorio = { 
+/**
+ * A cor principal, `#rrggbb`.
+ */
+cor: string, 
+/**
+ * Os títulos.
+ */
+titulos: EstiloTexto, 
+/**
+ * Os subtítulos.
+ */
+subtitulos: EstiloTexto, 
+/**
+ * O texto comum.
+ */
+texto: EstiloTexto, };
+
 export type TipoCampo = "texto" | "numero" | "data" | "escolha";
 
 export type TipoContrato = "avulso" | "recorrente";
@@ -6561,6 +6653,9 @@ export interface Comandos {
   equipamento_modelo_ver: { entrada: EquipamentoModeloVer; saida: ModeloChecklist };
   equipamento_retirar: { entrada: EquipamentoRetirar; saida: EquipamentoCompleto };
   equipamento_salvar: { entrada: EquipamentoSalvar; saida: EquipamentoCompleto };
+  equipamento_tema_arquivar: { entrada: EquipamentoTemaArquivar; saida: TemaGuardado };
+  equipamento_tema_listar: { entrada: EquipamentoTemaListar; saida: Array<TemaGuardado> };
+  equipamento_tema_salvar: { entrada: EquipamentoTemaSalvar; saida: TemaGuardado };
   equipamento_tipo_arquivar: { entrada: EquipamentoTipoArquivar; saida: TipoEquipamento };
   equipamento_tipo_listar: { entrada: EquipamentoTipoListar; saida: Array<TipoEquipamento> };
   equipamento_tipo_salvar: { entrada: EquipamentoTipoSalvar; saida: TipoEquipamento };
