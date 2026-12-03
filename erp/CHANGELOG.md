@@ -1,5 +1,23 @@
 # Changelog do Eng ERP
 
+## 1.14.0 — 2026-12-03
+
+Fase 12 do acabamento, requisitos F12-R01 a F12-R04 (pedido do Denys em 03/12: o laudo técnico completo, gerado a
+partir da inspeção, com o modelo que ele edita).
+
+- **O laudo técnico da inspeção:** na inspeção, "Laudo técnico" abre o laudo. A conclusão (apto, apto com restrição
+  ou inapto), o parecer e as recomendações, com a prévia em PDF ao lado. O laudo novo começa pela sugestão da
+  inspeção: sem pendência aberta, apto; com pendência, apto com restrição e uma recomendação por pendência.
+- **Emitir:** o laudo ganha o número LAU-ano-sequência e o PDF vai para os documentos do cliente (tipo laudo), como o
+  relatório da inspeção. Emitir de novo mantém o número e cria a revisão nova do mesmo documento. Nada é apagado.
+- **O modelo do laudo:** a ficha do modelo de checklist ganha a parte "Laudo técnico", com os mesmos blocos e o tema
+  do relatório, mais o bloco "Conclusão" e as variáveis `{laudo}`, `{conclusao}` e `{norma}`. O laudo padrão traz o
+  objetivo, as normas, a metodologia, o resultado, as não conformidades, a conclusão, o registro fotográfico e as
+  assinaturas. A prévia mostra o relatório ou o laudo.
+- **Na ficha do equipamento:** cada inspeção mostra o número do laudo e a conclusão; o alto da ficha mostra o último.
+- Por dentro: migração 0017 (`equipamento.laudo`), comandos `equipamento_laudo_*`; o Eng Campo continua 1.3.0 (o
+  laudo é só do ERP).
+
 ## 1.13.0 — 2026-12-03 (com o Eng Campo 1.3.0)
 
 Fase 11 do acabamento, requisitos F11-R01 a F11-R07 (pedidos do Denys em 29/11 e 02/12: os modelos de checklist

@@ -9,7 +9,7 @@ Requisitos em `fase-12.md` (F12-R01 a F12-R04). Este arquivo diz como fazer, em 
 | A | `inspecao-base`: a conclusão (apto, apto com restrição, inapto), a sugestão pela inspeção, o bloco "Conclusão", o laudo padrão, o laudo no modelo, a prévia com a conclusão de exemplo | F12-R02, F12-R03 | feita | de9fc46 |
 | B | ERP: a tabela do laudo, o número LAU, os comandos (sugerir, prévia, emitir), o PDF nos documentos do cliente com revisão, os dados do relatório montados de novo a partir da inspeção gravada | F12-R01, F12-R03 | feita | de9fc46 |
 | C | ERP, telas: "Fazer o laudo" na inspeção, a tela do laudo com a prévia, o laudo na ficha do modelo e na ficha do equipamento | F12-R01, F12-R02, F12-R04 | feita | f20db62 |
-| D | Entrega: ERP 1.14.0, testes, `fase12.py`, instalador | todos | a fazer | — |
+| D | Entrega: ERP 1.14.0, testes (452 no workspace), `fase12.py`, `fase11.py`, `fase8.py`, `revisao.py erp`, instalador | todos | feita | PENDENTE |
 
 ## Decisões técnicas
 

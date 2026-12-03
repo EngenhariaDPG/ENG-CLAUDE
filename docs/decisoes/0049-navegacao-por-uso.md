@@ -197,6 +197,15 @@ seguir o que está estabelecido na etapa". Decisão:
 5. **As assinaturas** são PNG no cofre, com o nome e o cargo; nenhum CPF. O ERP aceita a inspeção do celular mesmo se
    o modelo sumiu (o PDF sai no padrão); as obrigatórias são conferidas no celular ao concluir.
 
+## O que entrou no ERP 1.14 (fase 12, F12-R01 a F12-R04, 03/12)
+
+1. **O laudo é mais um relatório de blocos**, com o bloco "Conclusão" e as variáveis `{laudo}`, `{conclusao}` e
+   `{norma}`; o modelo de checklist guarda o laudo ao lado do relatório (o modelo antigo ganha o laudo padrão).
+2. **O bloco "Conclusão" é só do laudo**: o relatório da inspeção vai para o Eng Campo 1.3, que não conhece o bloco.
+3. **O laudo nasce ao emitir**, com o número LAU; emitir de novo é a revisão nova do mesmo documento do cliente.
+4. **Os dados do laudo vêm da inspeção gravada**, montados pelo mesmo código do relatório da inspeção
+   (`relatorio_inspecao::montar`), com o cadastro de hoje.
+
 ## Fases seguintes
 
-Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5), CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6), CRM 2.46 + ERP 1.8 + Financeiro 1.6 (fase 7) ERP 1.9 e 1.10 + Eng Campo 1.0 e 1.1 (fase 8) CRM 2.47 + ERP 1.11 + Eng Campo 1.2 (fase 9) CRM 2.48 + ERP 1.12 (fase 10) e ERP 1.13 + Eng Campo 1.3 (fase 11). O que vier depois entra como fase nova em `docs/acabamento/`.
+Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5), CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6), CRM 2.46 + ERP 1.8 + Financeiro 1.6 (fase 7) ERP 1.9 e 1.10 + Eng Campo 1.0 e 1.1 (fase 8) CRM 2.47 + ERP 1.11 + Eng Campo 1.2 (fase 9) CRM 2.48 + ERP 1.12 (fase 10) ERP 1.13 + Eng Campo 1.3 (fase 11) e ERP 1.14 (fase 12). O que vier depois entra como fase nova em `docs/acabamento/`.

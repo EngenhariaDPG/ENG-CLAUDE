@@ -106,7 +106,7 @@
           </p>
           <div class="grid grid-cols-3 gap-2">
             {#each Object.entries(CONCLUSAO) as [c, [rotulo, tom]] (c)}
-              <button class="btn min-h-12 justify-center" class:font-semibold={dados.conclusao === c} aria-pressed={dados.conclusao === c}
+              <button class="btn justify-center whitespace-nowrap" class:font-semibold={dados.conclusao === c} aria-pressed={dados.conclusao === c}
                 onclick={() => dados && (dados.conclusao = c as ConclusaoLaudo)} data-conclusao-opcao={c}>
                 {#if dados.conclusao === c}<Badge texto={rotulo} {tom} />{:else}{rotulo}{/if}
               </button>

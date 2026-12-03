@@ -1,6 +1,6 @@
 # Fase 12 — o laudo técnico da inspeção
 
-**Situação da fase:** em andamento
+**Situação da fase:** feita
 **Início:** 4cfcad1
 **Versões:** Eng ERP 1.14.0
 

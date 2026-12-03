@@ -152,7 +152,7 @@ def modelo_novo(pg):
 
 def relatorio(pg):
     """[F11-R03] [F11-R04] o relatório: a cor, a fonte, o bloco de imagens no alto com o logo do cliente, sem pendências."""
-    r = pg.locator('[data-editor-relatorio]')
+    r = pg.locator('[data-editor-relatorio]').first
     # [F11-R07] o tema pronto e depois a cor dos títulos: vira personalizado
     r.locator('[data-escolher-tema]').select_option('Clássico com serifa')
     r.locator('[data-cor-principal]').fill('#0f766e')

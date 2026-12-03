@@ -102,6 +102,16 @@ obra da construtora que alugou. O ERP marca as inspeções e o celular faz o res
    se for o caso, marque a saída do equipamento. Se a Receita não responder, o cartão mostra o erro e a data da última
    conferência boa.
 
+## Laudo técnico (1.14)
+
+1. **Fazer:** na ficha do equipamento, aba Inspeções, abra a inspeção e clique **Laudo técnico**.
+2. **Conferir a sugestão:** o laudo novo já vem com a conclusão e as recomendações sugeridas pela inspeção. Escolha
+   apto, apto com restrição ou inapto, escreva o parecer e ajuste as recomendações. A prévia ao lado mostra o PDF.
+3. **Emitir:** **Emitir o laudo** dá o número (LAU-…) e põe o PDF nos documentos do cliente. Mudou algo depois?
+   **Emitir de novo** guarda a revisão nova do mesmo documento.
+4. **Do seu jeito:** na ficha do modelo de checklist, a parte **Laudo técnico** monta o laudo com os blocos e o tema,
+   como o relatório. O bloco **Conclusão** mostra a situação, o parecer e as recomendações.
+
 ## Modelos de checklist (1.13)
 
 1. **Começar:** em Equipamentos → **Modelos de checklist**, use um modelo pronto ("Usar este") ou **Novo modelo**. O

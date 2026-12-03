@@ -1,4 +1,11 @@
-# Onde parou (03/12/2026, fase 11 entregue: ERP 1.13.0 + Eng Campo 1.3.0)
+# Onde parou (03/12/2026, fase 12 entregue: ERP 1.14.0)
+
+## Fase 12 — o laudo técnico da inspeção (entregue 03/12)
+- Requisitos: `docs/acabamento/fase-12.md` (F12-R01 a F12-R04). Etapas e decisões: **`docs/acabamento/plano-fase-12.md`**.
+- ERP 1.14: "Laudo técnico" na inspeção (conclusão sugerida, parecer, recomendações, prévia, emitir e emitir de novo
+  com revisão do documento), o laudo no modelo de checklist (bloco Conclusão) e na ficha do equipamento.
+- Abertos: (1) o Denys conferir o texto do laudo padrão (objetivo, metodologia) e os modelos prontos com as normas;
+  (2) o Eng Campo 1.3 no M52; (3) os "gatilhos mentais" (29/11) esperam a resposta dele.
 
 ## Fase 11 — modelos de checklist e o relatório do jeito do Denys (entregue 03/12)
 - Requisitos: `docs/acabamento/fase-11.md` (F11-R01 a F11-R07; o R07, dos temas, entrou a pedido em 02/12).

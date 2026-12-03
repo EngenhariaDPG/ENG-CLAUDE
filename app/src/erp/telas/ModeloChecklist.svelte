@@ -166,7 +166,7 @@
       <section class="t-cartao space-y-2 xl:sticky xl:top-4 xl:self-start" data-previa>
         <div class="flex items-center justify-between">
           <h2 class="font-semibold">Prévia</h2>
-          <select class="input w-48" bind:value={qual} aria-label="Prévia de qual documento" data-qual-previa>
+          <select class="input w-60" bind:value={qual} aria-label="Prévia de qual documento" data-qual-previa>
             <option value="relatorio">Relatório da inspeção</option>
             <option value="laudo">Laudo técnico</option>
           </select>
