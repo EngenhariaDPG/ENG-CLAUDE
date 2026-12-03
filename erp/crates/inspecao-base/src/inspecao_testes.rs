@@ -28,6 +28,7 @@ fn inspecao(itens: Vec<ItemRespondido>, pendencias: Vec<RespostaPendencia>) -> N
         pendencias,
         observacoes: None,
         assinaturas: vec![],
+        modelo_id: None,
     }
 }
 

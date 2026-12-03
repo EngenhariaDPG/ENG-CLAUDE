@@ -99,6 +99,9 @@ pub struct EquipamentoCompleto {
     pub checklist: Vec<ItemChecklist>,
     /// O checklist ainda é o modelo do tipo (o RT não montou o dele).
     pub checklist_do_tipo: bool,
+    /// O modelo de checklist do tipo (F11-R02): as perguntas, as assinaturas pedidas e o relatório saem dele.
+    #[ts(optional = nullable)]
+    pub modelo: Option<crate::modelos::ModeloChecklist>,
     /// As obras, da atual para a mais antiga.
     pub obras: Vec<Estadia>,
     /// As pendências: as abertas primeiro (da mais antiga), depois as corrigidas.
@@ -173,17 +176,22 @@ pub async fn ver(db: &Db, id: i64) -> Resultado<EquipamentoCompleto> {
     let aviso = LinhaAjustes::ler(db).await?.aviso_dias;
     let tipo = tipos::para_tela(&Tipos::buscar(db, l.tipo_id).await?)?;
     let proprio = l.checklist.0.clone();
-    let checklist_do_tipo = proprio.is_empty();
+    // com o modelo no tipo (F11-R02), a inspeção nova começa sempre pelas perguntas atuais do modelo; sem ele, pelo
+    // checklist do equipamento (F8-R04) ou, na primeira vez, pelo do tipo
+    let modelo = crate::modelos::do_tipo(db, tipo.dados.modelo_id).await?;
+    let checklist_do_tipo = modelo.is_some() || proprio.is_empty();
+    let checklist = match &modelo {
+        Some(m) => m.dados.itens.clone(),
+        None if proprio.is_empty() => tipo.dados.checklist.clone(),
+        None => proprio,
+    };
     let obras = Estadias::do_equipamento(db, id).await?;
     Ok(EquipamentoCompleto {
         resumo: resumo(&l, hoje(), aviso)?,
         dados: l.dados(),
-        checklist: if checklist_do_tipo {
-            tipo.dados.checklist.clone()
-        } else {
-            proprio
-        },
+        checklist,
         checklist_do_tipo,
+        modelo,
         tipo,
         obras: obras.iter().map(estadia).collect::<Resultado<_>>()?,
         pendencias: Pendencias::do_equipamento(db, id)
@@ -289,10 +297,7 @@ pub async fn levar_na_transacao(
     if obra.arquivado_em.is_some() {
         return Err(Erro::validacao("obra_id", "Esta obra está arquivada"));
     }
-    let padrao = Tipos::travar(tx, l.tipo_id)
-        .await?
-        .dados()?
-        .periodicidade;
+    let padrao = Tipos::travar(tx, l.tipo_id).await?.dados()?.periodicidade;
     let (entrada, p) = modelo::conferir_ida(&ida, padrao)?;
     if let Some(atual) = l.estadia_id {
         if l.obra_id == Some(ida.obra_id) {

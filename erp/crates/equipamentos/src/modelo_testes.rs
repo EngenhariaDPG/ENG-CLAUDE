@@ -54,6 +54,7 @@ fn f8_r09_tipo_com_campos_e_checklist() {
             numero: 2,
             unidade: Unidade::Semanas,
         },
+        modelo_id: None,
     };
     let d = conferir_tipo(d).unwrap();
     assert_eq!(d.nome, "Balancim");
@@ -215,8 +216,17 @@ fn f9_r01_numero_do_cno() {
         observacoes: None,
         cno: Some(cno.into()),
     };
-    assert_eq!(conferir_obra(obra("90.000.00000/01")).unwrap().cno.as_deref(), Some("900000000001"));
-    assert_eq!(conferir_obra(obra("900000000001")).unwrap().cno.as_deref(), Some("900000000001"));
+    assert_eq!(
+        conferir_obra(obra("90.000.00000/01"))
+            .unwrap()
+            .cno
+            .as_deref(),
+        Some("900000000001")
+    );
+    assert_eq!(
+        conferir_obra(obra("900000000001")).unwrap().cno.as_deref(),
+        Some("900000000001")
+    );
     assert_eq!(conferir_obra(obra("  ")).unwrap().cno, None);
     assert!(format!("{:?}", conferir_obra(obra("90.000.0000/01"))).contains("12 algarismos"));
 }

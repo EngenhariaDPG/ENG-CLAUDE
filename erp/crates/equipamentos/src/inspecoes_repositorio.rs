@@ -1,7 +1,7 @@
 //! Repositório das inspeções e das pendências: o SQL das tabelas `equipamento.inspecao` e
 //! `equipamento.pendencia` (migração 0011). As regras ficam em `inspecao.rs` e `inspecoes.rs`.
 
-use crate::inspecao::{ItemRespondido, NovaInspecao, Passo, PassoPendencia, Pendencia};
+use crate::inspecao::{Assinatura, ItemRespondido, NovaInspecao, Passo, PassoPendencia, Pendencia};
 use chrono::{NaiveDate, NaiveDateTime};
 use eng_plataforma::erro::{Erro, Resultado};
 use eng_plataforma::Tx;
@@ -45,11 +45,15 @@ pub struct LinhaInspecao {
     pub pdf_sha256: Option<String>,
     /// Arquivada em.
     pub arquivado_em: Option<NaiveDateTime>,
+    /// O modelo que seguiu (F11-R02).
+    pub modelo_id: Option<i64>,
+    /// As assinaturas (F11-R05).
+    pub assinaturas: Json<Vec<Assinatura>>,
 }
 
 const SELECT_INSPECAO: &str = "SELECT i.id, i.codigo, i.uuid, i.equipamento_id, i.estadia_id, s.obra_id, \
     o.nome AS obra_nome, i.data, i.itens, i.observacoes, i.rt_nome, i.rt_crea, i.origem, i.documento_id, \
-    i.pdf_sha256, i.arquivado_em FROM equipamento.inspecao i \
+    i.pdf_sha256, i.arquivado_em, i.modelo_id, i.assinaturas FROM equipamento.inspecao i \
     JOIN equipamento.estadia s ON s.id = i.estadia_id JOIN equipamento.obra o ON o.id = s.obra_id";
 
 /// Quem fez e onde: o que a inspeção grava além do que veio do celular.
@@ -63,6 +67,8 @@ pub struct Origem<'a> {
     pub rt_crea: Option<&'a str>,
     /// celular ou erp.
     pub origem: &'a str,
+    /// O modelo que a inspeção seguiu (o que existe no ERP; o que sumiu fica vazio).
+    pub modelo_id: Option<i64>,
 }
 
 /// O SQL das inspeções.
@@ -104,7 +110,8 @@ impl Inspecoes {
     ) -> Resultado<i64> {
         Ok(sqlx::query_scalar(
             "INSERT INTO equipamento.inspecao (codigo, uuid, equipamento_id, estadia_id, data, itens, observacoes, \
-             rt_nome, rt_crea, origem) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id",
+             rt_nome, rt_crea, origem, modelo_id, assinaturas) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) \
+             RETURNING id",
         )
         .bind(codigo)
         .bind(&n.uuid)
@@ -116,6 +123,8 @@ impl Inspecoes {
         .bind(o.rt_nome)
         .bind(o.rt_crea)
         .bind(o.origem)
+        .bind(o.modelo_id)
+        .bind(Json(&n.assinaturas))
         .fetch_one(&mut **tx)
         .await?)
     }

@@ -9,13 +9,15 @@
 
 use crate::inspecao::Pendencia;
 use crate::modelo::{Ajustes, DadosEquipamento, DadosObra, DadosTipo, ItemChecklist};
+use crate::modelos::ModeloChecklist;
+use crate::modelos_repositorio::Modelos;
+use crate::mudancas_repositorio::Mudancas;
 use crate::repositorio::Filtro;
 use crate::servico::{self, ResumoEquipamento};
-use crate::{inspecao::Foto, inspecoes, obras, tipos};
-use crate::mudancas_repositorio::Mudancas;
+use crate::{imagens, inspecao::Foto, inspecoes, obras, tipos};
+use chrono::NaiveDateTime;
 use eng_erp_cadastro::parceiro::FiltroParceiros;
 use eng_erp_documentos::repositorio::Filtro as FiltroDocumentos;
-use chrono::NaiveDateTime;
 use eng_plataforma::erro::Resultado;
 use eng_sistema::db::Db;
 use serde::{Deserialize, Serialize};
@@ -67,6 +69,45 @@ pub struct DadosCampo {
     /// O que o ERP fez com as mudanças do celular (F8-R13): o celular apaga as aceitas e as recusadas e
     /// continua mostrando as que esperam.
     pub mudancas: Vec<SituacaoMudanca>,
+    /// Os modelos de checklist que os tipos usam (F11-R05): as assinaturas pedidas e o relatório.
+    #[serde(default)]
+    #[ts(as = "Option<Vec<ModeloChecklist>>", optional)]
+    pub modelos: Vec<ModeloChecklist>,
+    /// As imagens da biblioteca que esses modelos usam, como endereço `data:`: (origem "biblioteca:ID", endereço).
+    #[serde(default)]
+    #[ts(as = "Option<Vec<(String, String)>>", optional)]
+    pub imagens: Vec<(String, String)>,
+    /// O logo de cada cliente, como endereço `data:`: (cliente, endereço).
+    #[serde(default)]
+    #[ts(as = "Option<Vec<(i64, String)>>", optional)]
+    pub logos_clientes: Vec<(i64, String)>,
+}
+
+/// Os modelos dos tipos em uso, as imagens da biblioteca deles e os logos dos clientes (F11-R05).
+async fn modelos_e_imagens(
+    db: &Db,
+    tipos: &[TipoNoCampo],
+) -> Resultado<(
+    Vec<ModeloChecklist>,
+    Vec<(String, String)>,
+    Vec<(i64, String)>,
+)> {
+    let mut ids: Vec<i64> = tipos.iter().filter_map(|t| t.dados.modelo_id).collect();
+    ids.sort_unstable();
+    ids.dedup();
+    let modelos: Vec<ModeloChecklist> = Modelos::varios(db, &ids)
+        .await?
+        .iter()
+        .map(crate::modelos::para_tela)
+        .collect();
+    let mut imagens_ids: Vec<i64> = modelos
+        .iter()
+        .flat_map(|m| m.dados.imagens_da_biblioteca())
+        .collect();
+    imagens_ids.sort_unstable();
+    imagens_ids.dedup();
+    let imagens = imagens::enderecos_da_biblioteca(db, &imagens_ids).await?;
+    Ok((modelos, imagens, imagens::logos_dos_clientes(db).await?))
 }
 
 /// A situação de uma mudança do celular no ERP.
@@ -163,12 +204,17 @@ pub async fn montar(db: &Db) -> Resultado<DadosCampo> {
             pendencias: e.pendencias.into_iter().filter(|p| p.aberta).collect(),
         });
     }
-    let nome = empresa
-        .nome_fantasia
-        .clone()
-        .filter(|n| !n.is_empty())
-        .unwrap_or(empresa.razao_social.clone());
+    let nome = crate::relatorio_inspecao::nome_da_empresa(&empresa);
     let arquivos = arquivos(db, &equipamentos).await?;
+    let tipos_no_campo: Vec<TipoNoCampo> = tipos::listar(db, false)
+        .await?
+        .into_iter()
+        .map(|t| TipoNoCampo {
+            id: t.id,
+            dados: t.dados,
+        })
+        .collect();
+    let (modelos, imagens, logos_clientes) = modelos_e_imagens(db, &tipos_no_campo).await?;
     Ok(DadosCampo {
         gerado_em: eng_plataforma::tempo::agora(),
         empresa: nome,
@@ -178,24 +224,49 @@ pub async fn montar(db: &Db) -> Resultado<DadosCampo> {
         logo,
         equipamentos,
         clientes: clientes(db).await?,
-        tipos: tipos::listar(db, false).await?.into_iter().map(|t| TipoNoCampo { id: t.id, dados: t.dados }).collect(),
-        obras: obras::listar(db, None, false).await?.into_iter().map(|o| ObraNoCampo { id: o.id, dados: o.dados }).collect(),
+        tipos: tipos_no_campo,
+        obras: obras::listar(db, None, false)
+            .await?
+            .into_iter()
+            .map(|o| ObraNoCampo {
+                id: o.id,
+                dados: o.dados,
+            })
+            .collect(),
         arquivos,
         mudancas: Mudancas::situacoes_recentes(db)
             .await?
             .into_iter()
-            .map(|(uuid, situacao, local_id, resultado_id)| SituacaoMudanca { uuid, situacao, local_id, resultado_id })
+            .map(|(uuid, situacao, local_id, resultado_id)| SituacaoMudanca {
+                uuid,
+                situacao,
+                local_id,
+                resultado_id,
+            })
             .collect(),
+        modelos,
+        imagens,
+        logos_clientes,
     })
 }
 
 /// Os clientes em uso (só os marcados como cliente).
 async fn clientes(db: &Db) -> Resultado<Vec<ClienteNoCampo>> {
-    let f = FiltroParceiros { busca: None, papel: Some("cliente"), arquivados: false };
+    let f = FiltroParceiros {
+        busca: None,
+        papel: Some("cliente"),
+        arquivados: false,
+    };
     Ok(eng_erp_cadastro::parceiro::listar(db, &f)
         .await?
         .into_iter()
-        .map(|p| ClienteNoCampo { id: p.id, nome: p.nome_fantasia.filter(|n| !n.trim().is_empty()).unwrap_or(p.nome) })
+        .map(|p| ClienteNoCampo {
+            id: p.id,
+            nome: p
+                .nome_fantasia
+                .filter(|n| !n.trim().is_empty())
+                .unwrap_or(p.nome),
+        })
         .collect())
 }
 
@@ -203,10 +274,16 @@ async fn clientes(db: &Db) -> Resultado<Vec<ClienteNoCampo>> {
 async fn arquivos(db: &Db, equipamentos: &[EquipamentoNoCampo]) -> Resultado<Vec<ArquivoNoCampo>> {
     let mut l = Vec::new();
     for e in equipamentos {
-        let f = FiltroDocumentos { alvo: Some("equipamento"), alvo_id: Some(e.resumo.id), ..Default::default() };
+        let f = FiltroDocumentos {
+            alvo: Some("equipamento"),
+            alvo_id: Some(e.resumo.id),
+            ..Default::default()
+        };
         for d in eng_erp_documentos::servico::listar(db, &f, None).await? {
             let completo = eng_erp_documentos::servico::ver(db, d.id).await?;
-            let Some(r) = completo.revisoes.iter().max_by_key(|r| r.revisao) else { continue };
+            let Some(r) = completo.revisoes.iter().max_by_key(|r| r.revisao) else {
+                continue;
+            };
             l.push(ArquivoNoCampo {
                 equipamento_id: e.resumo.id,
                 documento_id: d.id,

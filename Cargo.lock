@@ -1843,6 +1843,7 @@ dependencies = [
  "eng-protocolo",
  "eng-sistema",
  "getrandom 0.2.17",
+ "lopdf",
  "rust_decimal",
  "rust_decimal_macros",
  "rust_xlsxwriter",

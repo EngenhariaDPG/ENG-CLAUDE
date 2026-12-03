@@ -400,3 +400,78 @@ fn f11_r03_conferir_layout() {
         Layout::padrao()
     );
 }
+
+/// [F11-R03] a prévia: os dados de exemplo seguem o modelo (a medição no meio da faixa, as assinaturas pedidas, o
+/// logo do cliente de exemplo) e o PDF abre.
+#[test]
+fn f11_r03_previa_com_dados_de_exemplo() {
+    use crate::checklist::{DefinicaoItem, Formato, ItemChecklist};
+    use crate::modelo_checklist::{AssinaturaPedida, DadosModelo};
+    let medicao = DefinicaoItem {
+        formato: Formato::Medicao,
+        unidade: Some("V".into()),
+        minimo: Some(200.0),
+        maximo: Some(240.0),
+        ..Default::default()
+    };
+    let m = DadosModelo {
+        nome: "Modelo".into(),
+        norma: None,
+        descricao: None,
+        itens: vec![
+            ItemChecklist {
+                definicao: medicao,
+                ..ItemChecklist::simples("t", "Tensão")
+            },
+            ItemChecklist::simples("a", "A"),
+            ItemChecklist::simples("b", "B"),
+            ItemChecklist::simples("c", "C"),
+        ],
+        assinaturas: vec![AssinaturaPedida {
+            papel: "Responsável na obra".into(),
+            obrigatoria: true,
+        }],
+        relatorio: Layout {
+            blocos: vec![
+                Bloco::Imagens {
+                    imagens: vec![ImagemDoBloco {
+                        origem: "logo_cliente".into(),
+                        altura: 40.0,
+                    }],
+                    alinhamento: Alinhamento::Direita,
+                },
+                Bloco::Checklist {
+                    titulo: None,
+                    por_secao: false,
+                    referencia: false,
+                    observacao: true,
+                    fotos: false,
+                    resumo: false,
+                },
+                Bloco::Pendencias {
+                    titulo: Some("Pendências".into()),
+                },
+                Bloco::Assinaturas {
+                    titulo: None,
+                    colunas: 2,
+                },
+            ],
+            ..Layout::padrao()
+        },
+    };
+    let d = super::exemplo::dados_de_exemplo(&m, "Relatório", "Engenharia Exemplo", None);
+    assert_eq!(d.itens[0].valor.as_deref(), Some("220 V (de 200 a 240 V)"));
+    assert_eq!(d.itens[0].resposta, Some(Resposta::Conforme));
+    assert_eq!(
+        d.itens[3].resposta,
+        Some(Resposta::NaoConforme),
+        "a quarta pergunta mostra o não conforme"
+    );
+    assert_eq!(d.novas.len(), 1);
+    let doc = lopdf::Document::load_mem(&gerar_com(&d, &m.relatorio).unwrap()).unwrap();
+    let texto = doc.extract_text(&[1]).unwrap();
+    assert!(
+        texto.contains("Nome de exemplo") && texto.contains("Responsável na obra"),
+        "{texto}"
+    );
+}

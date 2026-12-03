@@ -10,6 +10,7 @@
 //!   (o [`relatorio`]) trabalha com um cursor `y` que desce e pede página nova com [`Pdf::garantir`].
 
 pub mod blocos;
+pub mod exemplo;
 pub mod imagem;
 pub mod layout;
 pub mod metricas;

@@ -4,6 +4,7 @@
 //!
 //! O ERP gera o próprio PDF com o mesmo código do celular: o celular não precisa mandar o PDF pela rede.
 
+use crate::imagens;
 use crate::inspecao::{Foto, NovaInspecao, Pendencia, PlanoPendencias};
 use crate::inspecoes;
 use crate::inspecoes_repositorio::Inspecoes;
@@ -16,6 +17,8 @@ use crate::repositorio::{Equipamentos, Estadias, Obras, Tipos};
 use eng_erp_cadastro::empresa::modelo::Empresa;
 use eng_erp_documentos::modelo::{AlvoDocumento, DadosDocumento};
 use eng_erp_inspecao_base::checklist::valor_para_ler;
+use eng_erp_inspecao_base::modelo_checklist::DadosModelo;
+use eng_erp_inspecao_base::pdf::layout::Layout;
 use eng_plataforma::banco::auditar;
 use eng_plataforma::erro::{Erro, Resultado};
 use eng_plataforma::tempo::data_br;
@@ -38,6 +41,16 @@ pub(crate) struct Fontes<'a> {
     pub empresa: &'a Empresa,
     /// Os ajustes (título, rodapé, logo).
     pub ajustes: &'a Ajustes,
+    /// O modelo que a inspeção seguiu (F11-R03): o relatório sai pelos blocos dele.
+    pub modelo: Option<&'a DadosModelo>,
+}
+
+/// O nome da empresa no relatório: o nome fantasia ou a razão social.
+pub(crate) fn nome_da_empresa(e: &Empresa) -> String {
+    e.nome_fantasia
+        .clone()
+        .filter(|x| !x.is_empty())
+        .unwrap_or_else(|| e.razao_social.clone())
 }
 
 /// Lê as fotos do cofre (a que sumiu fica de fora; o relatório não para por ela).
@@ -52,7 +65,7 @@ async fn bytes(fotos: &[Foto]) -> Vec<Vec<u8>> {
 }
 
 /// O logo dos ajustes ("sha256.extensao" no cofre).
-async fn logo(a: &Ajustes) -> Option<Vec<u8>> {
+pub(crate) async fn logo(a: &Ajustes) -> Option<Vec<u8>> {
     let (sha256, extensao) = a.relatorio_logo.as_deref()?.split_once('.')?;
     let f = Foto {
         sha256: sha256.into(),
@@ -144,6 +157,8 @@ async fn ficha(tx: &mut Tx<'_>, n: &NovaInspecao, f: &Fontes<'_>) -> Resultado<F
     guardar(&mut v, "inspetor", f.empresa.responsavel_tecnico.clone());
     guardar(&mut v, "crea", f.empresa.registro_crea.clone());
     guardar(&mut v, "observacoes", n.observacoes.clone());
+    let proxima = s.periodicidade().ok().and_then(|p| p.somar(n.data));
+    guardar(&mut v, "proxima", proxima.map(data_br));
     // os campos próprios do tipo: "campo:ID" no bloco de dados
     let mut campos: Vec<(String, String)> = Vec::new();
     for c in &tipo.campos {
@@ -281,12 +296,15 @@ pub(crate) async fn gravar(tx: &mut Tx<'_>, n: &NovaInspecao, f: &Fontes<'_>) ->
     } = ficha(tx, n, f).await?;
     let (itens, assinaturas) = itens_e_assinaturas(n).await;
     let [novas, corrigidas, continuam] = pendencias(n, f).await;
-    let empresa = f
-        .empresa
-        .nome_fantasia
-        .clone()
-        .filter(|x| !x.is_empty())
-        .unwrap_or_else(|| f.empresa.razao_social.clone());
+    let empresa = nome_da_empresa(f.empresa);
+    // o relatório do modelo: os blocos e as imagens dele (o logo do cliente e as da biblioteca)
+    let (layout, imagens) = match f.modelo {
+        Some(m) => (
+            m.relatorio.clone(),
+            imagens::do_relatorio(tx, m, locadora).await?,
+        ),
+        None => (Layout::padrao(), vec![]),
+    };
     let dados = DadosRelatorio {
         titulo: f.ajustes.relatorio_titulo.clone(),
         rodape: f.ajustes.relatorio_rodape.clone(),
@@ -299,11 +317,11 @@ pub(crate) async fn gravar(tx: &mut Tx<'_>, n: &NovaInspecao, f: &Fontes<'_>) ->
         continuam,
         observacoes: n.observacoes.clone(),
         valores,
-        imagens: vec![],
+        imagens,
         assinaturas,
     };
     let dados_obra = dados.valores.clone();
-    let pdf = tokio::task::spawn_blocking(move || relatorio::gerar(&dados))
+    let pdf = tokio::task::spawn_blocking(move || relatorio::gerar_com(&dados, &layout))
         .await
         .map_err(|e| Erro::Regra(e.to_string()))??;
     let nome = format!("inspecao-{}.pdf", f.codigo);

@@ -51,6 +51,11 @@ pub struct DadosTipo {
     pub checklist: Vec<ItemChecklist>,
     /// A periodicidade padrão dos equipamentos deste tipo.
     pub periodicidade: Periodicidade,
+    /// O modelo de checklist (F11-R02): a inspeção nova começa pelas perguntas dele e o relatório sai pelos blocos
+    /// dele. Vazio = o checklist acima.
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub modelo_id: Option<i64>,
 }
 
 /// A ficha do equipamento.
@@ -156,29 +161,10 @@ fn id_livre(usados: &HashSet<String>, prefixo: &str) -> String {
         .unwrap_or_default()
 }
 
-/// Confere o checklist: textos aparados, vazios fora, ids únicos (o que vem sem id ganha um).
+/// Confere o checklist: textos aparados, vazios fora, ids únicos (o que vem sem id ganha um) e cada pergunta pelo
+/// formato (F11-R01; a regra fica em `inspecao-base`, igual no celular).
 pub fn conferir_checklist(itens: Vec<ItemChecklist>) -> Resultado<Vec<ItemChecklist>> {
-    let mut usados = HashSet::new();
-    let mut saida = Vec::new();
-    for mut i in itens {
-        i.texto = i.texto.trim().chars().take(300).collect();
-        if i.texto.is_empty() {
-            continue;
-        }
-        i.id = i.id.trim().chars().take(40).collect();
-        if i.id.is_empty() || usados.contains(&i.id) {
-            i.id = id_livre(&usados, "c");
-        }
-        usados.insert(i.id.clone());
-        saida.push(i);
-    }
-    if saida.len() > 300 {
-        return Err(Erro::validacao(
-            "checklist",
-            "O checklist vai até 300 itens",
-        ));
-    }
-    Ok(saida)
+    eng_erp_inspecao_base::checklist::conferir_lista(itens)
 }
 
 /// Confere os campos próprios: rótulo, ids únicos, escolha com opções.
@@ -299,7 +285,9 @@ pub fn conferir_obra(mut d: DadosObra) -> Resultado<DadosObra> {
         Some(t) => Some(
             eng_cno::numero(&t)
                 .filter(|_| t.chars().filter(char::is_ascii_digit).count() == 12)
-                .ok_or_else(|| Erro::validacao("cno", "O número do CNO tem 12 algarismos (00.000.00000/00)"))?,
+                .ok_or_else(|| {
+                    Erro::validacao("cno", "O número do CNO tem 12 algarismos (00.000.00000/00)")
+                })?,
         ),
     };
     Ok(d)

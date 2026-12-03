@@ -49,6 +49,15 @@ pub async fn salvar(db: &Db, id: Option<i64>, dados: DadosTipo) -> Resultado<Tip
     if Tipos::nome_usado(&mut tx, &d.nome, id).await? {
         return Err(Erro::validacao("nome", "Já existe um tipo com este nome"));
     }
+    // o modelo escolhido existe e está em uso (F11-R02)
+    if let Some(m) = d.modelo_id {
+        if !crate::modelos_repositorio::Modelos::em_uso(&mut tx, m).await? {
+            return Err(Erro::validacao(
+                "modelo_id",
+                "Escolha um modelo de checklist em uso",
+            ));
+        }
+    }
     let id = match id {
         None => {
             let id = Tipos::gravar(&mut tx, None, &d).await?;

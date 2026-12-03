@@ -7,6 +7,7 @@
 
 use crate::inspecao::Resposta;
 use eng_plataforma::enum_texto;
+use eng_plataforma::erro::{Erro, Resultado};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -101,6 +102,91 @@ impl ItemChecklist {
             definicao: DefinicaoItem::default(),
         }
     }
+}
+
+/// Um texto aparado e cortado em `max` letras; vazio = `None`.
+fn curto(t: Option<String>, max: usize) -> Option<String> {
+    t.map(|t| t.trim().chars().take(max).collect::<String>())
+        .filter(|t| !t.is_empty())
+}
+
+/// Confere o formato de uma pergunta (F11-R01): os textos aparados e o que o formato pede. O que o formato não usa
+/// fica limpo (a lista sem opções não fica com a faixa da medição).
+pub fn conferir_pergunta(i: &mut ItemChecklist) -> Resultado<()> {
+    let d = &mut i.definicao;
+    let erro = |m: &str| Erro::validacao("itens", format!("\"{}\": {m}", i.texto));
+    d.secao = curto(d.secao.take(), 80);
+    d.referencia = curto(d.referencia.take(), 120);
+    d.ajuda = curto(d.ajuda.take(), 500);
+    d.unidade = curto(d.unidade.take(), 12);
+    d.opcoes = d
+        .opcoes
+        .iter()
+        .map(|o| o.trim().chars().take(80).collect::<String>())
+        .filter(|o| !o.is_empty())
+        .collect();
+    d.opcoes.dedup();
+    if d.formato != Formato::Medicao {
+        (d.unidade, d.minimo, d.maximo) = (None, None, None);
+    }
+    if d.formato != Formato::Lista {
+        d.opcoes.clear();
+    }
+    if d.formato != Formato::SimNao {
+        d.esperado = None;
+    }
+    match d.formato {
+        Formato::Medicao => {
+            if [d.minimo, d.maximo]
+                .iter()
+                .flatten()
+                .any(|n| !n.is_finite())
+            {
+                return Err(erro("a faixa tem de ser em números"));
+            }
+            if let (Some(a), Some(b)) = (d.minimo, d.maximo) {
+                if a > b {
+                    return Err(erro("o mínimo passa do máximo"));
+                }
+            }
+        }
+        Formato::Lista if d.opcoes.len() < 2 => {
+            return Err(erro("a lista precisa de duas opções ou mais"))
+        }
+        Formato::Lista if d.opcoes.len() > 20 => return Err(erro("a lista vai até 20 opções")),
+        _ => {}
+    }
+    Ok(())
+}
+
+/// Confere a lista de perguntas: os textos aparados, as vazias fora, os ids únicos (a que vem sem id ganha um) e
+/// cada pergunta pelo formato. Até 300 perguntas.
+pub fn conferir_lista(itens: Vec<ItemChecklist>) -> Resultado<Vec<ItemChecklist>> {
+    let mut usados = std::collections::HashSet::new();
+    let mut saida = Vec::new();
+    for mut i in itens {
+        i.texto = i.texto.trim().chars().take(300).collect();
+        if i.texto.is_empty() {
+            continue;
+        }
+        i.id = i.id.trim().chars().take(40).collect();
+        if i.id.is_empty() || usados.contains(&i.id) {
+            i.id = (1..)
+                .map(|n| format!("c{n}"))
+                .find(|c| !usados.contains(c))
+                .unwrap_or_default();
+        }
+        conferir_pergunta(&mut i)?;
+        usados.insert(i.id.clone());
+        saida.push(i);
+    }
+    if saida.len() > 300 {
+        return Err(Erro::validacao(
+            "checklist",
+            "O checklist vai até 300 itens",
+        ));
+    }
+    Ok(saida)
 }
 
 /// O número escrito no celular ("12,5", "12.5", " 230 ").
@@ -237,6 +323,22 @@ mod testes {
             Some(Resposta::Informado)
         );
         assert_eq!(resposta_do_valor(&lista, "Outro"), None);
+        // a conferência da pergunta: o que o formato não usa fica limpo; a faixa ao contrário e a lista curta, não
+        let mut p = ItemChecklist {
+            definicao: lista.clone(),
+            ..ItemChecklist::simples("l", "Motor")
+        };
+        p.definicao.minimo = Some(1.0);
+        conferir_pergunta(&mut p).unwrap();
+        assert_eq!(p.definicao.minimo, None);
+        p.definicao.opcoes.pop();
+        assert!(conferir_pergunta(&mut p).is_err());
+        let mut m = ItemChecklist {
+            definicao: med.clone(),
+            ..ItemChecklist::simples("m", "Tensão")
+        };
+        (m.definicao.minimo, m.definicao.maximo) = (Some(240.0), Some(200.0));
+        assert!(conferir_pergunta(&mut m).is_err());
         assert_eq!(
             resposta_do_valor(
                 &DefinicaoItem {

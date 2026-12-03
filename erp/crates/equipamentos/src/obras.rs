@@ -95,7 +95,10 @@ pub async fn salvar_na_transacao(
     let d = modelo::conferir_obra(dados)?;
     if let Some(cno) = &d.cno {
         if let Some(outra) = Obras::cno_em_uso(tx, cno, id).await? {
-            return Err(Erro::validacao("cno", format!("Este número do CNO já está na obra {outra}")));
+            return Err(Erro::validacao(
+                "cno",
+                format!("Este número do CNO já está na obra {outra}"),
+            ));
         }
     }
     match id {

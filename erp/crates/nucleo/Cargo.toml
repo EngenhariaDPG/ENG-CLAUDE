@@ -48,6 +48,8 @@ eng-erp-integracao = { path = "../integracao" }
 eng-erp-contrato = { path = "../contrato" }
 eng-erp-orcamento = { path = "../orcamento" }
 chrono.workspace = true
+# fase 11 (F11-R03): ler o texto do relatório gerado pelo modelo
+lopdf = { version = "0.34", default-features = false, features = ["nom_parser"] }
 tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
 
 [lints]

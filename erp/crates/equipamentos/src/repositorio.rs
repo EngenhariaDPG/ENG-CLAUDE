@@ -30,6 +30,7 @@ pub struct LinhaTipo {
     checklist: Json<Vec<ItemChecklist>>,
     periodicidade_numero: i32,
     periodicidade_unidade: String,
+    modelo_id: Option<i64>,
     /// Arquivado em.
     pub arquivado_em: Option<NaiveDateTime>,
     /// Os equipamentos em uso deste tipo.
@@ -44,12 +45,13 @@ impl LinhaTipo {
             campos: self.campos.0.clone(),
             checklist: self.checklist.0.clone(),
             periodicidade: periodicidade(self.periodicidade_numero, &self.periodicidade_unidade)?,
+            modelo_id: self.modelo_id,
         })
     }
 }
 
 const SELECT_TIPO: &str = "SELECT t.id, t.nome, t.campos, t.checklist, t.periodicidade_numero, t.periodicidade_unidade, \
-    t.arquivado_em, (SELECT count(*) FROM equipamento.equipamento e WHERE e.tipo_id = t.id AND e.arquivado_em IS NULL) \
+    t.modelo_id, t.arquivado_em, (SELECT count(*) FROM equipamento.equipamento e WHERE e.tipo_id = t.id AND e.arquivado_em IS NULL) \
     AS equipamentos FROM equipamento.tipo t";
 
 /// O SQL dos tipos de equipamento.
@@ -99,10 +101,11 @@ impl Tipos {
     /// Grava o tipo novo (ou a ficha do `id`); devolve o id.
     pub async fn gravar(tx: &mut Tx<'_>, id: Option<i64>, d: &DadosTipo) -> Resultado<i64> {
         Ok(sqlx::query_scalar(
-            "INSERT INTO equipamento.tipo AS t (id, nome, campos, checklist, periodicidade_numero, periodicidade_unidade) \
-             VALUES (coalesce($1, nextval(pg_get_serial_sequence('equipamento.tipo', 'id'))), $2, $3, $4, $5, $6) \
-             ON CONFLICT (id) DO UPDATE SET nome=EXCLUDED.nome, campos=EXCLUDED.campos, checklist=EXCLUDED.checklist, \
-             periodicidade_numero=EXCLUDED.periodicidade_numero, periodicidade_unidade=EXCLUDED.periodicidade_unidade, \
+            "INSERT INTO equipamento.tipo AS t (id, nome, campos, checklist, periodicidade_numero, periodicidade_unidade, \
+             modelo_id) VALUES (coalesce($1, nextval(pg_get_serial_sequence('equipamento.tipo', 'id'))), $2, $3, $4, $5, \
+             $6, $7) ON CONFLICT (id) DO UPDATE SET nome=EXCLUDED.nome, campos=EXCLUDED.campos, \
+             checklist=EXCLUDED.checklist, periodicidade_numero=EXCLUDED.periodicidade_numero, \
+             periodicidade_unidade=EXCLUDED.periodicidade_unidade, modelo_id=EXCLUDED.modelo_id, \
              atualizado_em=LOCALTIMESTAMP(3) RETURNING t.id",
         )
         .bind(id)
@@ -111,6 +114,7 @@ impl Tipos {
         .bind(Json(&d.checklist))
         .bind(d.periodicidade.numero)
         .bind(d.periodicidade.unidade.as_str())
+        .bind(d.modelo_id)
         .fetch_one(&mut **tx)
         .await?)
     }
@@ -613,12 +617,18 @@ impl Obras {
     }
 
     /// O nome da outra obra que já tem este número do CNO (F9-R01: o mesmo número em duas obras é recusado).
-    pub async fn cno_em_uso(tx: &mut Tx<'_>, cno: &str, outra_que: Option<i64>) -> Resultado<Option<String>> {
-        Ok(sqlx::query_scalar("SELECT nome FROM equipamento.obra WHERE cno = $1 AND id IS DISTINCT FROM $2")
-            .bind(cno)
-            .bind(outra_que)
-            .fetch_optional(&mut **tx)
-            .await?)
+    pub async fn cno_em_uso(
+        tx: &mut Tx<'_>,
+        cno: &str,
+        outra_que: Option<i64>,
+    ) -> Resultado<Option<String>> {
+        Ok(sqlx::query_scalar(
+            "SELECT nome FROM equipamento.obra WHERE cno = $1 AND id IS DISTINCT FROM $2",
+        )
+        .bind(cno)
+        .bind(outra_que)
+        .fetch_optional(&mut **tx)
+        .await?)
     }
 
     /// Arquiva ou desarquiva.

@@ -111,6 +111,10 @@ pub struct NovaInspecao {
     #[serde(default)]
     #[ts(as = "Option<Vec<Assinatura>>", optional)]
     pub assinaturas: Vec<Assinatura>,
+    /// O modelo de checklist que a inspeção seguiu (F11-R02); o relatório sai com os blocos dele.
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub modelo_id: Option<i64>,
 }
 
 enum_texto! {
@@ -244,7 +248,10 @@ pub fn conferir(mut n: NovaInspecao, hoje: NaiveDate) -> Resultado<NovaInspecao>
         a.nome = a.nome.trim().chars().take(120).collect();
         a.cargo = limpo(&a.cargo, 120);
         if a.papel.is_empty() || a.nome.is_empty() {
-            return Err(Erro::validacao("assinaturas", "A assinatura está sem o nome de quem assinou"));
+            return Err(Erro::validacao(
+                "assinaturas",
+                "A assinatura está sem o nome de quem assinou",
+            ));
         }
         conferir_foto(&a.imagem)?;
     }
@@ -265,14 +272,26 @@ fn conferir_resposta(i: &mut ItemRespondido) -> Resultado<()> {
     if i.resposta != Resposta::NaoSeAplica && d.formato != Formato::Conformidade {
         let valor = i.valor.as_deref().unwrap_or("");
         i.resposta = resposta_do_valor(d, valor).ok_or_else(|| {
-            Erro::validacao("itens", format!("A pergunta \"{}\" está sem resposta válida", i.texto))
+            Erro::validacao(
+                "itens",
+                format!("A pergunta \"{}\" está sem resposta válida", i.texto),
+            )
         })?;
     }
     if d.formato == Formato::Conformidade && i.resposta == Resposta::Informado {
-        return Err(Erro::validacao("itens", format!("Responda \"{}\": conforme, não conforme ou não se aplica", i.texto)));
+        return Err(Erro::validacao(
+            "itens",
+            format!(
+                "Responda \"{}\": conforme, não conforme ou não se aplica",
+                i.texto
+            ),
+        ));
     }
     if d.foto_obrigatoria && i.resposta != Resposta::NaoSeAplica && i.fotos.is_empty() {
-        return Err(Erro::validacao("itens", format!("A pergunta \"{}\" pede foto", i.texto)));
+        return Err(Erro::validacao(
+            "itens",
+            format!("A pergunta \"{}\" pede foto", i.texto),
+        ));
     }
     Ok(())
 }

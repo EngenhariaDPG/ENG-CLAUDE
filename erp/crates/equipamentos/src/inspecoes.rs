@@ -2,17 +2,19 @@
 //! começar (o checklist e as pendências abertas), registrar (uma vez por `uuid`, com as pendências e a
 //! auditoria na mesma transação), guardar e mostrar as fotos, ver, listar e arquivar.
 
-use eng_erp_cadastro::empresa::modelo::Empresa;
 use crate::inspecao::{
-    self, Aberta, Foto, ItemRespondido, NovaInspecao, Passo, PassoPendencia, Pendencia,
+    self, Aberta, Assinatura, Foto, ItemRespondido, NovaInspecao, Passo, PassoPendencia, Pendencia,
     PlanoPendencias, Resposta,
 };
 use crate::inspecoes_repositorio::{Inspecoes, LinhaInspecao, Origem, Pendencias};
 use crate::modelo::ItemChecklist;
+use crate::modelos_repositorio::Modelos;
 use crate::relatorio_inspecao;
 use crate::repositorio::{Equipamentos, LinhaAjustes};
 use crate::servico::{self, ResumoEquipamento};
 use base64::Engine;
+use eng_erp_cadastro::empresa::modelo::Empresa;
+use eng_erp_inspecao_base::modelo_checklist::AssinaturaPedida;
 use eng_plataforma::banco::{auditar, proximo_codigo};
 use eng_plataforma::erro::{Erro, Resultado};
 use eng_plataforma::Tx;
@@ -33,6 +35,20 @@ pub struct ComecoInspecao {
     pub checklist: Vec<ItemChecklist>,
     /// As pendências abertas, para o RT responder "corrigido" ou "ainda pendente".
     pub pendencias: Vec<Pendencia>,
+    /// O modelo de checklist do tipo (F11-R02): o id vai na inspeção e as assinaturas pedidas fecham ela.
+    #[ts(optional = nullable)]
+    pub modelo: Option<ModeloNaInspecao>,
+}
+
+/// O que a inspeção precisa do modelo: o id, o nome e as assinaturas pedidas.
+#[derive(Debug, Clone, Serialize, TS, PartialEq)]
+pub struct ModeloNaInspecao {
+    /// Id.
+    pub id: i64,
+    /// O nome.
+    pub nome: String,
+    /// As assinaturas pedidas.
+    pub assinaturas: Vec<AssinaturaPedida>,
 }
 
 /// Uma inspeção na lista (a ficha do equipamento e o calendário).
@@ -83,6 +99,11 @@ pub struct InspecaoCompleta {
     pub pendencias_corrigidas: Vec<Pendencia>,
     /// As que continuam depois dela.
     pub pendencias_continuam: Vec<Pendencia>,
+    /// As assinaturas (F11-R05).
+    pub assinaturas: Vec<Assinatura>,
+    /// O modelo que seguiu (F11-R02).
+    #[ts(optional = nullable)]
+    pub modelo_id: Option<i64>,
 }
 
 /// O resumo de uma linha.
@@ -114,6 +135,11 @@ pub async fn comecar(db: &Db, equipamento_id: i64) -> Resultado<ComecoInspecao> 
         equipamento: e.resumo,
         checklist: e.checklist,
         pendencias: e.pendencias.into_iter().filter(|p| p.aberta).collect(),
+        modelo: e.modelo.map(|m| ModeloNaInspecao {
+            id: m.id,
+            nome: m.dados.nome,
+            assinaturas: m.dados.assinaturas,
+        }),
     })
 }
 
@@ -146,11 +172,17 @@ pub async fn registrar_na_transacao(
     let estadia_id = Inspecoes::estadia_na_data(tx, n.equipamento_id, n.data)
         .await?
         .ok_or_else(|| Erro::Regra("O equipamento não estava em nenhuma obra nessa data".into()))?;
+    // o modelo que a inspeção seguiu; o que não existe mais no ERP fica de fora (a inspeção do celular entra assim mesmo)
+    let modelo = match n.modelo_id {
+        Some(m) => Modelos::ler(tx, m).await?,
+        None => None,
+    };
     let o = Origem {
         estadia_id,
         rt_nome: empresa.responsavel_tecnico.as_deref(),
         rt_crea: empresa.registro_crea.as_deref(),
         origem,
+        modelo_id: modelo.as_ref().map(|l| l.id),
     };
     let codigo = proximo_codigo(tx, "INS").await?;
     let id = Inspecoes::inserir(tx, &codigo, &n, &o).await?;
@@ -176,6 +208,7 @@ pub async fn registrar_na_transacao(
         abertas: &abertas,
         empresa,
         ajustes,
+        modelo: modelo.as_ref().map(|l| &l.dados.0),
     };
     relatorio_inspecao::gravar(tx, &n, &fontes).await?;
     Ok(id)
@@ -256,6 +289,8 @@ pub async fn ver(db: &Db, id: i64) -> Resultado<InspecaoCompleta> {
         pendencias_novas: com_passo(Passo::Aberta),
         pendencias_corrigidas: com_passo(Passo::Corrigida),
         pendencias_continuam: com_passo(Passo::AindaPendente),
+        assinaturas: l.assinaturas.0.clone(),
+        modelo_id: l.modelo_id,
     })
 }
 

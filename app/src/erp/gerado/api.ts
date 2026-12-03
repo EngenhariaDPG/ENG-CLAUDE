@@ -93,6 +93,8 @@ relatorio_rodape: string | null,
  */
 relatorio_logo: string | null, };
 
+export type Alinhamento = "esquerda" | "centro" | "direita" | "espalhado";
+
 export type AlteracaoGravada = { 
 /**
  * Id.
@@ -283,6 +285,16 @@ cargo?: string | null,
  */
 imagem: FotoInspecao, };
 
+export type AssinaturaPedida = { 
+/**
+ * O papel ("Responsável técnico", "Responsável na obra").
+ */
+papel: string, 
+/**
+ * Sem ela a inspeção não conclui.
+ */
+obrigatoria: boolean, };
+
 export type AssistenteExecutar = { 
 /**
  * a ação proposta
@@ -362,6 +374,104 @@ arquivos: Array<ArquivoBackup>,
  * o backup automático diário está ligado
  */
 automatico: boolean, };
+
+export type Bloco = { "bloco": "cabecalho", 
+/**
+ * A imagem (a origem, como no bloco de imagens); vazio = sem imagem.
+ */
+imagem?: string | null, 
+/**
+ * O título (aceita as variáveis).
+ */
+titulo: string, 
+/**
+ * A linha de baixo (aceita as variáveis).
+ */
+subtitulo?: string | null, } | { "bloco": "imagens", 
+/**
+ * As imagens, da esquerda para a direita.
+ */
+imagens: Array<ImagemDoBloco>, 
+/**
+ * Onde ficam na linha.
+ */
+alinhamento: Alinhamento, } | { "bloco": "titulo", 
+/**
+ * O texto (aceita as variáveis).
+ */
+texto: string, 
+/**
+ * O tamanho da letra.
+ */
+tamanho: number, 
+/**
+ * Onde fica na linha.
+ */
+alinhamento: Alinhamento, } | { "bloco": "dados", 
+/**
+ * O título do bloco.
+ */
+titulo?: string | null, 
+/**
+ * As chaves, na ordem (vazio = todos os dados que a inspeção tem); "campo:ID" = um campo do tipo.
+ */
+chaves: Array<string>, 
+/**
+ * Quantas colunas (1 a 3).
+ */
+colunas: number, } | { "bloco": "checklist", 
+/**
+ * O título do bloco.
+ */
+titulo?: string | null, 
+/**
+ * Agrupa pelas seções do modelo.
+ */
+por_secao: boolean, 
+/**
+ * Mostra a referência da norma de cada pergunta.
+ */
+referencia: boolean, 
+/**
+ * Mostra a observação de cada pergunta.
+ */
+observacao: boolean, 
+/**
+ * Mostra as fotos de cada pergunta logo abaixo dela.
+ */
+fotos: boolean, 
+/**
+ * Mostra a contagem no alto ("N conformes · N não conformes").
+ */
+resumo: boolean, } | { "bloco": "pendencias", 
+/**
+ * O título do bloco.
+ */
+titulo?: string | null, } | { "bloco": "fotos", 
+/**
+ * O título do bloco.
+ */
+titulo?: string | null, 
+/**
+ * Quantas por linha (2 a 4).
+ */
+por_linha: number, } | { "bloco": "texto", 
+/**
+ * O título do bloco.
+ */
+titulo?: string | null, 
+/**
+ * O texto.
+ */
+texto: string, } | { "bloco": "assinaturas", 
+/**
+ * O título do bloco.
+ */
+titulo?: string | null, 
+/**
+ * Quantas por linha (1 a 3).
+ */
+colunas: number, } | { "bloco": "linha" } | { "bloco": "pagina" };
 
 export type BuscaSinapi = { 
 /**
@@ -509,7 +619,11 @@ checklist: Array<ItemChecklistEquipamento>,
 /**
  * As pendências abertas, para o RT responder "corrigido" ou "ainda pendente".
  */
-pendencias: Array<Pendencia>, };
+pendencias: Array<Pendencia>, 
+/**
+ * O modelo de checklist do tipo (F11-R02): o id vai na inspeção e as assinaturas pedidas fecham ela.
+ */
+modelo?: ModeloNaInspecao | null, };
 
 export type ComplementoLigar = Record<symbol, never>;
 
@@ -1037,7 +1151,19 @@ arquivos: Array<ArquivoNoCampo>,
  * O que o ERP fez com as mudanças do celular (F8-R13): o celular apaga as aceitas e as recusadas e
  * continua mostrando as que esperam.
  */
-mudancas: Array<SituacaoMudanca>, };
+mudancas: Array<SituacaoMudanca>, 
+/**
+ * Os modelos de checklist que os tipos usam (F11-R05): as assinaturas pedidas e o relatório.
+ */
+modelos?: Array<ModeloChecklist>, 
+/**
+ * As imagens da biblioteca que esses modelos usam, como endereço `data:`: (origem "biblioteca:ID", endereço).
+ */
+imagens?: Array<[string, string]>, 
+/**
+ * O logo de cada cliente, como endereço `data:`: (cliente, endereço).
+ */
+logos_clientes?: Array<[number, string]>, };
 
 export type DadosConexao = { 
 /**
@@ -1236,6 +1362,32 @@ campos: { [key in string]: string },
  * Observações.
  */
 observacoes: string | null, };
+
+export type DadosModelo = { 
+/**
+ * O nome ("Betoneira — NR-12").
+ */
+nome: string, 
+/**
+ * A norma ou as normas de referência ("NR-12, NR-18").
+ */
+norma?: string | null, 
+/**
+ * Para que serve o modelo.
+ */
+descricao?: string | null, 
+/**
+ * As perguntas, na ordem (a seção fica em cada pergunta).
+ */
+itens: Array<ItemChecklistEquipamento>, 
+/**
+ * As assinaturas pedidas.
+ */
+assinaturas: Array<AssinaturaPedida>, 
+/**
+ * O relatório.
+ */
+relatorio: LayoutRelatorio, };
 
 export type DadosNota = { 
 /**
@@ -1686,7 +1838,12 @@ checklist: Array<ItemChecklistEquipamento>,
 /**
  * A periodicidade padrão dos equipamentos deste tipo.
  */
-periodicidade: Periodicidade, };
+periodicidade: Periodicidade, 
+/**
+ * O modelo de checklist (F11-R02): a inspeção nova começa pelas perguntas dele e o relatório sai pelos blocos
+ * dele. Vazio = o checklist acima.
+ */
+modelo_id?: number | null, };
 
 export type Dependencia = { 
 /**
@@ -2067,6 +2224,10 @@ checklist: Array<ItemChecklistEquipamento>,
  */
 checklist_do_tipo: boolean, 
 /**
+ * O modelo de checklist do tipo (F11-R02): as perguntas, as assinaturas pedidas e o relatório saem dele.
+ */
+modelo?: ModeloChecklist | null, 
+/**
  * As obras, da atual para a mais antiga.
  */
 obras: Array<Estadia>, 
@@ -2131,6 +2292,32 @@ capacidade: string | null,
  */
 observacoes: string | null, };
 
+export type EquipamentoImagemArquivar = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * `true` arquiva, `false` desarquiva.
+ */
+arquivar: boolean, };
+
+export type EquipamentoImagemGuardar = { 
+/**
+ * O nome do arquivo ("selo-crea.png"): o nome da imagem e o formato saem dele.
+ */
+nome: string, 
+/**
+ * O conteúdo em base64 (com ou sem `data:`).
+ */
+conteudo: string, };
+
+export type EquipamentoImagemListar = { 
+/**
+ * As arquivadas em vez das em uso.
+ */
+arquivadas?: boolean, };
+
 export type EquipamentoLevar = { 
 /**
  * O equipamento.
@@ -2166,6 +2353,78 @@ tipo_id?: number | null,
  * Só os arquivados.
  */
 arquivados?: boolean | null, };
+
+export type EquipamentoLogoClienteSalvar = { 
+/**
+ * O cliente.
+ */
+parceiro_id: number, 
+/**
+ * O nome do arquivo ("logo.png").
+ */
+nome?: string, 
+/**
+ * O conteúdo em base64; vazio = tira o logo.
+ */
+conteudo?: string | null, };
+
+export type EquipamentoLogoClienteVer = { 
+/**
+ * O cliente.
+ */
+parceiro_id: number, };
+
+export type EquipamentoModeloArquivar = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * `true` arquiva, `false` desarquiva.
+ */
+arquivar: boolean, };
+
+export type EquipamentoModeloCopiar = { 
+/**
+ * Id.
+ */
+id: number, };
+
+export type EquipamentoModeloListar = { 
+/**
+ * Os arquivados em vez dos em uso.
+ */
+arquivados?: boolean, };
+
+export type EquipamentoModeloPrevia = { 
+/**
+ * O modelo como está na tela (ainda sem gravar).
+ */
+dados: DadosModelo, };
+
+export type EquipamentoModeloProntos = Record<symbol, never>;
+
+export type EquipamentoModeloSalvar = { 
+/**
+ * Id; vazio = novo.
+ */
+id?: number | null, 
+/**
+ * A ficha.
+ */
+dados: DadosModelo, };
+
+export type EquipamentoModeloUsarPronto = { 
+/**
+ * A chave do modelo pronto ("betoneira").
+ */
+chave: string, };
+
+export type EquipamentoModeloVer = { 
+/**
+ * Id.
+ */
+id: number, };
 
 export type EquipamentoNoCampo = { 
 /**
@@ -2619,6 +2878,8 @@ export type FinanceiroSituacao = {
  */
 chaves: Array<string>, };
 
+export type FontePdf = "helvetica" | "times" | "courier";
+
 export type Formato = "conformidade" | "medicao" | "sim_nao" | "lista" | "texto";
 
 export type Foto = { 
@@ -2751,6 +3012,35 @@ liberacao_inicial: string,
  */
 periodicidade?: Periodicidade | null, };
 
+export type ImagemDoBloco = { 
+/**
+ * De onde vem: "logo_empresa" (o logo dos ajustes), "logo_cliente" (o da ficha do cliente) ou
+ * "biblioteca:ID" (uma imagem da biblioteca do relatório).
+ */
+origem: string, 
+/**
+ * A altura em pontos (a largura segue a proporção).
+ */
+altura: number, };
+
+export type ImagemRelatorio = { 
+/**
+ * Id (o bloco de imagens usa "biblioteca:ID").
+ */
+id: number, 
+/**
+ * O nome.
+ */
+nome: string, 
+/**
+ * A imagem como endereço `data:` (vazio = o arquivo sumiu do cofre).
+ */
+endereco?: string | null, 
+/**
+ * Arquivada.
+ */
+arquivada: boolean, };
+
 export type IndiceReajuste = "ipca" | "igpm" | "incc" | "inpc" | "nenhum";
 
 export type InspecaoAgenda = { 
@@ -2811,7 +3101,15 @@ pendencias_corrigidas: Array<Pendencia>,
 /**
  * As que continuam depois dela.
  */
-pendencias_continuam: Array<Pendencia>, };
+pendencias_continuam: Array<Pendencia>, 
+/**
+ * As assinaturas (F11-R05).
+ */
+assinaturas: Array<AssinaturaInspecao>, 
+/**
+ * O modelo que seguiu (F11-R02).
+ */
+modelo_id?: number | null, };
 
 export type InspecaoFoto = { 
 /**
@@ -3233,6 +3531,28 @@ motivo: string | null, };
 
 export type JsonValue = number | string | boolean | Array<JsonValue> | { [key in string]: JsonValue } | null;
 
+export type LayoutRelatorio = { 
+/**
+ * A cor principal, `#rrggbb` (os títulos dos blocos e os filetes).
+ */
+cor: string, 
+/**
+ * A família da letra.
+ */
+fonte: FontePdf, 
+/**
+ * O tamanho da letra do texto (8 a 12).
+ */
+tamanho: number, 
+/**
+ * O rodapé de todas as páginas (aceita as variáveis; vazio = o dos ajustes).
+ */
+rodape?: string | null, 
+/**
+ * Os blocos, de cima para baixo.
+ */
+blocos: Array<Bloco>, };
+
 export type LinhaCusto = { 
 /**
  * Descrição da linha.
@@ -3387,6 +3707,28 @@ descricao: string,
  */
 origem: string, };
 
+export type ModeloChecklist = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * A ficha inteira (as perguntas, as assinaturas e o relatório).
+ */
+dados: DadosModelo, 
+/**
+ * O modelo pronto de onde veio (F11-R06): a tela avisa para conferir antes do primeiro uso.
+ */
+pronto?: string | null, 
+/**
+ * Quantos tipos em uso escolheram este modelo.
+ */
+tipos: number, 
+/**
+ * Arquivado.
+ */
+arquivado: boolean, };
+
 export type ModeloDeOutro = { 
 /**
  * O modelo (os do Hugging Face vêm com o id que este produto passa a usar).
@@ -3414,6 +3756,30 @@ arquivo: string,
  * Tamanho do arquivo (conferido no Hugging Face ao adicionar).
  */
 tamanho_bytes: number, };
+
+export type ModeloNaInspecao = { 
+/**
+ * Id.
+ */
+id: number, 
+/**
+ * O nome.
+ */
+nome: string, 
+/**
+ * As assinaturas pedidas.
+ */
+assinaturas: Array<AssinaturaPedida>, };
+
+export type ModeloPronto = { 
+/**
+ * A chave ("betoneira").
+ */
+chave: string, 
+/**
+ * A ficha.
+ */
+dados: DadosModelo, };
 
 export type MotivoEncerramento = "concluido" | "fim_da_vigencia" | "pedido_do_cliente" | "inadimplencia" | "outro";
 
@@ -3595,7 +3961,11 @@ observacoes: string | null,
 /**
  * As assinaturas (F11-R05).
  */
-assinaturas?: Array<AssinaturaInspecao>, };
+assinaturas?: Array<AssinaturaInspecao>, 
+/**
+ * O modelo de checklist que a inspeção seguiu (F11-R02); o relatório sai com os blocos dele.
+ */
+modelo_id?: number | null, };
 
 export type NovaParcela = { 
 /**
@@ -6174,8 +6544,21 @@ export interface Comandos {
   equipamento_checklist_para_tipo: { entrada: EquipamentoChecklistParaTipo; saida: TipoEquipamento };
   equipamento_checklist_salvar: { entrada: EquipamentoChecklistSalvar; saida: EquipamentoCompleto };
   equipamento_corrigir_obra: { entrada: EquipamentoCorrigirObra; saida: EquipamentoCompleto };
+  equipamento_imagem_arquivar: { entrada: EquipamentoImagemArquivar; saida: ImagemRelatorio };
+  equipamento_imagem_guardar: { entrada: EquipamentoImagemGuardar; saida: ImagemRelatorio };
+  equipamento_imagem_listar: { entrada: EquipamentoImagemListar; saida: Array<ImagemRelatorio> };
   equipamento_levar: { entrada: EquipamentoLevar; saida: EquipamentoCompleto };
   equipamento_listar: { entrada: EquipamentoListar; saida: Array<ResumoEquipamento> };
+  equipamento_logo_cliente_salvar: { entrada: EquipamentoLogoClienteSalvar; saida: string | null };
+  equipamento_logo_cliente_ver: { entrada: EquipamentoLogoClienteVer; saida: string | null };
+  equipamento_modelo_arquivar: { entrada: EquipamentoModeloArquivar; saida: ModeloChecklist };
+  equipamento_modelo_copiar: { entrada: EquipamentoModeloCopiar; saida: ModeloChecklist };
+  equipamento_modelo_listar: { entrada: EquipamentoModeloListar; saida: Array<ModeloChecklist> };
+  equipamento_modelo_previa: { entrada: EquipamentoModeloPrevia; saida: string };
+  equipamento_modelo_prontos: { entrada: EquipamentoModeloProntos; saida: Array<ModeloPronto> };
+  equipamento_modelo_salvar: { entrada: EquipamentoModeloSalvar; saida: ModeloChecklist };
+  equipamento_modelo_usar_pronto: { entrada: EquipamentoModeloUsarPronto; saida: ModeloChecklist };
+  equipamento_modelo_ver: { entrada: EquipamentoModeloVer; saida: ModeloChecklist };
   equipamento_retirar: { entrada: EquipamentoRetirar; saida: EquipamentoCompleto };
   equipamento_salvar: { entrada: EquipamentoSalvar; saida: EquipamentoCompleto };
   equipamento_tipo_arquivar: { entrada: EquipamentoTipoArquivar; saida: TipoEquipamento };
