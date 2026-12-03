@@ -68,7 +68,7 @@ def config_inspecoes(pg):
     t.locator('[data-campo-proprio="0"] input').first.fill('Acionamento')
     t.locator('[data-campo-proprio="0"] select').select_option('escolha')
     t.locator('[data-campo-proprio="0"] input[aria-label="Opções"]').fill('Manual, Elétrico')
-    campo(t, 'Checklist modelo').fill('Cabo de aço sem fios partidos\nTrava-quedas funcionando')
+    campo(t, 'Checklist do tipo').fill('Cabo de aço sem fios partidos\nTrava-quedas funcionando')
     pg.screenshot(path=F + 'f8-1-config.png')
     t.get_by_role('button', name='Gravar o tipo').click()
     pg.wait_for_timeout(800)

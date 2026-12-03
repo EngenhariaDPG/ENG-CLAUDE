@@ -30,6 +30,8 @@ import CalendarioInspecoes from './telas/CalendarioInspecoes.svelte';
 import Obras from './telas/Obras.svelte';
 import VindosDoCelular from './telas/VindosDoCelular.svelte';
 import Obra from './telas/Obra.svelte';
+import ModelosChecklist from './telas/ModelosChecklist.svelte';
+import ModeloChecklist from './telas/ModeloChecklist.svelte';
 
 /**
  * Os grupos do menu do topo do ERP, na ordem. 1.4 (ADR 0049, o "banho de loja"): o menu segue o
@@ -107,6 +109,10 @@ export const ROTAS: RotaErp[] = [
   { padrao: '/obras', tela: Obras, secao: 'equipamentos', aba: { grupo: '/equipamentos', rotulo: 'Obras', ordem: 3 } },
   // F8-R13: a importação do que o Eng Campo criou ou mudou na rua
   { padrao: '/equipamentos/do-celular', tela: VindosDoCelular, secao: 'equipamentos', aba: { grupo: '/equipamentos', rotulo: 'Vindos do celular', ordem: 4 } },
+  // fase 11 (F11-R02): os modelos de checklist com o relatório montado com blocos
+  { padrao: '/equipamentos/modelos', tela: ModelosChecklist, secao: 'equipamentos', aba: { grupo: '/equipamentos', rotulo: 'Modelos de checklist', ordem: 5 } },
+  { padrao: '/equipamentos/modelos/novo', tela: ModeloChecklist, secao: 'equipamentos', props: () => ({}) },
+  { padrao: '/equipamentos/modelos/:id', tela: ModeloChecklist, secao: 'equipamentos', props: (p) => ({ id: Number(p.id) }) },
   { padrao: '/obras/novo', tela: CriarPelaRota, props: () => ({ tipo: 'obra' }) },
   { padrao: '/obras/:id', tela: Obra, secao: 'equipamentos' },
   { padrao: '/equipamentos/novo', tela: CriarPelaRota, props: () => ({ tipo: 'equipamento' }) },

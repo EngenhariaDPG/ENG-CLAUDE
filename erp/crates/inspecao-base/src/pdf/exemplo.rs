@@ -117,6 +117,12 @@ pub fn dados_de_exemplo(
             valor: valor_de_exemplo(c).to_string(),
         })
         .collect();
+    // a empresa dos ajustes; sem cadastro, fica a de exemplo
+    let empresa = if empresa.trim().is_empty() {
+        valor_de_exemplo("empresa")
+    } else {
+        empresa
+    };
     if let Some(v) = valores.iter_mut().find(|v| v.chave == "empresa") {
         v.valor = empresa.to_string();
     }

@@ -4,9 +4,10 @@
   //     logotipo do relatório em PDF;
   //   - os tipos de equipamento: o nome, a periodicidade padrão, os campos próprios (texto, número, data
   //     ou escolha) e o checklist modelo, com que a primeira inspeção de cada equipamento começa.
+  //   - fase 11 (F11-R02): o tipo escolhe o modelo de checklist; sem modelo, vale o checklist do tipo.
   import { onMount } from 'svelte';
   import { chamar, executar, tratarErro } from '../../api';
-  import type { Ajustes, DadosTipo, TipoEquipamento } from '../../gerado/api';
+  import type { Ajustes, DadosTipo, ModeloChecklist, TipoEquipamento } from '../../gerado/api';
   import { reduzirFoto } from '../../ui/inspecao/servico';
   import Campo from '$lib/ui/Campo.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
@@ -17,10 +18,16 @@
   // o tipo aberto para editar (id nulo = novo)
   let editando = $state<{ id: number | null; dados: DadosTipo } | null>(null);
   let logo = $state<string | null>(null);
+  // F11-R02: os modelos de checklist que o tipo pode escolher
+  let modelos = $state<ModeloChecklist[]>([]);
 
   onMount(async () => {
     try {
-      [ajustes, tipos] = await Promise.all([chamar('equipamento_ajustes_ver', {}), chamar('equipamento_tipo_listar', {})]);
+      [ajustes, tipos, modelos] = await Promise.all([
+        chamar('equipamento_ajustes_ver', {}),
+        chamar('equipamento_tipo_listar', {}),
+        chamar('equipamento_modelo_listar', {}),
+      ]);
       mostrarLogo();
     } catch (e) {
       tratarErro(e);
@@ -96,14 +103,14 @@
         <button class="btn" onclick={() => (editando = { id: null, dados: novoTipo() })}>Novo tipo</button>
       </div>
       <table class="tabela" data-tipos>
-        <thead><tr><th>Tipo</th><th>Periodicidade padrão</th><th>Campos próprios</th><th>Itens do checklist</th><th>Em uso</th><th></th></tr></thead>
+        <thead><tr><th>Tipo</th><th>Periodicidade padrão</th><th>Campos próprios</th><th>Modelo de checklist</th><th>Em uso</th><th></th></tr></thead>
         <tbody>
           {#each tipos as t (t.id)}
             <tr>
               <td class="font-medium">{t.dados.nome}</td>
               <td class="t-legenda">{periodicidade(t.dados.periodicidade)}</td>
               <td class="t-legenda">{t.dados.campos.map((c) => c.rotulo).join(', ')}</td>
-              <td class="num t-legenda">{t.dados.checklist.length}</td>
+              <td class="t-legenda">{modelos.find((m) => m.id === t.dados.modelo_id)?.dados.nome ?? `${t.dados.checklist.length} itens próprios`}</td>
               <td class="num t-legenda">{t.equipamentos}</td>
               <td class="whitespace-nowrap text-right">
                 <button class="btn btn-fantasma" onclick={() => (editando = { id: t.id, dados: structuredClone($state.snapshot(t.dados)) })}>Editar</button>
@@ -141,9 +148,20 @@
             {/each}
             <button class="btn" onclick={() => (d.campos = [...d.campos, { id: '', rotulo: '', tipo: 'texto', opcoes: [] }])}>Acrescentar campo</button>
           </div>
-          <Campo rotulo="Checklist modelo (um item por linha)" classe="inteiro" dica="A primeira inspeção de cada equipamento deste tipo começa por estes itens">
-            <textarea class="input min-h-40" value={checklistTexto} oninput={(e) => mudarChecklist(e.currentTarget.value)}></textarea>
+          <Campo rotulo="Modelo de checklist" classe="inteiro" dica="A inspeção nova começa pelas perguntas do modelo e o PDF sai pelo relatório dele">
+            <div class="flex flex-wrap items-center gap-2">
+              <select class="input w-96" value={d.modelo_id ?? ''} onchange={(e) => (d.modelo_id = e.currentTarget.value ? Number(e.currentTarget.value) : null)} data-modelo-do-tipo>
+                <option value="">Sem modelo: os itens abaixo, um por linha</option>
+                {#each modelos as m (m.id)}<option value={m.id}>{m.dados.nome}</option>{/each}
+              </select>
+              <a class="btn btn-fantasma" href="#/equipamentos/modelos">Modelos de checklist</a>
+            </div>
           </Campo>
+          {#if !d.modelo_id}
+            <Campo rotulo="Checklist do tipo (um item por linha)" classe="inteiro" dica="A primeira inspeção de cada equipamento deste tipo começa por estes itens">
+              <textarea class="input min-h-40" value={checklistTexto} oninput={(e) => mudarChecklist(e.currentTarget.value)}></textarea>
+            </Campo>
+          {/if}
           <div class="flex justify-end gap-2">
             <button class="btn" onclick={() => (editando = null)}>Cancelar</button>
             <button class="btn btn-primario" onclick={gravarTipo}>Gravar o tipo</button>
