@@ -73,6 +73,17 @@ obra da construtora que alugou. O ERP marca as inspeções e o celular faz o res
 5. No escritório: **Sincronizar.** As inspeções vão para o ERP (a mesma não entra duas vezes) e o celular recebe os
    prazos e as pendências atualizados. "Trocar a chave" no computador desliga um celular perdido.
 
+### Começar sem o computador (1.15 e Eng Campo 1.4)
+
+1. **No primeiro uso:** na tela de parear, preencha se quiser a empresa, o responsável técnico e o CREA e toque em
+   **Começar sem o computador**. Esses dados saem no relatório em PDF do celular.
+2. **Inspecionar:** **Novo equipamento**, com o cliente novo, a obra nova e o tipo. Em **Modelos prontos** estão o
+   elevador, o balancim, a grua e os outros. Na ficha, **Fazer a inspeção** segue as perguntas e as assinaturas do
+   modelo. Em **Para enviar**, o relatório em PDF sai como sempre.
+3. **Parear depois:** em **Para enviar**, **Parear com o Eng ERP**, e leia o código QR. O celular manda tudo sozinho.
+4. **No ERP:** em **Equipamentos → Vindos do celular**, **Aceitar tudo**. O equipamento entra no tipo que já usa o
+   modelo pronto; sem ele, o ERP cria o modelo e o tipo (confira as perguntas com a norma em vigor).
+
 ### Criar e mudar pelo celular, na rua (1.10 e Eng Campo 1.1)
 
 1. **Obra nova antes da visita:** no celular, **Nova obra**, com o nome, o endereço, a construtora e o contato.

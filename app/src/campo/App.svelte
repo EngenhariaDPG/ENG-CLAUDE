@@ -197,7 +197,7 @@
     {:else if tela === 'inspecao' && equipamentoAberto}
       <button class="mb-2 t-legenda text-texto-3" onclick={() => (tela = 'ficha')}>‹ {nomeDe(equipamentoAberto)}</button>
       <FazerInspecao equipamento={equipamentoAberto} servico={servicoDoCampo}
-        onconcluida={() => { toast.ok('Inspeção guardada no celular: gere o relatório ou sincronize no escritório'); tela = 'fila'; }} />
+        onconcluida={() => { toast.ok(semComputador ? 'Inspeção guardada no celular: gere o relatório; ela vai para o ERP ao parear' : 'Inspeção guardada no celular: gere o relatório ou sincronize no escritório'); tela = 'fila'; }} />
     {:else if tela === 'fila'}
       <section class="space-y-3" data-fila>
         <h1 class="t-pagina font-semibold">Para enviar ao ERP</h1>

@@ -23,6 +23,7 @@ fn equipamento_novo(local_id: i64, cliente: i64) -> Mudanca {
             numero_serie: Some("SN-7".into()),
             capacidade: None,
             observacoes: None,
+            modelo_pronto: None,
         },
     }
 }
@@ -82,6 +83,31 @@ fn f8_r13_conferencia() {
     }
     .conferir()
     .is_ok());
+}
+
+/// [F13-R03] o equipamento do celular com tipo de id não positivo só entra com um modelo pronto conhecido.
+#[test]
+fn f13_r03_tipo_do_modelo_pronto() {
+    let com = |tipo_id: i64, pronto: Option<&str>| {
+        let Mudanca::EquipamentoNovo {
+            local_id,
+            mut equipamento,
+        } = equipamento_novo(-3, -1)
+        else {
+            unreachable!()
+        };
+        equipamento.tipo_id = tipo_id;
+        equipamento.modelo_pronto = pronto.map(String::from);
+        Mudanca::EquipamentoNovo {
+            local_id,
+            equipamento,
+        }
+        .conferir()
+    };
+    assert!(com(-104, Some("elevador_cremalheira")).is_ok());
+    assert!(com(-104, None).is_err(), "sem o pronto");
+    assert!(com(-104, Some("nada")).is_err(), "pronto que não existe");
+    assert!(com(5, None).is_ok(), "o tipo do ERP");
 }
 
 /// [F8-R13] as dependências: a obra e o equipamento novos antes da ida; a ida antes da inspeção do mesmo

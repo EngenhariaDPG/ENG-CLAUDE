@@ -1,4 +1,13 @@
-# Onde parou (03/12/2026, fase 12 entregue: ERP 1.14.0)
+# Onde parou (07/12/2026, fase 13 entregue: ERP 1.15.0 e Eng Campo 1.4.0)
+
+## Fase 13 — o Eng Campo antes de parear (entregue 07/12)
+- Requisitos: `docs/acabamento/fase-13.md` (F13-R01 a F13-R03). Etapas e decisões: **`docs/acabamento/plano-fase-13.md`**.
+- Eng Campo 1.4: "Começar sem o computador" no primeiro uso (empresa, RT e CREA opcionais para o PDF), os oito modelos
+  prontos como tipos no equipamento novo, a inspeção pelo pronto e o envio sozinho logo depois de parear.
+- ERP 1.15: ao aceitar, o equipamento de modelo pronto entra no tipo que já usa esse modelo, ou o ERP cria o modelo e o
+  tipo (com a auditoria); a inspeção fica com o modelo do tipo.
+- Abertos: (1) o Eng Campo 1.4 no M52 (o primeiro uso sem parear e o envio ao parear); (2) o Denys conferir os
+  modelos prontos com as normas; (3) os "gatilhos mentais" (29/11) esperam a resposta dele.
 
 ## Fase 12 — o laudo técnico da inspeção (entregue 03/12)
 - Requisitos: `docs/acabamento/fase-12.md` (F12-R01 a F12-R04). Etapas e decisões: **`docs/acabamento/plano-fase-12.md`**.

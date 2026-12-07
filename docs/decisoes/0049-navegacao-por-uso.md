@@ -206,6 +206,17 @@ seguir o que está estabelecido na etapa". Decisão:
 4. **Os dados do laudo vêm da inspeção gravada**, montados pelo mesmo código do relatório da inspeção
    (`relatorio_inspecao::montar`), com o cadastro de hoje.
 
+## O que entrou no ERP 1.15 e no Eng Campo 1.4 (fase 13, F13-R01 a F13-R03, 07/12)
+
+1. **Nada novo na sincronia**: o que o Denys faz antes de parear são as mudanças do celular da fase 8, com os ids
+   provisórios. No ERP elas esperam em "Vindos do celular", como as da rua.
+2. **O modelo pronto é o tipo do celular**: id negativo (-101 a -108) para o tipo e o modelo, e o equipamento leva a
+   chave do pronto. Ao aceitar, o ERP usa o tipo cujo modelo veio desse pronto ou cria os dois, com a auditoria.
+3. **Os prontos vão ao celular num JSON gerado do Rust** (`modelos_prontos.json`): o celular e o ERP usam as mesmas
+   perguntas, e o teste avisa quando o arquivo fica para trás.
+4. **O celular guarda a cópia como veio** (do ERP ou a local) e põe os prontos por cima ao ler: o equipamento ainda
+   na fila acha o tipo dele mesmo depois de parear.
+
 ## Fases seguintes
 
-Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5), CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6), CRM 2.46 + ERP 1.8 + Financeiro 1.6 (fase 7) ERP 1.9 e 1.10 + Eng Campo 1.0 e 1.1 (fase 8) CRM 2.47 + ERP 1.11 + Eng Campo 1.2 (fase 9) CRM 2.48 + ERP 1.12 (fase 10) ERP 1.13 + Eng Campo 1.3 (fase 11) e ERP 1.14 (fase 12). O que vier depois entra como fase nova em `docs/acabamento/`.
+Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5), CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6), CRM 2.46 + ERP 1.8 + Financeiro 1.6 (fase 7) ERP 1.9 e 1.10 + Eng Campo 1.0 e 1.1 (fase 8) CRM 2.47 + ERP 1.11 + Eng Campo 1.2 (fase 9) CRM 2.48 + ERP 1.12 (fase 10) ERP 1.13 + Eng Campo 1.3 (fase 11) ERP 1.14 (fase 12) e ERP 1.15 + Eng Campo 1.4 (fase 13). O que vier depois entra como fase nova em `docs/acabamento/`.

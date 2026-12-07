@@ -4639,10 +4639,12 @@ async fn entradas_do_site_a_oportunidade() {
         formulario_assunto: "novo contato".into(),
         ..Default::default()
     };
-    let bruto = "From: WordPress <wordpress@meusite.com.br>\r\nTo: denys@gmail.com\r\nSubject: [Site] Novo contato pelo site\r\n\
-        Message-ID: <form-1@meusite.com.br>\r\nDate: Fri, 06 Nov 2026 09:15:00 -0300\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n\
+    // a data do e-mail é a de hoje: o painel conta os últimos 30 dias (com a data fixa, o teste vencia com o tempo)
+    let data = crate::db::hoje().format("%a, %d %b %Y");
+    let bruto = format!("From: WordPress <wordpress@meusite.com.br>\r\nTo: denys@gmail.com\r\nSubject: [Site] Novo contato pelo site\r\n\
+        Message-ID: <form-1@meusite.com.br>\r\nDate: {data} 09:15:00 -0300\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n\
         Nome: Maria Souza\r\nE-mail: maria@padariaboa.com.br\r\nTelefone: (32) 99988-7766\r\nEmpresa: Padaria Boa\r\n\
-        Mensagem: Preciso do PMOC da loja.\r\nutm_campaign: pmoc-jf\r\n";
+        Mensagem: Preciso do PMOC da loja.\r\nutm_campaign: pmoc-jf\r\n");
     let m = crate::email::ler_mensagem(bruto.as_bytes(), Some(7)).unwrap();
     assert!(cfg.eh_formulario(&m.de, &m.assunto));
     assert!(!cfg.eh_formulario("joao@cliente.com.br", &m.assunto));

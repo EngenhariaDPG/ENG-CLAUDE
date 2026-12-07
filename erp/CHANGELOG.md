@@ -1,5 +1,23 @@
 # Changelog do Eng ERP
 
+## 1.15.0 — 2026-12-07 (com o Eng Campo 1.4.0)
+
+Fase 13 do acabamento, requisitos F13-R01 a F13-R03 (pedido do Denys em 07/12: inspecionar com o celular desde o
+primeiro uso, antes de parear com o computador).
+
+- **Eng Campo 1.4, começar sem o computador:** na tela de parear, "Começar sem o computador" libera o celular. A
+  empresa, o responsável técnico e o CREA são opcionais e vão para o relatório em PDF do celular. A lista avisa o modo
+  sem computador, e "Para enviar" diz que o envio começa ao parear.
+- **Os oito modelos prontos no celular:** no equipamento novo, o tipo pode ser um modelo pronto (elevador, balancim,
+  grua, betoneira e os outros). A inspeção segue as perguntas, as assinaturas e o relatório dele. Depois de parear,
+  some o pronto que um tipo do ERP já usa.
+- **O envio ao parear:** o celular sincroniza logo depois do pareamento, sem esperar o toque. O cliente, a obra, o
+  equipamento e a inspeção chegam em "Vindos do celular", como as mudanças da rua.
+- **No ERP, ao aceitar:** o equipamento de modelo pronto entra no tipo que já usa esse modelo. Sem esse tipo, o ERP
+  cria o modelo (cópia do pronto) e o tipo, com a auditoria. A inspeção fica com o modelo do tipo.
+- Por dentro: `EquipamentoDoCelular.modelo_pronto`, `app/src/erp/gerado/modelos_prontos.json` (gerado do Rust),
+  `app/src/campo/prontos.ts`; nenhuma migração.
+
 ## 1.14.0 — 2026-12-03
 
 Fase 12 do acabamento, requisitos F12-R01 a F12-R04 (pedido do Denys em 03/12: o laudo técnico completo, gerado a
