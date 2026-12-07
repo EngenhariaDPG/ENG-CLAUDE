@@ -6,7 +6,7 @@ Requisitos: `fase-14.md` (F14-R01 e F14-R02, aceitos em 07/12).
 | --- | --- | --- | --- | --- |
 | A | O bloco "Resumo das pendências" no PDF, nos layouts padrão e prontos, e a migração dos modelos gravados | F14-R01 | feita | 3f6dca3 |
 | B | A pendência fora do checklist: `NovaInspecao.fora_do_checklist`, a abertura no ERP, a tela da inspeção e o PDF do celular | F14-R02 | feita | 3f6dca3 |
-| C | Entrega: ERP 1.16.0 e Eng Campo 1.5.0, testes, `fase14.py`, instalador e APK | todos | a fazer | — |
+| C | Entrega: ERP 1.16.0 e Eng Campo 1.5.0, testes, `fase14.py`, instalador e APK | todos | feita | (este commit) |
 
 ## Decisões
 

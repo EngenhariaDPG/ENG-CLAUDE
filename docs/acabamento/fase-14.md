@@ -1,6 +1,6 @@
 # Fase 14 — o resumo das pendências e a pendência fora do checklist
 
-**Situação da fase:** em andamento
+**Situação da fase:** feita
 **Início:** 7caf0bc
 **Versões:** Eng ERP 1.16.0 e Eng Campo 1.5.0
 

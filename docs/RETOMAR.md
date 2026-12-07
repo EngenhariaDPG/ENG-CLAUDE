@@ -1,6 +1,15 @@
-# Onde parou (07/12/2026, fase 13 entregue: ERP 1.15.0 e Eng Campo 1.4.0)
+# Onde parou (07/12/2026, fase 14 entregue: ERP 1.16.0 e Eng Campo 1.5.0)
 
-## Fase 13 — o Eng Campo antes de parear (entregue 07/12)
+## Fase 14 — o resumo das pendências e a pendência fora do checklist (entregue 07/12)
+- Requisitos: `docs/acabamento/fase-14.md` (F14-R01 e F14-R02). Etapas e decisões: **`docs/acabamento/plano-fase-14.md`**.
+- O relatório termina com a lista numerada das pendências em aberto (o bloco "Resumo das pendências", antes das
+  assinaturas; os modelos gravados ganharam o bloco pela migração 0018).
+- Na inspeção (ERP e Eng Campo), "Acrescentar pendência" abre a pendência fora do checklist, com a categoria (seção do
+  checklist ou nova) antes do texto.
+- Abertos: (1) o Eng Campo 1.5 no M52 junto com o ERP 1.16 (o 1.4 não conhece o bloco novo); (2) os "gatilhos
+  mentais" esperam a resposta do Denys.
+
+## Fase 13 — o Eng Campo antes de parear (entregue 07/12, ERP 1.15.0 e Eng Campo 1.4.0)
 - Requisitos: `docs/acabamento/fase-13.md` (F13-R01 a F13-R03). Etapas e decisões: **`docs/acabamento/plano-fase-13.md`**.
 - Eng Campo 1.4: "Começar sem o computador" no primeiro uso (empresa, RT e CREA opcionais para o PDF), os oito modelos
   prontos como tipos no equipamento novo, a inspeção pelo pronto e o envio sozinho logo depois de parear.

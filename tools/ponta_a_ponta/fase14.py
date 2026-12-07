@@ -68,8 +68,12 @@ def inspecao(pg, eid):
     itens = insp.locator('[data-item]')
     for k in range(itens.count()):
         itens.nth(k).locator('[data-responder="nao_se_aplica"]').last.click()
-    # a primeira pergunta de conformidade fica não conforme
-    insp.locator('[data-responder="nao_conforme"]').first.click()
+    # a primeira pergunta de conformidade sem foto obrigatória fica não conforme
+    prontos = json.load(open('app/src/erp/gerado/modelos_prontos.json'))
+    itens_pronto = next(x for x in prontos if x['chave'] == 'balancim')['dados']['itens']
+    k = next(k for k, i in enumerate(itens_pronto)
+             if i.get('formato', 'conformidade') == 'conformidade' and not i.get('foto_obrigatoria'))
+    insp.locator(f'[data-item="{k + 1}"] [data-responder="nao_conforme"]').click()
     insp.locator('[data-acrescentar-pendencia]').click()
     fora = insp.locator('[data-fora-do-checklist]')
     opcoes = fora.locator('[data-categoria] option').all_inner_texts()
