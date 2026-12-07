@@ -1,0 +1,3290 @@
+[
+  {
+    "chave": "betoneira",
+    "dados": {
+      "nome": "Betoneira (pronto)",
+      "norma": "NR-12, NR-18, NR-10",
+      "descricao": "Inspeção periódica de betoneira de obra: proteções, elétrica e instalação.",
+      "itens": [
+        {
+          "id": "p1",
+          "texto": "Acionamento",
+          "formato": "lista",
+          "secao": "Identificação",
+          "referencia": "NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [
+            "Elétrico monofásico",
+            "Elétrico trifásico",
+            "Motor a combustão"
+          ],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p2",
+          "texto": "Capacidade do tambor",
+          "formato": "medicao",
+          "secao": "Identificação",
+          "referencia": "NR-12",
+          "ajuda": null,
+          "unidade": "L",
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p3",
+          "texto": "Placa do fabricante legível (modelo, número de série, capacidade)",
+          "formato": "conformidade",
+          "secao": "Identificação",
+          "referencia": "NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p4",
+          "texto": "Proteção fixa das polias e da correia",
+          "formato": "conformidade",
+          "secao": "Proteções",
+          "referencia": "NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": true
+        },
+        {
+          "id": "p5",
+          "texto": "Proteção da coroa e do pinhão do tambor",
+          "formato": "conformidade",
+          "secao": "Proteções",
+          "referencia": "NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": true
+        },
+        {
+          "id": "p6",
+          "texto": "Volante ou alavanca de basculamento com trava",
+          "formato": "conformidade",
+          "secao": "Proteções",
+          "referencia": "NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p7",
+          "texto": "Tambor sem trincas, amassados ou soldas soltas",
+          "formato": "conformidade",
+          "secao": "Proteções",
+          "referencia": "NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p8",
+          "texto": "Cabo de alimentação sem emendas, cortes ou isolação danificada",
+          "formato": "conformidade",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p9",
+          "texto": "Plugue e tomada industriais, com aterramento",
+          "formato": "conformidade",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p10",
+          "texto": "O circuito tem dispositivo DR (diferencial residual)?",
+          "formato": "sim_nao",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": true,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p11",
+          "texto": "Resistência do aterramento",
+          "formato": "medicao",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": "ohm",
+          "minimo": null,
+          "maximo": 10.0,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p12",
+          "texto": "Botão de parada de emergência acessível e funcionando",
+          "formato": "conformidade",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p13",
+          "texto": "Painel de comando fechado, sem partes vivas expostas",
+          "formato": "conformidade",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p14",
+          "texto": "Base nivelada e firme, com a máquina calçada",
+          "formato": "conformidade",
+          "secao": "Instalação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p15",
+          "texto": "Área de operação sinalizada e livre",
+          "formato": "conformidade",
+          "secao": "Instalação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p16",
+          "texto": "O operador recebeu o treinamento da máquina?",
+          "formato": "sim_nao",
+          "secao": "Instalação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": true,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p17",
+          "texto": "Observação sobre a instalação",
+          "formato": "texto",
+          "secao": "Instalação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        }
+      ],
+      "assinaturas": [
+        {
+          "papel": "Responsável técnico",
+          "obrigatoria": true
+        },
+        {
+          "papel": "Responsável na obra",
+          "obrigatoria": false
+        }
+      ],
+      "relatorio": {
+        "tema": "Padrão azul",
+        "cor": "#3b82f6",
+        "titulos": {
+          "fonte": "helvetica",
+          "tamanho": 16.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "subtitulos": {
+          "fonte": "helvetica",
+          "tamanho": 12.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "texto": {
+          "fonte": "helvetica",
+          "tamanho": 10.0,
+          "cor": "#111827",
+          "negrito": false
+        },
+        "rodape": null,
+        "blocos": [
+          {
+            "bloco": "cabecalho",
+            "imagem": "logo_empresa",
+            "titulo": "{titulo}",
+            "subtitulo": "{empresa}"
+          },
+          {
+            "bloco": "dados",
+            "titulo": null,
+            "chaves": [],
+            "colunas": 1
+          },
+          {
+            "bloco": "checklist",
+            "titulo": "Checklist",
+            "por_secao": true,
+            "referencia": true,
+            "observacao": true,
+            "fotos": true,
+            "resumo": true
+          },
+          {
+            "bloco": "pendencias",
+            "titulo": "Pendências"
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Observações",
+            "texto": "{observacoes}"
+          },
+          {
+            "bloco": "assinaturas",
+            "titulo": "Assinaturas",
+            "colunas": 2
+          }
+        ]
+      },
+      "laudo": {
+        "tema": "Padrão azul",
+        "cor": "#3b82f6",
+        "titulos": {
+          "fonte": "helvetica",
+          "tamanho": 16.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "subtitulos": {
+          "fonte": "helvetica",
+          "tamanho": 12.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "texto": {
+          "fonte": "helvetica",
+          "tamanho": 10.0,
+          "cor": "#111827",
+          "negrito": false
+        },
+        "rodape": null,
+        "blocos": [
+          {
+            "bloco": "cabecalho",
+            "imagem": "logo_empresa",
+            "titulo": "Laudo técnico {laudo}",
+            "subtitulo": "{empresa}"
+          },
+          {
+            "bloco": "dados",
+            "titulo": null,
+            "chaves": [],
+            "colunas": 1
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Objetivo",
+            "texto": "Avaliar as condições de segurança e de operação do equipamento {equipamento}, instalado na obra {obra}, a partir da inspeção {inspecao} de {data}."
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Normas de referência",
+            "texto": "{norma}"
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Metodologia",
+            "texto": "Inspeção visual e funcional do equipamento, com as medições e o registro fotográfico, pelo checklist do modelo."
+          },
+          {
+            "bloco": "checklist",
+            "titulo": "Resultado da inspeção",
+            "por_secao": true,
+            "referencia": true,
+            "observacao": true,
+            "fotos": false,
+            "resumo": true
+          },
+          {
+            "bloco": "pendencias",
+            "titulo": "Não conformidades"
+          },
+          {
+            "bloco": "conclusao",
+            "titulo": "Conclusão"
+          },
+          {
+            "bloco": "fotos",
+            "titulo": "Registro fotográfico",
+            "por_linha": 3
+          },
+          {
+            "bloco": "assinaturas",
+            "titulo": "Assinaturas",
+            "colunas": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "chave": "mini_grua",
+    "dados": {
+      "nome": "Mini grua (pronto)",
+      "norma": "NR-18, NR-12, NR-10",
+      "descricao": "Inspeção periódica de mini grua: fixação, cabo, gancho, freio, fim de curso e elétrica.",
+      "itens": [
+        {
+          "id": "p1",
+          "texto": "Capacidade nominal",
+          "formato": "medicao",
+          "secao": "Identificação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": "kg",
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p2",
+          "texto": "Placa com a capacidade visível ao operador",
+          "formato": "conformidade",
+          "secao": "Identificação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p3",
+          "texto": "Fixação da mini grua na laje ou na estrutura conforme o projeto",
+          "formato": "conformidade",
+          "secao": "Estrutura e fixação",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": true
+        },
+        {
+          "id": "p4",
+          "texto": "Lança, coluna e base sem trincas, deformações ou corrosão",
+          "formato": "conformidade",
+          "secao": "Estrutura e fixação",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p5",
+          "texto": "Parafusos e pinos completos e travados",
+          "formato": "conformidade",
+          "secao": "Estrutura e fixação",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p6",
+          "texto": "Contrapeso ou ancoragem conforme o manual do fabricante",
+          "formato": "conformidade",
+          "secao": "Estrutura e fixação",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p7",
+          "texto": "Cabo de aço sem fios rompidos, amassamentos ou gaiola de passarinho",
+          "formato": "conformidade",
+          "secao": "Cabo e gancho",
+          "referencia": "NR-18, ABNT NBR ISO 4309",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": true
+        },
+        {
+          "id": "p8",
+          "texto": "Diâmetro do cabo medido",
+          "formato": "medicao",
+          "secao": "Cabo e gancho",
+          "referencia": "NR-18, ABNT NBR ISO 4309",
+          "ajuda": null,
+          "unidade": "mm",
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p9",
+          "texto": "Gancho com trava de segurança",
+          "formato": "conformidade",
+          "secao": "Cabo e gancho",
+          "referencia": "NR-18, ABNT NBR ISO 4309",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p10",
+          "texto": "Tambor com no mínimo as voltas de cabo do manual do fabricante",
+          "formato": "conformidade",
+          "secao": "Cabo e gancho",
+          "referencia": "NR-18, ABNT NBR ISO 4309",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p11",
+          "texto": "Fim de curso de subida funcionando",
+          "formato": "conformidade",
+          "secao": "Comandos e segurança",
+          "referencia": "NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p12",
+          "texto": "Freio do motor segurando a carga nominal",
+          "formato": "conformidade",
+          "secao": "Comandos e segurança",
+          "referencia": "NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p13",
+          "texto": "Botoeira com parada de emergência",
+          "formato": "conformidade",
+          "secao": "Comandos e segurança",
+          "referencia": "NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p14",
+          "texto": "Cabo de alimentação sem emendas, cortes ou isolação danificada",
+          "formato": "conformidade",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p15",
+          "texto": "Plugue e tomada industriais, com aterramento",
+          "formato": "conformidade",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p16",
+          "texto": "O circuito tem dispositivo DR (diferencial residual)?",
+          "formato": "sim_nao",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": true,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p17",
+          "texto": "Resistência do aterramento",
+          "formato": "medicao",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": "ohm",
+          "minimo": null,
+          "maximo": 10.0,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p18",
+          "texto": "Botão de parada de emergência acessível e funcionando",
+          "formato": "conformidade",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p19",
+          "texto": "Painel de comando fechado, sem partes vivas expostas",
+          "formato": "conformidade",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p20",
+          "texto": "Área de içamento isolada e sinalizada",
+          "formato": "conformidade",
+          "secao": "Operação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p21",
+          "texto": "O operador recebeu o treinamento da máquina?",
+          "formato": "sim_nao",
+          "secao": "Operação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": true,
+          "foto_obrigatoria": false
+        }
+      ],
+      "assinaturas": [
+        {
+          "papel": "Responsável técnico",
+          "obrigatoria": true
+        },
+        {
+          "papel": "Responsável na obra",
+          "obrigatoria": false
+        }
+      ],
+      "relatorio": {
+        "tema": "Padrão azul",
+        "cor": "#3b82f6",
+        "titulos": {
+          "fonte": "helvetica",
+          "tamanho": 16.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "subtitulos": {
+          "fonte": "helvetica",
+          "tamanho": 12.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "texto": {
+          "fonte": "helvetica",
+          "tamanho": 10.0,
+          "cor": "#111827",
+          "negrito": false
+        },
+        "rodape": null,
+        "blocos": [
+          {
+            "bloco": "cabecalho",
+            "imagem": "logo_empresa",
+            "titulo": "{titulo}",
+            "subtitulo": "{empresa}"
+          },
+          {
+            "bloco": "dados",
+            "titulo": null,
+            "chaves": [],
+            "colunas": 1
+          },
+          {
+            "bloco": "checklist",
+            "titulo": "Checklist",
+            "por_secao": true,
+            "referencia": true,
+            "observacao": true,
+            "fotos": true,
+            "resumo": true
+          },
+          {
+            "bloco": "pendencias",
+            "titulo": "Pendências"
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Observações",
+            "texto": "{observacoes}"
+          },
+          {
+            "bloco": "assinaturas",
+            "titulo": "Assinaturas",
+            "colunas": 2
+          }
+        ]
+      },
+      "laudo": {
+        "tema": "Padrão azul",
+        "cor": "#3b82f6",
+        "titulos": {
+          "fonte": "helvetica",
+          "tamanho": 16.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "subtitulos": {
+          "fonte": "helvetica",
+          "tamanho": 12.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "texto": {
+          "fonte": "helvetica",
+          "tamanho": 10.0,
+          "cor": "#111827",
+          "negrito": false
+        },
+        "rodape": null,
+        "blocos": [
+          {
+            "bloco": "cabecalho",
+            "imagem": "logo_empresa",
+            "titulo": "Laudo técnico {laudo}",
+            "subtitulo": "{empresa}"
+          },
+          {
+            "bloco": "dados",
+            "titulo": null,
+            "chaves": [],
+            "colunas": 1
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Objetivo",
+            "texto": "Avaliar as condições de segurança e de operação do equipamento {equipamento}, instalado na obra {obra}, a partir da inspeção {inspecao} de {data}."
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Normas de referência",
+            "texto": "{norma}"
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Metodologia",
+            "texto": "Inspeção visual e funcional do equipamento, com as medições e o registro fotográfico, pelo checklist do modelo."
+          },
+          {
+            "bloco": "checklist",
+            "titulo": "Resultado da inspeção",
+            "por_secao": true,
+            "referencia": true,
+            "observacao": true,
+            "fotos": false,
+            "resumo": true
+          },
+          {
+            "bloco": "pendencias",
+            "titulo": "Não conformidades"
+          },
+          {
+            "bloco": "conclusao",
+            "titulo": "Conclusão"
+          },
+          {
+            "bloco": "fotos",
+            "titulo": "Registro fotográfico",
+            "por_linha": 3
+          },
+          {
+            "bloco": "assinaturas",
+            "titulo": "Assinaturas",
+            "colunas": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "chave": "guincho_de_coluna",
+    "dados": {
+      "nome": "Guincho de coluna (pronto)",
+      "norma": "NR-18, NR-12, NR-10",
+      "descricao": "Inspeção periódica de guincho de coluna: fixação, cabo, gancho, freio, fim de curso e elétrica.",
+      "itens": [
+        {
+          "id": "p1",
+          "texto": "Capacidade nominal",
+          "formato": "medicao",
+          "secao": "Identificação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": "kg",
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p2",
+          "texto": "Placa com a capacidade visível ao operador",
+          "formato": "conformidade",
+          "secao": "Identificação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p3",
+          "texto": "Coluna fixada no piso e na laje conforme o manual do fabricante",
+          "formato": "conformidade",
+          "secao": "Fixação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": true
+        },
+        {
+          "id": "p4",
+          "texto": "Braço giratório com o pino e a trava em ordem",
+          "formato": "conformidade",
+          "secao": "Fixação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p5",
+          "texto": "Estrutura sem trincas, deformações ou corrosão",
+          "formato": "conformidade",
+          "secao": "Fixação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p6",
+          "texto": "Cabo de aço sem fios rompidos, amassamentos ou gaiola de passarinho",
+          "formato": "conformidade",
+          "secao": "Cabo e gancho",
+          "referencia": "NR-18, ABNT NBR ISO 4309",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": true
+        },
+        {
+          "id": "p7",
+          "texto": "Gancho com trava de segurança",
+          "formato": "conformidade",
+          "secao": "Cabo e gancho",
+          "referencia": "NR-18, ABNT NBR ISO 4309",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p8",
+          "texto": "Polia com o cabo bem assentado",
+          "formato": "conformidade",
+          "secao": "Cabo e gancho",
+          "referencia": "NR-18, ABNT NBR ISO 4309",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p9",
+          "texto": "Fim de curso de subida funcionando",
+          "formato": "conformidade",
+          "secao": "Comandos e segurança",
+          "referencia": "NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p10",
+          "texto": "Freio segurando a carga nominal",
+          "formato": "conformidade",
+          "secao": "Comandos e segurança",
+          "referencia": "NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p11",
+          "texto": "Botoeira com parada de emergência",
+          "formato": "conformidade",
+          "secao": "Comandos e segurança",
+          "referencia": "NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p12",
+          "texto": "Cabo de alimentação sem emendas, cortes ou isolação danificada",
+          "formato": "conformidade",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p13",
+          "texto": "Plugue e tomada industriais, com aterramento",
+          "formato": "conformidade",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p14",
+          "texto": "O circuito tem dispositivo DR (diferencial residual)?",
+          "formato": "sim_nao",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": true,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p15",
+          "texto": "Resistência do aterramento",
+          "formato": "medicao",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": "ohm",
+          "minimo": null,
+          "maximo": 10.0,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p16",
+          "texto": "Botão de parada de emergência acessível e funcionando",
+          "formato": "conformidade",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p17",
+          "texto": "Painel de comando fechado, sem partes vivas expostas",
+          "formato": "conformidade",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p18",
+          "texto": "Guarda-corpo e cancela no ponto de recebimento da carga",
+          "formato": "conformidade",
+          "secao": "Operação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p19",
+          "texto": "O operador recebeu o treinamento da máquina?",
+          "formato": "sim_nao",
+          "secao": "Operação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": true,
+          "foto_obrigatoria": false
+        }
+      ],
+      "assinaturas": [
+        {
+          "papel": "Responsável técnico",
+          "obrigatoria": true
+        },
+        {
+          "papel": "Responsável na obra",
+          "obrigatoria": false
+        }
+      ],
+      "relatorio": {
+        "tema": "Padrão azul",
+        "cor": "#3b82f6",
+        "titulos": {
+          "fonte": "helvetica",
+          "tamanho": 16.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "subtitulos": {
+          "fonte": "helvetica",
+          "tamanho": 12.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "texto": {
+          "fonte": "helvetica",
+          "tamanho": 10.0,
+          "cor": "#111827",
+          "negrito": false
+        },
+        "rodape": null,
+        "blocos": [
+          {
+            "bloco": "cabecalho",
+            "imagem": "logo_empresa",
+            "titulo": "{titulo}",
+            "subtitulo": "{empresa}"
+          },
+          {
+            "bloco": "dados",
+            "titulo": null,
+            "chaves": [],
+            "colunas": 1
+          },
+          {
+            "bloco": "checklist",
+            "titulo": "Checklist",
+            "por_secao": true,
+            "referencia": true,
+            "observacao": true,
+            "fotos": true,
+            "resumo": true
+          },
+          {
+            "bloco": "pendencias",
+            "titulo": "Pendências"
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Observações",
+            "texto": "{observacoes}"
+          },
+          {
+            "bloco": "assinaturas",
+            "titulo": "Assinaturas",
+            "colunas": 2
+          }
+        ]
+      },
+      "laudo": {
+        "tema": "Padrão azul",
+        "cor": "#3b82f6",
+        "titulos": {
+          "fonte": "helvetica",
+          "tamanho": 16.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "subtitulos": {
+          "fonte": "helvetica",
+          "tamanho": 12.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "texto": {
+          "fonte": "helvetica",
+          "tamanho": 10.0,
+          "cor": "#111827",
+          "negrito": false
+        },
+        "rodape": null,
+        "blocos": [
+          {
+            "bloco": "cabecalho",
+            "imagem": "logo_empresa",
+            "titulo": "Laudo técnico {laudo}",
+            "subtitulo": "{empresa}"
+          },
+          {
+            "bloco": "dados",
+            "titulo": null,
+            "chaves": [],
+            "colunas": 1
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Objetivo",
+            "texto": "Avaliar as condições de segurança e de operação do equipamento {equipamento}, instalado na obra {obra}, a partir da inspeção {inspecao} de {data}."
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Normas de referência",
+            "texto": "{norma}"
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Metodologia",
+            "texto": "Inspeção visual e funcional do equipamento, com as medições e o registro fotográfico, pelo checklist do modelo."
+          },
+          {
+            "bloco": "checklist",
+            "titulo": "Resultado da inspeção",
+            "por_secao": true,
+            "referencia": true,
+            "observacao": true,
+            "fotos": false,
+            "resumo": true
+          },
+          {
+            "bloco": "pendencias",
+            "titulo": "Não conformidades"
+          },
+          {
+            "bloco": "conclusao",
+            "titulo": "Conclusão"
+          },
+          {
+            "bloco": "fotos",
+            "titulo": "Registro fotográfico",
+            "por_linha": 3
+          },
+          {
+            "bloco": "assinaturas",
+            "titulo": "Assinaturas",
+            "colunas": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "chave": "elevador_cremalheira",
+    "dados": {
+      "nome": "Elevador de cremalheira (pronto)",
+      "norma": "NR-18, ABNT NBR 16200, NR-10",
+      "descricao": "Inspeção periódica de elevador de cremalheira de obra.",
+      "itens": [
+        {
+          "id": "p1",
+          "texto": "Uso",
+          "formato": "lista",
+          "secao": "Identificação",
+          "referencia": "NR-18, ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [
+            "Passageiros e carga",
+            "Só carga"
+          ],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p2",
+          "texto": "Capacidade nominal",
+          "formato": "medicao",
+          "secao": "Identificação",
+          "referencia": "NR-18, ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": "kg",
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p3",
+          "texto": "Altura da torre",
+          "formato": "medicao",
+          "secao": "Identificação",
+          "referencia": "NR-18, ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": "m",
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p4",
+          "texto": "Há ART do projeto de instalação e da manutenção?",
+          "formato": "sim_nao",
+          "secao": "Identificação",
+          "referencia": "NR-18, ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": true,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p5",
+          "texto": "Ancoragens da torre na estrutura conforme o projeto",
+          "formato": "conformidade",
+          "secao": "Torre e ancoragens",
+          "referencia": "ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": true
+        },
+        {
+          "id": "p6",
+          "texto": "Módulos da torre sem trincas, deformações ou corrosão",
+          "formato": "conformidade",
+          "secao": "Torre e ancoragens",
+          "referencia": "ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p7",
+          "texto": "Parafusos dos módulos completos e apertados",
+          "formato": "conformidade",
+          "secao": "Torre e ancoragens",
+          "referencia": "ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p8",
+          "texto": "Cremalheira sem dentes quebrados ou desgaste excessivo",
+          "formato": "conformidade",
+          "secao": "Torre e ancoragens",
+          "referencia": "ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p9",
+          "texto": "Portas da cabine com intertravamento",
+          "formato": "conformidade",
+          "secao": "Cabine e acessos",
+          "referencia": "NR-18, ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p10",
+          "texto": "Portas dos pavimentos com intertravamento e fechadas",
+          "formato": "conformidade",
+          "secao": "Cabine e acessos",
+          "referencia": "NR-18, ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p11",
+          "texto": "Rampas de acesso com guarda-corpo",
+          "formato": "conformidade",
+          "secao": "Cabine e acessos",
+          "referencia": "NR-18, ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p12",
+          "texto": "Cercado da base com porta intertravada",
+          "formato": "conformidade",
+          "secao": "Cabine e acessos",
+          "referencia": "NR-18, ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p13",
+          "texto": "Freio de segurança (paraquedas) dentro da validade do teste",
+          "formato": "conformidade",
+          "secao": "Segurança",
+          "referencia": "ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": true
+        },
+        {
+          "id": "p14",
+          "texto": "Fins de curso de subida, de descida e final funcionando",
+          "formato": "conformidade",
+          "secao": "Segurança",
+          "referencia": "ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p15",
+          "texto": "Limitador de carga funcionando",
+          "formato": "conformidade",
+          "secao": "Segurança",
+          "referencia": "ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p16",
+          "texto": "Amortecedores da base em ordem",
+          "formato": "conformidade",
+          "secao": "Segurança",
+          "referencia": "ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p17",
+          "texto": "Botão de emergência na cabine",
+          "formato": "conformidade",
+          "secao": "Segurança",
+          "referencia": "ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p18",
+          "texto": "Cabo de alimentação sem emendas, cortes ou isolação danificada",
+          "formato": "conformidade",
+          "secao": "Elétrica",
+          "referencia": "NR-10, ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p19",
+          "texto": "Plugue e tomada industriais, com aterramento",
+          "formato": "conformidade",
+          "secao": "Elétrica",
+          "referencia": "NR-10, ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p20",
+          "texto": "O circuito tem dispositivo DR (diferencial residual)?",
+          "formato": "sim_nao",
+          "secao": "Elétrica",
+          "referencia": "NR-10, ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": true,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p21",
+          "texto": "Resistência do aterramento",
+          "formato": "medicao",
+          "secao": "Elétrica",
+          "referencia": "NR-10, ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": "ohm",
+          "minimo": null,
+          "maximo": 10.0,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p22",
+          "texto": "Botão de parada de emergência acessível e funcionando",
+          "formato": "conformidade",
+          "secao": "Elétrica",
+          "referencia": "NR-10, ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p23",
+          "texto": "Painel de comando fechado, sem partes vivas expostas",
+          "formato": "conformidade",
+          "secao": "Elétrica",
+          "referencia": "NR-10, ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p24",
+          "texto": "O ascensorista recebeu o treinamento?",
+          "formato": "sim_nao",
+          "secao": "Operação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": true,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p25",
+          "texto": "Livro de inspeção diária preenchido",
+          "formato": "conformidade",
+          "secao": "Operação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        }
+      ],
+      "assinaturas": [
+        {
+          "papel": "Responsável técnico",
+          "obrigatoria": true
+        },
+        {
+          "papel": "Responsável na obra",
+          "obrigatoria": false
+        }
+      ],
+      "relatorio": {
+        "tema": "Padrão azul",
+        "cor": "#3b82f6",
+        "titulos": {
+          "fonte": "helvetica",
+          "tamanho": 16.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "subtitulos": {
+          "fonte": "helvetica",
+          "tamanho": 12.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "texto": {
+          "fonte": "helvetica",
+          "tamanho": 10.0,
+          "cor": "#111827",
+          "negrito": false
+        },
+        "rodape": null,
+        "blocos": [
+          {
+            "bloco": "cabecalho",
+            "imagem": "logo_empresa",
+            "titulo": "{titulo}",
+            "subtitulo": "{empresa}"
+          },
+          {
+            "bloco": "dados",
+            "titulo": null,
+            "chaves": [],
+            "colunas": 1
+          },
+          {
+            "bloco": "checklist",
+            "titulo": "Checklist",
+            "por_secao": true,
+            "referencia": true,
+            "observacao": true,
+            "fotos": true,
+            "resumo": true
+          },
+          {
+            "bloco": "pendencias",
+            "titulo": "Pendências"
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Observações",
+            "texto": "{observacoes}"
+          },
+          {
+            "bloco": "assinaturas",
+            "titulo": "Assinaturas",
+            "colunas": 2
+          }
+        ]
+      },
+      "laudo": {
+        "tema": "Padrão azul",
+        "cor": "#3b82f6",
+        "titulos": {
+          "fonte": "helvetica",
+          "tamanho": 16.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "subtitulos": {
+          "fonte": "helvetica",
+          "tamanho": 12.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "texto": {
+          "fonte": "helvetica",
+          "tamanho": 10.0,
+          "cor": "#111827",
+          "negrito": false
+        },
+        "rodape": null,
+        "blocos": [
+          {
+            "bloco": "cabecalho",
+            "imagem": "logo_empresa",
+            "titulo": "Laudo técnico {laudo}",
+            "subtitulo": "{empresa}"
+          },
+          {
+            "bloco": "dados",
+            "titulo": null,
+            "chaves": [],
+            "colunas": 1
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Objetivo",
+            "texto": "Avaliar as condições de segurança e de operação do equipamento {equipamento}, instalado na obra {obra}, a partir da inspeção {inspecao} de {data}."
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Normas de referência",
+            "texto": "{norma}"
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Metodologia",
+            "texto": "Inspeção visual e funcional do equipamento, com as medições e o registro fotográfico, pelo checklist do modelo."
+          },
+          {
+            "bloco": "checklist",
+            "titulo": "Resultado da inspeção",
+            "por_secao": true,
+            "referencia": true,
+            "observacao": true,
+            "fotos": false,
+            "resumo": true
+          },
+          {
+            "bloco": "pendencias",
+            "titulo": "Não conformidades"
+          },
+          {
+            "bloco": "conclusao",
+            "titulo": "Conclusão"
+          },
+          {
+            "bloco": "fotos",
+            "titulo": "Registro fotográfico",
+            "por_linha": 3
+          },
+          {
+            "bloco": "assinaturas",
+            "titulo": "Assinaturas",
+            "colunas": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "chave": "balancim",
+    "dados": {
+      "nome": "Balancim e andaime suspenso (pronto)",
+      "norma": "NR-18, NR-35, NR-12",
+      "descricao": "Inspeção de balancim (andaime suspenso) manual ou motorizado.",
+      "itens": [
+        {
+          "id": "p1",
+          "texto": "Acionamento",
+          "formato": "lista",
+          "secao": "Identificação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [
+            "Manual",
+            "Motorizado"
+          ],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p2",
+          "texto": "Comprimento da plataforma",
+          "formato": "medicao",
+          "secao": "Identificação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": "m",
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p3",
+          "texto": "Há projeto e ART da instalação?",
+          "formato": "sim_nao",
+          "secao": "Identificação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": true,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p4",
+          "texto": "Vigas de sustentação (afastadores) fixadas conforme o projeto",
+          "formato": "conformidade",
+          "secao": "Sustentação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": true
+        },
+        {
+          "id": "p5",
+          "texto": "Contrapesos fixos à viga, sem materiais soltos",
+          "formato": "conformidade",
+          "secao": "Sustentação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p6",
+          "texto": "Cabos de sustentação sem fios rompidos ou amassamentos",
+          "formato": "conformidade",
+          "secao": "Sustentação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p7",
+          "texto": "Guarda-corpo e rodapé em todo o perímetro",
+          "formato": "conformidade",
+          "secao": "Plataforma",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p8",
+          "texto": "Piso sem aberturas ou peças soltas",
+          "formato": "conformidade",
+          "secao": "Plataforma",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p9",
+          "texto": "Placa com a carga máxima",
+          "formato": "conformidade",
+          "secao": "Plataforma",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p10",
+          "texto": "Guinchos com trava e dispositivo de segurança",
+          "formato": "conformidade",
+          "secao": "Guinchos e freios",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p11",
+          "texto": "Freio do guincho motorizado funcionando",
+          "formato": "conformidade",
+          "secao": "Guinchos e freios",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p12",
+          "texto": "Cabo-guia (linha de vida vertical) independente para cada trabalhador",
+          "formato": "conformidade",
+          "secao": "Proteção contra queda",
+          "referencia": "NR-35",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": true
+        },
+        {
+          "id": "p13",
+          "texto": "Trava-quedas compatível com o cabo-guia",
+          "formato": "conformidade",
+          "secao": "Proteção contra queda",
+          "referencia": "NR-35",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p14",
+          "texto": "Os trabalhadores têm o treinamento de trabalho em altura?",
+          "formato": "sim_nao",
+          "secao": "Proteção contra queda",
+          "referencia": "NR-35",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": true,
+          "foto_obrigatoria": false
+        }
+      ],
+      "assinaturas": [
+        {
+          "papel": "Responsável técnico",
+          "obrigatoria": true
+        },
+        {
+          "papel": "Responsável na obra",
+          "obrigatoria": false
+        }
+      ],
+      "relatorio": {
+        "tema": "Padrão azul",
+        "cor": "#3b82f6",
+        "titulos": {
+          "fonte": "helvetica",
+          "tamanho": 16.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "subtitulos": {
+          "fonte": "helvetica",
+          "tamanho": 12.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "texto": {
+          "fonte": "helvetica",
+          "tamanho": 10.0,
+          "cor": "#111827",
+          "negrito": false
+        },
+        "rodape": null,
+        "blocos": [
+          {
+            "bloco": "cabecalho",
+            "imagem": "logo_empresa",
+            "titulo": "{titulo}",
+            "subtitulo": "{empresa}"
+          },
+          {
+            "bloco": "dados",
+            "titulo": null,
+            "chaves": [],
+            "colunas": 1
+          },
+          {
+            "bloco": "checklist",
+            "titulo": "Checklist",
+            "por_secao": true,
+            "referencia": true,
+            "observacao": true,
+            "fotos": true,
+            "resumo": true
+          },
+          {
+            "bloco": "pendencias",
+            "titulo": "Pendências"
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Observações",
+            "texto": "{observacoes}"
+          },
+          {
+            "bloco": "assinaturas",
+            "titulo": "Assinaturas",
+            "colunas": 2
+          }
+        ]
+      },
+      "laudo": {
+        "tema": "Padrão azul",
+        "cor": "#3b82f6",
+        "titulos": {
+          "fonte": "helvetica",
+          "tamanho": 16.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "subtitulos": {
+          "fonte": "helvetica",
+          "tamanho": 12.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "texto": {
+          "fonte": "helvetica",
+          "tamanho": 10.0,
+          "cor": "#111827",
+          "negrito": false
+        },
+        "rodape": null,
+        "blocos": [
+          {
+            "bloco": "cabecalho",
+            "imagem": "logo_empresa",
+            "titulo": "Laudo técnico {laudo}",
+            "subtitulo": "{empresa}"
+          },
+          {
+            "bloco": "dados",
+            "titulo": null,
+            "chaves": [],
+            "colunas": 1
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Objetivo",
+            "texto": "Avaliar as condições de segurança e de operação do equipamento {equipamento}, instalado na obra {obra}, a partir da inspeção {inspecao} de {data}."
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Normas de referência",
+            "texto": "{norma}"
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Metodologia",
+            "texto": "Inspeção visual e funcional do equipamento, com as medições e o registro fotográfico, pelo checklist do modelo."
+          },
+          {
+            "bloco": "checklist",
+            "titulo": "Resultado da inspeção",
+            "por_secao": true,
+            "referencia": true,
+            "observacao": true,
+            "fotos": false,
+            "resumo": true
+          },
+          {
+            "bloco": "pendencias",
+            "titulo": "Não conformidades"
+          },
+          {
+            "bloco": "conclusao",
+            "titulo": "Conclusão"
+          },
+          {
+            "bloco": "fotos",
+            "titulo": "Registro fotográfico",
+            "por_linha": 3
+          },
+          {
+            "bloco": "assinaturas",
+            "titulo": "Assinaturas",
+            "colunas": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "chave": "linha_de_vida",
+    "dados": {
+      "nome": "Linha de vida (pronto)",
+      "norma": "NR-35, ABNT NBR 16325",
+      "descricao": "Inspeção periódica de sistema de ancoragem e linha de vida.",
+      "itens": [
+        {
+          "id": "p1",
+          "texto": "Tipo",
+          "formato": "lista",
+          "secao": "Identificação",
+          "referencia": "NR-35",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [
+            "Horizontal flexível",
+            "Horizontal rígida",
+            "Vertical",
+            "Ponto de ancoragem"
+          ],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p2",
+          "texto": "Vão entre ancoragens",
+          "formato": "medicao",
+          "secao": "Identificação",
+          "referencia": "NR-35",
+          "ajuda": null,
+          "unidade": "m",
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p3",
+          "texto": "Número de usuários simultâneos",
+          "formato": "medicao",
+          "secao": "Identificação",
+          "referencia": "NR-35",
+          "ajuda": null,
+          "unidade": "pessoas",
+          "minimo": 1.0,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p4",
+          "texto": "Há projeto e ART do sistema de ancoragem?",
+          "formato": "sim_nao",
+          "secao": "Identificação",
+          "referencia": "NR-35",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": true,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p5",
+          "texto": "Pontos de ancoragem fixados conforme o projeto",
+          "formato": "conformidade",
+          "secao": "Ancoragens",
+          "referencia": "NR-35, ABNT NBR 16325",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": true
+        },
+        {
+          "id": "p6",
+          "texto": "Chumbadores e parafusos sem corrosão ou folga",
+          "formato": "conformidade",
+          "secao": "Ancoragens",
+          "referencia": "NR-35, ABNT NBR 16325",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p7",
+          "texto": "Estrutura de apoio sem trincas ou deformações",
+          "formato": "conformidade",
+          "secao": "Ancoragens",
+          "referencia": "NR-35, ABNT NBR 16325",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p8",
+          "texto": "Cabo de aço sem fios rompidos, amassamentos ou corrosão",
+          "formato": "conformidade",
+          "secao": "Cabo e componentes",
+          "referencia": "NR-35, ABNT NBR 16325",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": true
+        },
+        {
+          "id": "p9",
+          "texto": "Esticador e terminais travados",
+          "formato": "conformidade",
+          "secao": "Cabo e componentes",
+          "referencia": "NR-35, ABNT NBR 16325",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p10",
+          "texto": "Absorvedor de energia sem sinal de acionamento",
+          "formato": "conformidade",
+          "secao": "Cabo e componentes",
+          "referencia": "NR-35, ABNT NBR 16325",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p11",
+          "texto": "Placa de identificação com a capacidade e a data da inspeção",
+          "formato": "conformidade",
+          "secao": "Cabo e componentes",
+          "referencia": "NR-35, ABNT NBR 16325",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p12",
+          "texto": "Última inspeção registrada (data e responsável)",
+          "formato": "texto",
+          "secao": "Uso",
+          "referencia": "NR-35",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p13",
+          "texto": "Os usuários têm o treinamento de trabalho em altura?",
+          "formato": "sim_nao",
+          "secao": "Uso",
+          "referencia": "NR-35",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": true,
+          "foto_obrigatoria": false
+        }
+      ],
+      "assinaturas": [
+        {
+          "papel": "Responsável técnico",
+          "obrigatoria": true
+        },
+        {
+          "papel": "Responsável na obra",
+          "obrigatoria": false
+        }
+      ],
+      "relatorio": {
+        "tema": "Padrão azul",
+        "cor": "#3b82f6",
+        "titulos": {
+          "fonte": "helvetica",
+          "tamanho": 16.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "subtitulos": {
+          "fonte": "helvetica",
+          "tamanho": 12.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "texto": {
+          "fonte": "helvetica",
+          "tamanho": 10.0,
+          "cor": "#111827",
+          "negrito": false
+        },
+        "rodape": null,
+        "blocos": [
+          {
+            "bloco": "cabecalho",
+            "imagem": "logo_empresa",
+            "titulo": "{titulo}",
+            "subtitulo": "{empresa}"
+          },
+          {
+            "bloco": "dados",
+            "titulo": null,
+            "chaves": [],
+            "colunas": 1
+          },
+          {
+            "bloco": "checklist",
+            "titulo": "Checklist",
+            "por_secao": true,
+            "referencia": true,
+            "observacao": true,
+            "fotos": true,
+            "resumo": true
+          },
+          {
+            "bloco": "pendencias",
+            "titulo": "Pendências"
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Observações",
+            "texto": "{observacoes}"
+          },
+          {
+            "bloco": "assinaturas",
+            "titulo": "Assinaturas",
+            "colunas": 2
+          }
+        ]
+      },
+      "laudo": {
+        "tema": "Padrão azul",
+        "cor": "#3b82f6",
+        "titulos": {
+          "fonte": "helvetica",
+          "tamanho": 16.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "subtitulos": {
+          "fonte": "helvetica",
+          "tamanho": 12.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "texto": {
+          "fonte": "helvetica",
+          "tamanho": 10.0,
+          "cor": "#111827",
+          "negrito": false
+        },
+        "rodape": null,
+        "blocos": [
+          {
+            "bloco": "cabecalho",
+            "imagem": "logo_empresa",
+            "titulo": "Laudo técnico {laudo}",
+            "subtitulo": "{empresa}"
+          },
+          {
+            "bloco": "dados",
+            "titulo": null,
+            "chaves": [],
+            "colunas": 1
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Objetivo",
+            "texto": "Avaliar as condições de segurança e de operação do equipamento {equipamento}, instalado na obra {obra}, a partir da inspeção {inspecao} de {data}."
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Normas de referência",
+            "texto": "{norma}"
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Metodologia",
+            "texto": "Inspeção visual e funcional do equipamento, com as medições e o registro fotográfico, pelo checklist do modelo."
+          },
+          {
+            "bloco": "checklist",
+            "titulo": "Resultado da inspeção",
+            "por_secao": true,
+            "referencia": true,
+            "observacao": true,
+            "fotos": false,
+            "resumo": true
+          },
+          {
+            "bloco": "pendencias",
+            "titulo": "Não conformidades"
+          },
+          {
+            "bloco": "conclusao",
+            "titulo": "Conclusão"
+          },
+          {
+            "bloco": "fotos",
+            "titulo": "Registro fotográfico",
+            "por_linha": 3
+          },
+          {
+            "bloco": "assinaturas",
+            "titulo": "Assinaturas",
+            "colunas": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "chave": "vaso_de_pressao",
+    "dados": {
+      "nome": "Vaso de pressão — NR-13 (pronto)",
+      "norma": "NR-13",
+      "descricao": "Inspeção de segurança de vaso de pressão (exame externo e documentação).",
+      "itens": [
+        {
+          "id": "p1",
+          "texto": "Categoria do vaso",
+          "formato": "lista",
+          "secao": "Identificação",
+          "referencia": "NR-13",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [
+            "I",
+            "II",
+            "III",
+            "IV",
+            "V"
+          ],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p2",
+          "texto": "Pressão máxima de trabalho admissível (PMTA)",
+          "formato": "medicao",
+          "secao": "Identificação",
+          "referencia": "NR-13",
+          "ajuda": null,
+          "unidade": "kgf/cm²",
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p3",
+          "texto": "Placa de identificação legível e fixada no vaso",
+          "formato": "conformidade",
+          "secao": "Identificação",
+          "referencia": "NR-13",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p4",
+          "texto": "Categoria do vaso pintada em local visível",
+          "formato": "conformidade",
+          "secao": "Identificação",
+          "referencia": "NR-13",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p5",
+          "texto": "O prontuário do vaso está no estabelecimento?",
+          "formato": "sim_nao",
+          "secao": "Identificação",
+          "referencia": "NR-13",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": true,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p6",
+          "texto": "O registro de segurança está atualizado?",
+          "formato": "sim_nao",
+          "secao": "Identificação",
+          "referencia": "NR-13",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": true,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p7",
+          "texto": "Válvula de segurança com pressão de abertura até a PMTA",
+          "formato": "conformidade",
+          "secao": "Dispositivos de segurança",
+          "referencia": "NR-13",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": true
+        },
+        {
+          "id": "p8",
+          "texto": "Data da última calibração da válvula de segurança",
+          "formato": "texto",
+          "secao": "Dispositivos de segurança",
+          "referencia": "NR-13",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p9",
+          "texto": "Manômetro em ordem e com a escala adequada à PMTA",
+          "formato": "conformidade",
+          "secao": "Dispositivos de segurança",
+          "referencia": "NR-13",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p10",
+          "texto": "Pressão de operação lida no manômetro",
+          "formato": "medicao",
+          "secao": "Dispositivos de segurança",
+          "referencia": "NR-13",
+          "ajuda": null,
+          "unidade": "kgf/cm²",
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p11",
+          "texto": "Costado e tampos sem corrosão, deformações ou vazamentos",
+          "formato": "conformidade",
+          "secao": "Exame externo",
+          "referencia": "NR-13",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": true
+        },
+        {
+          "id": "p12",
+          "texto": "Suportes e fixações em ordem",
+          "formato": "conformidade",
+          "secao": "Exame externo",
+          "referencia": "NR-13",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p13",
+          "texto": "Dreno funcionando",
+          "formato": "conformidade",
+          "secao": "Exame externo",
+          "referencia": "NR-13",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p14",
+          "texto": "Acesso fácil e seguro para operação e inspeção",
+          "formato": "conformidade",
+          "secao": "Instalação",
+          "referencia": "NR-13",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p15",
+          "texto": "O operador tem o treinamento exigido?",
+          "formato": "sim_nao",
+          "secao": "Instalação",
+          "referencia": "NR-13",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": true,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p16",
+          "texto": "Data da próxima inspeção de segurança periódica",
+          "formato": "texto",
+          "secao": "Instalação",
+          "referencia": "NR-13",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        }
+      ],
+      "assinaturas": [
+        {
+          "papel": "Responsável técnico",
+          "obrigatoria": true
+        },
+        {
+          "papel": "Responsável na obra",
+          "obrigatoria": false
+        }
+      ],
+      "relatorio": {
+        "tema": "Padrão azul",
+        "cor": "#3b82f6",
+        "titulos": {
+          "fonte": "helvetica",
+          "tamanho": 16.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "subtitulos": {
+          "fonte": "helvetica",
+          "tamanho": 12.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "texto": {
+          "fonte": "helvetica",
+          "tamanho": 10.0,
+          "cor": "#111827",
+          "negrito": false
+        },
+        "rodape": null,
+        "blocos": [
+          {
+            "bloco": "cabecalho",
+            "imagem": "logo_empresa",
+            "titulo": "{titulo}",
+            "subtitulo": "{empresa}"
+          },
+          {
+            "bloco": "dados",
+            "titulo": null,
+            "chaves": [],
+            "colunas": 1
+          },
+          {
+            "bloco": "checklist",
+            "titulo": "Checklist",
+            "por_secao": true,
+            "referencia": true,
+            "observacao": true,
+            "fotos": true,
+            "resumo": true
+          },
+          {
+            "bloco": "pendencias",
+            "titulo": "Pendências"
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Observações",
+            "texto": "{observacoes}"
+          },
+          {
+            "bloco": "assinaturas",
+            "titulo": "Assinaturas",
+            "colunas": 2
+          }
+        ]
+      },
+      "laudo": {
+        "tema": "Padrão azul",
+        "cor": "#3b82f6",
+        "titulos": {
+          "fonte": "helvetica",
+          "tamanho": 16.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "subtitulos": {
+          "fonte": "helvetica",
+          "tamanho": 12.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "texto": {
+          "fonte": "helvetica",
+          "tamanho": 10.0,
+          "cor": "#111827",
+          "negrito": false
+        },
+        "rodape": null,
+        "blocos": [
+          {
+            "bloco": "cabecalho",
+            "imagem": "logo_empresa",
+            "titulo": "Laudo técnico {laudo}",
+            "subtitulo": "{empresa}"
+          },
+          {
+            "bloco": "dados",
+            "titulo": null,
+            "chaves": [],
+            "colunas": 1
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Objetivo",
+            "texto": "Avaliar as condições de segurança e de operação do equipamento {equipamento}, instalado na obra {obra}, a partir da inspeção {inspecao} de {data}."
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Normas de referência",
+            "texto": "{norma}"
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Metodologia",
+            "texto": "Inspeção visual e funcional do equipamento, com as medições e o registro fotográfico, pelo checklist do modelo."
+          },
+          {
+            "bloco": "checklist",
+            "titulo": "Resultado da inspeção",
+            "por_secao": true,
+            "referencia": true,
+            "observacao": true,
+            "fotos": false,
+            "resumo": true
+          },
+          {
+            "bloco": "pendencias",
+            "titulo": "Não conformidades"
+          },
+          {
+            "bloco": "conclusao",
+            "titulo": "Conclusão"
+          },
+          {
+            "bloco": "fotos",
+            "titulo": "Registro fotográfico",
+            "por_linha": 3
+          },
+          {
+            "bloco": "assinaturas",
+            "titulo": "Assinaturas",
+            "colunas": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "chave": "pmoc",
+    "dados": {
+      "nome": "PMOC — manutenção de ar-condicionado (pronto)",
+      "norma": "Lei 13.589/2018, Portaria MS 3.523/1998, ABNT NBR 16401, ANVISA RE 9/2003",
+      "descricao": "Rotina de manutenção do PMOC por equipamento: limpeza, medições e condensadora.",
+      "itens": [
+        {
+          "id": "p1",
+          "texto": "Tipo do equipamento",
+          "formato": "lista",
+          "secao": "Identificação",
+          "referencia": "Lei 13.589/2018, Portaria MS 3.523/1998",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [
+            "Split",
+            "Multi split",
+            "VRF",
+            "Self contained",
+            "Fan coil",
+            "Chiller"
+          ],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p2",
+          "texto": "Capacidade",
+          "formato": "medicao",
+          "secao": "Identificação",
+          "referencia": "Lei 13.589/2018, Portaria MS 3.523/1998",
+          "ajuda": null,
+          "unidade": "BTU/h",
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p3",
+          "texto": "Ambiente atendido",
+          "formato": "texto",
+          "secao": "Identificação",
+          "referencia": "Lei 13.589/2018, Portaria MS 3.523/1998",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p4",
+          "texto": "Filtros de ar limpos ou trocados",
+          "formato": "conformidade",
+          "secao": "Limpeza",
+          "referencia": "Portaria MS 3.523/1998, ABNT NBR 16401",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": true
+        },
+        {
+          "id": "p5",
+          "texto": "Serpentina da evaporadora limpa",
+          "formato": "conformidade",
+          "secao": "Limpeza",
+          "referencia": "Portaria MS 3.523/1998, ABNT NBR 16401",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p6",
+          "texto": "Bandeja de condensado limpa, sem água parada",
+          "formato": "conformidade",
+          "secao": "Limpeza",
+          "referencia": "Portaria MS 3.523/1998, ABNT NBR 16401",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p7",
+          "texto": "Dreno desobstruído",
+          "formato": "conformidade",
+          "secao": "Limpeza",
+          "referencia": "Portaria MS 3.523/1998, ABNT NBR 16401",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p8",
+          "texto": "Gabinete e grelhas limpos",
+          "formato": "conformidade",
+          "secao": "Limpeza",
+          "referencia": "Portaria MS 3.523/1998, ABNT NBR 16401",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p9",
+          "texto": "Temperatura do ar de insuflamento",
+          "formato": "medicao",
+          "secao": "Medições",
+          "referencia": "ABNT NBR 16401",
+          "ajuda": null,
+          "unidade": "°C",
+          "minimo": 10.0,
+          "maximo": 18.0,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p10",
+          "texto": "Temperatura do ambiente",
+          "formato": "medicao",
+          "secao": "Medições",
+          "referencia": "ABNT NBR 16401",
+          "ajuda": null,
+          "unidade": "°C",
+          "minimo": 23.0,
+          "maximo": 26.0,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p11",
+          "texto": "Corrente do compressor",
+          "formato": "medicao",
+          "secao": "Medições",
+          "referencia": "ABNT NBR 16401",
+          "ajuda": null,
+          "unidade": "A",
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p12",
+          "texto": "Tensão de alimentação",
+          "formato": "medicao",
+          "secao": "Medições",
+          "referencia": "ABNT NBR 16401",
+          "ajuda": null,
+          "unidade": "V",
+          "minimo": 198.0,
+          "maximo": 242.0,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p13",
+          "texto": "Serpentina da condensadora limpa",
+          "formato": "conformidade",
+          "secao": "Condensadora",
+          "referencia": "ABNT NBR 16401",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p14",
+          "texto": "Isolamento da linha frigorífica em ordem",
+          "formato": "conformidade",
+          "secao": "Condensadora",
+          "referencia": "ABNT NBR 16401",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p15",
+          "texto": "Fixação e suportes em ordem",
+          "formato": "conformidade",
+          "secao": "Condensadora",
+          "referencia": "ABNT NBR 16401",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p16",
+          "texto": "Há renovação de ar no ambiente?",
+          "formato": "sim_nao",
+          "secao": "Qualidade do ar",
+          "referencia": "Resolução ANVISA RE 9/2003",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": true,
+          "foto_obrigatoria": false
+        },
+        {
+          "id": "p17",
+          "texto": "Observação sobre a qualidade do ar",
+          "formato": "texto",
+          "secao": "Qualidade do ar",
+          "referencia": "Resolução ANVISA RE 9/2003",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false
+        }
+      ],
+      "assinaturas": [
+        {
+          "papel": "Responsável técnico",
+          "obrigatoria": true
+        },
+        {
+          "papel": "Responsável na obra",
+          "obrigatoria": false
+        }
+      ],
+      "relatorio": {
+        "tema": "Padrão azul",
+        "cor": "#3b82f6",
+        "titulos": {
+          "fonte": "helvetica",
+          "tamanho": 16.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "subtitulos": {
+          "fonte": "helvetica",
+          "tamanho": 12.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "texto": {
+          "fonte": "helvetica",
+          "tamanho": 10.0,
+          "cor": "#111827",
+          "negrito": false
+        },
+        "rodape": null,
+        "blocos": [
+          {
+            "bloco": "cabecalho",
+            "imagem": "logo_empresa",
+            "titulo": "{titulo}",
+            "subtitulo": "{empresa}"
+          },
+          {
+            "bloco": "dados",
+            "titulo": null,
+            "chaves": [],
+            "colunas": 1
+          },
+          {
+            "bloco": "checklist",
+            "titulo": "Checklist",
+            "por_secao": true,
+            "referencia": true,
+            "observacao": true,
+            "fotos": true,
+            "resumo": true
+          },
+          {
+            "bloco": "pendencias",
+            "titulo": "Pendências"
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Observações",
+            "texto": "{observacoes}"
+          },
+          {
+            "bloco": "assinaturas",
+            "titulo": "Assinaturas",
+            "colunas": 2
+          }
+        ]
+      },
+      "laudo": {
+        "tema": "Padrão azul",
+        "cor": "#3b82f6",
+        "titulos": {
+          "fonte": "helvetica",
+          "tamanho": 16.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "subtitulos": {
+          "fonte": "helvetica",
+          "tamanho": 12.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "texto": {
+          "fonte": "helvetica",
+          "tamanho": 10.0,
+          "cor": "#111827",
+          "negrito": false
+        },
+        "rodape": null,
+        "blocos": [
+          {
+            "bloco": "cabecalho",
+            "imagem": "logo_empresa",
+            "titulo": "Laudo técnico {laudo}",
+            "subtitulo": "{empresa}"
+          },
+          {
+            "bloco": "dados",
+            "titulo": null,
+            "chaves": [],
+            "colunas": 1
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Objetivo",
+            "texto": "Avaliar as condições de segurança e de operação do equipamento {equipamento}, instalado na obra {obra}, a partir da inspeção {inspecao} de {data}."
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Normas de referência",
+            "texto": "{norma}"
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Metodologia",
+            "texto": "Inspeção visual e funcional do equipamento, com as medições e o registro fotográfico, pelo checklist do modelo."
+          },
+          {
+            "bloco": "checklist",
+            "titulo": "Resultado da inspeção",
+            "por_secao": true,
+            "referencia": true,
+            "observacao": true,
+            "fotos": false,
+            "resumo": true
+          },
+          {
+            "bloco": "pendencias",
+            "titulo": "Não conformidades"
+          },
+          {
+            "bloco": "conclusao",
+            "titulo": "Conclusão"
+          },
+          {
+            "bloco": "fotos",
+            "titulo": "Registro fotográfico",
+            "por_linha": 3
+          },
+          {
+            "bloco": "assinaturas",
+            "titulo": "Assinaturas",
+            "colunas": 2
+          }
+        ]
+      }
+    }
+  }
+]

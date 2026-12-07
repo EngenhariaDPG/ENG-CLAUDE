@@ -3,15 +3,18 @@
 //! `inspecao-base::modelo_checklist` (iguais no celular). Toda gravação é auditada na mesma transação; nada é apagado.
 
 use crate::imagens;
+use crate::modelo::DadosTipo;
 use crate::modelos_repositorio::{Imagens, LinhaModelo, Modelos};
+use crate::periodicidade::Periodicidade;
 use crate::relatorio_inspecao;
-use crate::repositorio::LinhaAjustes;
+use crate::repositorio::{LinhaAjustes, Tipos};
 use base64::Engine;
 use eng_erp_inspecao_base::modelo_checklist::{conferir_modelo, DadosModelo};
 use eng_erp_inspecao_base::modelos_prontos::{self, ModeloPronto};
 use eng_erp_inspecao_base::pdf::{exemplo, relatorio};
 use eng_plataforma::banco::auditar;
 use eng_plataforma::erro::{Erro, Resultado};
+use eng_plataforma::Tx;
 use eng_sistema::db::Db;
 use serde::Serialize;
 use ts_rs::TS;
@@ -212,4 +215,55 @@ pub async fn usar_pronto(db: &Db, chave: &str) -> Resultado<ModeloChecklist> {
     let mut d = p.dados;
     d.nome = nome_livre(db, d.nome.trim_end_matches(" (pronto)")).await?;
     gravar(db, None, d, Some(&p.chave)).await
+}
+
+/// O tipo do ERP para o equipamento que o celular cadastrou com um modelo pronto (fase 13, F13-R03), dentro da
+/// transação que aplica as mudanças. Usa o tipo em uso cujo modelo veio desse pronto; sem ele, cria o modelo (cópia do
+/// pronto, com um nome livre) e o tipo com esse modelo, os dois auditados. Devolve o id do tipo.
+pub(crate) async fn tipo_do_pronto(tx: &mut Tx<'_>, chave: &str) -> Resultado<i64> {
+    if let Some(id) = Modelos::tipo_do_pronto(tx, chave).await? {
+        return Ok(id);
+    }
+    let p = modelos_prontos::pela_chave(chave)
+        .ok_or_else(|| Erro::validacao("tipo_id", "O modelo pronto do celular não existe"))?;
+    let base = p.dados.nome.trim_end_matches(" (pronto)").to_string();
+    // o modelo, cópia do pronto
+    let mut d = conferir_modelo(p.dados)?;
+    d.nome = livre(tx, &base, false).await?;
+    let modelo = Modelos::gravar(tx, None, &d, Some(chave)).await?;
+    auditar::<(), _>(tx, "equipamento_modelo", modelo, "criar", None, Some(&d)).await?;
+    // o tipo com esse modelo, conferido mensalmente até o Denys mudar
+    let t = DadosTipo {
+        nome: livre(tx, &base, true).await?,
+        campos: vec![],
+        checklist: vec![],
+        periodicidade: Periodicidade::default(),
+        modelo_id: Some(modelo),
+    };
+    let t = crate::modelo::conferir_tipo(t)?;
+    let id = Tipos::gravar(tx, None, &t).await?;
+    auditar::<(), _>(tx, "equipamento_tipo", id, "criar", None, Some(&t)).await?;
+    Ok(id)
+}
+
+/// O primeiro nome livre a partir de `base` ("base", "base (2)"…) entre os tipos (`tipo`) ou os modelos em uso.
+async fn livre(tx: &mut Tx<'_>, base: &str, tipo: bool) -> Resultado<String> {
+    for n in 1.. {
+        let nome: String = match n {
+            1 => base.to_string(),
+            n => format!("{base} ({n})"),
+        }
+        .chars()
+        .take(120)
+        .collect();
+        let usado = if tipo {
+            Tipos::nome_usado(tx, &nome, None).await?
+        } else {
+            Modelos::nome_usado(tx, &nome, None).await?
+        };
+        if !usado {
+            return Ok(nome);
+        }
+    }
+    unreachable!("os números não acabam")
 }

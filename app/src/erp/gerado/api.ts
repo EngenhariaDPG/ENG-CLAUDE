@@ -2314,7 +2314,12 @@ capacidade: string | null,
 /**
  * Observações.
  */
-observacoes: string | null, };
+observacoes: string | null, 
+/**
+ * O modelo pronto (fase 13, F13-R03), quando o tipo é um dos modelos prontos do celular (`tipo_id`
+ * negativo): o ERP usa o tipo que já tem esse modelo, ou cria o modelo e o tipo.
+ */
+modelo_pronto?: string | null, };
 
 export type EquipamentoImagemArquivar = { 
 /**

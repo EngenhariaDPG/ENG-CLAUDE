@@ -492,4 +492,25 @@ mod testes {
         }
         assert!(pela_chave("betoneira").is_some() && pela_chave("nada").is_none());
     }
+
+    /// [F13-R02] o Eng Campo leva os modelos prontos dentro do aplicativo, para inspecionar antes de parear. O arquivo
+    /// `app/src/erp/gerado/modelos_prontos.json` tem de bater com `todos()`. Para regravar:
+    /// `ENG_GERAR_TIPOS=1 cargo test -p eng-erp-inspecao-base f13_r02`.
+    #[test]
+    fn f13_r02_modelos_prontos_do_celular_em_dia() {
+        let caminho = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../app/src/erp/gerado/modelos_prontos.json"
+        );
+        let novo = serde_json::to_string_pretty(&todos()).unwrap() + "\n";
+        if std::env::var("ENG_GERAR_TIPOS").is_ok() {
+            std::fs::write(caminho, &novo).unwrap();
+            return;
+        }
+        let atual = std::fs::read_to_string(caminho).unwrap_or_default();
+        assert!(
+            atual == novo,
+            "modelos_prontos.json desatualizado: rode ENG_GERAR_TIPOS=1 cargo test -p eng-erp-inspecao-base f13_r02"
+        );
+    }
 }

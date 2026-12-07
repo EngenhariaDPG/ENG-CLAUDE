@@ -92,6 +92,17 @@ impl Modelos {
         .await?)
     }
 
+    /// O tipo em uso cujo modelo em uso veio deste modelo pronto (fase 13, F13-R03): o mais antigo, quando há vários.
+    pub async fn tipo_do_pronto(tx: &mut Tx<'_>, chave: &str) -> Resultado<Option<i64>> {
+        Ok(sqlx::query_scalar(
+            "SELECT t.id FROM equipamento.tipo t JOIN equipamento.modelo_checklist m ON m.id = t.modelo_id \
+             WHERE m.pronto = $1 AND m.arquivado_em IS NULL AND t.arquivado_em IS NULL ORDER BY t.id LIMIT 1",
+        )
+        .bind(chave)
+        .fetch_optional(&mut **tx)
+        .await?)
+    }
+
     /// Grava o modelo novo (com o pronto de onde veio) ou a ficha do `id`; devolve o id.
     pub async fn gravar(
         tx: &mut Tx<'_>,

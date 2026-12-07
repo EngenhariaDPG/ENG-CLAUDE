@@ -6,7 +6,7 @@ use crate::inspecoes;
 use crate::modelo::{Ajustes, DadosEquipamento, IdaParaObra};
 use crate::mudancas::{ArquivoDoCelular, Mudanca, Referencia};
 use crate::mudancas_repositorio::Mudancas;
-use crate::repositorio::{Equipamentos, Obras};
+use crate::repositorio::{Equipamentos, Obras, Tipos};
 use crate::{obras, servico};
 use eng_erp_cadastro::empresa::modelo::Empresa;
 use eng_erp_cadastro::parceiro::modelo::DadosParceiro;
@@ -128,6 +128,11 @@ pub async fn aplicar(
         } => {
             let mut nova = inspecao.clone();
             nova.equipamento_id = resolver(tx, *equipamento).await?;
+            // F13-R03: a inspeção feita com o modelo pronto do celular (id não positivo) fica com o modelo do tipo
+            if nova.modelo_id.is_some_and(|m| m <= 0) {
+                let tipo = Equipamentos::travar(tx, nova.equipamento_id).await?.tipo_id;
+                nova.modelo_id = Tipos::travar(tx, tipo).await?.dados()?.modelo_id;
+            }
             inspecoes::registrar_na_transacao(tx, nova, "celular", &ctx.empresa, &ctx.ajustes).await
         }
     }
@@ -158,9 +163,20 @@ async fn aplicar_nova(tx: &mut Tx<'_>, m: &Mudanca, mesmo_que: Option<i64>) -> R
             Equipamentos::travar(tx, id).await.map(|e| e.id)
         }
         (Mudanca::EquipamentoNovo { equipamento: e, .. }, None) => {
+            // F13-R03: o tipo de modelo pronto do celular vira o tipo do ERP com esse modelo
+            let tipo_id = match (e.tipo_id, e.modelo_pronto.as_deref()) {
+                (id, _) if id > 0 => id,
+                (_, Some(chave)) => crate::modelos::tipo_do_pronto(tx, chave).await?,
+                _ => {
+                    return Err(Erro::validacao(
+                        "tipo_id",
+                        "O tipo do equipamento não é do ERP",
+                    ))
+                }
+            };
             let d = DadosEquipamento {
                 parceiro_id: resolver(tx, e.cliente).await?,
-                tipo_id: e.tipo_id,
+                tipo_id,
                 identificacao: e.identificacao.clone(),
                 fabricante: e.fabricante.clone(),
                 modelo: e.modelo.clone(),

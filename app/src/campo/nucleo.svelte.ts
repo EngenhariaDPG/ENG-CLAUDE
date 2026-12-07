@@ -11,12 +11,17 @@
 // ERP dizer que aceitou ou recusou (`dados.mudancas`), o celular continua mostrando a ficha com a mudança
 // (`visao.ts`). A inspeção de um equipamento novo, ou que mudou de obra, vai junto como mudança.
 // Uma inspeção por equipamento na fila: a próxima começa depois de sincronizar.
+//
+// Fase 13 (F13-R01 a F13-R03): o Denys pode começar sem o computador (`comecarSemComputador`). A cópia fica só no
+// celular, com os modelos prontos como tipos (`prontos.ts`); tudo o que ele faz vira mudança na fila. Ao parear, o
+// celular sincroniza sozinho. A cópia guardada no aparelho é a do ERP (ou a local); os prontos entram ao ler.
 
 import type {
   ArquivoNoCampo, ComecoInspecao, DadosCampo, EquipamentoNoCampo, FotoInspecao, InspecaoCompleta, MudancaCampo, NovaInspecao,
 } from '../erp/gerado/api';
 import type { ServicoInspecao } from '../erp/ui/inspecao/servico';
 import { apagar, chaves, gravar, ler, todos } from './armazem';
+import { comProntos, dadosLocais, type Inicio } from './prontos';
 import { agoraLocal, inspecaoEspera, montarVisao, resolvedor, resolvidas, type MudancaNaFila, type Visao } from './visao';
 
 /** O que o QR do ERP traz. */
@@ -56,7 +61,8 @@ export const visao = (): Visao => montarVisao(campo.dados, campo.mudancas);
 /** Lê o que o aparelho guardou (na abertura do app). */
 export async function carregar(): Promise<void> {
   campo.pareamento = (await ler<Pareamento>('estado', 'pareamento')) ?? null;
-  campo.dados = (await ler<DadosCampo>('estado', 'dados')) ?? null;
+  const d = await ler<DadosCampo>('estado', 'dados');
+  campo.dados = d ? comProntos(d) : null;
   campo.fila = await todos<NaFila>('fila');
   campo.mudancas = ordenar(await todos<MudancaNaFila>('mudancas'));
   campo.arquivos = await chaves('arquivos');
@@ -105,11 +111,31 @@ async function pedir<T>(caminho: string, corpo?: unknown, prazoMs = 20000): Prom
   }
 }
 
-/** Pareia com o ERP pelo texto do QR e já baixa os dados. */
+/** O que o celular fez antes de parear e ainda não foi para o ERP (as inspeções e as mudanças). */
+export const aEnviar = () => campo.fila.length + campo.mudancas.filter((m) => !m.enviada).length;
+
+/**
+ * Pareia com o ERP pelo texto do QR e já baixa os dados. Sem chegar ao ERP, o celular fica como estava (o pareamento
+ * anterior ou o modo sem computador). Com algo a enviar (`aEnviar`), a tela sincroniza logo depois (F13-R03).
+ */
 export async function parear(texto: string): Promise<void> {
-  campo.pareamento = lerQr(texto);
-  await gravar('estado', 'pareamento', $state.snapshot(campo.pareamento));
-  await baixar();
+  const p = lerQr(texto);
+  const antes = campo.pareamento;
+  campo.pareamento = p;
+  try {
+    await baixar();
+  } catch (e) {
+    campo.pareamento = antes;
+    throw e;
+  }
+  await gravar('estado', 'pareamento', p);
+}
+
+/** Começa sem o computador (F13-R01): a cópia local, com a empresa, o RT e o CREA para o relatório em PDF. */
+export async function comecarSemComputador(i: Inicio): Promise<void> {
+  const d = dadosLocais(i);
+  await gravar('estado', 'dados', d);
+  campo.dados = comProntos(d);
 }
 
 /**
@@ -118,7 +144,7 @@ export async function parear(texto: string): Promise<void> {
  */
 async function baixar(): Promise<{ recusadas: MudancaNaFila[]; arquivosComErro: number }> {
   const d = await pedir<DadosCampo>('/campo/dados');
-  campo.dados = d;
+  campo.dados = comProntos(d);
   await gravar('estado', 'dados', d);
   const { aceitas, recusadas } = resolvidas(d, campo.mudancas);
   for (const m of [...aceitas, ...recusadas]) await apagar('mudancas', m.uuid);

@@ -7,6 +7,8 @@
   //   Inspeção     — a mesma tela do ERP (`FazerInspecao`), com tudo guardado no aparelho;
   //   Relatório    — o PDF da inspeção feito no celular e o compartilhar (e-mail, WhatsApp…);
   //   Para enviar  — as inspeções e as mudanças; no Wi-Fi do escritório, manda tudo e baixa os dados de novo.
+  // Fase 13 (F13-R01 e F13-R03): no primeiro uso, "Começar sem o computador" libera tudo sem parear (com a empresa,
+  // o RT e o CREA para o PDF). Ao parear, o celular manda sozinho o que foi feito antes.
   import { onMount } from 'svelte';
   import { data as dataBr, dataHora } from '$lib/formato';
   import { CLASSE_ETIQUETA } from '$lib/situacao';
@@ -19,7 +21,7 @@
   import FormObra from './FormObra.svelte';
   import LeitorQr from './LeitorQr.svelte';
   import NovoEquipamento from './NovoEquipamento.svelte';
-  import { campo, carregar, lerQr, mudar, parear, sincronizar, servicoDoCampo, visao, type NaFila } from './nucleo.svelte';
+  import { aEnviar, campo, carregar, comecarSemComputador, lerQr, mudar, parear, sincronizar, servicoDoCampo, visao, type NaFila } from './nucleo.svelte';
   import { montarRelatorio } from './relatorio';
   import { descrever, idProvisorio } from './visao';
   import type { DadosObra } from '../erp/gerado/api';
@@ -43,7 +45,19 @@
   }
   const emObra = $derived(v.equipamentos.filter((e) => e.obra));
   const foraDeObra = $derived(v.equipamentos.filter((e) => !e.obra));
-  const paraEnviar = $derived(campo.fila.length + campo.mudancas.filter((m) => !m.enviada).length);
+  const paraEnviar = $derived(aEnviar());
+  /** o modo sem computador: a cópia só no celular, ainda sem parear (F13-R01) */
+  const semComputador = $derived(!campo.pareamento && !!campo.dados);
+  let inicio = $state({ empresa: '', rt_nome: '', rt_crea: '' });
+  async function comecar() {
+    try {
+      await comecarSemComputador($state.snapshot(inicio));
+      toast.ok('Pronto: tudo fica no celular até parear com o Eng ERP');
+      tela = 'lista';
+    } catch (e) {
+      erro(e);
+    }
+  }
   let equipamentoAberto = $state<number | null>(null);
   let textoQr = $state('');
   let ocupado = $state(false);
@@ -58,7 +72,7 @@
 
   onMount(async () => {
     await carregar();
-    if (!campo.pareamento) tela = 'parear';
+    if (!campo.pareamento && !campo.dados) tela = 'parear';
   });
 
   // `textoDoErro`: os plugins do Tauri rejeitam com objetos; o `String(e)` mostrava "[object Object]"
@@ -84,7 +98,11 @@
       await parear(t);
       pareando = null;
       toast.ok(`Pareado: ${campo.dados?.equipamentos.length ?? 0} equipamento(s) no celular`);
-      tela = 'lista';
+      // F13-R03: o que foi feito antes vai para o ERP já, sem esperar o toque
+      if (aEnviar()) {
+        tela = 'fila';
+        await sincronizarAgora();
+      } else tela = 'lista';
     } catch (e) {
       pareando = { tipo: 'erro', texto: textoDoErro(e), url };
     } finally {
@@ -122,7 +140,7 @@
   <header class="sticky top-0 z-10 flex items-center gap-2 border-b border-borda bg-superficie px-4 py-3">
     <button class="font-semibold" onclick={() => (tela = 'lista')}>Eng Campo</button>
     <span class="flex-1"></span>
-    {#if campo.pareamento}
+    {#if campo.dados}
       <button class="btn btn-sm" data-ir-fila onclick={() => (tela = 'fila')}>Para enviar ({paraEnviar})</button>
     {/if}
     <button class="btn btn-sm" onclick={() => (tela = 'parear')}>Parear</button>
@@ -155,6 +173,17 @@
             {/if}
           </div>
         {/if}
+        {#if !campo.dados}
+          <!-- F13-R01: o primeiro uso sem o computador; os dados vão para o relatório em PDF do celular -->
+          <div class="t-cartao space-y-2" data-sem-computador>
+            <h2 class="font-semibold">Ainda sem o computador?</h2>
+            <p class="t-legenda text-texto-2">Comece a inspecionar agora. Tudo fica no celular e vai para o Eng ERP quando você parear.</p>
+            <input class="input w-full" bind:value={inicio.empresa} placeholder="Nome da empresa (opcional)" data-inicio-empresa />
+            <input class="input w-full" bind:value={inicio.rt_nome} placeholder="Responsável técnico (opcional)" data-inicio-rt />
+            <input class="input w-full" bind:value={inicio.rt_crea} placeholder="CREA (opcional)" data-inicio-crea />
+            <button class="btn min-h-12 w-full justify-center" onclick={comecar} data-comecar-sem-computador>Começar sem o computador</button>
+          </div>
+        {/if}
       </section>
     {:else if tela === 'ficha' && equipamentoAberto}
       <FichaEquipamento id={equipamentoAberto} oninspecionar={() => (tela = 'inspecao')} onvoltar={() => (tela = 'lista')} />
@@ -172,8 +201,13 @@
     {:else if tela === 'fila'}
       <section class="space-y-3" data-fila>
         <h1 class="t-pagina font-semibold">Para enviar ao ERP</h1>
-        <button class="btn btn-primario min-h-12 w-full justify-center" disabled={campo.sincronizando} onclick={sincronizarAgora} data-sincronizar>
-          {campo.sincronizando ? 'Sincronizando…' : 'Sincronizar no Wi-Fi do escritório'}</button>
+        {#if semComputador}
+          <p class="t-cartao t-texto" data-aviso-sem-computador>O envio começa quando você parear com o Eng ERP. Até lá, tudo fica guardado no celular.</p>
+          <button class="btn btn-primario min-h-12 w-full justify-center" onclick={() => (tela = 'parear')} data-ir-parear>Parear com o Eng ERP</button>
+        {:else}
+          <button class="btn btn-primario min-h-12 w-full justify-center" disabled={campo.sincronizando} onclick={sincronizarAgora} data-sincronizar>
+            {campo.sincronizando ? 'Sincronizando…' : 'Sincronizar no Wi-Fi do escritório'}</button>
+        {/if}
         {#each campo.fila as f (f.nova.uuid)}
           <div class="t-cartao space-y-2" data-na-fila={f.nova.equipamento_id}>
             <p class="font-medium">{nomeDe(f.nova.equipamento_id)} · {dataBr(f.nova.data)}</p>
@@ -185,7 +219,7 @@
         {#each campo.mudancas as m (m.uuid)}
           <div class="t-cartao space-y-1" data-mudanca-na-fila={m.mudanca.tipo}>
             <p class="font-medium">{descrever(m.mudanca, v)}</p>
-            <p class="t-legenda {m.enviada ? 'text-texto-3' : 'text-alerta'}">{m.enviada ? 'No ERP, esperando a importação ("Vindos do celular")' : 'A enviar na sincronia'}</p>
+            <p class="t-legenda {m.enviada ? 'text-texto-3' : 'text-alerta'}">{m.enviada ? 'No ERP, esperando a importação ("Vindos do celular")' : semComputador ? 'A enviar ao parear' : 'A enviar na sincronia'}</p>
             {#if m.erro}<p class="t-legenda text-perigo">{m.erro}</p>{/if}
           </div>
         {/each}
@@ -197,7 +231,11 @@
       <section class="space-y-2" data-lista>
         <h1 class="t-pagina font-semibold">Equipamentos</h1>
         {#if campo.dados}
-          <p class="t-legenda text-texto-3">Dados do ERP de {dataHora(campo.dados.gerado_em)}</p>
+          {#if semComputador}
+            <p class="t-legenda text-texto-3" data-modo-sem-computador>Sem o computador: tudo fica no celular até parear</p>
+          {:else}
+            <p class="t-legenda text-texto-3">Dados do ERP de {dataHora(campo.dados.gerado_em)}</p>
+          {/if}
           <div class="grid grid-cols-2 gap-2">
             <button class="btn min-h-11 justify-center" onclick={() => (tela = 'novo-equipamento')} data-novo-equipamento-abrir>Novo equipamento</button>
             <button class="btn min-h-11 justify-center" onclick={() => (tela = 'nova-obra')} data-nova-obra-abrir>Nova obra</button>
@@ -219,7 +257,7 @@
           {/each}
           {#if !v.equipamentos.length}<p class="t-legenda text-texto-3">Nenhum equipamento ainda. Crie um aqui ou no ERP.</p>{/if}
         {:else}
-          <p class="t-legenda text-texto-3">Pareie com o ERP para trazer os equipamentos.</p>
+          <p class="t-legenda text-texto-3">Pareie com o ERP para trazer os equipamentos, ou comece sem o computador na tela de parear.</p>
         {/if}
       </section>
     {/if}

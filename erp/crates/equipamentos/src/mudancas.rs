@@ -13,6 +13,7 @@ use crate::inspecao::NovaInspecao;
 use crate::modelo::DadosObra;
 use crate::periodicidade::Periodicidade;
 use chrono::{NaiveDate, NaiveDateTime};
+use eng_erp_inspecao_base::modelos_prontos;
 use eng_plataforma::erro::{Erro, Resultado};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -39,6 +40,11 @@ pub struct EquipamentoDoCelular {
     pub capacidade: Option<String>,
     /// Observações.
     pub observacoes: Option<String>,
+    /// O modelo pronto (fase 13, F13-R03), quando o tipo é um dos modelos prontos do celular (`tipo_id`
+    /// negativo): o ERP usa o tipo que já tem esse modelo, ou cria o modelo e o tipo.
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub modelo_pronto: Option<String>,
 }
 
 /// A correção da ficha do equipamento no celular (F8-R12 passo 4): troca só estes campos.
@@ -258,6 +264,19 @@ impl Mudanca {
                 Err(Erro::validacao(
                     "identificacao",
                     "Diga como o equipamento se chama",
+                ))
+            }
+            // F13-R03: o tipo do celular (id não positivo) só vale com um modelo pronto conhecido
+            Mudanca::EquipamentoNovo { equipamento: e, .. }
+                if e.tipo_id <= 0
+                    && e.modelo_pronto
+                        .as_deref()
+                        .and_then(modelos_prontos::pela_chave)
+                        .is_none() =>
+            {
+                Err(Erro::validacao(
+                    "tipo_id",
+                    "O tipo do equipamento não é do ERP nem um modelo pronto",
                 ))
             }
             Mudanca::Arquivo { arquivo, .. } if arquivo.sha256.len() != 64 => Err(Erro::validacao(

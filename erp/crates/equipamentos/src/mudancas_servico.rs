@@ -209,6 +209,21 @@ async fn onde(db: &Db, m: &Mudanca, linhas: &[LinhaMudanca]) -> Resultado<Option
             Some(nome_equipamento(db, *equipamento, linhas).await?)
         }
         Mudanca::EquipamentoNovo { equipamento, .. } => {
+            // o tipo de modelo pronto do celular (F13-R03) aparece pelo nome do modelo
+            if let Some(p) = equipamento
+                .modelo_pronto
+                .as_deref()
+                .filter(|_| equipamento.tipo_id <= 0)
+            {
+                return Ok(
+                    eng_erp_inspecao_base::modelos_prontos::pela_chave(p).map(|m| {
+                        format!(
+                            "{} (modelo pronto)",
+                            m.dados.nome.trim_end_matches(" (pronto)")
+                        )
+                    }),
+                );
+            }
             let tipo = tipos::listar(db, true)
                 .await?
                 .into_iter()

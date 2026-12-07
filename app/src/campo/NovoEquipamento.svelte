@@ -3,12 +3,15 @@
   // ou um cliente novo, só com o nome), o tipo, a ficha e, se já está numa obra, a obra (do ERP ou uma
   // nova) com a liberação inicial. Vira mudanças na fila: cliente novo, obra nova, equipamento novo e ida.
   // Depois o RT inspeciona na mesma visita (F8-R11 passo 6).
+  // Fase 13 (F13-R02): o tipo pode ser um dos modelos prontos que vêm no celular (id negativo); o equipamento leva a
+  // chave do pronto e o ERP troca pelo tipo dele ao aceitar. Some o pronto que um tipo do ERP já usa.
   import type { DadosObra, EquipamentoDoCelular } from '../erp/gerado/api';
   import { toast } from '$lib/toast.svelte';
   import FormObra from './FormObra.svelte';
   import { mudar, visao } from './nucleo.svelte';
   import { idProvisorio } from './visao';
   import { campo } from './nucleo.svelte';
+  import { prontoDoTipo, prontosParaEscolher } from './prontos';
 
   let { onpronto, oncancelar }: { onpronto: (id: number) => void; oncancelar: () => void } = $props();
 
@@ -18,7 +21,9 @@
   /** 'novo' = cliente novo (digitado); senão o id do cliente. */
   let cliente = $state('');
   let clienteNovo = $state('');
-  let tipo = $state(String(campo.dados?.tipos[0]?.id ?? ''));
+  const doErp = $derived((campo.dados?.tipos ?? []).filter((t) => t.id > 0));
+  const prontos = $derived(prontosParaEscolher(campo.dados));
+  let tipo = $state(String((campo.dados?.tipos ?? []).find((t) => t.id > 0)?.id ?? prontosParaEscolher(campo.dados)[0]?.id ?? ''));
   let ficha = $state({ identificacao: '', fabricante: '', modelo: '', numero_serie: '', capacidade: '', observacoes: '' });
   /** '' = fora de obra; 'nova' = obra nova; senão o id da obra. */
   let obra = $state('');
@@ -44,12 +49,12 @@
       }
       const id = idProvisorio();
       const e: EquipamentoDoCelular = {
-        cliente: dono, tipo_id: Number(tipo), identificacao: ficha.identificacao.trim(), fabricante: ou(ficha.fabricante),
+        cliente: dono, tipo_id: Number(tipo), modelo_pronto: prontoDoTipo(Number(tipo))?.chave ?? null, identificacao: ficha.identificacao.trim(), fabricante: ou(ficha.fabricante),
         modelo: ou(ficha.modelo), numero_serie: ou(ficha.numero_serie), capacidade: ou(ficha.capacidade), observacoes: ou(ficha.observacoes),
       };
       await mudar({ tipo: 'equipamento_novo', dados: { local_id: id, equipamento: e } });
       if (obraId != null) await mudar({ tipo: 'ida', dados: { equipamento: id, obra: obraId, liberacao_inicial: liberacao } });
-      toast.ok('Equipamento guardado no celular: vai para o ERP na sincronia');
+      toast.ok(campo.pareamento ? 'Equipamento guardado no celular: vai para o ERP na sincronia' : 'Equipamento guardado no celular: vai para o ERP ao parear');
       onpronto(id);
     } catch (e) {
       toast.erro(e instanceof Error ? e.message : String(e));
@@ -71,7 +76,16 @@
   {/if}
   <label class="block t-legenda text-texto-2">Tipo
     <select class="input mt-1 w-full" bind:value={tipo} data-tipo>
-      {#each campo.dados?.tipos ?? [] as t (t.id)}<option value={String(t.id)}>{t.dados.nome}</option>{/each}
+      {#if doErp.length}
+        <optgroup label="Tipos do ERP">
+          {#each doErp as t (t.id)}<option value={String(t.id)}>{t.dados.nome}</option>{/each}
+        </optgroup>
+      {/if}
+      {#if prontos.length}
+        <optgroup label="Modelos prontos" data-tipos-prontos>
+          {#each prontos as t (t.id)}<option value={String(t.id)}>{t.dados.nome}</option>{/each}
+        </optgroup>
+      {/if}
     </select>
   </label>
   <label class="block t-legenda text-texto-2">Identificação
