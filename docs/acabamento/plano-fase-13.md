@@ -8,7 +8,7 @@ Requisitos em `fase-13.md` (F13-R01 a F13-R03). Este arquivo diz como fazer, em 
 | --- | --- | --- | --- | --- |
 | A | ERP: o equipamento do celular com o modelo pronto (o tipo achado ou criado, com o modelo), a inspeção com o modelo do tipo, os modelos prontos em JSON para o celular | F13-R02, F13-R03 | feita | e705567 |
 | B | Eng Campo: "Começar sem o computador", os dados locais com os modelos prontos, o tipo pronto no equipamento novo, o envio logo depois de parear | F13-R01 a F13-R03 | feita | e705567 |
-| C | Entrega: Eng Campo 1.4.0, ERP 1.15.0, testes, `fase13.py`, instalador e APK | todos | feita | (este commit) |
+| C | Entrega: Eng Campo 1.4.0, ERP 1.15.0, testes, `fase13.py`, instalador e APK | todos | feita | 1e8abf2 |
 
 ## Decisões técnicas
 
