@@ -247,6 +247,14 @@ async fn gravar_pendencias(
         let pid = Pendencias::abrir(tx, n.equipamento_id, &i.id, &i.texto, &p).await?;
         auditar::<(), _>(tx, "pendencia", pid, "abrir", None, Some(&p)).await?;
     }
+    // F14-R02: as pendências fora do checklist abrem com a inspeção; o item "fora-…" nunca bate com uma pergunta
+    for (k, f) in n.fora_do_checklist.iter().enumerate() {
+        let p = passo(Passo::Aberta, &f.observacao, &f.fotos);
+        let item = format!("fora-{inspecao_id}-{}", k + 1);
+        let pid =
+            Pendencias::abrir(tx, n.equipamento_id, &item, &f.texto_da_pendencia(), &p).await?;
+        auditar::<(), _>(tx, "pendencia", pid, "abrir", None, Some(&p)).await?;
+    }
     for (lista, tipo, acao) in [
         (&plano.corrigidas, Passo::Corrigida, "corrigir"),
         (&plano.continuam, Passo::AindaPendente, "continuar"),

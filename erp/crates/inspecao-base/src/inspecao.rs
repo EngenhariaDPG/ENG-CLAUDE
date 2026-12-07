@@ -74,6 +74,39 @@ pub struct RespostaPendencia {
     pub fotos: Vec<Foto>,
 }
 
+/// A pendência fora do checklist (fase 14, F14-R02): o RT escreve na inspeção o que achou e o checklist não pergunta.
+/// Ela abre com a inspeção, como a de uma pergunta não conforme.
+#[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq)]
+pub struct PendenciaForaDoChecklist {
+    /// O que está pendente.
+    pub texto: String,
+    /// A categoria: uma seção do checklist ou uma nova, escrita na hora; vazio = sem categoria.
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub categoria: Option<String>,
+    /// A observação.
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub observacao: Option<String>,
+    /// As fotos.
+    #[serde(default)]
+    #[ts(as = "Option<Vec<Foto>>", optional)]
+    pub fotos: Vec<Foto>,
+}
+
+impl PendenciaForaDoChecklist {
+    /// O texto da pendência como fica gravado: a categoria antes ("Categoria: texto"), até 300 letras.
+    pub fn texto_da_pendencia(&self) -> String {
+        match self.categoria.as_deref() {
+            Some(c) => format!("{c}: {}", self.texto),
+            None => self.texto.clone(),
+        }
+        .chars()
+        .take(300)
+        .collect()
+    }
+}
+
 /// Uma assinatura da inspeção (F11-R05): o desenho com o dedo, em PNG no cofre, com o nome e o cargo. Nenhum CPF.
 #[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq)]
 #[ts(rename = "AssinaturaInspecao")]
@@ -115,6 +148,10 @@ pub struct NovaInspecao {
     #[serde(default)]
     #[ts(optional = nullable)]
     pub modelo_id: Option<i64>,
+    /// As pendências fora do checklist (fase 14, F14-R02); o celular antigo não manda.
+    #[serde(default)]
+    #[ts(as = "Option<Vec<PendenciaForaDoChecklist>>", optional)]
+    pub fora_do_checklist: Vec<PendenciaForaDoChecklist>,
 }
 
 enum_texto! {
@@ -256,6 +293,19 @@ pub fn conferir(mut n: NovaInspecao, hoje: NaiveDate) -> Resultado<NovaInspecao>
         conferir_foto(&a.imagem)?;
     }
     for p in &mut n.pendencias {
+        p.observacao = limpo(&p.observacao, 2000);
+        conferir_fotos(&p.fotos)?;
+    }
+    // F14-R02: a pendência fora do checklist tem texto; a categoria vazia some
+    for p in &mut n.fora_do_checklist {
+        p.texto = p.texto.trim().chars().take(240).collect();
+        if p.texto.is_empty() {
+            return Err(Erro::validacao(
+                "fora_do_checklist",
+                "Há uma pendência fora do checklist sem texto",
+            ));
+        }
+        p.categoria = limpo(&p.categoria, 60);
         p.observacao = limpo(&p.observacao, 2000);
         conferir_fotos(&p.fotos)?;
     }

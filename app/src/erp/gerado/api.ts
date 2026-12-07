@@ -447,6 +447,10 @@ resumo: boolean, } | { "bloco": "pendencias",
 /**
  * O título do bloco.
  */
+titulo?: string | null, } | { "bloco": "resumo_pendencias", 
+/**
+ * O título do bloco.
+ */
 titulo?: string | null, } | { "bloco": "fotos", 
 /**
  * O título do bloco.
@@ -4138,7 +4142,11 @@ assinaturas?: Array<AssinaturaInspecao>,
 /**
  * O modelo de checklist que a inspeção seguiu (F11-R02); o relatório sai com os blocos dele.
  */
-modelo_id?: number | null, };
+modelo_id?: number | null, 
+/**
+ * As pendências fora do checklist (fase 14, F14-R02); o celular antigo não manda.
+ */
+fora_do_checklist?: Array<PendenciaForaDoChecklist>, };
 
 export type NovaParcela = { 
 /**
@@ -4972,6 +4980,24 @@ corrigida_em: string | null,
  * Cada vez que foi vista, da primeira à última.
  */
 historico: Array<PassoPendencia>, };
+
+export type PendenciaForaDoChecklist = { 
+/**
+ * O que está pendente.
+ */
+texto: string, 
+/**
+ * A categoria: uma seção do checklist ou uma nova, escrita na hora; vazio = sem categoria.
+ */
+categoria?: string | null, 
+/**
+ * A observação.
+ */
+observacao?: string | null, 
+/**
+ * As fotos.
+ */
+fotos?: Array<FotoInspecao>, };
 
 export type Perigo = "consulta" | "grava" | "arquiva";
 

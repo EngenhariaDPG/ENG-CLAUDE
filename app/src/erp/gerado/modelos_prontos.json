@@ -313,6 +313,10 @@
             "texto": "{observacoes}"
           },
           {
+            "bloco": "resumo_pendencias",
+            "titulo": "Resumo das pendências"
+          },
+          {
             "bloco": "assinaturas",
             "titulo": "Assinaturas",
             "colunas": 2
@@ -766,6 +770,10 @@
             "texto": "{observacoes}"
           },
           {
+            "bloco": "resumo_pendencias",
+            "titulo": "Resumo das pendências"
+          },
+          {
             "bloco": "assinaturas",
             "titulo": "Assinaturas",
             "colunas": 2
@@ -1189,6 +1197,10 @@
             "bloco": "texto",
             "titulo": "Observações",
             "texto": "{observacoes}"
+          },
+          {
+            "bloco": "resumo_pendencias",
+            "titulo": "Resumo das pendências"
           },
           {
             "bloco": "assinaturas",
@@ -1703,6 +1715,10 @@
             "texto": "{observacoes}"
           },
           {
+            "bloco": "resumo_pendencias",
+            "titulo": "Resumo das pendências"
+          },
+          {
             "bloco": "assinaturas",
             "titulo": "Assinaturas",
             "colunas": 2
@@ -2061,6 +2077,10 @@
             "texto": "{observacoes}"
           },
           {
+            "bloco": "resumo_pendencias",
+            "titulo": "Resumo das pendências"
+          },
+          {
             "bloco": "assinaturas",
             "titulo": "Assinaturas",
             "colunas": 2
@@ -2405,6 +2425,10 @@
             "bloco": "texto",
             "titulo": "Observações",
             "texto": "{observacoes}"
+          },
+          {
+            "bloco": "resumo_pendencias",
+            "titulo": "Resumo das pendências"
           },
           {
             "bloco": "assinaturas",
@@ -2794,6 +2818,10 @@
             "bloco": "texto",
             "titulo": "Observações",
             "texto": "{observacoes}"
+          },
+          {
+            "bloco": "resumo_pendencias",
+            "titulo": "Resumo das pendências"
           },
           {
             "bloco": "assinaturas",
@@ -3198,6 +3226,10 @@
             "bloco": "texto",
             "titulo": "Observações",
             "texto": "{observacoes}"
+          },
+          {
+            "bloco": "resumo_pendencias",
+            "titulo": "Resumo das pendências"
           },
           {
             "bloco": "assinaturas",

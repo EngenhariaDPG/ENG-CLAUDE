@@ -7,6 +7,8 @@
   // O rascunho fica guardado neste aparelho enquanto a inspeção não termina (sair da tela não perde nada).
   // Fase 11 (F11-R05): as perguntas pelas seções do modelo, com o formato de cada uma; as assinaturas pedidas pelo
   // modelo, com o dedo; o "Concluir" espera as respostas, as fotos obrigatórias e as assinaturas obrigatórias.
+  // Fase 14 (F14-R02): "Acrescentar pendência" abre a pendência fora do checklist, com a categoria; o "Concluir" espera
+  // o texto de cada uma.
   import { onMount } from 'svelte';
   import type { ComecoInspecao, FotoInspecao, InspecaoCompleta, NovaInspecao, RespostaPendencia } from '../../gerado/api';
   import { data as dataBr, hojeISO } from '$lib/formato';
@@ -14,6 +16,7 @@
   import Carregando from '$lib/ui/Carregando.svelte';
   import ItemInspecao, { type ItemRespondidoTela } from './ItemInspecao.svelte';
   import AssinaturaComDedo, { type AssinaturaTela } from './AssinaturaComDedo.svelte';
+  import PendenciaForaDoChecklist, { type ForaDoChecklistTela } from './PendenciaForaDoChecklist.svelte';
   import { faltaFoto } from './formato';
   import { novoUuid, reduzirFoto, type ServicoInspecao } from './servico';
 
@@ -28,6 +31,8 @@
     observacoes: string;
     /** as assinaturas pedidas pelo modelo (F11-R05; o rascunho antigo não tem) */
     assinaturas?: AssinaturaTela[];
+    /** as pendências fora do checklist (F14-R02; o rascunho antigo não tem) */
+    fora?: ForaDoChecklistTela[];
   }
   const CHAVE = `eng-inspecao-rascunho-${equipamento}`;
   let comeco = $state<ComecoInspecao | null>(null);
@@ -52,7 +57,8 @@
         pendencias: comeco.pendencias.map((p) => ({ pendencia_id: p.id, corrigida: false, observacao: null, fotos: [], respondida: false })),
       };
       r.assinaturas ??= [];
-      for (const f of [...r.itens.flatMap((i) => i.fotos), ...r.pendencias.flatMap((p) => p.fotos), ...r.assinaturas.flatMap((a) => (a.imagem ? [a.imagem] : []))]) {
+      r.fora ??= [];
+      for (const f of [...r.itens.flatMap((i) => i.fotos), ...r.pendencias.flatMap((p) => p.fotos), ...r.fora.flatMap((p) => p.fotos), ...r.assinaturas.flatMap((a) => (a.imagem ? [a.imagem] : []))]) {
         servico.verFoto(f).then((u) => (fotos[f.sha256] = u), () => {});
       }
     } catch (e) {
@@ -80,9 +86,13 @@
   // F11-R05: as fotos obrigatórias e as assinaturas obrigatórias que ainda faltam
   const faltamFotos = $derived(r ? r.itens.filter(faltaFoto).length : 0);
   const faltamAssinaturas = $derived(r ? (r.assinaturas ?? []).filter((a) => a.obrigatoria && !a.imagem).length : 0);
+  // F14-R02: a pendência fora do checklist sem texto
+  const faltamTextos = $derived(r ? (r.fora ?? []).filter((p) => !p.texto.trim()).length : 0);
+  /** as categorias para a pendência fora do checklist: as seções do checklist, na ordem */
+  const categorias = $derived([...new Set((r?.itens ?? []).map((i) => i.secao?.trim()).filter((s): s is string => !!s))]);
   /** O que ainda trava o "Concluir", em texto (vazio = pode concluir). */
   const pendente = $derived(
-    [faltam && `${faltam} resposta(s)`, faltamFotos && `${faltamFotos} foto(s)`, faltamAssinaturas && `${faltamAssinaturas} assinatura(s)`].filter(Boolean).join(', '),
+    [faltam && `${faltam} resposta(s)`, faltamFotos && `${faltamFotos} foto(s)`, faltamAssinaturas && `${faltamAssinaturas} assinatura(s)`, faltamTextos && `${faltamTextos} texto(s) de pendência`].filter(Boolean).join(', '),
   );
   /** A seção muda: o subtítulo aparece quando a seção é diferente da pergunta de cima. */
   const secaoNova = (k: number) => !!r?.itens[k].secao && r.itens[k].secao !== r.itens[k - 1]?.secao;
@@ -109,6 +119,8 @@
         // as assinaturas feitas (a não obrigatória sem desenho fica de fora) e o modelo seguido
         assinaturas: (r.assinaturas ?? []).filter((a) => a.imagem).map((a) => ({ papel: a.papel, nome: a.nome.trim(), cargo: a.cargo, imagem: a.imagem! })),
         modelo_id: comeco?.modelo?.id ?? null,
+        // F14-R02: a categoria vazia (ou a nova sem nome) fica de fora
+        fora_do_checklist: (r.fora ?? []).map((p) => ({ texto: p.texto.trim(), categoria: p.categoria?.trim() || null, observacao: p.observacao, fotos: p.fotos })),
       };
       const i = await servico.registrar(dados);
       try {
@@ -172,6 +184,16 @@
       </ol>
       <button class="btn min-h-11 w-full justify-center" data-acrescentar-item
         onclick={() => r && (r.itens = [...r.itens, { id: '', texto: '', resposta: null, observacao: null, fotos: [] }])}>Acrescentar item</button>
+    </section>
+
+    <!-- F14-R02: o que o checklist não pergunta -->
+    <section class="space-y-2" data-pendencias-fora>
+      <h2 class="font-semibold">Pendências fora do checklist</h2>
+      {#each r.fora ?? [] as _, k (k)}
+        <PendenciaForaDoChecklist bind:pendencia={r.fora![k]} {categorias} {servico} bind:fotos ontirar={() => r && (r.fora = (r.fora ?? []).filter((_, j) => j !== k))} />
+      {/each}
+      <button class="btn min-h-11 w-full justify-center" data-acrescentar-pendencia
+        onclick={() => r && (r.fora = [...(r.fora ?? []), { texto: '', categoria: null, nova: false, observacao: null, fotos: [] }])}>Acrescentar pendência</button>
     </section>
 
     <textarea class="input w-full" rows="3" placeholder="Observações gerais (vão no relatório)" bind:value={r.observacoes}></textarea>

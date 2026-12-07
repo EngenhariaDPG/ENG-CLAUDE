@@ -73,3 +73,12 @@ export function valorParaLer(d: Definicao, valor: string | null | undefined): st
 /** A pergunta pede foto e ainda não tem (o "não se aplica" dispensa). */
 export const faltaFoto = (i: { foto_obrigatoria?: boolean; resposta: Resposta | null; fotos: unknown[] }) =>
   !!i.foto_obrigatoria && i.resposta !== 'nao_se_aplica' && !i.fotos.length;
+
+/**
+ * O texto da pendência fora do checklist como fica gravado no ERP (fase 14, F14-R02): "Categoria: texto", até 300
+ * letras. É o espelho de `PendenciaForaDoChecklist::texto_da_pendencia` no Rust.
+ */
+export function textoDaPendencia(p: { texto: string; categoria?: string | null }): string {
+  const c = p.categoria?.trim();
+  return [...(c ? `${c}: ${p.texto.trim()}` : p.texto.trim())].slice(0, 300).join('');
+}

@@ -17,7 +17,7 @@ describe('modelos de checklist da fase 11', () => {
 
   it('[F11-R03] o relatório padrão e o bloco novo de cada tipo', () => {
     // o mesmo de `Layout::padrao` no Rust: cabeçalho, dados, checklist, pendências, observações e assinaturas
-    expect(relatorioPadrao().blocos.map((b) => b.bloco)).toEqual(['cabecalho', 'dados', 'checklist', 'pendencias', 'texto', 'assinaturas']);
+    expect(relatorioPadrao().blocos.map((b) => b.bloco)).toEqual(['cabecalho', 'dados', 'checklist', 'pendencias', 'texto', 'resumo_pendencias', 'assinaturas']);
     for (const b of BLOCOS) expect(b.novo().bloco).toBe(b.tipo);
     expect(BLOCOS.map((b) => b.tipo)).toContain('pagina');
   });

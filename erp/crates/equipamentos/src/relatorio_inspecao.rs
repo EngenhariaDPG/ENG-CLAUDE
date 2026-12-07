@@ -233,6 +233,15 @@ async fn pendencias(n: &NovaInspecao, f: &Fontes<'_>) -> [Vec<PendenciaDoRelator
             fotos: bytes(&i.fotos).await,
         });
     }
+    // F14-R02: as fora do checklist também são novas
+    for p in &n.fora_do_checklist {
+        novas.push(PendenciaDoRelatorio {
+            texto: p.texto_da_pendencia(),
+            aberta_em: Some(n.data),
+            observacao: p.observacao.clone(),
+            fotos: bytes(&p.fotos).await,
+        });
+    }
     let mut outras = [Vec::new(), Vec::new()];
     for (k, lista) in [&f.plano.corrigidas, &f.plano.continuam]
         .into_iter()

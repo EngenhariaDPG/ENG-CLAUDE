@@ -73,6 +73,16 @@ obra da construtora que alugou. O ERP marca as inspeções e o celular faz o res
 5. No escritório: **Sincronizar.** As inspeções vão para o ERP (a mesma não entra duas vezes) e o celular recebe os
    prazos e as pendências atualizados. "Trocar a chave" no computador desliga um celular perdido.
 
+### O resumo das pendências e a pendência fora do checklist (1.16 e Eng Campo 1.5)
+
+1. **O resumo no fim:** o relatório da inspeção termina com a lista numerada do que ficou pendente. No editor do
+   modelo, o bloco **Resumo das pendências** pode mudar de lugar ou sair, como os outros.
+2. **A pendência fora do checklist:** na inspeção, em **Pendências fora do checklist**, toque em **Acrescentar
+   pendência**. Escolha a categoria (uma seção do checklist ou **Nova categoria…**), escreva o que está pendente e
+   ponha a observação e as fotos.
+3. A pendência abre com a inspeção, com a categoria antes do texto. Na inspeção seguinte, ela aparece entre as
+   pendências abertas, com **Corrigido** e **Ainda pendente**.
+
 ### Começar sem o computador (1.15 e Eng Campo 1.4)
 
 1. **No primeiro uso:** na tela de parear, preencha se quiser a empresa, o responsável técnico e o CREA e toque em

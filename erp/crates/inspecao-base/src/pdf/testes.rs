@@ -601,3 +601,41 @@ fn f12_r02_laudo_padrao() {
         Layout::laudo_padrao()
     );
 }
+
+/// [F14-R01] o relatório padrão fecha com o resumo das pendências em aberto, antes das assinaturas: as novas e as que
+/// continuam, numeradas, só com o texto (a que continua diz desde quando); as corrigidas ficam de fora.
+#[test]
+fn f14_r01_resumo_das_pendencias() {
+    let blocos = Layout::padrao().blocos;
+    let lugar = |f: fn(&Bloco) -> bool| blocos.iter().position(f).unwrap();
+    assert!(
+        lugar(|b| matches!(b, Bloco::ResumoPendencias { .. }))
+            < lugar(|b| matches!(b, Bloco::Assinaturas { .. }))
+    );
+    let mut d = dados(1);
+    d.continuam = vec![PendenciaDoRelatorio {
+        texto: "Freio do motor".into(),
+        aberta_em: chrono::NaiveDate::from_ymd_opt(2026, 11, 2),
+        ..Default::default()
+    }];
+    d.corrigidas = vec![PendenciaDoRelatorio {
+        texto: "Placa de capacidade".into(),
+        ..Default::default()
+    }];
+    let doc = lopdf::Document::load_mem(&gerar(&d).unwrap()).unwrap();
+    let ultima = doc.get_pages().len() as u32;
+    let texto = doc.extract_text(&[ultima]).unwrap();
+    let resumo = &texto[texto.rfind("Resumo das pendências").expect(&texto)..];
+    assert!(
+        resumo.contains("1. Cabo de aço da porta")
+            && resumo.contains("2. Freio do motor (aberta desde 02/11/2026)")
+            && !resumo.contains("Placa de capacidade"),
+        "{resumo}"
+    );
+    // sem pendência em aberto, o bloco diz isso
+    let mut vazio = dados(1);
+    vazio.novas.clear();
+    let doc = lopdf::Document::load_mem(&gerar(&vazio).unwrap()).unwrap();
+    let texto = doc.extract_text(&[doc.get_pages().len() as u32]).unwrap();
+    assert!(texto.contains("Nenhuma pendência em aberto."), "{texto}");
+}

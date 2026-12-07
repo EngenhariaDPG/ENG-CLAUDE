@@ -1,7 +1,7 @@
 // Testes do formato da pergunta na tela da inspeção (fase 11, docs/acabamento/fase-11.md): o espelho de
 // `checklist.rs`. O código do requisito vai no nome do teste para o `tools/rastreio.py` achar.
 import { describe, expect, it } from 'vitest';
-import { faixa, faltaFoto, numero, respostaDoValor, valorParaLer } from './formato';
+import { faixa, faltaFoto, numero, respostaDoValor, textoDaPendencia, valorParaLer } from './formato';
 
 describe('formato da pergunta (fase 11)', () => {
   it('[F11-R05] a medição: a vírgula, a faixa e a resposta pelo valor', () => {
@@ -30,5 +30,13 @@ describe('formato da pergunta (fase 11)', () => {
     expect(faltaFoto({ foto_obrigatoria: true, resposta: 'conforme', fotos: [] })).toBe(true);
     expect(faltaFoto({ foto_obrigatoria: true, resposta: 'nao_se_aplica', fotos: [] })).toBe(false);
     expect(faltaFoto({ foto_obrigatoria: true, resposta: 'conforme', fotos: [{}] })).toBe(false);
+  });
+});
+
+describe('a pendência fora do checklist (fase 14)', () => {
+  it('[F14-R02] a categoria vai antes do texto; sem categoria, só o texto', () => {
+    expect(textoDaPendencia({ texto: ' Corrimão solto ', categoria: 'Guarda-corpo' })).toBe('Guarda-corpo: Corrimão solto');
+    expect(textoDaPendencia({ texto: 'Corrimão solto', categoria: '  ' })).toBe('Corrimão solto');
+    expect(textoDaPendencia({ texto: 'x'.repeat(400), categoria: null })).toHaveLength(300);
   });
 });

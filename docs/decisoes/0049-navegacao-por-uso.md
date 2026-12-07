@@ -217,6 +217,13 @@ seguir o que está estabelecido na etapa". Decisão:
 4. **O celular guarda a cópia como veio** (do ERP ou a local) e põe os prontos por cima ao ler: o equipamento ainda
    na fila acha o tipo dele mesmo depois de parear.
 
+## O que entrou no ERP 1.16 e no Eng Campo 1.5 (fase 14, F14-R01 e F14-R02, 07/12)
+
+1. **O resumo é um bloco do relatório**: o Denys muda de lugar ou tira no editor; a migração 0018 põe o bloco nos
+   modelos gravados, antes das assinaturas, e não mexe no resto.
+2. **A categoria vai no texto da pendência** ("Categoria: texto"): sai igual no ERP, nos PDFs e no laudo, sem coluna
+   nova. O item da pendência fora do checklist é "fora-<inspeção>-<n>", que nunca bate com uma pergunta.
+
 ## Fases seguintes
 
-Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5), CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6), CRM 2.46 + ERP 1.8 + Financeiro 1.6 (fase 7) ERP 1.9 e 1.10 + Eng Campo 1.0 e 1.1 (fase 8) CRM 2.47 + ERP 1.11 + Eng Campo 1.2 (fase 9) CRM 2.48 + ERP 1.12 (fase 10) ERP 1.13 + Eng Campo 1.3 (fase 11) ERP 1.14 (fase 12) e ERP 1.15 + Eng Campo 1.4 (fase 13). O que vier depois entra como fase nova em `docs/acabamento/`.
+Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5), CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6), CRM 2.46 + ERP 1.8 + Financeiro 1.6 (fase 7) ERP 1.9 e 1.10 + Eng Campo 1.0 e 1.1 (fase 8) CRM 2.47 + ERP 1.11 + Eng Campo 1.2 (fase 9) CRM 2.48 + ERP 1.12 (fase 10) ERP 1.13 + Eng Campo 1.3 (fase 11) ERP 1.14 (fase 12) ERP 1.15 + Eng Campo 1.4 (fase 13) e ERP 1.16 + Eng Campo 1.5 (fase 14). O que vier depois entra como fase nova em `docs/acabamento/`.

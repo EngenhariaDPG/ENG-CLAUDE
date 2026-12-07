@@ -224,6 +224,7 @@ async fn gerar(
         observacoes: i.observacoes.clone(),
         assinaturas: i.assinaturas.clone(),
         modelo_id: i.modelo_id,
+        fora_do_checklist: vec![],
     };
     let plano = PlanoPendencias::default();
     let f = Fontes {

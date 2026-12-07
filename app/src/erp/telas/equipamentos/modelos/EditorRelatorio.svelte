@@ -137,7 +137,7 @@
         <button class="btn btn-fantasma" title="Descer" aria-label="Descer bloco" disabled={k === relatorio.blocos.length - 1} onclick={() => (relatorio.blocos = mover(relatorio.blocos, k, 1))}>↓</button>
         <button class="btn btn-fantasma text-perigo" disabled={relatorio.blocos.length === 1} onclick={() => (relatorio.blocos = tirar(relatorio.blocos, k))}>Tirar</button>
       </div>
-      {#if ['dados', 'checklist', 'pendencias', 'fotos', 'texto', 'assinaturas', 'conclusao'].includes(b.bloco)}
+      {#if ['dados', 'checklist', 'pendencias', 'resumo_pendencias', 'fotos', 'texto', 'assinaturas', 'conclusao'].includes(b.bloco)}
         <input class="input w-full" value={titulo(b)} oninput={(e) => mudarTitulo(b, e.currentTarget.value)} maxlength="120" placeholder="Título do bloco (vazio = sem título)" aria-label="Título do bloco" />
       {/if}
       {#if b.bloco === 'cabecalho'}

@@ -1,5 +1,18 @@
 # Changelog do Eng ERP
 
+## 1.16.0 — 2026-12-07 (com o Eng Campo 1.5.0)
+
+Fase 14 do acabamento, requisitos F14-R01 e F14-R02 (pedido do Denys em 07/12, depois de testar a 1.15).
+
+- **O resumo das pendências no fim:** o relatório da inspeção termina com a lista numerada das pendências em aberto
+  (as novas e as que continuam, com a data de abertura). Sem pendência, diz "Nenhuma pendência em aberto.". É o
+  bloco "Resumo das pendências", antes das assinaturas; os modelos já gravados ganharam o bloco (migração 0018).
+- **A pendência fora do checklist:** na inspeção (no ERP e no Eng Campo), "Acrescentar pendência" abre uma pendência
+  que o checklist não pergunta. A categoria é uma seção do checklist ou uma nova; ela vai antes do texto
+  ("Guarda-corpo: Corrimão solto"). A pendência abre com a inspeção e aparece entre as abertas na seguinte.
+- Instale o Eng Campo 1.5.0 junto: o 1.4 não conhece o bloco novo do relatório.
+- Por dentro: `Bloco::ResumoPendencias`, `NovaInspecao.fora_do_checklist`, `PendenciaForaDoChecklist.svelte`.
+
 ## 1.15.0 — 2026-12-07 (com o Eng Campo 1.4.0)
 
 Fase 13 do acabamento, requisitos F13-R01 a F13-R03 (pedido do Denys em 07/12: inspecionar com o celular desde o

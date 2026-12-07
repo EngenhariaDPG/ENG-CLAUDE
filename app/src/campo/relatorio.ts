@@ -5,7 +5,7 @@
 // do cliente e as da biblioteca) e as assinaturas.
 
 import type { EquipamentoNoCampo, ItemRespondido, LayoutRelatorio, Resposta } from '../erp/gerado/api';
-import { valorParaLer } from '../erp/ui/inspecao/formato';
+import { textoDaPendencia, valorParaLer } from '../erp/ui/inspecao/formato';
 import { data as dataBr } from '$lib/formato';
 import { ler } from './armazem';
 import { campo, equipamento, type NaFila } from './nucleo.svelte';
@@ -128,6 +128,10 @@ export async function montarRelatorio(f: NaFila): Promise<RelatorioCampo> {
   const novas: PendenciaDoRelatorio[] = [];
   for (const i of n.itens.filter((x: ItemRespondido) => x.resposta === 'nao_conforme' && !continuaItem.has(x.id))) {
     novas.push(await pend(i.texto, n.data, i.observacao, i.fotos));
+  }
+  // F14-R02: as pendências fora do checklist também são novas, com a categoria antes do texto
+  for (const p of n.fora_do_checklist ?? []) {
+    novas.push(await pend(textoDaPendencia(p), n.data, p.observacao ?? null, p.fotos ?? []));
   }
   const itens = [];
   for (const i of n.itens) {

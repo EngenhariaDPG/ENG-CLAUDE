@@ -127,6 +127,13 @@ pub enum Bloco {
         #[ts(optional = nullable)]
         titulo: Option<String>,
     },
+    /// O resumo no fim (fase 14, F14-R01): a lista numerada das pendências em aberto (as novas e as que continuam),
+    /// só com o texto.
+    ResumoPendencias {
+        /// O título do bloco.
+        #[ts(optional = nullable)]
+        titulo: Option<String>,
+    },
     /// Todas as fotos das perguntas juntas, com o número da pergunta.
     Fotos {
         /// O título do bloco.
@@ -312,6 +319,10 @@ impl Layout {
                 Bloco::Texto {
                     titulo: Some("Observações".into()),
                     texto: "{observacoes}".into(),
+                },
+                // F14-R01: o relatório fecha com o que ficou pendente, antes das assinaturas
+                Bloco::ResumoPendencias {
+                    titulo: Some("Resumo das pendências".into()),
                 },
                 Bloco::Assinaturas {
                     titulo: Some("Assinaturas".into()),

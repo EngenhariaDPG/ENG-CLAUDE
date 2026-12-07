@@ -13,7 +13,7 @@ use super::{Cor, Familia, Fonte, Pdf, ALTURA, LARGURA, MARGEM};
 use crate::inspecao::Resposta;
 use eng_plataforma::erro::Resultado;
 use eng_plataforma::tempo::data_br;
-use fim::{assinaturas, conclusao, galeria, texto_livre};
+use fim::{assinaturas, conclusao, galeria, resumo_pendencias, texto_livre};
 
 const FILETE: Cor = Cor::hex(0xd1d5db);
 const FUNDO_ROTULO: Cor = Cor::hex(0xf3f4f6);
@@ -166,6 +166,7 @@ fn bloco(pdf: &mut Pdf, d: &DadosRelatorio, b: &Bloco, e: Estilo) {
         Bloco::Dados { .. } => bloco_de_dados(pdf, d, b, e),
         Bloco::Checklist { .. } => bloco_de_checklist(pdf, d, b, e),
         Bloco::Pendencias { titulo } => pendencias(pdf, d, titulo.as_deref(), e),
+        Bloco::ResumoPendencias { titulo } => resumo_pendencias(pdf, d, titulo.as_deref(), e),
         Bloco::Fotos { titulo, por_linha } => {
             galeria(pdf, &d.itens, titulo.as_deref(), *por_linha as usize, e)
         }

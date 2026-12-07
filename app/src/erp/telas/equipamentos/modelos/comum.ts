@@ -132,6 +132,11 @@ export const BLOCOS: { tipo: TipoBloco; rotulo: string; explicacao: string; novo
     novo: () => ({ bloco: 'checklist', titulo: 'Checklist', por_secao: true, referencia: true, observacao: true, fotos: true, resumo: true }),
   },
   { tipo: 'pendencias', rotulo: 'Pendências', explicacao: 'As novas, as que continuam e as corrigidas', novo: () => ({ bloco: 'pendencias', titulo: 'Pendências' }) },
+  // fase 14 (F14-R01): a lista curta do que ficou pendente, no fim
+  {
+    tipo: 'resumo_pendencias', rotulo: 'Resumo das pendências', explicacao: 'A lista numerada das pendências em aberto',
+    novo: () => ({ bloco: 'resumo_pendencias', titulo: 'Resumo das pendências' }),
+  },
   { tipo: 'fotos', rotulo: 'Fotos', explicacao: 'Todas as fotos juntas, com o número da pergunta', novo: () => ({ bloco: 'fotos', titulo: 'Fotos', por_linha: 3 }) },
   { tipo: 'texto', rotulo: 'Texto', explicacao: 'Um texto livre (aceita as variáveis)', novo: () => ({ bloco: 'texto', titulo: null, texto: '' }) },
   { tipo: 'assinaturas', rotulo: 'Assinaturas', explicacao: 'As assinaturas da inspeção', novo: () => ({ bloco: 'assinaturas', titulo: 'Assinaturas', colunas: 2 }) },
@@ -159,6 +164,7 @@ export function relatorioPadrao(): LayoutRelatorio {
       de('checklist'),
       de('pendencias'),
       { bloco: 'texto', titulo: 'Observações', texto: '{observacoes}' },
+      de('resumo_pendencias'),
       de('assinaturas'),
     ],
   };

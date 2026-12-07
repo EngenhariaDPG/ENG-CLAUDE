@@ -29,6 +29,7 @@ fn inspecao(itens: Vec<ItemRespondido>, pendencias: Vec<RespostaPendencia>) -> N
         observacoes: None,
         assinaturas: vec![],
         modelo_id: None,
+        fora_do_checklist: vec![],
     }
 }
 
@@ -262,4 +263,44 @@ fn f11_r01_conferir_pelo_formato() {
         imagem: png,
     }];
     assert!(format!("{:?}", conferir(assinada, dia(22))).contains("sem o nome"));
+}
+
+/// [F14-R02] a pendência fora do checklist: o texto é obrigatório, a categoria vazia some e vai antes do texto.
+#[test]
+fn f14_r02_pendencia_fora_do_checklist() {
+    let fora = |texto: &str, categoria: Option<&str>| PendenciaForaDoChecklist {
+        texto: texto.into(),
+        categoria: categoria.map(String::from),
+        observacao: None,
+        fotos: vec![],
+    };
+    let base = inspecao(vec![item("c1", Resposta::Conforme)], vec![]);
+    let com = |f| {
+        conferir(
+            NovaInspecao {
+                fora_do_checklist: vec![f],
+                ..base.clone()
+            },
+            dia(22),
+        )
+    };
+    assert!(com(fora("  ", Some("Estrutura"))).is_err(), "sem texto");
+    let n = com(fora(" Corrimão solto ", Some("  "))).unwrap();
+    assert_eq!(n.fora_do_checklist[0].categoria, None);
+    assert_eq!(
+        n.fora_do_checklist[0].texto_da_pendencia(),
+        "Corrimão solto"
+    );
+    let n = com(fora("Corrimão solto", Some("Guarda-corpo"))).unwrap();
+    assert_eq!(
+        n.fora_do_checklist[0].texto_da_pendencia(),
+        "Guarda-corpo: Corrimão solto"
+    );
+    // o JSON do celular antigo, sem o campo, continua valendo
+    let mut json = serde_json::to_value(&base).unwrap();
+    json.as_object_mut().unwrap().remove("fora_do_checklist");
+    assert!(serde_json::from_value::<NovaInspecao>(json)
+        .unwrap()
+        .fora_do_checklist
+        .is_empty());
 }

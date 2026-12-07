@@ -50,6 +50,52 @@ pub(super) fn conclusao(pdf: &mut Pdf, d: &DadosRelatorio, titulo: Option<&str>,
     pdf.y -= 6.0;
 }
 
+/// O resumo das pendências em aberto (F14-R01): as novas e as que continuam, numeradas, só com o texto; a que continua
+/// diz desde quando está aberta.
+pub(super) fn resumo_pendencias(
+    pdf: &mut Pdf,
+    d: &DadosRelatorio,
+    titulo: Option<&str>,
+    e: Estilo,
+) {
+    if let Some(t) = titulo {
+        titulo_de_secao(pdf, t, e);
+    }
+    let abertas: Vec<String> = d
+        .novas
+        .iter()
+        .map(|p| p.texto.trim().to_string())
+        .chain(d.continuam.iter().map(|p| match p.aberta_em {
+            Some(desde) => format!("{} (aberta desde {})", p.texto.trim(), data_br(desde)),
+            None => p.texto.trim().to_string(),
+        }))
+        .collect();
+    if abertas.is_empty() {
+        pdf.paragrafo(
+            MARGEM,
+            UTIL,
+            "Nenhuma pendência em aberto.",
+            Fonte::Normal,
+            e.t,
+            CINZA,
+        );
+        pdf.y -= 6.0;
+        return;
+    }
+    for (k, t) in abertas.iter().enumerate() {
+        pdf.garantir(e.t * 2.0 + 4.0);
+        pdf.paragrafo(
+            MARGEM + 12.0,
+            UTIL - 12.0,
+            &format!("{}. {t}", k + 1),
+            Fonte::Normal,
+            e.t,
+            e.tx,
+        );
+    }
+    pdf.y -= 6.0;
+}
+
 /// Todas as fotos das perguntas juntas, com o número e o texto da pergunta embaixo.
 pub(super) fn galeria(
     pdf: &mut Pdf,
