@@ -6,6 +6,9 @@
   prontos como tipos no equipamento novo, a inspeção pelo pronto e o envio sozinho logo depois de parear.
 - ERP 1.15: ao aceitar, o equipamento de modelo pronto entra no tipo que já usa esse modelo, ou o ERP cria o modelo e o
   tipo (com a auditoria); a inspeção fica com o modelo do tipo.
+- Publicado no ramo `instaladores`: CRM 2.48.0, ERP 1.15.0, Financeiro 1.6.0 e `EngCampo.apk` 1.4.0 (versionCode
+  1004000, a mesma assinatura). No Wine: o instalador registrou 1.15.0, o EngERP.exe instalado é igual ao da saída e
+  `--version` diz "Eng ERP 1.15.0". `publicar-instaladores.sh` agora usa o protocolo 1 do git e para se o push falhar.
 - Abertos: (1) o Eng Campo 1.4 no M52 (o primeiro uso sem parear e o envio ao parear); (2) o Denys conferir os
   modelos prontos com as normas; (3) os "gatilhos mentais" (29/11) esperam a resposta dele.
 

@@ -38,7 +38,8 @@ cd "$D"
 git init -q -b instaladores
 git add -A
 git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit -qm "Instaladores: Eng CRM $(versao "$CRM"), Eng ERP $(versao "$ERP"), Financeiro $(versao "$FIN")${CAMPO:+, Eng Campo $(versao "$CAMPO")}"
-# refs/heads explícito: a Release cria uma tag com o mesmo nome do ramo
-git push -q --force "$ORIGEM" instaladores:refs/heads/instaladores
+# refs/heads explícito: a Release cria uma tag com o mesmo nome do ramo. O protocolo 1 evita a falha "expected
+# 'acknowledgments', received 'packfile'" do protocolo 2 (07/12); sem o push, o script para com o erro.
+git -c protocol.version=1 push -q --force "$ORIGEM" instaladores:refs/heads/instaladores || { echo "o push falhou" >&2; exit 1; }
 echo "publicado: $(versao "$CRM") / $(versao "$ERP") / $(versao "$FIN")${CAMPO:+ / Eng Campo $(versao "$CAMPO")}"
 rm -rf "$D"
