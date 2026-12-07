@@ -6,6 +6,8 @@
   assinaturas; os modelos gravados ganharam o bloco pela migração 0018).
 - Na inspeção (ERP e Eng Campo), "Acrescentar pendência" abre a pendência fora do checklist, com a categoria (seção do
   checklist ou nova) antes do texto.
+- Publicado no ramo `instaladores`: CRM 2.48.0, ERP 1.16.0, Financeiro 1.6.0 e `EngCampo.apk` 1.5.0 (versionCode
+  1005000, a mesma assinatura). No Wine: o instalador registrou 1.16.0 e `--version` diz "Eng ERP 1.16.0".
 - Abertos: (1) o Eng Campo 1.5 no M52 junto com o ERP 1.16 (o 1.4 não conhece o bloco novo); (2) os "gatilhos
   mentais" esperam a resposta do Denys.
 
