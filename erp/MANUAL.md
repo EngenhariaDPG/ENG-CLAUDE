@@ -73,6 +73,20 @@ obra da construtora que alugou. O ERP marca as inspeções e o celular faz o res
 5. No escritório: **Sincronizar.** As inspeções vão para o ERP (a mesma não entra duas vezes) e o celular recebe os
    prazos e as pendências atualizados. "Trocar a chave" no computador desliga um celular perdido.
 
+### O Eng Campo mais independente (1.17 e Eng Campo 1.6)
+
+1. **A tela inicial:** o Eng Campo abre com os ícones Equipamentos, Clientes, Obras, Inspeções, Para enviar e
+   Ajustes. O "‹" do alto e o voltar do celular voltam uma tela; "Eng Campo" no alto volta ao início.
+2. **Clientes:** toque no cliente para ver a ficha; **Corrigir** muda o nome, o CNPJ, o telefone, o e-mail, a cidade e
+   a UF. **Novo cliente** cadastra na rua.
+3. **Obras:** em **Nova obra** ou em **Corrigir**, toque em **Usar a minha localização** no canteiro. Com internet, a
+   rua, a cidade e a UF vêm sozinhas: confira antes de salvar. A ficha da obra tem **Abrir no mapa**.
+4. **Equipamentos:** **Corrigir**, no alto da ficha, muda a identificação, os dados e o cliente dono.
+5. **Inspeções:** a lista mostra as do celular e as últimas do ERP. Abra uma para ver as respostas e gerar o PDF.
+   **Corrigir** abre a mesma tela da inspeção. A correção da inspeção que já está no ERP vai para **Vindos do
+   celular**; ao aceitar, o PDF ganha a revisão nova e as pendências se acertam.
+6. Tudo o que muda no celular continua passando por **Vindos do celular** no ERP.
+
 ### O resumo das pendências e a pendência fora do checklist (1.16 e Eng Campo 1.5)
 
 1. **O resumo no fim:** o relatório da inspeção termina com a lista numerada do que ficou pendente. No editor do

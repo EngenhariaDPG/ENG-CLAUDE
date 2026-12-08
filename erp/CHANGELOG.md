@@ -1,5 +1,26 @@
 # Changelog do Eng ERP
 
+## 1.17.0 — 2026-12-08 (com o Eng Campo 1.6.0)
+
+Fase 15 do acabamento, requisitos F15-R01 a F15-R05 (pedido do Denys em 08/12: o celular mais independente).
+
+- **Eng Campo 1.6, a tela de ícones:** o app abre com Equipamentos, Clientes, Obras, Inspeções, Para enviar e Ajustes.
+  "Para enviar" mostra quantos itens esperam. O "‹" do alto e o voltar do Android voltam uma tela.
+- **Clientes no celular:** a lista com a busca, a ficha (os equipamentos e as obras do cliente), o cadastro novo com
+  o CNPJ, o telefone, o e-mail, a cidade e a UF, e a correção. O celular não guarda CPF.
+- **Obras com o GPS:** "Usar a minha localização" guarda o ponto e, com internet, preenche a rua, a cidade e a UF
+  (OpenStreetMap); o Denys confere. Sem internet, fica só o ponto. A ficha da obra tem "Abrir no mapa". O ERP guarda
+  o ponto na obra (migração 0019).
+- **Equipamentos:** "Corrigir" fica no alto da ficha e troca também o dono. O equipamento, o cliente ou a obra que
+  ainda não foi enviado é corrigido na própria fila.
+- **Inspeções no celular:** as feitas no celular e as três últimas de cada equipamento no ERP. Abrir mostra as
+  respostas e o PDF. "Corrigir" reabre a tela da inspeção: a da fila muda à vontade; a do ERP vira uma correção em
+  "Vindos do celular". Ao aceitar, o ERP guarda a versão anterior na auditoria, acerta as pendências (a pergunta que
+  deixou de ser não conforme fecha a dela; a que passou a ser abre uma) e grava o PDF como revisão nova.
+- Correção: as fotos das pendências fora do checklist (1.16) agora sobem na sincronia do celular.
+- Por dentro: mudanças `cliente_editado` e `inspecao_corrigida`, `inspecoes_correcao.rs`, `navegacao.svelte.ts`,
+  plugins `geolocation` e `opener` no Eng Campo.
+
 ## 1.16.0 — 2026-12-07 (com o Eng Campo 1.5.0)
 
 Fase 14 do acabamento, requisitos F14-R01 e F14-R02 (pedido do Denys em 07/12, depois de testar a 1.15).

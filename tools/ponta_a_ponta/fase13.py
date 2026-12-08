@@ -25,6 +25,13 @@ def conferir(cond, msg):
         erros.append(msg)
         print('  FALHOU:', msg)
 
+def ir_equipamentos(cel):
+    """Fase 15: o Eng Campo abre na tela de ícones; a lista dos equipamentos fica no ícone Equipamentos."""
+    cel.locator('[data-ir-inicio]').click()
+    cel.locator('[data-icone="equipamentos"]').click()
+    cel.locator('[data-lista]').wait_for(timeout=15000)
+
+
 
 def api(pg, cmd, args=None):
     """Chama um comando do ERP aberto na página (o mesmo caminho da tela)."""
@@ -64,6 +71,7 @@ def comecar(cel):
 
 def equipamento_novo(cel):
     """[F13-R02] o cliente, a obra e o elevador novos, com o modelo pronto como tipo."""
+    ir_equipamentos(cel)
     cel.locator('[data-novo-equipamento-abrir]').click()
     tipos = cel.locator('[data-tipos-prontos] option')
     conferir(tipos.count() == 8, f'[F13-R02] os oito prontos deviam estar no tipo: {tipos.count()}')
@@ -147,7 +155,7 @@ def depois(cel, tipo):
     cel.locator('[data-sincronizar]').click()
     cel.wait_for_timeout(4000)
     conferir(cel.locator('[data-mudanca-na-fila]').count() == 0, '[F13-R03] as mudanças aceitas deviam sair do celular')
-    cel.locator('header button', has_text='Eng Campo').click()
+    ir_equipamentos(cel)
     cel.locator('[data-novo-equipamento-abrir]').click()
     valores = [o.get_attribute('value') for o in cel.locator('[data-tipos-prontos] option').all()]
     conferir(len(valores) == 7 and TIPO_DO_PRONTO not in valores, f'[F13-R02] o pronto do elevador devia sumir: {valores}')

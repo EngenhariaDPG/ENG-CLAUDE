@@ -26,6 +26,9 @@ serde.workspace = true
 serde_json.workspace = true
 tauri = { version = "2", features = [] }
 tauri-plugin-sharekit = "=0.4.0-rc.8"
+# fase 15 (F15-R03): o ponto do GPS da obra e o "Abrir no mapa"
+tauri-plugin-geolocation = "2"
+tauri-plugin-opener = "2"
 
 # o código QR é lido pela página (app/src/campo/leitorQr.ts): o plugin barcode-scanner saiu na 1.0.4
 

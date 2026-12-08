@@ -15,12 +15,17 @@
 // Fase 13 (F13-R01 a F13-R03): o Denys pode começar sem o computador (`comecarSemComputador`). A cópia fica só no
 // celular, com os modelos prontos como tipos (`prontos.ts`); tudo o que ele faz vira mudança na fila. Ao parear, o
 // celular sincroniza sozinho. A cópia guardada no aparelho é a do ERP (ou a local); os prontos entram ao ler.
+//
+// Fase 15 (F15-R02 a F15-R05): o cadastro novo que ainda não foi enviado é corrigido na própria fila
+// (`corrigirNaFila`); o que já foi vira uma mudança de correção. A inspeção da fila é trocada pela corrigida; a do
+// ERP vira a mudança `inspecao_corrigida` (`salvarCorrecao`), com as fotos novas subindo na sincronia.
 
 import type {
   ArquivoNoCampo, ComecoInspecao, DadosCampo, EquipamentoNoCampo, FotoInspecao, InspecaoCompleta, MudancaCampo, NovaInspecao,
 } from '../erp/gerado/api';
 import type { ServicoInspecao } from '../erp/ui/inspecao/servico';
 import { apagar, chaves, gravar, ler, todos } from './armazem';
+import { correcaoNaFila, type InspecaoNaLista } from './inspecoes';
 import { comProntos, dadosLocais, type Inicio } from './prontos';
 import { agoraLocal, inspecaoEspera, montarVisao, resolvedor, resolvidas, type MudancaNaFila, type Visao } from './visao';
 
@@ -185,6 +190,41 @@ export async function mudar(mudanca: MudancaCampo, anexo?: string): Promise<void
   campo.mudancas = ordenar([...campo.mudancas, m]);
 }
 
+/**
+ * Corrige na fila o cadastro novo que ainda não foi para o ERP (F15-R02 a F15-R04): a mudança `uuid` passa a ser
+ * `mudanca` (o mesmo tipo e o mesmo id provisório). Devolve falso se ela já foi enviada (aí vale uma correção).
+ */
+export async function corrigirNaFila(uuid: string, mudanca: MudancaCampo): Promise<boolean> {
+  const m = campo.mudancas.find((x) => x.uuid === uuid);
+  if (!m || m.enviada || m.mudanca.tipo !== mudanca.tipo) return false;
+  m.mudanca = mudanca;
+  await gravar('mudancas', m.uuid, $state.snapshot(m));
+  campo.mudancas = ordenar(await todos<MudancaNaFila>('mudancas'));
+  return true;
+}
+
+/** A mudança da fila que criou a coisa nova `local_id` (cliente, obra ou equipamento), se ainda não foi enviada. */
+export function novaNaFila(localId: number): MudancaNaFila | undefined {
+  return campo.mudancas.find((m) => !m.enviada && 'local_id' in m.mudanca.dados && m.mudanca.dados.local_id === localId);
+}
+
+/**
+ * Guarda a correção da inspeção (F15-R05): a da fila é trocada; a do ERP (ou a que já foi como mudança) vira a
+ * mudança `inspecao_corrigida`, e a correção que ainda não foi enviada é trocada pela nova.
+ */
+export async function salvarCorrecao(i: InspecaoNaLista, nova: NovaInspecao): Promise<void> {
+  if (i.origem === 'fila') {
+    const f = campo.fila.find((x) => x.nova.uuid === i.uuid);
+    await gravar('fila', i.uuid, $state.snapshot({ nova, feita_em: f?.feita_em ?? new Date().toISOString(), erro: null }));
+    campo.fila = await todos<NaFila>('fila');
+    return;
+  }
+  const mudanca: MudancaCampo = { tipo: 'inspecao_corrigida', dados: { equipamento: i.equipamento_id, inspecao: nova } };
+  const ja = correcaoNaFila(i.uuid, campo.mudancas);
+  if (ja && (await corrigirNaFila(ja.uuid, mudanca))) return;
+  await mudar(mudanca);
+}
+
 /** Anexa um arquivo ao equipamento (F8-R14 passo 5): guarda no celular e cria a mudança `arquivo`. */
 export async function anexar(equipamento: number, tipo: string, titulo: string, nome: string, tipoMime: string, conteudo: string) {
   const chave = `anexo-${crypto.randomUUID()}`;
@@ -211,12 +251,14 @@ async function subirFotos(fotos: FotoInspecao[]): Promise<FotoInspecao[]> {
   return saida;
 }
 
-/** A inspeção da fila com as fotos já no cofre do ERP. */
-async function comFotosNoErp(f: NaFila): Promise<NovaInspecao> {
+/** A inspeção (da fila ou de uma correção) com as fotos já no cofre do ERP. */
+async function comFotosNoErp(f: { nova: NovaInspecao }): Promise<NovaInspecao> {
   // uma cópia simples (a fila na tela é reativa; o structuredClone não copia o proxy do Svelte)
   const nova = $state.snapshot(f.nova) as NovaInspecao;
   for (const i of nova.itens) i.fotos = await subirFotos(i.fotos);
   for (const p of nova.pendencias) p.fotos = await subirFotos(p.fotos);
+  // F14-R02: as fotos das pendências fora do checklist sobem também
+  for (const p of nova.fora_do_checklist ?? []) p.fotos = await subirFotos(p.fotos ?? []);
   // F11-R05: o desenho de cada assinatura sobe como as fotos (o que sumiu do aparelho fica de fora)
   const assinaturas = [];
   for (const a of nova.assinaturas ?? []) {
@@ -230,7 +272,8 @@ async function comFotosNoErp(f: NaFila): Promise<NovaInspecao> {
 /** Apaga do celular a inspeção que o ERP já recebeu, com as fotos locais dela. */
 async function tirarDaFila(f: NaFila): Promise<void> {
   await apagar('fila', f.nova.uuid);
-  const locais = [...f.nova.itens.flatMap((i) => i.fotos), ...f.nova.pendencias.flatMap((p) => p.fotos), ...(f.nova.assinaturas ?? []).map((a) => a.imagem)];
+  const locais = [...f.nova.itens.flatMap((i) => i.fotos), ...f.nova.pendencias.flatMap((p) => p.fotos),
+    ...(f.nova.fora_do_checklist ?? []).flatMap((p) => p.fotos ?? []), ...(f.nova.assinaturas ?? []).map((a) => a.imagem)];
   for (const id of locais.map((x) => x.sha256)) {
     if (id.startsWith('local-')) await apagar('fotos', id);
   }
@@ -253,6 +296,11 @@ async function enviarMudancas(): Promise<number> {
   const lote: MudancaNaFila[] = [];
   for (const m of campo.mudancas.filter((x) => !x.enviada)) {
     await subirAnexo(m);
+    // F15-R05: a inspeção corrigida leva as fotos novas para o cofre antes
+    if (m.mudanca.tipo === 'inspecao_corrigida') {
+      m.mudanca.dados.inspecao = await comFotosNoErp({ nova: m.mudanca.dados.inspecao });
+      await gravar('mudancas', m.uuid, $state.snapshot(m));
+    }
     lote.push(m);
   }
   // a inspeção do equipamento novo (ou que mudou de obra) vai como mudança, depois das mudanças dele

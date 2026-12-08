@@ -37,6 +37,13 @@ def conferir(cond, msg):
         erros.append(msg)
         print('  FALHOU:', msg)
 
+def ir_equipamentos(cel):
+    """Fase 15: o Eng Campo abre na tela de ícones; a lista dos equipamentos fica no ícone Equipamentos."""
+    cel.locator('[data-ir-inicio]').click()
+    cel.locator('[data-icone="equipamentos"]').click()
+    cel.locator('[data-lista]').wait_for(timeout=15000)
+
+
 
 def api(pg, cmd, args=None):
     """Chama um comando do ERP aberto na página (o mesmo caminho da tela)."""
@@ -225,6 +232,8 @@ def eng_campo(b, eid):
     cel.screenshot(path=F + 'f8-5-campo-erro-pareamento.png')
     cel.locator('[data-texto-qr]').fill(qr)
     cel.locator('[data-parear-texto]').click()
+    cel.locator('[data-inicio]').wait_for(timeout=20000)
+    ir_equipamentos(cel)
     cel.locator(f'[data-equipamento="{eid}"]').wait_for(timeout=15000)
     cel.screenshot(path=F + 'f8-5-campo-lista.png')
     # sem rede: a inspeção inteira no aparelho
@@ -293,6 +302,8 @@ def campo_pela_camera(p, pg, eid):
         cel = ctx.new_page()
         cel.goto(CAMPO)
         cel.locator('[data-ler-qr]').click()
+        cel.locator('[data-inicio]').wait_for(timeout=20000)
+        ir_equipamentos(cel)
         cel.locator(f'[data-equipamento="{eid}"]').wait_for(timeout=20000)
         conferir(cel.locator('[data-leitura-qr]').count() == 0, '[F8-R07] a tela da câmera não fechou depois de ler')
     finally:
@@ -321,7 +332,8 @@ def parear_texto(b, pg):
     cel.goto(CAMPO)
     cel.locator('[data-texto-qr]').fill(json.dumps({'url': 'http://127.0.0.1:8797', 'chave': chave}))
     cel.locator('[data-parear-texto]').click()
-    cel.locator('[data-lista]').wait_for(timeout=15000)
+    cel.locator('[data-inicio]').wait_for(timeout=15000)
+    ir_equipamentos(cel)
     return ctx, cel
 
 
@@ -348,7 +360,7 @@ def campo_na_rua(cel, eid):
     insp.locator('[data-concluir]').click()
     cel.locator('[data-fila]').wait_for(timeout=10000)
     # a correção da obra de um equipamento do ERP e uma foto anexada a ele
-    cel.locator('header button', has_text='Eng Campo').click()
+    ir_equipamentos(cel)
     cel.locator(f'[data-equipamento="{eid}"]').click()
     cel.locator('[data-abrir-obra]').click()
     cel.locator('[data-obra="contato_nome"]').fill('Encarregado Exemplo')
@@ -376,7 +388,7 @@ def campo_autonomia(b, pg, eid):
     cel.wait_for_timeout(500)
     abertos = (cel.evaluate('() => window.__campo') or {}).get('abertos', [])
     conferir(abertos and abertos[0]['nome'] == 'manual.pdf', f'[F8-R14] o manual não abriu sem rede ({abertos})')
-    cel.locator('header button', has_text='Eng Campo').click()
+    ir_equipamentos(cel)
     campo_na_rua(cel, eid)
     conferir(cel.locator('[data-ir-fila]').inner_text().strip() == 'Para enviar (7)', f"[F8-R13] a fila não tem as 7 coisas ({cel.locator('[data-ir-fila]').inner_text()})")
     ctx.set_offline(False)
@@ -390,7 +402,7 @@ def campo_autonomia(b, pg, eid):
     cel.locator('[data-sincronizar]').click()
     cel.wait_for_timeout(5000)
     conferir(cel.locator('[data-mudanca-na-fila]').count() == 0, '[F8-R13] o celular não limpou as mudanças aceitas')
-    cel.locator('header button', has_text='Eng Campo').click()
+    ir_equipamentos(cel)
     conferir('Elevador da rua' in cel.locator('[data-lista]').inner_text(), '[F8-R11] o equipamento novo sumiu do celular depois da importação')
     cel.screenshot(path=F + 'f8-11-campo-depois.png', full_page=True)
     ctx.close()

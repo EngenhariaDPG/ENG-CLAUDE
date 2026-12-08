@@ -51,10 +51,10 @@ async function fotos(lista: { sha256: string }[]): Promise<string[]> {
 }
 
 /** As linhas da ficha: a inspeção, a locadora, a obra, o equipamento e o RT (como no ERP). */
-function ficha(e: EquipamentoNoCampo, data: string): [string, string][] {
+function ficha(e: EquipamentoNoCampo, data: string, codigo: string | null): [string, string][] {
   const d = campo.dados!;
   const linhas: [string, string][] = [
-    ['Inspeção', `${dataBr(data)} (a enviar ao ERP)`],
+    ['Inspeção', codigo ? `${codigo} · ${dataBr(data)}` : `${dataBr(data)} (a enviar ao ERP)`],
     ['Locadora', e.resumo.parceiro_nome],
     ['Obra', e.obra?.nome ?? 'Fora de obra'],
   ];
@@ -72,11 +72,11 @@ function ficha(e: EquipamentoNoCampo, data: string): [string, string][] {
 }
 
 /** Os dados pela chave, como o ERP monta (`relatorio_inspecao.rs`); o vazio fica de fora. */
-function valores(e: EquipamentoNoCampo, data: string, observacoes: string | null) {
+function valores(e: EquipamentoNoCampo, data: string, observacoes: string | null, codigo: string | null) {
   const d = campo.dados!;
   const o = e.obra;
   const pares: [string, string, string | null | undefined][] = [
-    ['inspecao', 'Inspeção', 'a enviar ao ERP'],
+    ['inspecao', 'Inspeção', codigo ?? 'a enviar ao ERP'],
     ['data', 'Data da inspeção', dataBr(data)],
     ['cliente', 'Cliente', e.resumo.parceiro_nome],
     ['obra', 'Obra', o?.nome],
@@ -108,8 +108,12 @@ function imagens(e: EquipamentoNoCampo, layout: LayoutRelatorio | undefined): [s
   return saida;
 }
 
-/** Monta o relatório de uma inspeção da fila. As pendências seguem a regra do ERP (F8-R05). */
-export async function montarRelatorio(f: NaFila): Promise<RelatorioCampo> {
+/**
+ * Monta o relatório de uma inspeção da fila. As pendências seguem a regra do ERP (F8-R05). Com o `codigo` (fase 15,
+ * F15-R05: a inspeção que já está no ERP), as pendências de antes ficam de fora (as de agora não são as daquele dia)
+ * e só saem as fotos que estão no celular.
+ */
+export async function montarRelatorio(f: Pick<NaFila, 'nova'>, codigo: string | null = null): Promise<RelatorioCampo> {
   const e = equipamento(f.nova.equipamento_id);
   if (!e || !campo.dados) throw new Error('Equipamento fora da cópia do celular');
   const n = f.nova;
@@ -117,14 +121,15 @@ export async function montarRelatorio(f: NaFila): Promise<RelatorioCampo> {
   const pend = async (texto: string, aberta: string | null, obs: string | null, fs: { sha256: string }[]) =>
     ({ texto, aberta_em: aberta && dataBr(aberta), observacao: obs, fotos: await fotos(fs) });
   const [corrigidas, continuam]: PendenciaDoRelatorio[][] = [[], []];
-  for (const p of e.pendencias) {
+  const deAntes = codigo ? [] : e.pendencias;
+  for (const p of deAntes) {
     const r = respostas.get(p.id);
     const item = n.itens.find((i) => i.id === p.item_id && i.resposta === 'nao_conforme');
     const alvo = r?.corrigida ? corrigidas : continuam;
     alvo.push(await pend(p.texto, p.aberta_em, r?.observacao ?? item?.observacao ?? null, r?.fotos ?? item?.fotos ?? []));
   }
   // item não conforme sem pendência aberta que continua abre uma nova
-  const continuaItem = new Set(e.pendencias.filter((p) => !respostas.get(p.id)?.corrigida).map((p) => p.item_id));
+  const continuaItem = new Set(deAntes.filter((p) => !respostas.get(p.id)?.corrigida).map((p) => p.item_id));
   const novas: PendenciaDoRelatorio[] = [];
   for (const i of n.itens.filter((x: ItemRespondido) => x.resposta === 'nao_conforme' && !continuaItem.has(x.id))) {
     novas.push(await pend(i.texto, n.data, i.observacao, i.fotos));
@@ -149,7 +154,7 @@ export async function montarRelatorio(f: NaFila): Promise<RelatorioCampo> {
   }
   return {
     titulo: a.relatorio_titulo, rodape: a.relatorio_rodape, logo: campo.dados.logo, empresa: campo.dados.empresa,
-    ficha: ficha(e, n.data), itens, novas, corrigidas, continuam, observacoes: n.observacoes,
-    layout: modelo?.dados.relatorio ?? null, valores: valores(e, n.data, n.observacoes), imagens: imagens(e, modelo?.dados.relatorio), assinaturas,
+    ficha: ficha(e, n.data, codigo), itens, novas, corrigidas, continuam, observacoes: n.observacoes,
+    layout: modelo?.dados.relatorio ?? null, valores: valores(e, n.data, n.observacoes, codigo), imagens: imagens(e, modelo?.dados.relatorio), assinaturas,
   };
 }

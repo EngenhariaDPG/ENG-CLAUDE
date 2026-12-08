@@ -3,6 +3,8 @@
   // internet, as mudanças da rua (F8-R12): levar para outra obra, marcar a saída, corrigir a ficha e a obra.
   // Os arquivos do equipamento (F8-R14): os do ERP abrem sem internet; o anexo novo vai na sincronia.
   // Tudo que muda aqui vira mudança na fila e espera a importação no ERP ("Vindos do celular").
+  // Fase 15 (F15-R04): "Corrigir" fica no alto, sempre à vista, e troca também o dono. O equipamento novo que ainda
+  // não foi enviado é corrigido na própria fila.
   import type { DadosObra } from '../erp/gerado/api';
   import { data as dataBr } from '$lib/formato';
   import { CLASSE_ETIQUETA } from '$lib/situacao';
@@ -11,10 +13,10 @@
   import { rotuloTipo } from '../erp/telas/documentos/comum';
   import FormObra from './FormObra.svelte';
   import { abrirArquivo, textoDoErro } from './nativo';
-  import { anexar, campo, equipamento, lerArquivo, mudar, visao } from './nucleo.svelte';
+  import { anexar, campo, corrigirNaFila, equipamento, lerArquivo, mudar, novaNaFila, visao } from './nucleo.svelte';
   import { idProvisorio, resolvedor } from './visao';
 
-  let { id, oninspecionar, onvoltar }: { id: number; oninspecionar: (id: number) => void; onvoltar: () => void } = $props();
+  let { id, oninspecionar }: { id: number; oninspecionar: (id: number) => void } = $props();
 
   const v = $derived(visao());
   const e = $derived(equipamento(id));
@@ -25,7 +27,7 @@
   let obraEscolhida = $state('');
   let obraNova = $state<DadosObra>(obraVazia());
   let data = $state(hoje);
-  let correcao = $state({ identificacao: '', fabricante: '', modelo: '', numero_serie: '', capacidade: '', observacoes: '' });
+  let correcao = $state({ identificacao: '', fabricante: '', modelo: '', numero_serie: '', capacidade: '', observacoes: '', cliente: '' });
   let obraCorrigida = $state<DadosObra>(obraVazia());
   let anexo = $state<{ tipo: string; titulo: string; arquivo: File | null }>({ tipo: 'art', titulo: '', arquivo: null });
 
@@ -39,7 +41,7 @@
     data = hoje;
     if (f === 'corrigir' && e) {
       const d = e.dados;
-      correcao = { identificacao: d.identificacao, fabricante: d.fabricante ?? '', modelo: d.modelo ?? '', numero_serie: d.numero_serie ?? '', capacidade: d.capacidade ?? '', observacoes: d.observacoes ?? '' };
+      correcao = { identificacao: d.identificacao, fabricante: d.fabricante ?? '', modelo: d.modelo ?? '', numero_serie: d.numero_serie ?? '', capacidade: d.capacidade ?? '', observacoes: d.observacoes ?? '', cliente: String(e.resumo.parceiro_id) };
     }
     if (f === 'obra' && e?.obra) obraCorrigida = $state.snapshot(e.obra) as DadosObra;
   }
@@ -65,10 +67,20 @@
 
   const sair = () => guardar(() => mudar({ tipo: 'saida', dados: { equipamento: id, saida: data } }), 'Saída guardada no celular');
 
-  const corrigir = () => guardar(() => mudar({ tipo: 'equipamento_editado', dados: { equipamento: id, dados: {
-    identificacao: correcao.identificacao.trim(), fabricante: ou(correcao.fabricante), modelo: ou(correcao.modelo),
-    numero_serie: ou(correcao.numero_serie), capacidade: ou(correcao.capacidade), observacoes: ou(correcao.observacoes) } } }),
-  'Correção guardada no celular');
+  /** A correção da ficha (F8-R12) e do dono (F15-R04): o equipamento novo da fila muda lá; o do ERP vira mudança. */
+  const corrigir = () => guardar(async () => {
+    const ficha = {
+      identificacao: correcao.identificacao.trim(), fabricante: ou(correcao.fabricante), modelo: ou(correcao.modelo),
+      numero_serie: ou(correcao.numero_serie), capacidade: ou(correcao.capacidade), observacoes: ou(correcao.observacoes),
+    };
+    const dono = Number(correcao.cliente);
+    const naFila = id < 0 ? novaNaFila(id) : undefined;
+    if (naFila?.mudanca.tipo === 'equipamento_novo') {
+      const antes = naFila.mudanca.dados.equipamento;
+      if (await corrigirNaFila(naFila.uuid, { tipo: 'equipamento_novo', dados: { local_id: id, equipamento: { ...antes, ...ficha, cliente: dono } } })) return;
+    }
+    await mudar({ tipo: 'equipamento_editado', dados: { equipamento: id, dados: { ...ficha, cliente: dono !== e?.resumo.parceiro_id ? dono : null } } });
+  }, 'Correção guardada no celular');
 
   const corrigirObra = () => guardar(() => mudar({ tipo: 'obra_editada', dados: { obra: e!.resumo.obra_id!, dados: $state.snapshot(obraCorrigida) } }),
     'Correção da obra guardada no celular');
@@ -105,10 +117,13 @@
 
 {#if e}
   {@const s = e.resumo.situacao}
-  <button class="mb-2 t-legenda text-texto-3" onclick={onvoltar}>‹ Equipamentos</button>
   <section class="space-y-3" data-ficha-equipamento={id}>
     <div>
-      <h1 class="t-pagina font-semibold">{e.resumo.identificacao}</h1>
+      <div class="flex items-start justify-between gap-2">
+        <h1 class="t-pagina font-semibold">{e.resumo.identificacao}</h1>
+        <!-- F15-R04: a correção sempre à vista, no alto -->
+        <button class="btn min-h-11 shrink-0" aria-pressed={aberto === 'corrigir'} onclick={() => abrir('corrigir')} data-abrir-corrigir>Corrigir</button>
+      </div>
       <p class="t-legenda text-texto-2">{e.resumo.tipo_nome} · {e.resumo.parceiro_nome}{e.resumo.codigo !== 'novo' ? ` · ${e.resumo.codigo}` : ''}</p>
       <p class="mt-1 t-texto">{e.obra ? e.obra.nome : 'Fora de obra'}{e.obra?.construtora ? ` · ${e.obra.construtora}` : ''}</p>
       {#if e.resumo.liberacao_inicial}<p class="t-legenda text-texto-3">Liberação inicial em {dataBr(e.resumo.liberacao_inicial)}{e.resumo.proxima ? ` · próxima inspeção ${dataBr(e.resumo.proxima)}` : ''}</p>{/if}
@@ -124,8 +139,7 @@
     <div class="grid grid-cols-2 gap-2">
       <button class="btn min-h-11 justify-center" onclick={() => abrir('ida')} data-abrir-ida>{e.obra ? 'Outra obra' : 'Levar a uma obra'}</button>
       <button class="btn min-h-11 justify-center" disabled={!e.obra} onclick={() => abrir('saida')} data-abrir-saida>Saída da obra</button>
-      <button class="btn min-h-11 justify-center" onclick={() => abrir('corrigir')} data-abrir-corrigir>Corrigir a ficha</button>
-      <button class="btn min-h-11 justify-center" disabled={!e.obra} onclick={() => abrir('obra')} data-abrir-obra>Corrigir a obra</button>
+      <button class="col-span-2 btn min-h-11 justify-center" disabled={!e.obra} onclick={() => abrir('obra')} data-abrir-obra>Corrigir a obra</button>
     </div>
 
     {#if aberto === 'ida'}
@@ -148,6 +162,10 @@
       </div>
     {:else if aberto === 'corrigir'}
       <div class="t-cartao space-y-2" data-form-corrigir>
+        <label class="block t-legenda text-texto-2">Cliente (o dono do equipamento)
+          <select class="input mt-1 w-full" bind:value={correcao.cliente} data-corrigir="cliente">
+            {#each v.clientes as c (c.id)}<option value={String(c.id)}>{c.nome}{c.id < 0 ? ' (novo)' : ''}</option>{/each}
+          </select></label>
         {#each [['identificacao', 'Identificação'], ['fabricante', 'Fabricante'], ['modelo', 'Modelo'], ['numero_serie', 'Número de série'], ['capacidade', 'Capacidade'], ['observacoes', 'Observações']] as [chave, rotulo] (chave)}
           <label class="block t-legenda text-texto-2">{rotulo}
             <input class="input mt-1 w-full" bind:value={correcao[chave as keyof typeof correcao]} data-corrigir={chave} /></label>
@@ -191,5 +209,4 @@
   </section>
 {:else}
   <p class="t-legenda text-texto-3">Equipamento fora da cópia do celular.</p>
-  <button class="btn" onclick={onvoltar}>Voltar</button>
 {/if}

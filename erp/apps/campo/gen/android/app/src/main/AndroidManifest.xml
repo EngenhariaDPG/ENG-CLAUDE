@@ -4,6 +4,10 @@
     <!-- a câmera do pareamento: a página lê o código QR (getUserMedia); o WebView pede a permissão -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <!-- fase 15 (F15-R03): o ponto do GPS da obra ("Usar a minha localização") -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
     <!-- AndroidTV support -->
     <uses-feature android:name="android.software.leanback" android:required="false" />

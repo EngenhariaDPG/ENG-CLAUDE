@@ -1,8 +1,15 @@
 {
   "$schema": "../gen/schemas/mobile-schema.json",
   "identifier": "celular",
-  "description": "No celular: a janela e compartilhar o PDF (o código QR é lido pela página, com a câmera do WebView)",
+  "description": "No celular: a janela, compartilhar o PDF, o GPS e o mapa da obra (o código QR é lido pela página, com a câmera do WebView)",
   "windows": ["main"],
-  "permissions": ["core:default", "sharekit:default"],
+  "permissions": [
+    "core:default",
+    "sharekit:default",
+    "geolocation:allow-check-permissions",
+    "geolocation:allow-request-permissions",
+    "geolocation:allow-get-current-position",
+    { "identifier": "opener:allow-open-url", "allow": [{ "url": "https://www.google.com/maps/*" }] }
+  ],
   "platforms": ["android", "iOS"]
 }

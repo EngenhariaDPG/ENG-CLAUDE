@@ -4,6 +4,7 @@
 //! `app/src/campo` (construídas em `app/dist-campo`). Aqui fica só o que o navegador não faz:
 //! - `gerar_pdf`: o relatório em PDF, com o mesmo código do Eng ERP (`eng-erp-inspecao-base::pdf`);
 //! - compartilhar o PDF (plugin `sharekit`: o menu do Android com e-mail, WhatsApp…);
+//! - o GPS e o mapa da obra (fase 15: plugins `geolocation` e `opener`);
 //! O código QR do pareamento é lido pela página (`app/src/campo/leitorQr.ts`, câmera do WebView).
 
 use base64::Engine;
@@ -180,9 +181,14 @@ fn nome_seguro(nome: &str) -> String {
 /// Liga o Eng Campo: os plugins e os comandos do PDF e dos arquivos.
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         .plugin(tauri_plugin_sharekit::init())
-        .invoke_handler(tauri::generate_handler![gerar_pdf, guardar_arquivo])
+        // fase 15 (F15-R03): o mapa (abre o ponto da obra no aplicativo de mapas)
+        .plugin(tauri_plugin_opener::init());
+    // o GPS só existe no celular (no computador, a página usa o do navegador)
+    #[cfg(mobile)]
+    let app = app.plugin(tauri_plugin_geolocation::init());
+    app.invoke_handler(tauri::generate_handler![gerar_pdf, guardar_arquivo])
         .run(tauri::generate_context!())
         .expect("o Eng Campo não abriu");
 }

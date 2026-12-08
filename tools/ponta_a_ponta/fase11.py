@@ -30,6 +30,13 @@ def conferir(cond, msg):
         erros.append(msg)
         print('  FALHOU:', msg)
 
+def ir_equipamentos(cel):
+    """Fase 15: o Eng Campo abre na tela de ícones; a lista dos equipamentos fica no ícone Equipamentos."""
+    cel.locator('[data-ir-inicio]').click()
+    cel.locator('[data-icone="equipamentos"]').click()
+    cel.locator('[data-lista]').wait_for(timeout=15000)
+
+
 
 def api(pg, cmd, args=None):
     """Chama um comando do ERP aberto na página (o mesmo caminho da tela)."""
@@ -281,6 +288,8 @@ def eng_campo(b, eid):
     cel.goto(CAMPO)
     cel.locator('[data-texto-qr]').fill(json.dumps({'url': 'http://127.0.0.1:8797', 'chave': chave.group(1)}))
     cel.locator('[data-parear-texto]').click()
+    cel.locator('[data-inicio]').wait_for(timeout=20000)
+    ir_equipamentos(cel)
     cel.locator(f'[data-equipamento="{eid}"]').wait_for(timeout=15000)
     ctx.set_offline(True)
     cel.locator(f'[data-equipamento="{eid}"]').click()

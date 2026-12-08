@@ -122,9 +122,18 @@ export function montarVisao(d: DadosCampo | null, fila: MudancaNaFila[]): Visao 
   for (const { mudanca: m } of fila) {
     switch (m.tipo) {
       case 'cliente_novo':
-        if (!v.clientes.some((c) => c.id === id(m.dados.local_id))) v.clientes.push({ id: m.dados.local_id, nome: m.dados.nome });
+        // F15-R02: o cliente novo leva o contato (o celular antigo mandava só o nome)
+        if (!v.clientes.some((c) => c.id === id(m.dados.local_id))) v.clientes.push({ id: m.dados.local_id, nome: m.dados.nome, ...(m.dados.contato ?? {}) });
         v.clientesPendentes.add(m.dados.local_id);
         break;
+      case 'cliente_editado': {
+        const c = v.clientes.find((x) => x.id === id(m.dados.cliente));
+        if (!c) break;
+        Object.assign(c, { nome: m.dados.nome, cnpj: null, telefone: null, email: null, cidade: null, uf: null }, m.dados.contato);
+        v.clientesPendentes.add(c.id);
+        for (const e of v.equipamentos.filter((x) => x.resumo.parceiro_id === c.id)) e.resumo.parceiro_nome = c.nome;
+        break;
+      }
       case 'obra_nova':
         if (!obra(m.dados.local_id)) v.obras.push({ id: m.dados.local_id, dados: copia(m.dados.obra) });
         v.obrasPendentes.add(m.dados.local_id);
@@ -173,9 +182,17 @@ export function montarVisao(d: DadosCampo | null, fila: MudancaNaFila[]): Visao 
       case 'equipamento_editado': {
         const e = equip(m.dados.equipamento);
         if (!e) break;
-        Object.assign(e.dados, m.dados.dados);
-        e.resumo.identificacao = m.dados.dados.identificacao;
-        e.resumo.numero_serie = m.dados.dados.numero_serie;
+        const { cliente: dono, ...ficha } = m.dados.dados;
+        Object.assign(e.dados, ficha);
+        e.resumo.identificacao = ficha.identificacao;
+        e.resumo.numero_serie = ficha.numero_serie;
+        // F15-R04: a troca do dono
+        if (dono != null) {
+          const c = v.clientes.find((x) => x.id === id(dono));
+          e.dados.parceiro_id = c?.id ?? dono;
+          e.resumo.parceiro_id = c?.id ?? dono;
+          e.resumo.parceiro_nome = c?.nome ?? 'cliente';
+        }
         v.pendentes.add(e.resumo.id);
         break;
       }
@@ -207,5 +224,8 @@ export function descrever(m: MudancaCampo, v: Visao): string {
     case 'equipamento_editado': return `Correção de ${m.dados.dados.identificacao}`;
     case 'arquivo': return `Arquivo de ${nomeEq(m.dados.equipamento)}: ${m.dados.arquivo.titulo}`;
     case 'inspecao': return `Inspeção de ${nomeEq(m.dados.equipamento)}`;
+    // fase 15 (F15-R02 e F15-R05)
+    case 'cliente_editado': return `Correção do cliente ${m.dados.nome}`;
+    case 'inspecao_corrigida': return `Correção da inspeção de ${nomeEq(m.dados.equipamento)}`;
   }
 }
