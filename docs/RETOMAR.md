@@ -1,4 +1,14 @@
-# Onde parou (07/12/2026, fase 14 entregue: ERP 1.16.0 e Eng Campo 1.5.0)
+# Onde parou (08/12/2026, fase 15 entregue: ERP 1.17.0 e Eng Campo 1.6.0)
+
+## Fase 15 — o Eng Campo mais independente (entregue 08/12)
+- Requisitos: `docs/acabamento/fase-15.md` (F15-R01 a F15-R05). Etapas e decisões: **`docs/acabamento/plano-fase-15.md`**.
+- O celular abre na tela de ícones (Equipamentos, Clientes, Obras, Inspeções, Para enviar, Ajustes); o voltar do
+  Android volta uma tela. Clientes e Obras com lista, ficha e cadastro; a obra com o GPS (endereço pelo OpenStreetMap)
+  e "Abrir no mapa". "Corrigir" no alto do equipamento troca também o dono. A inspeção (da fila ou do ERP) é corrigida
+  no celular; a do ERP vira `inspecao_corrigida` e, aceita, ganha o PDF como revisão nova.
+- **Fase 16 aceita e esperando** (`fase-16.md`): o histórico com os documentos, o laudo e os modelos no celular.
+- Abertos: (1) o Eng Campo 1.6 no M52 (o GPS, a permissão de localização e o voltar do Android); (2) os "gatilhos
+  mentais" esperam a resposta do Denys.
 
 ## Fase 14 — o resumo das pendências e a pendência fora do checklist (entregue 07/12)
 - Requisitos: `docs/acabamento/fase-14.md` (F14-R01 e F14-R02). Etapas e decisões: **`docs/acabamento/plano-fase-14.md`**.

@@ -6,7 +6,7 @@ Requisitos: `fase-15.md` (F15-R01 a F15-R05, aceitos em 08/12).
 | --- | --- | --- | --- | --- |
 | A | ERP: o contato do cliente e a correção dele, o ponto do GPS da obra, a troca do dono do equipamento, a correção da inspeção (pendências e PDF novo) e a cópia do celular com os clientes e as últimas inspeções | F15-R02 a F15-R05 | feita | 60587ef |
 | B | Eng Campo: a tela de ícones, Clientes, Obras com o GPS, Equipamentos, Inspeções com a correção | F15-R01 a F15-R05 | feita | fedb0fb |
-| C | Entrega: ERP 1.17.0 e Eng Campo 1.6.0, testes, `fase15.py`, instalador e APK | todos | a fazer | — |
+| C | Entrega: ERP 1.17.0 e Eng Campo 1.6.0, testes, `fase15.py`, instalador e APK | todos | feita | (este commit) |
 
 ## Decisões
 
