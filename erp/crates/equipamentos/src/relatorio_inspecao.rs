@@ -349,9 +349,22 @@ pub(crate) async fn montar(
     })
 }
 
-/// Gera o PDF da inspeção, guarda no cofre e cria o documento da locadora, tudo na transação da inspeção.
-pub(crate) async fn gravar(tx: &mut Tx<'_>, n: &NovaInspecao, f: &Fontes<'_>) -> Resultado<()> {
-    let pendencias = pendencias(n, f).await;
+/// O PDF da inspeção guardado no cofre: o arquivo, o nome, a locadora, a identificação e a obra.
+struct PdfGuardado {
+    g: arquivos::Guardado,
+    nome: String,
+    locadora: i64,
+    identificacao: String,
+    obra: String,
+}
+
+/// Monta o relatório com as `pendencias`, gera o PDF pelo modelo (sem modelo, o de sempre) e guarda no cofre.
+async fn gerar_e_guardar(
+    tx: &mut Tx<'_>,
+    n: &NovaInspecao,
+    f: &Fontes<'_>,
+    pendencias: [Vec<PendenciaDoRelatorio>; 3],
+) -> Resultado<PdfGuardado> {
     let Montado {
         dados,
         locadora,
@@ -371,7 +384,65 @@ pub(crate) async fn gravar(tx: &mut Tx<'_>, n: &NovaInspecao, f: &Fontes<'_>) ->
     let g = tokio::task::spawn_blocking(move || arquivos::guardar_bytes(&n2, &pdf))
         .await
         .map_err(|e| Erro::Regra(e.to_string()))??;
-    let obra = achar(&dados_obra, "obra").unwrap_or_default();
+    Ok(PdfGuardado {
+        g,
+        nome,
+        locadora,
+        identificacao,
+        obra: achar(&dados_obra, "obra").unwrap_or_default(),
+    })
+}
+
+/// O PDF da inspeção corrigida (fase 15, F15-R05): gerado de novo com as `pendencias` gravadas e posto como a
+/// revisão nova do mesmo documento da locadora (sem documento, cria um). Na transação da correção.
+pub(crate) async fn regravar(
+    tx: &mut Tx<'_>,
+    n: &NovaInspecao,
+    f: &Fontes<'_>,
+    pendencias: [Vec<PendenciaDoRelatorio>; 3],
+    documento_id: Option<i64>,
+) -> Resultado<()> {
+    let Some(doc) = documento_id else {
+        let p = gerar_e_guardar(tx, n, f, pendencias).await?;
+        return guardar_documento(tx, n, f, p).await;
+    };
+    let p = gerar_e_guardar(tx, n, f, pendencias).await?;
+    let obs = Some("Correção da inspeção feita no Eng Campo".to_string());
+    eng_erp_documentos::servico::revisar_na_transacao(tx, doc, &p.nome, &p.g, obs).await?;
+    Inspecoes::ligar_pdf(tx, f.inspecao_id, doc, &p.g.sha256).await?;
+    let registro = serde_json::json!({ "documento_id": doc, "pdf_sha256": p.g.sha256 });
+    auditar::<(), _>(
+        tx,
+        "inspecao",
+        f.inspecao_id,
+        "relatorio",
+        None,
+        Some(&registro),
+    )
+    .await
+}
+
+/// Gera o PDF da inspeção, guarda no cofre e cria o documento da locadora, tudo na transação da inspeção.
+pub(crate) async fn gravar(tx: &mut Tx<'_>, n: &NovaInspecao, f: &Fontes<'_>) -> Resultado<()> {
+    let pendencias = pendencias(n, f).await;
+    let p = gerar_e_guardar(tx, n, f, pendencias).await?;
+    guardar_documento(tx, n, f, p).await
+}
+
+/// Cria o documento da locadora com o PDF e liga à inspeção.
+async fn guardar_documento(
+    tx: &mut Tx<'_>,
+    n: &NovaInspecao,
+    f: &Fontes<'_>,
+    p: PdfGuardado,
+) -> Resultado<()> {
+    let PdfGuardado {
+        g,
+        nome,
+        locadora,
+        identificacao,
+        obra,
+    } = p;
     let ficha_doc = DadosDocumento {
         tipo: "relatorio".into(),
         titulo: format!("Inspeção de {identificacao} — {obra} — {}", data_br(n.data)),

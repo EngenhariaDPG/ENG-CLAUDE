@@ -81,6 +81,10 @@ pub struct DadosCampo {
     #[serde(default)]
     #[ts(as = "Option<Vec<(i64, String)>>", optional)]
     pub logos_clientes: Vec<(i64, String)>,
+    /// As últimas inspeções de cada equipamento (fase 15, F15-R05).
+    #[serde(default)]
+    #[ts(as = "Option<Vec<InspecaoNoCampo>>", optional)]
+    pub inspecoes: Vec<InspecaoNoCampo>,
 }
 
 /// Os modelos dos tipos em uso, as imagens da biblioteca deles e os logos dos clientes (F11-R05).
@@ -125,13 +129,55 @@ pub struct SituacaoMudanca {
     pub resultado_id: Option<i64>,
 }
 
-/// Um cliente como o celular guarda.
+/// Um cliente como o celular guarda: o nome e, desde a fase 15 (F15-R02), o contato, para ver e corrigir.
 #[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq)]
 pub struct ClienteNoCampo {
     /// Id.
     pub id: i64,
     /// O nome (o fantasia, se houver).
     pub nome: String,
+    /// O CNPJ (só do cadastro de empresa; o celular não guarda CPF).
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub cnpj: Option<String>,
+    /// O telefone.
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub telefone: Option<String>,
+    /// O e-mail.
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub email: Option<String>,
+    /// A cidade.
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub cidade: Option<String>,
+    /// A UF.
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub uf: Option<String>,
+}
+
+/// Uma inspeção do ERP como o celular guarda (fase 15, F15-R05): as últimas de cada equipamento, inteiras, para
+/// ver e corrigir na rua. As fotos ficam no ERP (vão só os endereços).
+#[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq)]
+pub struct InspecaoNoCampo {
+    /// O id no ERP.
+    pub id: i64,
+    /// O identificador do celular (a correção usa).
+    pub uuid: String,
+    /// A ficha curta (o número, a data, a obra e as contas).
+    pub resumo: inspecoes::ResumoInspecao,
+    /// As respostas.
+    pub itens: Vec<crate::inspecao::ItemRespondido>,
+    /// As observações gerais.
+    #[ts(optional = nullable)]
+    pub observacoes: Option<String>,
+    /// As assinaturas.
+    pub assinaturas: Vec<crate::inspecao::Assinatura>,
+    /// O modelo que a inspeção seguiu.
+    #[ts(optional = nullable)]
+    pub modelo_id: Option<i64>,
 }
 
 /// Um tipo de equipamento como o celular guarda.
@@ -205,6 +251,7 @@ pub async fn montar(db: &Db) -> Resultado<DadosCampo> {
         });
     }
     let nome = crate::relatorio_inspecao::nome_da_empresa(&empresa);
+    let equipamentos_ids: Vec<i64> = equipamentos.iter().map(|e| e.resumo.id).collect();
     let arquivos = arquivos(db, &equipamentos).await?;
     let tipos_no_campo: Vec<TipoNoCampo> = tipos::listar(db, false)
         .await?
@@ -247,7 +294,39 @@ pub async fn montar(db: &Db) -> Resultado<DadosCampo> {
         modelos,
         imagens,
         logos_clientes,
+        inspecoes: inspecoes_recentes(db, &equipamentos_ids).await?,
     })
+}
+
+/// Quantas inspeções de cada equipamento vão ao celular (as mais novas).
+const INSPECOES_POR_EQUIPAMENTO: usize = 3;
+
+/// As últimas inspeções de cada equipamento (F15-R05), sem as arquivadas.
+async fn inspecoes_recentes(db: &Db, equipamentos: &[i64]) -> Resultado<Vec<InspecaoNoCampo>> {
+    let mut l = Vec::new();
+    for e in equipamentos {
+        for r in inspecoes::do_equipamento(db, *e)
+            .await?
+            .into_iter()
+            .filter(|r| !r.arquivada)
+            .take(INSPECOES_POR_EQUIPAMENTO)
+        {
+            let i = inspecoes::ver(db, r.id).await?;
+            let uuid = crate::inspecoes_repositorio::Inspecoes::buscar(db, r.id)
+                .await?
+                .uuid;
+            l.push(InspecaoNoCampo {
+                id: r.id,
+                uuid,
+                resumo: r,
+                itens: i.itens,
+                observacoes: i.observacoes,
+                assinaturas: i.assinaturas,
+                modelo_id: i.modelo_id,
+            });
+        }
+    }
+    Ok(l)
 }
 
 /// Os clientes em uso (só os marcados como cliente).
@@ -262,6 +341,11 @@ async fn clientes(db: &Db) -> Resultado<Vec<ClienteNoCampo>> {
         .into_iter()
         .map(|p| ClienteNoCampo {
             id: p.id,
+            cnpj: p.documento.filter(|_| p.tipo_pessoa == "pj"),
+            telefone: p.telefone,
+            email: p.email,
+            cidade: p.cidade,
+            uf: p.uf,
             nome: p
                 .nome_fantasia
                 .filter(|n| !n.trim().is_empty())

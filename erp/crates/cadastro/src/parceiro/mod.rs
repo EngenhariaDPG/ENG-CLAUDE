@@ -102,13 +102,27 @@ pub struct Parecido {
 /// Os cadastros ativos com o mesmo CNPJ/CPF ou o mesmo nome (sem acento nem maiúscula), para
 /// avisar antes de criar um repetido. Só avisa: quem decide é o usuário (F3-R05).
 pub async fn parecidos(db: &Db, nome: &str, documento: Option<&str>) -> Resultado<Vec<Parecido>> {
-    let doc: String = documento.unwrap_or("").chars().filter(char::is_ascii_digit).collect();
+    let doc: String = documento
+        .unwrap_or("")
+        .chars()
+        .filter(char::is_ascii_digit)
+        .collect();
     Ok(Parceiros::parecidos(db, nome, &doc)
         .await?
         .into_iter()
         .map(|(id, nome, documento, cidade)| {
-            let motivo = if !doc.is_empty() && documento.as_deref() == Some(doc.as_str()) { "documento" } else { "nome" };
-            Parecido { id, nome, documento, cidade, motivo: motivo.into() }
+            let motivo = if !doc.is_empty() && documento.as_deref() == Some(doc.as_str()) {
+                "documento"
+            } else {
+                "nome"
+            };
+            Parecido {
+                id,
+                nome,
+                documento,
+                cidade,
+                motivo: motivo.into(),
+            }
         })
         .collect())
 }
@@ -149,12 +163,43 @@ pub async fn salvar(db: &Db, id: Option<i64>, dados: DadosParceiro) -> Resultado
 /// Cria o cliente dentro da transação de quem chama (a importação do Eng Campo, F8-R13: o cliente
 /// novo que o RT digitou no celular, só com o nome). Confere e audita como [`salvar`]; não confere o
 /// documento repetido (o celular não manda documento). Devolve o id; não faz o commit.
-pub async fn criar_na_transacao(tx: &mut eng_plataforma::Tx<'_>, dados: DadosParceiro) -> Resultado<i64> {
+pub async fn criar_na_transacao(
+    tx: &mut eng_plataforma::Tx<'_>,
+    dados: DadosParceiro,
+) -> Resultado<i64> {
     let d = conferir(dados)?;
     let id = Parceiros::gravar(tx, None, &d).await?;
     Parceiros::gravar_contatos(tx, id, &d.contatos).await?;
     let depois = Parceiros::travar(tx, id).await?;
     auditar::<Parceiro, _>(tx, "parceiro", id, "criar", None, Some(&depois)).await?;
+    Ok(id)
+}
+
+/// Corrige o cadastro dentro da transação de quem chama (fase 15, F15-R02: a correção do cliente que vem do
+/// celular): `mudar` recebe os dados de agora e muda o que o celular mandou. Confere, recusa o CNPJ que já está em
+/// outro cadastro ativo e audita com o antes e o depois, como [`salvar`]. Não faz o commit.
+pub async fn corrigir_na_transacao(
+    tx: &mut eng_plataforma::Tx<'_>,
+    id: i64,
+    mudar: impl FnOnce(&mut DadosParceiro),
+) -> Resultado<i64> {
+    let antes = Parceiros::travar(tx, id).await?;
+    let mut d = antes.dados.clone();
+    mudar(&mut d);
+    let d = conferir(d)?;
+    if let Some(doc) = &d.documento {
+        if let Some((outro, nome)) = Parceiros::por_documento_na_transacao(tx, doc).await? {
+            if outro != id {
+                return Err(Erro::validacao(
+                    "documento",
+                    format!("Esse documento já está no cadastro de {nome}"),
+                ));
+            }
+        }
+    }
+    Parceiros::gravar(tx, Some(id), &d).await?;
+    let depois = Parceiros::travar(tx, id).await?;
+    auditar(tx, "parceiro", id, "editar", Some(&antes), Some(&depois)).await?;
     Ok(id)
 }
 

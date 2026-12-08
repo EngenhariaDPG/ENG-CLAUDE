@@ -205,7 +205,8 @@ async fn onde(db: &Db, m: &Mudanca, linhas: &[LinhaMudanca]) -> Resultado<Option
         Mudanca::Saida { equipamento, .. }
         | Mudanca::EquipamentoEditado { equipamento, .. }
         | Mudanca::Arquivo { equipamento, .. }
-        | Mudanca::Inspecao { equipamento, .. } => {
+        | Mudanca::Inspecao { equipamento, .. }
+        | Mudanca::InspecaoCorrigida { equipamento, .. } => {
             Some(nome_equipamento(db, *equipamento, linhas).await?)
         }
         Mudanca::EquipamentoNovo { equipamento, .. } => {
@@ -230,7 +231,9 @@ async fn onde(db: &Db, m: &Mudanca, linhas: &[LinhaMudanca]) -> Resultado<Option
                 .find(|t| t.id == equipamento.tipo_id);
             tipo.map(|t| t.dados.nome)
         }
-        Mudanca::ClienteNovo { .. } | Mudanca::ObraNova { .. } => None,
+        Mudanca::ClienteNovo { .. } | Mudanca::ObraNova { .. } | Mudanca::ClienteEditado { .. } => {
+            None
+        }
     })
 }
 

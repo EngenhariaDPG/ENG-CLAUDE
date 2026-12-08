@@ -599,7 +599,27 @@ id: number,
 /**
  * O nome (o fantasia, se houver).
  */
-nome: string, };
+nome: string, 
+/**
+ * O CNPJ (só do cadastro de empresa; o celular não guarda CPF).
+ */
+cnpj?: string | null, 
+/**
+ * O telefone.
+ */
+telefone?: string | null, 
+/**
+ * O e-mail.
+ */
+email?: string | null, 
+/**
+ * A cidade.
+ */
+cidade?: string | null, 
+/**
+ * A UF.
+ */
+uf?: string | null, };
 
 export type ClienteOrigem = { 
 /**
@@ -799,6 +819,28 @@ email: string | null,
  * O contato principal (aparece primeiro; só um por cadastro).
  */
 principal: boolean, };
+
+export type ContatoDoCliente = { 
+/**
+ * O CNPJ, só os 14 números.
+ */
+cnpj?: string | null, 
+/**
+ * O telefone.
+ */
+telefone?: string | null, 
+/**
+ * O e-mail.
+ */
+email?: string | null, 
+/**
+ * A cidade.
+ */
+cidade?: string | null, 
+/**
+ * A UF.
+ */
+uf?: string | null, };
 
 export type ConteudoArquivo = { 
 /**
@@ -1036,7 +1078,11 @@ capacidade: string | null,
 /**
  * Observações.
  */
-observacoes: string | null, };
+observacoes: string | null, 
+/**
+ * O dono novo (fase 15, F15-R04): um cliente do ERP ou um cliente novo do celular; vazio = o mesmo.
+ */
+cliente?: number | null, };
 
 export type CrmConversar = Record<symbol, never>;
 
@@ -1173,7 +1219,11 @@ imagens?: Array<[string, string]>,
 /**
  * O logo de cada cliente, como endereço `data:`: (cliente, endereço).
  */
-logos_clientes?: Array<[number, string]>, };
+logos_clientes?: Array<[number, string]>, 
+/**
+ * As últimas inspeções de cada equipamento (fase 15, F15-R05).
+ */
+inspecoes?: Array<InspecaoNoCampo>, };
 
 export type DadosConexao = { 
 /**
@@ -1488,7 +1538,15 @@ observacoes: string | null,
  * O número do Cadastro Nacional de Obras (CNO) da Receita, 12 algarismos (F9-R01). Com ele, o ERP confere
  * a situação da obra no CNO (F9-R02). Vazio no JSON antigo do celular.
  */
-cno?: string | null, };
+cno?: string | null, 
+/**
+ * A latitude do ponto do GPS (fase 15, F15-R03), em graus; vazio no JSON antigo.
+ */
+latitude?: number | null, 
+/**
+ * A longitude do ponto do GPS, em graus.
+ */
+longitude?: number | null, };
 
 export type DadosOrcamento = { 
 /**
@@ -3252,6 +3310,36 @@ export type InspecaoListar = {
  */
 equipamento_id: number, };
 
+export type InspecaoNoCampo = { 
+/**
+ * O id no ERP.
+ */
+id: number, 
+/**
+ * O identificador do celular (a correção usa).
+ */
+uuid: string, 
+/**
+ * A ficha curta (o número, a data, a obra e as contas).
+ */
+resumo: ResumoInspecao, 
+/**
+ * As respostas.
+ */
+itens: Array<ItemRespondido>, 
+/**
+ * As observações gerais.
+ */
+observacoes?: string | null, 
+/**
+ * As assinaturas.
+ */
+assinaturas: Array<AssinaturaInspecao>, 
+/**
+ * O modelo que a inspeção seguiu.
+ */
+modelo_id?: number | null, };
+
 export type InspecaoPainel = Record<symbol, never>;
 
 export type InspecaoRegistrar = { 
@@ -3970,7 +4058,23 @@ local_id: number,
 /**
  * O nome que o RT digitou.
  */
-nome: string, } } | { "tipo": "obra_nova", "dados": { 
+nome: string, 
+/**
+ * O CNPJ, o telefone, o e-mail, a cidade e a UF (fase 15, F15-R02; o celular antigo não manda).
+ */
+contato?: ContatoDoCliente, } } | { "tipo": "cliente_editado", "dados": { 
+/**
+ * O cliente.
+ */
+cliente: number, 
+/**
+ * O nome (o fantasia, quando o cadastro tem).
+ */
+nome: string, 
+/**
+ * O contato.
+ */
+contato: ContatoDoCliente, } } | { "tipo": "obra_nova", "dados": { 
 /**
  * O id provisório (negativo).
  */
@@ -4045,6 +4149,14 @@ arquivo: ArquivoDoCelular, } } | { "tipo": "inspecao", "dados": {
 equipamento: number, 
 /**
  * A inspeção.
+ */
+inspecao: NovaInspecao, } } | { "tipo": "inspecao_corrigida", "dados": { 
+/**
+ * O equipamento.
+ */
+equipamento: number, 
+/**
+ * A versão nova da inspeção.
  */
 inspecao: NovaInspecao, } };
 

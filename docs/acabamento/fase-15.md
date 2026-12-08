@@ -1,7 +1,7 @@
 # Fase 15 — o Eng Campo mais independente: a navegação, os cadastros e as correções
 
-**Situação da fase:** proposta
-**Início:** eea74ea
+**Situação da fase:** em andamento
+**Início:** 24b5e9b
 **Versões:** Eng ERP 1.17.0 e Eng Campo 1.6.0
 
 **Objetivo:** o Denys faz no celular o trabalho de campo inteiro, sem precisar do computador para corrigir nada.
@@ -10,7 +10,7 @@
 Ele pediu o endereço da obra pelo GPS e a edição dos clientes, das inspeções e dos equipamentos.
 Ele também pediu uma tela mais intuitiva, com navegação por ícones, como os apps do celular.
 
-**Respostas do Denys (08/12):** a tela inicial é de ícones.
+**Aceita pelo Denys em 08/12.** **Respostas dele:** a tela inicial é de ícones.
 A inspeção pode ser corrigida sempre: depois de enviada, o PDF ganha uma revisão nova.
 O GPS guarda o ponto e busca o endereço pela internet; o Denys confere.
 
@@ -25,7 +25,7 @@ O GPS guarda o ponto e busca o endereço pela internet; o Denys confere.
 
 ### F15-R01 — A tela inicial de ícones
 
-**Situação:** proposto
+**Situação:** aceito
 
 **Requisito:** o Eng Campo abre numa tela de ícones grandes, um para cada parte.
 
@@ -40,7 +40,7 @@ O GPS guarda o ponto e busca o endereço pela internet; o Denys confere.
 
 ### F15-R02 — Os clientes no celular
 
-**Situação:** proposto
+**Situação:** aceito
 
 **Requisito:** o Denys vê, cadastra e corrige os clientes no celular.
 
@@ -55,7 +55,7 @@ O GPS guarda o ponto e busca o endereço pela internet; o Denys confere.
 
 ### F15-R03 — As obras e o endereço pelo GPS
 
-**Situação:** proposto
+**Situação:** aceito
 
 **Requisito:** o Denys cadastra e corrige as obras no celular, com o endereço tirado do GPS.
 
@@ -71,7 +71,7 @@ O GPS guarda o ponto e busca o endereço pela internet; o Denys confere.
 
 ### F15-R04 — A correção do equipamento
 
-**Situação:** proposto
+**Situação:** aceito
 
 **Requisito:** o Denys corrige no celular o equipamento já cadastrado, também o que ainda não foi enviado.
 
@@ -85,7 +85,7 @@ O GPS guarda o ponto e busca o endereço pela internet; o Denys confere.
 
 ### F15-R05 — As inspeções e a correção
 
-**Situação:** proposto
+**Situação:** aceito
 
 **Requisito:** o Denys vê as inspeções no celular e corrige a inspeção depois de registrada.
 

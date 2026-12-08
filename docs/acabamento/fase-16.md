@@ -1,6 +1,6 @@
 # Fase 16 — o Eng Campo mais independente: o histórico, o laudo e os modelos
 
-**Situação da fase:** proposta
+**Situação da fase:** aceita, espera a fase 15
 **Início:** eea74ea
 **Versões:** Eng ERP 1.18.0 e Eng Campo 1.7.0
 
@@ -17,7 +17,7 @@
 
 ### F16-R01 — O histórico e os documentos do equipamento
 
-**Situação:** proposto
+**Situação:** aceito
 
 **Requisito:** a ficha do equipamento no celular mostra o histórico inteiro e abre os documentos.
 
@@ -31,7 +31,7 @@
 
 ### F16-R02 — O laudo técnico no celular
 
-**Situação:** proposto
+**Situação:** aceito
 
 **Requisito:** o Denys emite no celular o laudo técnico da inspeção, como no ERP.
 
@@ -47,7 +47,7 @@
 
 ### F16-R03 — Os modelos de checklist no celular
 
-**Situação:** proposto
+**Situação:** aceito
 
 **Requisito:** o Denys cria e corrige no celular os modelos de checklist e o relatório deles.
 

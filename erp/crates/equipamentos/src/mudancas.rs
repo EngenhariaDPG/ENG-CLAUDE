@@ -47,6 +47,49 @@ pub struct EquipamentoDoCelular {
     pub modelo_pronto: Option<String>,
 }
 
+/// O contato do cliente que o celular cadastra ou corrige (fase 15, F15-R02). Só o CNPJ: o celular não guarda CPF.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, TS, PartialEq)]
+pub struct ContatoDoCliente {
+    /// O CNPJ, só os 14 números.
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub cnpj: Option<String>,
+    /// O telefone.
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub telefone: Option<String>,
+    /// O e-mail.
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub email: Option<String>,
+    /// A cidade.
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub cidade: Option<String>,
+    /// A UF.
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub uf: Option<String>,
+}
+
+impl ContatoDoCliente {
+    /// Confere o CNPJ (14 números), o e-mail e a UF.
+    fn conferir(&self) -> Resultado<()> {
+        if let Some(c) = &self.cnpj {
+            if c.len() != 14 || !c.chars().all(|x| x.is_ascii_digit()) {
+                return Err(Erro::validacao("cnpj", "O CNPJ tem 14 números"));
+            }
+        }
+        if self.email.as_deref().is_some_and(|e| !e.contains('@')) {
+            return Err(Erro::validacao("email", "O e-mail não parece certo"));
+        }
+        if self.uf.as_deref().is_some_and(|u| u.chars().count() != 2) {
+            return Err(Erro::validacao("uf", "A UF tem duas letras"));
+        }
+        Ok(())
+    }
+}
+
 /// A correção da ficha do equipamento no celular (F8-R12 passo 4): troca só estes campos.
 #[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq)]
 pub struct CorrecaoEquipamento {
@@ -62,6 +105,10 @@ pub struct CorrecaoEquipamento {
     pub capacidade: Option<String>,
     /// Observações.
     pub observacoes: Option<String>,
+    /// O dono novo (fase 15, F15-R04): um cliente do ERP ou um cliente novo do celular; vazio = o mesmo.
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub cliente: Option<Referencia>,
 }
 
 /// Um arquivo anexado no celular (F8-R14 passo 5); o conteúdo já subiu para o cofre (`POST /campo/arquivo`).
@@ -84,12 +131,25 @@ pub struct ArquivoDoCelular {
 #[serde(tag = "tipo", content = "dados", rename_all = "snake_case")]
 #[ts(rename = "MudancaCampo")]
 pub enum Mudanca {
-    /// Um cliente novo, só com o nome (o dono de um equipamento novo).
+    /// Um cliente novo: o nome e, desde a fase 15, o contato.
     ClienteNovo {
         /// O id provisório (negativo).
         local_id: i64,
         /// O nome que o RT digitou.
         nome: String,
+        /// O CNPJ, o telefone, o e-mail, a cidade e a UF (fase 15, F15-R02; o celular antigo não manda).
+        #[serde(default)]
+        #[ts(as = "Option<ContatoDoCliente>", optional)]
+        contato: ContatoDoCliente,
+    },
+    /// A correção do cliente (fase 15, F15-R02).
+    ClienteEditado {
+        /// O cliente.
+        cliente: Referencia,
+        /// O nome (o fantasia, quando o cadastro tem).
+        nome: String,
+        /// O contato.
+        contato: ContatoDoCliente,
     },
     /// Uma obra nova.
     ObraNova {
@@ -155,6 +215,13 @@ pub enum Mudanca {
         /// A inspeção.
         inspecao: NovaInspecao,
     },
+    /// A correção da inspeção já enviada (fase 15, F15-R05): a versão nova inteira, com o mesmo `uuid`.
+    InspecaoCorrigida {
+        /// O equipamento.
+        equipamento: Referencia,
+        /// A versão nova da inspeção.
+        inspecao: NovaInspecao,
+    },
 }
 
 /// Uma mudança como chega do celular.
@@ -181,6 +248,8 @@ impl Mudanca {
             Mudanca::EquipamentoEditado { .. } => "equipamento_editado",
             Mudanca::Arquivo { .. } => "arquivo",
             Mudanca::Inspecao { .. } => "inspecao",
+            Mudanca::ClienteEditado { .. } => "cliente_editado",
+            Mudanca::InspecaoCorrigida { .. } => "inspecao_corrigida",
         }
     }
 
@@ -193,9 +262,12 @@ impl Mudanca {
             Mudanca::EquipamentoNovo { .. } => 3,
             Mudanca::Ida { .. } => 4,
             Mudanca::Saida { .. } => 5,
-            Mudanca::ObraEditada { .. } | Mudanca::EquipamentoEditado { .. } => 6,
+            Mudanca::ObraEditada { .. }
+            | Mudanca::EquipamentoEditado { .. }
+            | Mudanca::ClienteEditado { .. } => 6,
             Mudanca::Arquivo { .. } => 7,
             Mudanca::Inspecao { .. } => 8,
+            Mudanca::InspecaoCorrigida { .. } => 9,
         }
     }
 
@@ -217,7 +289,8 @@ impl Mudanca {
             | Mudanca::Saida { equipamento, .. }
             | Mudanca::EquipamentoEditado { equipamento, .. }
             | Mudanca::Arquivo { equipamento, .. }
-            | Mudanca::Inspecao { equipamento, .. } => Some(*equipamento),
+            | Mudanca::Inspecao { equipamento, .. }
+            | Mudanca::InspecaoCorrigida { equipamento, .. } => Some(*equipamento),
             _ => None,
         }
     }
@@ -230,6 +303,11 @@ impl Mudanca {
                 equipamento, obra, ..
             } => vec![*equipamento, *obra],
             Mudanca::ObraEditada { obra, .. } => vec![*obra],
+            Mudanca::ClienteEditado { cliente, .. } => vec![*cliente],
+            // F15-R04: o dono novo pode ser um cliente novo do celular
+            Mudanca::EquipamentoEditado { equipamento, dados } => {
+                std::iter::once(*equipamento).chain(dados.cliente).collect()
+            }
             Mudanca::ClienteNovo { .. } | Mudanca::ObraNova { .. } => vec![],
             _ => self.equipamento().into_iter().collect(),
         };
@@ -254,9 +332,17 @@ impl Mudanca {
         }
         let vazio = |t: &str| t.trim().is_empty();
         match self {
-            Mudanca::ClienteNovo { nome, .. } if vazio(nome) => {
+            Mudanca::ClienteNovo { nome, .. } | Mudanca::ClienteEditado { nome, .. }
+                if vazio(nome) =>
+            {
                 Err(Erro::validacao("nome", "Diga o nome do cliente"))
             }
+            Mudanca::ClienteNovo { contato, .. } | Mudanca::ClienteEditado { contato, .. } => {
+                contato.conferir()
+            }
+            Mudanca::InspecaoCorrigida { inspecao, .. } if vazio(&inspecao.uuid) => Err(
+                Erro::validacao("uuid", "A correção não diz qual inspeção corrige"),
+            ),
             Mudanca::ObraNova { obra, .. } if vazio(&obra.nome) => {
                 Err(Erro::validacao("nome", "Diga o nome da obra"))
             }
@@ -320,6 +406,13 @@ impl Mudanca {
             }
             Mudanca::Inspecao { inspecao, .. } => {
                 format!("Inspeção de {}", inspecao.data.format("%d/%m/%Y"))
+            }
+            Mudanca::ClienteEditado { nome, .. } => format!("Correção do cliente {nome}"),
+            Mudanca::InspecaoCorrigida { inspecao, .. } => {
+                format!(
+                    "Correção da inspeção de {}",
+                    inspecao.data.format("%d/%m/%Y")
+                )
             }
         }
     }

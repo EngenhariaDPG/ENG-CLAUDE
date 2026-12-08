@@ -129,6 +129,20 @@ impl Inspecoes {
         .await?)
     }
 
+    /// Troca as respostas, as observações e as assinaturas da inspeção corrigida (fase 15, F15-R05).
+    pub async fn corrigir(tx: &mut Tx<'_>, id: i64, n: &NovaInspecao) -> Resultado<()> {
+        sqlx::query(
+            "UPDATE equipamento.inspecao SET itens=$2, observacoes=$3, assinaturas=$4 WHERE id=$1",
+        )
+        .bind(id)
+        .bind(Json(&n.itens))
+        .bind(&n.observacoes)
+        .bind(Json(&n.assinaturas))
+        .execute(&mut **tx)
+        .await?;
+        Ok(())
+    }
+
     /// Liga o PDF (no cofre) e o documento do cliente à inspeção.
     pub async fn ligar_pdf(
         tx: &mut Tx<'_>,
@@ -271,6 +285,20 @@ impl Pendencias {
         ))
         .bind(inspecao_id)
         .fetch_all(db)
+        .await?)
+    }
+
+    /// As que passaram pela inspeção, travadas até o fim da transação (a correção, fase 15).
+    pub async fn da_inspecao_travadas(
+        tx: &mut Tx<'_>,
+        inspecao_id: i64,
+    ) -> Resultado<Vec<LinhaPendencia>> {
+        Ok(sqlx::query_as(&format!(
+            "{SELECT_PENDENCIA} WHERE historico @> jsonb_build_array(jsonb_build_object('inspecao_id', $1::bigint)) \
+             ORDER BY aberta_em, id FOR UPDATE"
+        ))
+        .bind(inspecao_id)
+        .fetch_all(&mut **tx)
         .await?)
     }
 

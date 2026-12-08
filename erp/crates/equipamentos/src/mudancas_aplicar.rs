@@ -4,12 +4,12 @@
 
 use crate::inspecoes;
 use crate::modelo::{Ajustes, DadosEquipamento, IdaParaObra};
-use crate::mudancas::{ArquivoDoCelular, Mudanca, Referencia};
+use crate::mudancas::{ArquivoDoCelular, ContatoDoCliente, Mudanca, Referencia};
 use crate::mudancas_repositorio::Mudancas;
 use crate::repositorio::{Equipamentos, Obras, Tipos};
 use crate::{obras, servico};
 use eng_erp_cadastro::empresa::modelo::Empresa;
-use eng_erp_cadastro::parceiro::modelo::DadosParceiro;
+use eng_erp_cadastro::parceiro::modelo::{DadosParceiro, TipoPessoa};
 use eng_erp_documentos::modelo::{AlvoDocumento, DadosDocumento};
 use eng_plataforma::erro::{Erro, Resultado};
 use eng_plataforma::Tx;
@@ -97,24 +97,10 @@ pub async fn aplicar(
             servico::retirar_na_transacao(tx, eq, *saida).await?;
             Ok(eq)
         }
-        Mudanca::ObraEditada { obra, dados } => {
-            let id = resolver(tx, *obra).await?;
-            obras::salvar_na_transacao(tx, Some(id), dados.clone()).await
-        }
-        Mudanca::EquipamentoEditado {
-            equipamento,
-            dados: c,
-        } => {
-            let eq = resolver(tx, *equipamento).await?;
-            let mut d = Equipamentos::travar(tx, eq).await?.dados();
-            d.identificacao = c.identificacao.clone();
-            d.fabricante = c.fabricante.clone();
-            d.modelo = c.modelo.clone();
-            d.numero_serie = c.numero_serie.clone();
-            d.capacidade = c.capacidade.clone();
-            d.observacoes = c.observacoes.clone();
-            servico::salvar_na_transacao(tx, Some(eq), d).await
-        }
+        Mudanca::ObraEditada { .. }
+        | Mudanca::EquipamentoEditado { .. }
+        | Mudanca::ClienteEditado { .. }
+        | Mudanca::InspecaoCorrigida { .. } => aplicar_correcao(tx, m, ctx).await,
         Mudanca::Arquivo {
             equipamento,
             arquivo,
@@ -138,6 +124,61 @@ pub async fn aplicar(
     }
 }
 
+/// As correções do celular: a obra, o equipamento (F8-R12; a troca do dono, F15-R04), o cliente (F15-R02) e a
+/// inspeção já gravada (F15-R05).
+async fn aplicar_correcao(tx: &mut Tx<'_>, m: &Mudanca, ctx: &Contexto) -> Resultado<i64> {
+    match m {
+        Mudanca::ObraEditada { obra, dados } => {
+            let id = resolver(tx, *obra).await?;
+            obras::salvar_na_transacao(tx, Some(id), dados.clone()).await
+        }
+        Mudanca::EquipamentoEditado {
+            equipamento,
+            dados: c,
+        } => {
+            let eq = resolver(tx, *equipamento).await?;
+            let mut d = Equipamentos::travar(tx, eq).await?.dados();
+            d.identificacao = c.identificacao.clone();
+            d.fabricante = c.fabricante.clone();
+            d.modelo = c.modelo.clone();
+            d.numero_serie = c.numero_serie.clone();
+            d.capacidade = c.capacidade.clone();
+            d.observacoes = c.observacoes.clone();
+            // F15-R04: a troca do dono
+            if let Some(cliente) = c.cliente {
+                d.parceiro_id = resolver(tx, cliente).await?;
+            }
+            servico::salvar_na_transacao(tx, Some(eq), d).await
+        }
+        Mudanca::ClienteEditado {
+            cliente,
+            nome,
+            contato,
+        } => {
+            // F15-R02: o nome que o celular mostra é o fantasia, quando o cadastro tem
+            let id = resolver(tx, *cliente).await?;
+            eng_erp_cadastro::parceiro::corrigir_na_transacao(tx, id, |d| {
+                match &mut d.nome_fantasia {
+                    Some(f) if !f.trim().is_empty() => *f = nome.clone(),
+                    _ => d.nome = nome.clone(),
+                }
+                com_contato(d, contato);
+            })
+            .await
+        }
+        Mudanca::InspecaoCorrigida {
+            equipamento,
+            inspecao,
+        } => {
+            let mut nova = inspecao.clone();
+            nova.equipamento_id = resolver(tx, *equipamento).await?;
+            crate::inspecoes_correcao::corrigir_na_transacao(tx, nova, &ctx.empresa, &ctx.ajustes)
+                .await
+        }
+        _ => Err(Erro::Regra("Não é uma correção do celular".into())),
+    }
+}
+
 /// O cliente, a obra ou o equipamento novos: cria, ou liga à ficha do ERP que já é a mesma (`mesmo_que`).
 async fn aplicar_nova(tx: &mut Tx<'_>, m: &Mudanca, mesmo_que: Option<i64>) -> Resultado<i64> {
     match (m, mesmo_que) {
@@ -147,12 +188,13 @@ async fn aplicar_nova(tx: &mut Tx<'_>, m: &Mudanca, mesmo_que: Option<i64>) -> R
             }
             Ok(id)
         }
-        (Mudanca::ClienteNovo { nome, .. }, None) => {
-            let d = DadosParceiro {
+        (Mudanca::ClienteNovo { nome, contato, .. }, None) => {
+            let mut d = DadosParceiro {
                 nome: nome.clone(),
                 cliente: true,
                 ..Default::default()
             };
+            com_contato(&mut d, contato);
             eng_erp_cadastro::parceiro::criar_na_transacao(tx, d).await
         }
         (Mudanca::ObraNova { .. }, Some(id)) => Obras::travar(tx, id).await.map(|o| o.id),
@@ -209,4 +251,19 @@ async fn anexar(tx: &mut Tx<'_>, eq: i64, a: &ArquivoDoCelular, tamanho: u64) ->
         extensao: a.extensao.clone(),
     };
     eng_erp_documentos::servico::criar_na_transacao(tx, ficha, &a.nome_arquivo, &g).await
+}
+
+/// O contato do celular no cadastro (F15-R02): o CNPJ só no cadastro de empresa (o celular não guarda CPF); o
+/// telefone, o e-mail, a cidade e a UF como vieram.
+fn com_contato(d: &mut DadosParceiro, c: &ContatoDoCliente) {
+    if let Some(cnpj) = &c.cnpj {
+        if d.documento.is_none() || d.tipo_pessoa == TipoPessoa::Pj {
+            d.tipo_pessoa = TipoPessoa::Pj;
+            d.documento = Some(cnpj.clone());
+        }
+    }
+    d.telefone = c.telefone.clone();
+    d.email = c.email.clone();
+    d.cidade = c.cidade.clone();
+    d.uf = c.uf.clone();
 }

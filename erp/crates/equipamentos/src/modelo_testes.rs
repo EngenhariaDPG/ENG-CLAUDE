@@ -189,6 +189,8 @@ fn f8_r01_obra() {
         contato_telefone: None,
         observacoes: None,
         cno: None,
+        latitude: None,
+        longitude: None,
     };
     let o = conferir_obra(o).unwrap();
     assert_eq!(
@@ -215,6 +217,8 @@ fn f9_r01_numero_do_cno() {
         contato_telefone: None,
         observacoes: None,
         cno: Some(cno.into()),
+        latitude: None,
+        longitude: None,
     };
     assert_eq!(
         conferir_obra(obra("90.000.00000/01"))
@@ -229,4 +233,32 @@ fn f9_r01_numero_do_cno() {
     );
     assert_eq!(conferir_obra(obra("  ")).unwrap().cno, None);
     assert!(format!("{:?}", conferir_obra(obra("90.000.0000/01"))).contains("12 algarismos"));
+}
+
+/// [F15-R03] o ponto do GPS da obra: os dois números dentro do globo, ou nenhum.
+#[test]
+fn f15_r03_ponto_do_gps() {
+    let obra = |la: Option<f64>, lo: Option<f64>| DadosObra {
+        nome: "Obra Exemplo".into(),
+        endereco: None,
+        cidade: None,
+        uf: None,
+        construtora: None,
+        contato_nome: None,
+        contato_telefone: None,
+        observacoes: None,
+        cno: None,
+        latitude: la,
+        longitude: lo,
+    };
+    assert!(conferir_obra(obra(Some(-21.7642), Some(-43.3496))).is_ok());
+    assert!(conferir_obra(obra(None, None)).is_ok());
+    assert!(
+        conferir_obra(obra(Some(-21.7), None)).is_err(),
+        "só a latitude"
+    );
+    assert!(
+        conferir_obra(obra(Some(-121.7), Some(-43.3))).is_err(),
+        "fora do globo"
+    );
 }

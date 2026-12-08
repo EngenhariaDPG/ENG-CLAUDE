@@ -164,7 +164,7 @@ pub async fn do_equipamento(db: &Db, equipamento_id: i64) -> Resultado<Vec<Laudo
 }
 
 /// Uma pendência no laudo: a observação e as fotos que ela teve nesta inspeção.
-async fn pendencia(p: &Pendencia, inspecao_id: i64) -> PendenciaDoRelatorio {
+pub(crate) async fn pendencia(p: &Pendencia, inspecao_id: i64) -> PendenciaDoRelatorio {
     let passo = p.historico.iter().find(|h| h.inspecao_id == inspecao_id);
     let mut fotos = Vec::new();
     for f in passo.map(|h| h.fotos.as_slice()).unwrap_or_default() {

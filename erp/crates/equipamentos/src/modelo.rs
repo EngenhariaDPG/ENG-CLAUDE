@@ -106,6 +106,14 @@ pub struct DadosObra {
     #[serde(default)]
     #[ts(optional = nullable)]
     pub cno: Option<String>,
+    /// A latitude do ponto do GPS (fase 15, F15-R03), em graus; vazio no JSON antigo.
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub latitude: Option<f64>,
+    /// A longitude do ponto do GPS, em graus.
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub longitude: Option<f64>,
 }
 
 /// Levar o equipamento a uma obra (fecha a obra anterior, se houver).
@@ -290,6 +298,12 @@ pub fn conferir_obra(mut d: DadosObra) -> Resultado<DadosObra> {
                 })?,
         ),
     };
+    // F15-R03: o ponto do GPS vale inteiro (os dois números, dentro do globo) ou some
+    match (d.latitude, d.longitude) {
+        (Some(la), Some(lo)) if (-90.0..=90.0).contains(&la) && (-180.0..=180.0).contains(&lo) => {}
+        (None, None) => {}
+        _ => return Err(Erro::validacao("latitude", "O ponto do GPS não está certo")),
+    }
     Ok(d)
 }
 

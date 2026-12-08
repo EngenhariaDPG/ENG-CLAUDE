@@ -156,6 +156,19 @@ impl Parceiros {
         .await?)
     }
 
+    /// O mesmo que [`Self::por_documento`], dentro da transação de quem chama (a correção que vem do celular).
+    pub async fn por_documento_na_transacao(
+        tx: &mut Tx<'_>,
+        documento: &str,
+    ) -> Resultado<Option<(i64, String)>> {
+        Ok(sqlx::query_as(
+            "SELECT id, coalesce(nome_fantasia, nome) FROM parceiro WHERE documento=$1 AND arquivado_em IS NULL",
+        )
+        .bind(documento)
+        .fetch_optional(&mut **tx)
+        .await?)
+    }
+
     /// Grava os dados (sem os contatos): cria quando `id` é vazio. Devolve o id.
     pub async fn gravar(tx: &mut Tx<'_>, id: Option<i64>, d: &DadosParceiro) -> Resultado<i64> {
         let sql = match id {

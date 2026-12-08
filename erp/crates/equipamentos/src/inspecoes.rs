@@ -20,7 +20,7 @@ use eng_plataforma::erro::{Erro, Resultado};
 use eng_plataforma::Tx;
 use eng_sistema::arquivos;
 use eng_sistema::db::{hoje, Db};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 /// Maior foto aceita depois de decodificada (a tela reduz antes; uma foto do celular cabe).
@@ -52,7 +52,7 @@ pub struct ModeloNaInspecao {
 }
 
 /// Uma inspeção na lista (a ficha do equipamento e o calendário).
-#[derive(Debug, Clone, Serialize, TS, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq)]
 pub struct ResumoInspecao {
     /// Id.
     pub id: i64,
@@ -280,11 +280,7 @@ pub async fn ver(db: &Db, id: i64) -> Resultado<InspecaoCompleta> {
     let com_passo = |alvo: Passo| -> Vec<Pendencia> {
         pendencias
             .iter()
-            .filter(|p| {
-                p.historico
-                    .iter()
-                    .any(|h| h.inspecao_id == id && h.passo == alvo)
-            })
+            .filter(|p| passou(p, id, alvo))
             .cloned()
             .collect()
     };
@@ -300,6 +296,17 @@ pub async fn ver(db: &Db, id: i64) -> Resultado<InspecaoCompleta> {
         assinaturas: l.assinaturas.0.clone(),
         modelo_id: l.modelo_id,
     })
+}
+
+/// A pendência teve o passo `alvo` na inspeção `id`. A que abriu e fechou na mesma inspeção (a correção desfez a
+/// não conformidade, fase 15) não conta em nenhuma lista.
+pub(crate) fn passou(p: &Pendencia, id: i64, alvo: Passo) -> bool {
+    let teve = |x: Passo| {
+        p.historico
+            .iter()
+            .any(|h| h.inspecao_id == id && h.passo == x)
+    };
+    teve(alvo) && !(teve(Passo::Aberta) && teve(Passo::Corrigida))
 }
 
 /// As inspeções do equipamento, da mais nova para a mais antiga.

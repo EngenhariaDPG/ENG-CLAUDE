@@ -9,6 +9,7 @@
 //! | [`periodicidade`] | "A cada N dias, semanas ou meses", a próxima inspeção e a situação do prazo — do `eng-erp-inspecao-base` |
 //! | [`inspecao`] | A inspeção que o celular manda e o plano das pendências — do `eng-erp-inspecao-base` |
 //! | [`inspecoes`] | As inspeções: começar, registrar (uma vez por `uuid`), pendências, fotos, ver |
+//! | [`inspecoes_correcao`] | A correção da inspeção que vem do celular (fase 15): pendências e PDF novo |
 //! | [`inspecoes_repositorio`] | O SQL das inspeções e das pendências |
 //! | [`modelo`] | As fichas (tipo, equipamento, obra, ida para a obra, ajustes) e as conferências (sem banco) |
 //! | [`pdf`] | O gerador de PDF (Helvetica WinAnsi, fotos JPEG/PNG) e o relatório de inspeção — do `eng-erp-inspecao-base` |
@@ -41,6 +42,7 @@ pub mod comandos_modelos;
 pub mod comandos_mudancas;
 pub mod imagens;
 pub mod inspecoes;
+pub mod inspecoes_correcao;
 pub mod inspecoes_repositorio;
 pub mod laudos;
 pub mod laudos_repositorio;

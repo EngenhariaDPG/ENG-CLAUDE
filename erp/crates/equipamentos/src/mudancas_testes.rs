@@ -49,7 +49,8 @@ fn f8_r13_formato_do_json() {
         m,
         Mudanca::ClienteNovo {
             local_id: -10,
-            nome: "Locadora Nova".into()
+            nome: "Locadora Nova".into(),
+            contato: ContatoDoCliente::default(),
         }
     );
     assert_eq!(m.tipo(), "cliente_novo");
@@ -62,7 +63,8 @@ fn f8_r13_conferencia() {
     assert!(
         Mudanca::ClienteNovo {
             local_id: 3,
-            nome: "X".into()
+            nome: "X".into(),
+            contato: ContatoDoCliente::default(),
         }
         .conferir()
         .is_err(),
@@ -117,6 +119,7 @@ fn f8_r13_dependencias_e_recusa() {
     let cliente = Mudanca::ClienteNovo {
         local_id: -1,
         nome: "Locadora Nova".into(),
+        contato: ContatoDoCliente::default(),
     };
     let nova_obra = Mudanca::ObraNova {
         local_id: -2,
@@ -188,6 +191,7 @@ fn f8_r13_ordem() {
         Mudanca::ClienteNovo {
             local_id: -1,
             nome: "X".into(),
+            contato: ContatoDoCliente::default(),
         },
     ];
     l.sort_by_key(Mudanca::ordem);
@@ -195,4 +199,92 @@ fn f8_r13_ordem() {
         l.iter().map(Mudanca::tipo).collect::<Vec<_>>(),
         ["cliente_novo", "equipamento_novo", "ida"]
     );
+}
+
+/// [F15-R02] o contato do cliente do celular: o CNPJ com 14 números, o e-mail com @ e a UF com duas letras; o JSON
+/// do celular antigo (sem o contato) continua valendo.
+#[test]
+fn f15_r02_contato_do_cliente() {
+    let com = |c: ContatoDoCliente| {
+        Mudanca::ClienteEditado {
+            cliente: 5,
+            nome: "Locadora".into(),
+            contato: c,
+        }
+        .conferir()
+    };
+    let certo = ContatoDoCliente {
+        cnpj: Some("11222333000181".into()),
+        telefone: Some("(32) 99999-0000".into()),
+        email: Some("contato@exemplo.com.br".into()),
+        cidade: Some("Juiz de Fora".into()),
+        uf: Some("MG".into()),
+    };
+    assert!(com(certo.clone()).is_ok());
+    for errado in [
+        ContatoDoCliente {
+            cnpj: Some("123".into()),
+            ..certo.clone()
+        },
+        ContatoDoCliente {
+            email: Some("sem-arroba".into()),
+            ..certo.clone()
+        },
+        ContatoDoCliente {
+            uf: Some("MGS".into()),
+            ..certo.clone()
+        },
+    ] {
+        assert!(com(errado).is_err());
+    }
+    let antigo: Mudanca = serde_json::from_value(
+        json!({ "tipo": "cliente_novo", "dados": { "local_id": -1, "nome": "X" } }),
+    )
+    .unwrap();
+    assert!(
+        matches!(antigo, Mudanca::ClienteNovo { contato, .. } if contato == ContatoDoCliente::default())
+    );
+}
+
+/// [F15-R04] [F15-R05] a troca do dono para um cliente novo do celular espera o cliente; a correção da inspeção
+/// vem depois das inspeções e espera as mudanças anteriores do mesmo equipamento.
+#[test]
+fn f15_r04_r05_dependencias_das_correcoes() {
+    let correcao = Mudanca::EquipamentoEditado {
+        equipamento: 7,
+        dados: CorrecaoEquipamento {
+            identificacao: "Elevador 7".into(),
+            fabricante: None,
+            modelo: None,
+            numero_serie: None,
+            capacidade: None,
+            observacoes: None,
+            cliente: Some(-2),
+        },
+    };
+    assert_eq!(correcao.provisorias(), vec![-2]);
+    let insp: NovaInspecao = serde_json::from_value(json!({ "uuid": "u-1", "equipamento_id": 7,
+        "data": "2026-12-01", "itens": [], "pendencias": [] }))
+    .unwrap();
+    let corrigida = Mudanca::InspecaoCorrigida {
+        equipamento: 7,
+        inspecao: insp.clone(),
+    };
+    assert!(
+        corrigida.ordem()
+            > Mudanca::Inspecao {
+                equipamento: 7,
+                inspecao: insp.clone()
+            }
+            .ordem()
+    );
+    assert_eq!(corrigida.equipamento(), Some(7));
+    let sem_uuid = Mudanca::InspecaoCorrigida {
+        equipamento: 7,
+        inspecao: NovaInspecao {
+            uuid: " ".into(),
+            ..insp
+        },
+    };
+    assert!(sem_uuid.conferir().is_err());
 }
