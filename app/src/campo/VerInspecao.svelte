@@ -2,12 +2,14 @@
   // Uma inspeção no celular (fase 15, F15-R05): as respostas, as pendências fora do checklist, as observações e as
   // assinaturas; "Relatório em PDF" (feito no celular) e "Corrigir" (a mesma tela da inspeção). A que já está no ERP
   // mostra a versão corrigida quando há correção esperando.
+  // Fase 16 (F16-R02): "Laudo técnico" abre o laudo da inspeção (o do ERP, com o número, ou o novo).
   import { data as dataBr } from '$lib/formato';
   import { CLASSE_ETIQUETA } from '$lib/situacao';
   import { toast } from '$lib/toast.svelte';
   import { RESPOSTA } from '../erp/telas/equipamentos/comum';
   import { textoDaPendencia, valorParaLer } from '../erp/ui/inspecao/formato';
   import { listarInspecoes, naoConformes, ROTULO_SITUACAO } from './inspecoes';
+  import { laudoDoErp } from './laudo';
   import { compartilhar, gerarPdf, textoDoErro } from './nativo';
   import { campo, equipamento } from './nucleo.svelte';
   import { ir } from './navegacao.svelte';
@@ -16,6 +18,7 @@
   let { uuid }: { uuid: string } = $props();
   const i = $derived(listarInspecoes(campo.dados, campo.fila, campo.mudancas).find((x) => x.uuid === uuid));
   const e = $derived(i ? equipamento(i.equipamento_id) : undefined);
+  const laudo = $derived(laudoDoErp(campo.dados, uuid));
 
   /** O PDF feito no celular e o compartilhar do Android (a do ERP sai com o número dela e as fotos do celular). */
   async function relatorio() {
@@ -41,6 +44,8 @@
       <button class="btn min-h-11 shrink-0" disabled={!e} onclick={() => ir({ nome: 'corrigir-inspecao', uuid })} data-corrigir-inspecao>Corrigir</button>
     </div>
     <button class="btn btn-primario min-h-11 w-full justify-center" disabled={!e} onclick={relatorio} data-relatorio>Relatório em PDF e compartilhar</button>
+    <button class="btn min-h-11 w-full justify-center" disabled={!e} onclick={() => ir({ nome: 'laudo', uuid })} data-abrir-laudo>
+      Laudo técnico{laudo ? ` ${laudo.codigo}` : ''}</button>
     {#if i.origem === 'erp'}<p class="t-legenda text-texto-3">O PDF do celular leva as fotos que estão nele; o do ERP tem todas.</p>{/if}
 
     <p class="t-legenda {naoConformes(n) ? 'text-perigo' : 'text-texto-3'}">{n.itens.length} perguntas · {naoConformes(n)} não conforme(s)</p>

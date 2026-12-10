@@ -7,7 +7,7 @@ Requisitos: `fase-16.md` (F16-R01 a F16-R03 aceitos em 08/12; F16-R04 pedido em 
 | A | As pendências da última visita primeiro, com a resposta obrigatória (a tela da inspeção, no ERP e no celular) | F16-R04 | feito | este commit |
 | B | ERP: a cópia do celular com o histórico, os laudos, todos os modelos e os temas; as mudanças `laudo`, `modelo_novo`, `modelo_editado` e `tipo_novo` | F16-R01 a F16-R03 | feito | este commit |
 | C | Eng Campo: o histórico na ficha do equipamento e os PDFs que descem do ERP na primeira vez | F16-R01 | feito | este commit |
-| D | Eng Campo: o laudo técnico da inspeção, com o PDF no celular e o número provisório | F16-R02 | a fazer | — |
+| D | Eng Campo: o laudo técnico da inspeção, com o PDF no celular e o número provisório | F16-R02 | feito | este commit |
 | E | Eng Campo: o ícone Modelos, o editor de perguntas, assinaturas e relatório, a prévia e o tipo novo | F16-R03 | a fazer | — |
 | F | Entrega: ERP 1.18.0 e Eng Campo 1.7.0, testes, `fase16.py`, instalador e APK | todos | a fazer | — |
 

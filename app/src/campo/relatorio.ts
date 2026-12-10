@@ -3,8 +3,11 @@
 // o ERP gera na sincronia. As fotos vão como endereço `data:` (o Rust decodifica).
 // Fase 11 (F11-R05): com o modelo do tipo, o PDF sai pelos blocos dele, com os dados pela chave, as imagens (o logo
 // do cliente e as da biblioteca) e as assinaturas.
+// Fase 16 (F16-R02): o laudo técnico sai do mesmo jeito (`montarLaudo`): o relatório da inspeção com a conclusão, o
+// número do laudo (o provisório, até o ERP numerar), a norma do modelo e o desenho do laudo.
 
-import type { EquipamentoNoCampo, ItemRespondido, LayoutRelatorio, Resposta } from '../erp/gerado/api';
+import type { ConclusaoLaudo, DadosLaudo, EquipamentoNoCampo, ItemRespondido, LayoutRelatorio, Resposta } from '../erp/gerado/api';
+import { CONCLUSAO } from '../erp/telas/equipamentos/comum';
 import { textoDaPendencia, valorParaLer } from '../erp/ui/inspecao/formato';
 import { data as dataBr } from '$lib/formato';
 import { ler } from './armazem';
@@ -38,6 +41,8 @@ export interface RelatorioCampo {
   imagens: [string, string][];
   /** as assinaturas, com o desenho em endereço `data:` */
   assinaturas: { papel: string; nome: string; cargo: string | null; imagem: string }[];
+  /** F16-R02: a conclusão do laudo (com ela, o PDF é o laudo técnico) */
+  conclusao?: { situacao: ConclusaoLaudo; parecer: string; recomendacoes: string[] } | null;
 }
 
 /** As fotos guardadas no aparelho, como `data:` (a que sumiu fica de fora). */
@@ -156,5 +161,27 @@ export async function montarRelatorio(f: Pick<NaFila, 'nova'>, codigo: string | 
     titulo: a.relatorio_titulo, rodape: a.relatorio_rodape, logo: campo.dados.logo, empresa: campo.dados.empresa,
     ficha: ficha(e, n.data, codigo), itens, novas, corrigidas, continuam, observacoes: n.observacoes,
     layout: modelo?.dados.relatorio ?? null, valores: valores(e, n.data, n.observacoes, codigo), imagens: imagens(e, modelo?.dados.relatorio), assinaturas,
+  };
+}
+
+/** As pendências abertas depois da inspeção (as novas e as que continuam), pelo texto: a base da sugestão do laudo. */
+export const abertasDoRelatorio = (r: RelatorioCampo) => [...r.novas, ...r.continuam].map((p) => p.texto);
+
+/**
+ * O laudo técnico da inspeção (F16-R02): o relatório dela com a conclusão, as variáveis do laudo ({laudo},
+ * {conclusao}, {norma}) e o desenho do laudo do modelo (sem modelo, o nativo usa o laudo padrão).
+ */
+export async function montarLaudo(r: RelatorioCampo, modeloId: number | null | undefined, numero: string, d: DadosLaudo): Promise<RelatorioCampo> {
+  const modelo = campo.dados?.modelos?.find((m) => m.id === modeloId);
+  const extras = [
+    { chave: 'laudo', rotulo: 'Laudo', valor: numero },
+    { chave: 'conclusao', rotulo: 'Conclusão', valor: CONCLUSAO[d.conclusao][0] },
+    { chave: 'norma', rotulo: 'Norma', valor: modelo?.dados.norma ?? '' },
+  ].filter((v) => v.valor.trim());
+  return {
+    ...r,
+    layout: modelo?.dados.laudo ?? null,
+    valores: [...r.valores, ...extras],
+    conclusao: { situacao: d.conclusao, parecer: d.parecer, recomendacoes: d.recomendacoes.filter((x) => x.trim()) },
   };
 }

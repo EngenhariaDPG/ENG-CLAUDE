@@ -5,12 +5,17 @@
 //! - `gerar_pdf`: o relatório em PDF, com o mesmo código do Eng ERP (`eng-erp-inspecao-base::pdf`);
 //! - compartilhar o PDF (plugin `sharekit`: o menu do Android com e-mail, WhatsApp…);
 //! - o GPS e o mapa da obra (fase 15: plugins `geolocation` e `opener`);
+//! - o laudo técnico em PDF (fase 16, F16-R02): o mesmo `gerar_pdf`, com a conclusão e o desenho do laudo;
+//! - a prévia do modelo de checklist (fase 16, F16-R03): `previa_modelo`, com os dados de exemplo do ERP.
 //! O código QR do pareamento é lido pela página (`app/src/campo/leitorQr.ts`, câmera do WebView).
 
 use base64::Engine;
 use eng_erp_inspecao_base::inspecao::Resposta;
+use eng_erp_inspecao_base::laudo::Conclusao;
 use eng_erp_inspecao_base::pdf::layout::Layout;
-use eng_erp_inspecao_base::pdf::relatorio::{self, AssinaturaDoRelatorio, DadosRelatorio, ItemDoRelatorio, PendenciaDoRelatorio, Valor};
+use eng_erp_inspecao_base::pdf::relatorio::{
+    self, AssinaturaDoRelatorio, ConclusaoDoRelatorio, DadosRelatorio, ItemDoRelatorio, PendenciaDoRelatorio, Valor,
+};
 use serde::Deserialize;
 use std::path::PathBuf;
 use tauri::Manager;
@@ -57,6 +62,14 @@ pub struct PendenciaDaTela {
     fotos: Vec<String>,
 }
 
+/// A conclusão do laudo como a tela manda (fase 16, F16-R02).
+#[derive(Debug, Deserialize)]
+pub struct ConclusaoDaTela {
+    situacao: Conclusao,
+    parecer: String,
+    recomendacoes: Vec<String>,
+}
+
 /// O relatório como a tela manda (o espelho de `RelatorioCampo` em `app/src/campo/relatorio.ts`).
 #[derive(Debug, Deserialize)]
 pub struct RelatorioDaTela {
@@ -82,6 +95,9 @@ pub struct RelatorioDaTela {
     /// As assinaturas.
     #[serde(default)]
     assinaturas: Vec<AssinaturaDaTela>,
+    /// A conclusão do laudo (F16-R02): com ela, o PDF é o laudo técnico.
+    #[serde(default)]
+    conclusao: Option<ConclusaoDaTela>,
 }
 
 /// Os bytes de um endereço `data:…;base64,…` (o que não decodifica fica de fora).
@@ -138,9 +154,57 @@ pub fn dados(r: &RelatorioDaTela) -> DadosRelatorio {
                 Some(AssinaturaDoRelatorio { papel: a.papel.clone(), nome: a.nome.clone(), cargo: a.cargo.clone(), imagem })
             })
             .collect(),
-        // o laudo é só do ERP (fase 12)
-        conclusao: None,
+        // o laudo do celular (F16-R02); no relatório da inspeção, vazio
+        conclusao: r.conclusao.as_ref().map(|c| ConclusaoDoRelatorio {
+            situacao: c.situacao,
+            parecer: c.parecer.clone(),
+            recomendacoes: c.recomendacoes.clone(),
+        }),
     }
+}
+
+/// O que a prévia do modelo precisa além dele (fase 16, F16-R03): os ajustes do relatório e as imagens em `data:`.
+#[derive(Debug, Deserialize)]
+pub struct PreviaDaTela {
+    /// O modelo como está no editor.
+    modelo: eng_erp_inspecao_base::modelo_checklist::DadosModelo,
+    /// O laudo (F12-R02) em vez do relatório da inspeção.
+    #[serde(default)]
+    laudo: bool,
+    titulo: String,
+    rodape: Option<String>,
+    empresa: String,
+    logo: Option<String>,
+    /// As imagens da biblioteca e o logo do cliente, pela origem.
+    #[serde(default)]
+    imagens: Vec<(String, String)>,
+}
+
+/// A prévia do modelo (F16-R03): o PDF com os dados de exemplo, como no ERP, em endereço `data:` (a tela mostra
+/// num quadro). O modelo é conferido como no ERP: o que não passa volta com o motivo.
+fn previa(p: PreviaDaTela) -> Result<String, String> {
+    use eng_erp_inspecao_base::modelo_checklist::conferir_modelo;
+    use eng_erp_inspecao_base::pdf::exemplo::dados_de_exemplo;
+    let m = conferir_modelo(p.modelo).map_err(|e| e.to_string())?;
+    let mut exemplo = dados_de_exemplo(&m, &p.titulo, &p.empresa, p.logo.as_deref().and_then(bytes_de));
+    exemplo.rodape = p.rodape;
+    exemplo.imagens.extend(p.imagens.iter().filter_map(|(o, b)| Some((o.clone(), bytes_de(b)?))));
+    let desenho = if p.laudo { &m.laudo } else { &m.relatorio };
+    let pdf = relatorio::gerar_com(&exemplo, desenho).map_err(|e| e.to_string())?;
+    Ok(format!("data:application/pdf;base64,{}", base64::engine::general_purpose::STANDARD.encode(pdf)))
+}
+
+/// O comando da prévia do modelo (F16-R03).
+#[tauri::command]
+async fn previa_modelo(pedido: PreviaDaTela) -> Result<String, String> {
+    previa(pedido)
+}
+
+/// O desenho do PDF: o do modelo, conferido de novo (o que não passa volta ao de sempre). O de sempre é o relatório
+/// da inspeção ou, com a conclusão (F16-R02), o laudo padrão.
+fn desenho(r: &RelatorioDaTela) -> Layout {
+    let padrao = if r.conclusao.is_some() { Layout::laudo_padrao } else { Layout::padrao };
+    r.layout.clone().and_then(|l| l.conferir().ok()).unwrap_or_else(padrao)
 }
 
 /// Gera o PDF na pasta de relatórios do app e devolve o caminho (o compartilhar lê dali).
@@ -151,9 +215,7 @@ async fn gerar_pdf(app: tauri::AppHandle, nome: String, relatorio: RelatorioDaTe
     // só o nome do arquivo (sem pastas) entra no caminho
     let nome: String = nome.chars().filter(|c| c.is_ascii_alphanumeric() || "-_.".contains(*c)).collect();
     let caminho = pasta.join(if nome.ends_with(".pdf") { nome } else { format!("{nome}.pdf") });
-    // o modelo que veio do ERP é conferido de novo; o que não passa volta ao relatório de sempre
-    let layout = relatorio.layout.clone().and_then(|l| l.conferir().ok()).unwrap_or_else(Layout::padrao);
-    let pdf = relatorio::gerar_com(&dados(&relatorio), &layout).map_err(|e| e.to_string())?;
+    let pdf = relatorio::gerar_com(&dados(&relatorio), &desenho(&relatorio)).map_err(|e| e.to_string())?;
     std::fs::write(&caminho, pdf).map_err(|e| e.to_string())?;
     Ok(caminho.to_string_lossy().into_owned())
 }
@@ -188,7 +250,7 @@ pub fn run() {
     // o GPS só existe no celular (no computador, a página usa o do navegador)
     #[cfg(mobile)]
     let app = app.plugin(tauri_plugin_geolocation::init());
-    app.invoke_handler(tauri::generate_handler![gerar_pdf, guardar_arquivo])
+    app.invoke_handler(tauri::generate_handler![gerar_pdf, guardar_arquivo, previa_modelo])
         .run(tauri::generate_context!())
         .expect("o Eng Campo não abriu");
 }
@@ -239,6 +301,39 @@ mod testes {
         assert_eq!(d.imagens.len(), 1, "a imagem quebrada fica de fora");
         assert_eq!((d.valores.len(), d.assinaturas.len()), (1, 1));
         assert_eq!(r.layout.unwrap().cor, "#0f766e");
+    }
+
+    /// [F16-R02] com a conclusão, o PDF é o laudo: sem modelo, o desenho é o laudo padrão.
+    #[test]
+    fn f16_r02_laudo_do_celular() {
+        let r: RelatorioDaTela = serde_json::from_value(serde_json::json!({
+            "titulo": "Relatório de inspeção", "rodape": null, "logo": null, "empresa": "Engenharia Exemplo",
+            "ficha": [], "itens": [], "novas": [], "corrigidas": [], "continuam": [], "observacoes": null,
+            "valores": [{ "chave": "laudo", "rotulo": "Laudo", "valor": "número provisório" }],
+            "conclusao": { "situacao": "apto_com_restricao", "parecer": "Pode operar.", "recomendacoes": ["Corrigir: Freio"] }
+        }))
+        .unwrap();
+        let d = dados(&r);
+        assert_eq!(d.conclusao.as_ref().unwrap().recomendacoes, vec!["Corrigir: Freio".to_string()]);
+        assert_eq!(desenho(&r), Layout::laudo_padrao());
+        assert!(relatorio::gerar_com(&d, &desenho(&r)).unwrap().starts_with(b"%PDF"));
+    }
+
+    /// [F16-R03] a prévia do modelo do celular: o PDF de exemplo do relatório e do laudo; o modelo sem nome volta.
+    #[test]
+    fn f16_r03_previa_do_modelo() {
+        let p = |nome: &str, laudo: bool| PreviaDaTela {
+            modelo: serde_json::from_value(serde_json::json!({ "nome": nome, "itens": [{ "id": "a", "texto": "Piso" }] })).unwrap(),
+            laudo,
+            titulo: "Relatório de inspeção".into(),
+            rodape: None,
+            empresa: "Engenharia Exemplo".into(),
+            logo: None,
+            imagens: vec![],
+        };
+        assert!(previa(p("Plataforma", false)).unwrap().starts_with("data:application/pdf;base64,"));
+        assert!(previa(p("Plataforma", true)).is_ok());
+        assert!(previa(p(" ", false)).is_err());
     }
 
     /// [F8-R14] o nome do arquivo aberto no celular fica sem pastas e sem letras perigosas.

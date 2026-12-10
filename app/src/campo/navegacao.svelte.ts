@@ -22,7 +22,9 @@ export type Tela =
   | { nome: 'obra-form'; id: number | null }
   | { nome: 'inspecoes' }
   | { nome: 'inspecao'; uuid: string }
-  | { nome: 'corrigir-inspecao'; uuid: string };
+  | { nome: 'corrigir-inspecao'; uuid: string }
+  // fase 16 (F16-R02)
+  | { nome: 'laudo'; uuid: string };
 
 /** O título de cada tela no alto (a inicial mostra o nome do app). */
 export const TITULO: Record<Tela['nome'], string> = {
@@ -43,6 +45,7 @@ export const TITULO: Record<Tela['nome'], string> = {
   inspecoes: 'Inspeções',
   inspecao: 'Inspeção',
   'corrigir-inspecao': 'Correção da inspeção',
+  laudo: 'Laudo técnico',
 };
 
 /** A pilha de telas (a primeira é sempre a inicial). */
