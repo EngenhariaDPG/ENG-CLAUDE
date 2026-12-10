@@ -40,7 +40,8 @@ export function laudoInicial(d: DadosCampo | null, mudancas: MudancaNaFila[], uu
   const doErp = laudoDoErp(d, uuid);
   const naFila = laudoNaFila(mudancas, uuid)?.mudanca;
   const dados = naFila?.tipo === 'laudo' ? naFila.dados.dados : (doErp?.dados ?? sugerirLaudo(abertas));
-  return { dados: structuredClone(dados), numero: doErp?.codigo ?? NUMERO_PROVISORIO };
+  // cópia simples: a cópia do ERP e a fila são estado do Svelte (o `structuredClone` não copia o proxy)
+  return { dados: JSON.parse(JSON.stringify(dados)), numero: doErp?.codigo ?? NUMERO_PROVISORIO };
 }
 
 /** A mudança `laudo` da inspeção (o equipamento pode ter o id provisório: o ERP espera o equipamento novo). */

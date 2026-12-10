@@ -5,6 +5,7 @@
   // Depois o RT inspeciona na mesma visita (F8-R11 passo 6).
   // Fase 13 (F13-R02): o tipo pode ser um dos modelos prontos que vêm no celular (id negativo); o equipamento leva a
   // chave do pronto e o ERP troca pelo tipo dele ao aceitar. Some o pronto que um tipo do ERP já usa.
+  // Fase 16 (F16-R03): também os tipos criados no celular (id provisório), que o ERP cria antes do equipamento.
   import type { DadosObra, EquipamentoDoCelular } from '../erp/gerado/api';
   import { toast } from '$lib/toast.svelte';
   import FormObra from './FormObra.svelte';
@@ -23,6 +24,7 @@
   let clienteNovo = $state('');
   const doErp = $derived((campo.dados?.tipos ?? []).filter((t) => t.id > 0));
   const prontos = $derived(prontosParaEscolher(campo.dados));
+  const doCelular = $derived((campo.dados?.tipos ?? []).filter((t) => t.id < 0 && !prontoDoTipo(t.id)));
   let tipo = $state(String((campo.dados?.tipos ?? []).find((t) => t.id > 0)?.id ?? prontosParaEscolher(campo.dados)[0]?.id ?? ''));
   let ficha = $state({ identificacao: '', fabricante: '', modelo: '', numero_serie: '', capacidade: '', observacoes: '' });
   /** '' = fora de obra; 'nova' = obra nova; senão o id da obra. */
@@ -79,6 +81,11 @@
       {#if doErp.length}
         <optgroup label="Tipos do ERP">
           {#each doErp as t (t.id)}<option value={String(t.id)}>{t.dados.nome}</option>{/each}
+        </optgroup>
+      {/if}
+      {#if doCelular.length}
+        <optgroup label="Tipos novos do celular" data-tipos-do-celular>
+          {#each doCelular as t (t.id)}<option value={String(t.id)}>{t.dados.nome}</option>{/each}
         </optgroup>
       {/if}
       {#if prontos.length}

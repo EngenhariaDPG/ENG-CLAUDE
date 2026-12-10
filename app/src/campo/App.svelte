@@ -16,6 +16,8 @@
   import Clientes from './Clientes.svelte';
   import CorrigirInspecao from './CorrigirInspecao.svelte';
   import Laudo from './Laudo.svelte';
+  import Modelos from './Modelos.svelte';
+  import EditarModelo from './EditarModelo.svelte';
   import EditarObra from './EditarObra.svelte';
   import FichaCliente from './FichaCliente.svelte';
   import FichaEquipamento from './FichaEquipamento.svelte';
@@ -103,6 +105,10 @@
       {#key tela.uuid}<CorrigirInspecao uuid={tela.uuid} />{/key}
     {:else if tela.nome === 'laudo'}
       {#key tela.uuid}<Laudo uuid={tela.uuid} />{/key}
+    {:else if tela.nome === 'modelos'}
+      <Modelos />
+    {:else if tela.nome === 'modelo'}
+      {#key `${tela.id}-${tela.pronto}`}<EditarModelo id={tela.id} pronto={tela.pronto} />{/key}
     {/if}
   </main>
 </div>

@@ -29,6 +29,7 @@ import type {
 import type { ServicoInspecao } from '../erp/ui/inspecao/servico';
 import { apagar, chaves, gravar, ler, todos } from './armazem';
 import { correcaoNaFila, type InspecaoNaLista } from './inspecoes';
+import { comLocais } from './modelos';
 import { comProntos, dadosLocais, type Inicio } from './prontos';
 import { agoraLocal, inspecaoEspera, montarVisao, resolvedor, resolvidas, type MudancaNaFila, type Visao } from './visao';
 
@@ -63,16 +64,25 @@ export const campo = $state<{
   arquivos: string[]; sincronizando: boolean; pronto: boolean;
 }>({ pareamento: null, dados: null, fila: [], mudancas: [], arquivos: [], sincronizando: false, pronto: false });
 
+/**
+ * A cópia guardada (a do ERP ou a local, sem os prontos). `campo.dados` é ela com os modelos prontos (F13-R02) e os
+ * modelos e tipos do celular (F16-R03) por cima: refeita a cada mudança na fila (`refazer`).
+ */
+let base: DadosCampo | null = null;
+function refazer() {
+  campo.dados = base ? comLocais(comProntos(base), campo.mudancas) : null;
+}
+
 /** A cópia do ERP com as mudanças do celular por cima (chame dentro de `$derived` nas telas). */
 export const visao = (): Visao => montarVisao(campo.dados, campo.mudancas);
 
 /** Lê o que o aparelho guardou (na abertura do app). */
 export async function carregar(): Promise<void> {
   campo.pareamento = (await ler<Pareamento>('estado', 'pareamento')) ?? null;
-  const d = await ler<DadosCampo>('estado', 'dados');
-  campo.dados = d ? comProntos(d) : null;
+  base = (await ler<DadosCampo>('estado', 'dados')) ?? null;
   campo.fila = await todos<NaFila>('fila');
   campo.mudancas = ordenar(await todos<MudancaNaFila>('mudancas'));
+  refazer();
   campo.arquivos = await chaves('arquivos');
   campo.pronto = true;
 }
@@ -143,7 +153,8 @@ export async function parear(texto: string): Promise<void> {
 export async function comecarSemComputador(i: Inicio): Promise<void> {
   const d = dadosLocais(i);
   await gravar('estado', 'dados', d);
-  campo.dados = comProntos(d);
+  base = d;
+  refazer();
 }
 
 /**
@@ -152,11 +163,12 @@ export async function comecarSemComputador(i: Inicio): Promise<void> {
  */
 async function baixar(): Promise<{ recusadas: MudancaNaFila[]; arquivosComErro: number }> {
   const d = await pedir<DadosCampo>('/campo/dados');
-  campo.dados = comProntos(d);
+  base = d;
   await gravar('estado', 'dados', d);
   const { aceitas, recusadas } = resolvidas(d, campo.mudancas);
   for (const m of [...aceitas, ...recusadas]) await apagar('mudancas', m.uuid);
   campo.mudancas = ordenar(await todos<MudancaNaFila>('mudancas'));
+  refazer();
   // o anexo do celular sai quando a mudança dele sai (o ERP aceitou: o arquivo volta como `rev-…`)
   const anexos = new Set(campo.mudancas.map((m) => m.anexo).filter(Boolean));
   for (const chave of await chaves('arquivos')) if (chave.startsWith('anexo-') && !anexos.has(chave)) await apagar('arquivos', chave);
@@ -236,6 +248,7 @@ export async function mudar(mudanca: MudancaCampo, anexo?: string): Promise<void
   const m: MudancaNaFila = { uuid: crypto.randomUUID(), feita_em: agoraLocal(), mudanca, enviada: false, erro: null, anexo };
   await gravar('mudancas', m.uuid, $state.snapshot(m));
   campo.mudancas = ordenar([...campo.mudancas, m]);
+  refazer();
 }
 
 /**
@@ -248,6 +261,7 @@ export async function corrigirNaFila(uuid: string, mudanca: MudancaCampo): Promi
   m.mudanca = mudanca;
   await gravar('mudancas', m.uuid, $state.snapshot(m));
   campo.mudancas = ordenar(await todos<MudancaNaFila>('mudancas'));
+  refazer();
   return true;
 }
 

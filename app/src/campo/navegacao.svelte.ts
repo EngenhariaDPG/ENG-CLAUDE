@@ -24,7 +24,10 @@ export type Tela =
   | { nome: 'inspecao'; uuid: string }
   | { nome: 'corrigir-inspecao'; uuid: string }
   // fase 16 (F16-R02)
-  | { nome: 'laudo'; uuid: string };
+  | { nome: 'laudo'; uuid: string }
+  // fase 16 (F16-R03): o modelo de checklist (id nulo = novo; `pronto` = a chave do modelo pronto de onde copia)
+  | { nome: 'modelos' }
+  | { nome: 'modelo'; id: number | null; pronto?: string | null };
 
 /** O título de cada tela no alto (a inicial mostra o nome do app). */
 export const TITULO: Record<Tela['nome'], string> = {
@@ -46,6 +49,8 @@ export const TITULO: Record<Tela['nome'], string> = {
   inspecao: 'Inspeção',
   'corrigir-inspecao': 'Correção da inspeção',
   laudo: 'Laudo técnico',
+  modelos: 'Modelos de checklist',
+  modelo: 'Modelo de checklist',
 };
 
 /** A pilha de telas (a primeira é sempre a inicial). */

@@ -60,14 +60,15 @@ def inicio(cel, chave):
     cel.locator('[data-parear-texto]').click()
     cel.locator('[data-inicio]').wait_for(timeout=20000)
     icones = [i.get_attribute('data-icone') for i in cel.locator('[data-icone]').all()]
-    conferir(icones == ['equipamentos', 'clientes', 'obras', 'inspecoes', 'fila', 'ajustes'], f'[F15-R01] os ícones: {icones}')
+    # desde a fase 16 (F16-R03), também o ícone Modelos
+    conferir(icones == ['equipamentos', 'clientes', 'obras', 'inspecoes', 'modelos', 'fila', 'ajustes'], f'[F15-R01] os ícones: {icones}')
     cel.screenshot(path=F + 'f15-inicio.png')
     cel.locator('[data-icone="ajustes"]').click()
     cel.locator('[data-ajustes]').wait_for()
     cel.go_back()
     cel.locator('[data-inicio]').wait_for(timeout=5000)
     conferir(cel.locator('[data-voltar]').count() == 0, '[F15-R01] a tela inicial não tem o voltar')
-    print('Início: os seis ícones e o voltar')
+    print('Início: os sete ícones e o voltar')
 
 
 def clientes(cel, cliente):

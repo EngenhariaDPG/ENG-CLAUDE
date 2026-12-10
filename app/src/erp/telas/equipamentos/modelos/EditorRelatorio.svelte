@@ -3,17 +3,21 @@
   // títulos, subtítulos e texto comum —, a fonte, o tamanho, a cor e o negrito) e o rodapé; os blocos de cima para baixo, cada um com o que ele pede, e as ações de subir, descer e tirar. O título,
   // o texto e o rodapé aceitam as variáveis `{equipamento}`, `{data}`… O bloco de imagens põe até três imagens lado a
   // lado (o logo da empresa, o do cliente ou uma da biblioteca), cada uma na altura escolhida.
+  // Fase 16 (F16-R03): o Eng Campo usa o mesmo editor com os temas da cópia do ERP (`temas`); lá não há "Salvar como
+  // meu tema" (o tema novo é guardado no ERP).
   import { onMount } from 'svelte';
   import { chamar, executar, tratarErro } from '../../../api';
   import type { Bloco, FontePdf, ImagemRelatorio, LayoutRelatorio, TemaGuardado } from '../../../gerado/api';
   import Campo from '$lib/ui/Campo.svelte';
   import { ALINHAMENTOS, BLOCOS, CHAVES, FONTES, mover, nomeDaOrigem, PARTES, rotuloDoBloco, TEMAS, tirar, VARIAVEIS, type TipoBloco } from './comum';
 
-  let { relatorio = $bindable(), biblioteca, laudo = false }: {
+  let { relatorio = $bindable(), biblioteca, laudo = false, temas }: {
     relatorio: LayoutRelatorio;
     biblioteca: ImagemRelatorio[];
     /** o editor do laudo (F12-R02): oferece o bloco "Conclusão" */
     laudo?: boolean;
+    /** F16-R03: os temas já carregados (o celular); sem eles, o editor pede ao ERP e oferece guardar tema */
+    temas?: TemaGuardado[];
   } = $props();
   // os blocos que este editor oferece (a conclusão é só do laudo)
   const oferecidos = $derived(BLOCOS.filter((b) => laudo || !b.soLaudo));
@@ -23,7 +27,8 @@
   let meus = $state<TemaGuardado[]>([]);
   let nomeNovo = $state<string | null>(null);
   onMount(() => {
-    chamar('equipamento_tema_listar', {}).then((t) => (meus = t), tratarErro);
+    if (temas) meus = temas;
+    else chamar('equipamento_tema_listar', {}).then((t) => (meus = t), tratarErro);
   });
 
   /** Aplica o tema escolhido (`pronto:Nome` ou `meu:id`): a cor principal e a letra de cada parte. */
@@ -96,7 +101,9 @@
           <input class="input w-28" value={relatorio.cor} oninput={(e) => mudar(() => (relatorio.cor = e.currentTarget.value))} maxlength="7" aria-label="Cor principal em hexadecimal" />
         </div>
       </Campo>
-      {#if nomeNovo === null}
+      {#if temas}
+        <!-- F16-R03: no celular, os temas vêm do ERP -->
+      {:else if nomeNovo === null}
         <button class="btn" onclick={() => (nomeNovo = meus.some((t) => t.nome === relatorio.tema) ? (relatorio.tema ?? '') : '')} data-salvar-tema>Salvar como meu tema</button>
       {:else}
         <div class="flex items-center gap-2">
@@ -108,6 +115,7 @@
         </div>
       {/if}
     </div>
+    <div class="overflow-x-auto">
     <table class="tabela" data-partes>
       <thead><tr><th>Parte</th><th>Fonte</th><th>Tamanho</th><th>Cor</th><th>Negrito</th></tr></thead>
       <tbody>
@@ -123,6 +131,7 @@
         {/each}
       </tbody>
     </table>
+    </div>
     <Campo rotulo="Rodapé" dica="Vazio = o rodapé dos ajustes. Aceita {VARIAVEIS}">
       <input class="input w-full" value={relatorio.rodape ?? ''} oninput={(e) => (relatorio.rodape = e.currentTarget.value || null)} maxlength="400" data-rodape />
     </Campo>
@@ -174,7 +183,7 @@
         </div>
         <div class="flex items-center gap-2 t-legenda text-texto-2">
           <span>{b.chaves.length ? `Na ordem: ${b.chaves.map((c) => CHAVES.find(([k]) => k === c)?.[1]).join(' · ')}` : 'Nenhum marcado: todos os dados da inspeção'}</span>
-          <label class="ml-auto flex items-center gap-1">Colunas <select class="input w-16" bind:value={b.colunas}>{#each [1, 2, 3] as n (n)}<option value={n}>{n}</option>{/each}</select></label>
+          <label class="ml-auto flex items-center gap-1">Colunas <select class="input w-20" bind:value={b.colunas}>{#each [1, 2, 3] as n (n)}<option value={n}>{n}</option>{/each}</select></label>
         </div>
       {:else if b.bloco === 'checklist'}
         <div class="flex flex-wrap gap-x-4 gap-y-1 t-legenda">
@@ -185,11 +194,11 @@
           <label class="flex items-center gap-1"><input type="checkbox" bind:checked={b.resumo} /> Contagem no alto</label>
         </div>
       {:else if b.bloco === 'fotos'}
-        <label class="flex items-center gap-1 t-legenda">Por linha <select class="input w-16" bind:value={b.por_linha}>{#each [2, 3, 4] as n (n)}<option value={n}>{n}</option>{/each}</select></label>
+        <label class="flex items-center gap-1 t-legenda">Por linha <select class="input w-20" bind:value={b.por_linha}>{#each [2, 3, 4] as n (n)}<option value={n}>{n}</option>{/each}</select></label>
       {:else if b.bloco === 'texto'}
         <textarea class="input min-h-20 w-full" bind:value={b.texto} maxlength="4000" placeholder="Texto (aceita {VARIAVEIS})" aria-label="Texto"></textarea>
       {:else if b.bloco === 'assinaturas'}
-        <label class="flex items-center gap-1 t-legenda">Por linha <select class="input w-16" bind:value={b.colunas}>{#each [1, 2, 3] as n (n)}<option value={n}>{n}</option>{/each}</select></label>
+        <label class="flex items-center gap-1 t-legenda">Por linha <select class="input w-20" bind:value={b.colunas}>{#each [1, 2, 3] as n (n)}<option value={n}>{n}</option>{/each}</select></label>
       {/if}
     </div>
   {/each}

@@ -2,6 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import type { DadosCampo, ItemDoHistorico } from '../erp/gerado/api';
 import { historicoDo, nomeDoItem } from './historico';
+import { comIds, comLocais, modeloDoZero, modelosDaLista, tipoDoModelo } from './modelos';
+import { comProntos, PRONTOS } from './prontos';
 import { laudoInicial, mudancaDoLaudo, NUMERO_PROVISORIO, sugerirLaudo } from './laudo';
 import type { MudancaNaFila } from './visao';
 
@@ -52,5 +54,33 @@ describe('fase 16', () => {
     const l = laudoInicial(d, fila, 'u-1', []);
     expect(l.numero).toBe('LAU-2026-0001');
     expect(l.dados).toEqual({ conclusao: 'inapto', parecer: 'Parar', recomendacoes: ['Trocar o cabo'] });
+  });
+
+  it('[F16-R03] as perguntas ganham id no celular (o ERP mantém): o vazio e o repetido viram c1, c2…', () => {
+    const p = (id: string, texto: string) => ({ id, texto, formato: 'conformidade' as const, secao: null, opcoes: [] });
+    expect(comIds([p('', 'Piso'), p('c1', 'Guarda-corpo'), p('c1', 'Freio'), p('x', 'Cabo')]).map((i) => i.id)).toEqual(['c2', 'c1', 'c3', 'x']);
+  });
+
+  it('[F16-R03] o modelo e o tipo do celular entram na cópia até a importação; a correção muda as perguntas', () => {
+    const balancim = PRONTOS.find((p) => p.chave === 'balancim')!;
+    const novo = modeloDoZero(balancim.dados);
+    expect(novo.nome.endsWith('(pronto)')).toBe(false);
+    const d = comProntos({ ...dados(), mudancas: [] });
+    const m = (uuid: string, mudanca: MudancaNaFila['mudanca']): MudancaNaFila => ({ uuid, feita_em: '2026-12-10T10:00:00', enviada: false, mudanca });
+    const tipo = tipoDoModelo('Balancim da obra', -50, novo, { numero: 1, unidade: 'meses' });
+    const corrigido = { ...novo, itens: [novo.itens[0]] };
+    const fila = [
+      m('m-1', { tipo: 'modelo_novo', dados: { local_id: -50, dados: novo, pronto: 'balancim' } }),
+      m('m-2', { tipo: 'tipo_novo', dados: { local_id: -51, dados: tipo } }),
+      m('m-3', { tipo: 'modelo_editado', dados: { modelo: -50, dados: corrigido } }),
+    ];
+    const l = comLocais(d, fila);
+    expect(modelosDaLista(l).map((x) => x.id)).toEqual([-50]);
+    expect(l.modelos!.find((x) => x.id === -50)!.dados.itens).toHaveLength(1);
+    const t = l.tipos.find((x) => x.id === -51)!;
+    expect(t.dados.modelo_id).toBe(-50);
+    expect(t.dados.checklist).toHaveLength(1);
+    expect(l.modelos!.find((x) => x.id === -50)!.tipos).toBe(1);
+    expect(d.tipos.some((x) => x.id === -51)).toBe(false);
   });
 });

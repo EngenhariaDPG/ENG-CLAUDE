@@ -2,8 +2,9 @@
 // `eng-erp-inspecao-base::pdf`), abrir o compartilhar do Android (e-mail, WhatsApp…) e abrir um arquivo do
 // equipamento (a ART, o manual) num aplicativo do celular. O código QR é lido pela página (`leitorQr.ts`). No Eng Campo
 // instalado vai pelo Tauri (`invoke`); no navegador dos testes (sem o Tauri), cada função faz uma
-// versão simulada e anota o pedido em `window.__campo` para o `fase8.py` conferir.
+// versão simulada e anota o pedido em `window.__campo` para o `fase8.py` conferir. Fase 16 (F16-R03): a prévia do modelo.
 
+import type { DadosModelo } from '../erp/gerado/api';
 import type { RelatorioCampo } from './relatorio';
 
 /** Estamos dentro do app instalado (Tauri)? */
@@ -15,6 +16,8 @@ interface Anotacoes {
   compartilhados: string[];
   /** os arquivos abertos (o nome e o tamanho do conteúdo em base64) */
   abertos: { nome: string; tamanho: number }[];
+  /** F16-R03: as prévias de modelo pedidas (o nome do modelo e se é o laudo) */
+  previas?: { nome: string; laudo: boolean }[];
 }
 function anotacoes(): Anotacoes {
   const w = window as unknown as { __campo?: Anotacoes };
@@ -59,6 +62,28 @@ export async function abrirArquivo(nome: string, tipo: string, conteudo: string)
   a.href = `data:${tipo};base64,${conteudo}`;
   a.download = nome;
   a.click();
+}
+
+/** O que a prévia do modelo leva (o espelho de `PreviaDaTela`, em `erp/apps/campo/src/lib.rs`). */
+export interface PedidoDePrevia {
+  modelo: DadosModelo;
+  laudo: boolean;
+  titulo: string;
+  rodape: string | null;
+  empresa: string;
+  logo: string | null;
+  imagens: [string, string][];
+}
+
+/**
+ * A prévia do modelo em PDF (F16-R03), com os dados de exemplo, feita no aparelho. Devolve o PDF em base64. O modelo
+ * incompleto (sem nome, pergunta sem texto) volta com o motivo. No navegador dos testes, um PDF mínimo.
+ */
+export async function previaModelo(pedido: PedidoDePrevia): Promise<string> {
+  if (noAparelho) return (await invocar<string>('previa_modelo', { pedido })).split(',', 2)[1] ?? '';
+  if (!pedido.modelo.nome.trim()) throw new Error('Dê um nome ao modelo');
+  (anotacoes().previas ??= []).push({ nome: pedido.modelo.nome, laudo: pedido.laudo });
+  return btoa('%PDF-1.5 previa simulada');
 }
 
 /**
