@@ -1,5 +1,23 @@
 # Changelog do Eng ERP
 
+## 1.18.0 — 2026-12-10 (com o Eng Campo 1.7.0)
+
+Fase 16 do acabamento, requisitos F16-R01 a F16-R04 (pedidos do Denys em 08/12 e 10/12).
+
+- **As pendências da última visita primeiro:** a inspeção (no ERP e no celular) começa por elas, da mais nova à mais
+  antiga, com a data, a observação e as fotos de quando abriram. Cada uma pede "Corrigido" ou "Ainda pendente"; o
+  "Concluir" espera todas. No celular, um aviso diz quando a última inspeção ainda espera a importação no ERP.
+- **O histórico no celular:** a ficha do equipamento mostra as inspeções e os laudos do ERP, com a data, o número e a
+  situação. O PDF desce na primeira vez que o Denys abre e fica no celular; fora do escritório, desce na sincronia.
+- **O laudo técnico no celular:** "Laudo técnico" na inspeção, com a conclusão, o parecer e as recomendações,
+  começando pela sugestão (a mesma do ERP). O PDF sai no celular, com o número provisório até o ERP numerar; ao
+  aceitar em "Vindos do celular", o ERP dá o LAU e o celular passa a usá-lo.
+- **Os modelos de checklist no celular:** o ícone Modelos, o modelo novo do zero ou de um pronto, com as perguntas,
+  as assinaturas, o relatório e o laudo em blocos (os temas e as imagens do ERP) e a prévia em PDF. Com o modelo, o
+  tipo de equipamento novo, que o equipamento novo já pode usar. Tudo entra pelo "Vindos do celular".
+- Por dentro: mudanças `laudo`, `modelo_novo`, `modelo_editado` e `tipo_novo` (migração 0020); a cópia do celular
+  leva o histórico, os laudos, todos os modelos, os temas e a biblioteca de imagens; comando nativo `previa_modelo`.
+
 ## 1.17.0 — 2026-12-08 (com o Eng Campo 1.6.0)
 
 Fase 15 do acabamento, requisitos F15-R01 a F15-R05 (pedido do Denys em 08/12: o celular mais independente).

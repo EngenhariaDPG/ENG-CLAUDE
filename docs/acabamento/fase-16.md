@@ -1,6 +1,6 @@
 # Fase 16 — o Eng Campo mais independente: o histórico, o laudo e os modelos
 
-**Situação da fase:** em andamento
+**Situação da fase:** feita
 **Início:** 5a0c7c2
 **Versões:** Eng ERP 1.18.0 e Eng Campo 1.7.0
 

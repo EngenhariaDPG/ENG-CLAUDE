@@ -73,6 +73,21 @@ obra da construtora que alugou. O ERP marca as inspeções e o celular faz o res
 5. No escritório: **Sincronizar.** As inspeções vão para o ERP (a mesma não entra duas vezes) e o celular recebe os
    prazos e as pendências atualizados. "Trocar a chave" no computador desliga um celular perdido.
 
+### O histórico, o laudo e os modelos no celular (1.18 e Eng Campo 1.7)
+
+1. **As pendências da última visita:** a inspeção começa por elas. Em cada uma, toque **Corrigido** ou **Ainda
+   pendente**; o **Concluir** só libera depois de todas. Se a última inspeção ainda espera a importação no ERP, o
+   celular avisa: as pendências dela aparecem depois da importação.
+2. **Histórico:** na ficha do equipamento, a parte **Histórico** mostra as inspeções e os laudos do ERP. Toque para
+   abrir o PDF. Na primeira vez, o celular baixa do ERP (no Wi-Fi do escritório); depois, abre sem internet.
+3. **Laudo técnico:** em **Inspeções**, abra a inspeção e toque **Laudo técnico**. Confira a sugestão, escreva o
+   parecer e toque **Guardar o laudo no celular**. **Laudo em PDF e compartilhar** gera o PDF; até a importação, ele
+   sai com o número provisório. No ERP, aceite em **Vindos do celular**: o laudo ganha o número LAU.
+4. **Modelos:** o ícone **Modelos** lista os modelos de checklist. **Modelo novo, do zero** ou **De um modelo pronto**
+   abre o editor (perguntas, assinaturas, relatório e laudo). **Prévia** abre o PDF de exemplo. **Salvar no celular**
+   guarda; depois, **Criar o tipo de equipamento** faz o tipo que usa o modelo, já disponível no equipamento novo.
+5. Os temas novos e as imagens novas continuam no ERP; o celular usa os que vieram na sincronia.
+
 ### O Eng Campo mais independente (1.17 e Eng Campo 1.6)
 
 1. **A tela inicial:** o Eng Campo abre com os ícones Equipamentos, Clientes, Obras, Inspeções, Para enviar e

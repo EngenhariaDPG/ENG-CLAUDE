@@ -234,6 +234,18 @@ seguir o que está estabelecido na etapa". Decisão:
    antes. Só as pendências que a própria inspeção abriu mudam.
 4. **O endereço do GPS vem do OpenStreetMap, no celular**: o ERP guarda só o ponto (latitude e longitude).
 
+## O que entrou no ERP 1.18 e no Eng Campo 1.7 (fase 16, F16-R01 a F16-R04, 10/12)
+
+1. **Tudo o que o celular cria ainda passa por "Vindos do celular"**: mudanças novas `laudo`, `modelo_novo`,
+   `modelo_editado` e `tipo_novo`. O modelo e o tipo novos têm o id provisório, e o tipo espera o modelo, e o
+   equipamento espera o tipo.
+2. **O número do laudo é sempre do ERP**: o celular usa o número provisório até a importação.
+3. **Os PDFs do histórico descem sob pedido** (`doc-<revisão>`), não na sincronia: seriam todos os PDFs de todos os
+   equipamentos.
+4. **O editor de modelos é o mesmo do ERP**; no celular ele usa os temas e as imagens da cópia. A prévia sai no
+   próprio aparelho.
+5. **A inspeção começa pelas pendências em aberto**, e cada uma precisa de resposta antes de concluir.
+
 ## Fases seguintes
 
-Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5), CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6), CRM 2.46 + ERP 1.8 + Financeiro 1.6 (fase 7) ERP 1.9 e 1.10 + Eng Campo 1.0 e 1.1 (fase 8) CRM 2.47 + ERP 1.11 + Eng Campo 1.2 (fase 9) CRM 2.48 + ERP 1.12 (fase 10) ERP 1.13 + Eng Campo 1.3 (fase 11) ERP 1.14 (fase 12) ERP 1.15 + Eng Campo 1.4 (fase 13) ERP 1.16 + Eng Campo 1.5 (fase 14) e ERP 1.17 + Eng Campo 1.6 (fase 15). O que vier depois entra como fase nova em `docs/acabamento/`.
+Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5), CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6), CRM 2.46 + ERP 1.8 + Financeiro 1.6 (fase 7) ERP 1.9 e 1.10 + Eng Campo 1.0 e 1.1 (fase 8) CRM 2.47 + ERP 1.11 + Eng Campo 1.2 (fase 9) CRM 2.48 + ERP 1.12 (fase 10) ERP 1.13 + Eng Campo 1.3 (fase 11) ERP 1.14 (fase 12) ERP 1.15 + Eng Campo 1.4 (fase 13) ERP 1.16 + Eng Campo 1.5 (fase 14), ERP 1.17 + Eng Campo 1.6 (fase 15) e ERP 1.18 + Eng Campo 1.7 (fase 16). O que vier depois entra como fase nova em `docs/acabamento/`.

@@ -1,4 +1,17 @@
-# Onde parou (08/12/2026, fase 15 entregue: ERP 1.17.0 e Eng Campo 1.6.0)
+# Onde parou (10/12/2026, fase 16 entregue: ERP 1.18.0 e Eng Campo 1.7.0)
+
+## Fase 16 — o histórico, o laudo e os modelos no celular (entregue 10/12)
+- Requisitos: `docs/acabamento/fase-16.md` (F16-R01 a F16-R04). Etapas e decisões: **`docs/acabamento/plano-fase-16.md`**.
+- A inspeção (ERP e celular) começa pelas "Pendências da última visita": cada uma pede Corrigido ou Ainda pendente
+  antes de concluir. O celular avisa quando a última inspeção ainda espera a importação.
+- Eng Campo 1.7: o histórico do equipamento com os PDFs (descem na primeira vez que abre), o laudo técnico (o PDF com
+  o número provisório até o ERP dar o LAU) e o ícone Modelos (o modelo do zero ou de um pronto, a prévia em PDF no
+  aparelho e o tipo novo). Tudo entra pelo "Vindos do celular" (mudanças `laudo`, `modelo_novo`, `modelo_editado`,
+  `tipo_novo`; migração 0020).
+- Publicado no ramo `instaladores`: CRM 2.48.0, ERP 1.18.0, Financeiro 1.6.0 e `EngCampo.apk` 1.7.0 (versionCode
+  1007000, a mesma assinatura).
+- Abertos: (1) o Eng Campo 1.7 no M52 (a prévia e o PDF do laudo no leitor do Android); (2) os "gatilhos mentais"
+  esperam a resposta do Denys.
 
 ## Fase 15 — o Eng Campo mais independente (entregue 08/12)
 - Requisitos: `docs/acabamento/fase-15.md` (F15-R01 a F15-R05). Etapas e decisões: **`docs/acabamento/plano-fase-15.md`**.
@@ -9,7 +22,6 @@
 - Publicado no ramo `instaladores`: CRM 2.48.0, ERP 1.17.0, Financeiro 1.6.0 e `EngCampo.apk` 1.6.0 (versionCode
   1006000, a mesma assinatura, com as permissões de localização). No Wine: o instalador registrou 1.17.0, o EngERP.exe
   instalado é igual ao da saída e `--version` diz "Eng ERP 1.17.0".
-- **Fase 16 aceita e esperando** (`fase-16.md`): o histórico com os documentos, o laudo e os modelos no celular.
 - Abertos: (1) o Eng Campo 1.6 no M52 (o GPS, a permissão de localização e o voltar do Android); (2) os "gatilhos
   mentais" esperam a resposta do Denys.
 
