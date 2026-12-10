@@ -5,6 +5,7 @@
   // Tudo que muda aqui vira mudança na fila e espera a importação no ERP ("Vindos do celular").
   // Fase 15 (F15-R04): "Corrigir" fica no alto, sempre à vista, e troca também o dono. O equipamento novo que ainda
   // não foi enviado é corrigido na própria fila.
+  // Fase 16 (F16-R01): o histórico (as inspeções e os laudos do ERP, do mais novo ao mais velho), com o PDF de cada um.
   import type { DadosObra } from '../erp/gerado/api';
   import { data as dataBr } from '$lib/formato';
   import { CLASSE_ETIQUETA } from '$lib/situacao';
@@ -13,7 +14,8 @@
   import { rotuloTipo } from '../erp/telas/documentos/comum';
   import FormObra from './FormObra.svelte';
   import { abrirArquivo, textoDoErro } from './nativo';
-  import { anexar, campo, corrigirNaFila, equipamento, lerArquivo, mudar, novaNaFila, visao } from './nucleo.svelte';
+  import { anexar, campo, corrigirNaFila, documentoDoHistorico, equipamento, lerArquivo, mudar, novaNaFila, visao } from './nucleo.svelte';
+  import { historicoDo, nomeDoItem } from './historico';
   import { idProvisorio, resolvedor } from './visao';
 
   let { id, oninspecionar }: { id: number; oninspecionar: (id: number) => void } = $props();
@@ -104,6 +106,19 @@
   const doErp = $derived((campo.dados?.arquivos ?? []).filter((a) => a.equipamento_id === resolvedor(campo.dados)(id)));
   const doCelular = $derived(campo.mudancas.filter((m) => m.mudanca.tipo === 'arquivo' && m.mudanca.dados.equipamento === id && m.anexo));
 
+  // o histórico deste equipamento no ERP (F16-R01): já vem do mais novo ao mais velho
+  const historico = $derived(historicoDo(campo.dados, id));
+
+  /** Abre o PDF do histórico: guardado no celular ou, na primeira vez, baixado do ERP. */
+  async function abrirDoHistorico(revisao: number) {
+    try {
+      const a = await documentoDoHistorico(revisao);
+      await abrirArquivo(a.nome, a.tipo, a.conteudo);
+    } catch (x) {
+      toast.erro(textoDoErro(x));
+    }
+  }
+
   async function abrirGuardado(chave: string) {
     try {
       const a = await lerArquivo(chave);
@@ -175,6 +190,26 @@
     {:else if aberto === 'obra'}
       <div class="t-cartao"><FormObra bind:dados={obraCorrigida} onsalvar={corrigirObra} oncancelar={() => (aberto = '')} /></div>
     {/if}
+
+    <div class="t-cartao space-y-2" data-historico>
+      <h2 class="font-semibold">Histórico</h2>
+      {#each historico as h (`${h.tipo}-${h.codigo}`)}
+        <button class="flex w-full items-center justify-between gap-2 text-left" disabled={!h.revisao_id}
+          onclick={() => h.revisao_id && abrirDoHistorico(h.revisao_id)} data-item-historico={h.codigo}>
+          <span>
+            <span class="t-texto">{nomeDoItem(h)}</span>
+            <span class="t-legenda text-texto-3">{dataBr(h.data)} · {h.situacao}</span>
+          </span>
+          {#if h.revisao_id}
+            {@const guardado = campo.arquivos.includes(`doc-${h.revisao_id}`)}
+            <span class="t-legenda {guardado ? 'text-acento' : 'text-texto-3'}">{guardado ? 'Abrir' : 'Baixar o PDF'}</span>
+          {:else}
+            <span class="t-legenda text-texto-3">sem PDF</span>
+          {/if}
+        </button>
+      {/each}
+      {#if !historico.length}<p class="t-legenda text-texto-3">Nenhuma inspeção no ERP ainda. As enviadas aparecem aqui depois da importação.</p>{/if}
+    </div>
 
     <div class="t-cartao space-y-2" data-arquivos>
       <h2 class="font-semibold">Arquivos</h2>

@@ -19,6 +19,9 @@
 // Fase 15 (F15-R02 a F15-R05): o cadastro novo que ainda não foi enviado é corrigido na própria fila
 // (`corrigirNaFila`); o que já foi vira uma mudança de correção. A inspeção da fila é trocada pela corrigida; a do
 // ERP vira a mudança `inspecao_corrigida` (`salvarCorrecao`), com as fotos novas subindo na sincronia.
+//
+// Fase 16 (F16-R01): o histórico de cada equipamento vem na cópia; o PDF de cada inspeção ou laudo desce do ERP na
+// primeira vez que o Denys abre (`documentoDoHistorico`) e fica guardado para abrir sem internet.
 
 import type {
   ArquivoNoCampo, ComecoInspecao, DadosCampo, EquipamentoNoCampo, FotoInspecao, InspecaoCompleta, MudancaCampo, NovaInspecao,
@@ -157,7 +160,52 @@ async function baixar(): Promise<{ recusadas: MudancaNaFila[]; arquivosComErro: 
   // o anexo do celular sai quando a mudança dele sai (o ERP aceitou: o arquivo volta como `rev-…`)
   const anexos = new Set(campo.mudancas.map((m) => m.anexo).filter(Boolean));
   for (const chave of await chaves('arquivos')) if (chave.startsWith('anexo-') && !anexos.has(chave)) await apagar('arquivos', chave);
-  return { recusadas, arquivosComErro: await baixarArquivos(d.arquivos) };
+  // o PDF do histórico (F16-R01) sai quando a revisão sai do histórico (a inspeção corrigida ganha outra)
+  const docs = new Set((d.historico ?? []).map((h) => `doc-${h.revisao_id}`));
+  for (const chave of await chaves('arquivos')) if (chave.startsWith('doc-') && !docs.has(chave)) await apagar('arquivos', chave);
+  const pedidosComErro = await baixarPedidos(docs);
+  return { recusadas, arquivosComErro: (await baixarArquivos(d.arquivos)) + pedidosComErro };
+}
+
+/** Os PDFs do histórico que o Denys tentou abrir fora do escritório (F16-R01 passo 4): descem na sincronia. */
+async function baixarPedidos(noHistorico: Set<string>): Promise<number> {
+  const pedidos = (await ler<number[]>('estado', 'docs-pedidos')) ?? [];
+  const faltam: number[] = [];
+  for (const r of pedidos) {
+    if (!noHistorico.has(`doc-${r}`)) continue; // a revisão saiu do histórico: não baixa mais
+    try {
+      await documentoDoHistorico(r);
+    } catch {
+      faltam.push(r); // tenta de novo na próxima sincronia
+    }
+  }
+  await gravar('estado', 'docs-pedidos', faltam);
+  return faltam.length;
+}
+
+/**
+ * O PDF de uma inspeção ou de um laudo do histórico (F16-R01). Não desce na sincronia (seriam todos os PDFs de
+ * todos os equipamentos): baixa do ERP na primeira vez que o Denys abre e fica guardado como `doc-<revisão>`, para
+ * abrir depois sem internet. Fora do Wi-Fi do escritório, na primeira vez, avisa.
+ */
+export async function documentoDoHistorico(revisao: number): Promise<ArquivoGuardado> {
+  const chave = `doc-${revisao}`;
+  const guardado = await ler<ArquivoGuardado>('arquivos', chave);
+  if (guardado) return guardado;
+  if (!campo.pareamento) throw new Error('O PDF fica no ERP: pareie o celular para abrir');
+  let c: ArquivoGuardado;
+  try {
+    c = await pedir<ArquivoGuardado>(`/campo/arquivo/${revisao}`, undefined, 120000);
+  } catch {
+    // fora do escritório: anota o pedido e o PDF desce na próxima sincronia
+    const pedidos = (await ler<number[]>('estado', 'docs-pedidos')) ?? [];
+    if (!pedidos.includes(revisao)) await gravar('estado', 'docs-pedidos', [...pedidos, revisao]);
+    throw new Error('O PDF ainda não está no celular: abre na próxima sincronia, no Wi-Fi do escritório');
+  }
+  const doc = { nome: c.nome, tipo: c.tipo, conteudo: c.conteudo };
+  await gravar('arquivos', chave, doc);
+  campo.arquivos = [...campo.arquivos, chave];
+  return doc;
 }
 
 /** Baixa os arquivos dos equipamentos que ainda não estão no celular e apaga os que saíram do ERP. */
