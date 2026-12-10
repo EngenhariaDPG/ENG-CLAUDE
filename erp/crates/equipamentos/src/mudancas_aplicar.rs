@@ -18,6 +18,8 @@ use std::collections::BTreeMap;
 
 /// O que a inspeção precisa e é lido antes da transação (o RT e os ajustes do relatório).
 pub struct Contexto {
+    /// O banco (o laudo lê a inspeção já gravada; fase 16).
+    pub db: eng_sistema::db::Db,
     /// A empresa, com o RT e o CREA.
     pub empresa: Empresa,
     /// Os ajustes das inspeções (o relatório).
@@ -41,7 +43,7 @@ pub async fn tamanho_no_cofre(a: &ArquivoDoCelular) -> Resultado<u64> {
 }
 
 /// O id do ERP de uma referência: o próprio (positivo) ou o gravado quando a coisa nova foi aceita.
-async fn resolver(tx: &mut Tx<'_>, r: Referencia) -> Resultado<i64> {
+pub(crate) async fn resolver(tx: &mut Tx<'_>, r: Referencia) -> Resultado<i64> {
     if r > 0 {
         return Ok(r);
     }
@@ -69,6 +71,11 @@ pub async fn aplicar(
         Mudanca::ClienteNovo { .. }
         | Mudanca::ObraNova { .. }
         | Mudanca::EquipamentoNovo { .. } => aplicar_nova(tx, m, mesmo_que).await,
+        // fase 16 (F16-R02 e F16-R03): o modelo, o tipo e o laudo do celular
+        Mudanca::ModeloNovo { .. }
+        | Mudanca::ModeloEditado { .. }
+        | Mudanca::TipoNovo { .. }
+        | Mudanca::Laudo { .. } => crate::mudancas_modelos::aplicar(tx, m, mesmo_que, ctx).await,
         Mudanca::Ida {
             equipamento,
             obra,
@@ -209,6 +216,8 @@ async fn aplicar_nova(tx: &mut Tx<'_>, m: &Mudanca, mesmo_que: Option<i64>) -> R
             let tipo_id = match (e.tipo_id, e.modelo_pronto.as_deref()) {
                 (id, _) if id > 0 => id,
                 (_, Some(chave)) => crate::modelos::tipo_do_pronto(tx, chave).await?,
+                // F16-R03: o tipo novo do celular, já aceito
+                (id, None) if id < 0 => resolver(tx, id).await?,
                 _ => {
                     return Err(Erro::validacao(
                         "tipo_id",

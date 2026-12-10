@@ -301,6 +301,9 @@ def eng_campo(b, eid):
     insp.locator('[data-item="3"] [data-responder="nao_se_aplica"]').click()
     assinar(cel, 'Responsável técnico', 'Eng. Fulano de Tal')
     assinar(cel, 'Responsável na obra', 'Ciclano Exemplo')
+    # [F16-R04] as pendências da última visita precisam de resposta antes de concluir
+    for botao in insp.locator('[data-ainda-pendente]').all():
+        botao.click()
     insp.locator('[data-concluir]').click()
     cel.locator(f'[data-na-fila="{eid}"]').wait_for(timeout=10000)
     cel.locator('[data-relatorio]').first.click()

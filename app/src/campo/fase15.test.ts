@@ -103,3 +103,13 @@ describe('o Eng Campo mais independente (fase 15)', () => {
 });
 
 afterEach(() => vi.unstubAllGlobals());
+
+describe('as pendências da última visita (fase 16)', () => {
+  it('[F16-R04] avisa quando a última inspeção do equipamento ainda espera a importação', async () => {
+    const { avisoDaUltima } = await import('./inspecoes');
+    const enviada = na({ tipo: 'inspecao', dados: { equipamento: -3, inspecao: { ...nova('u-x', '2026-11-08', 'nao_conforme'), equipamento_id: -3 } } }, true);
+    expect(avisoDaUltima(-3, [enviada])).toMatch(/espera a importação/);
+    expect(avisoDaUltima(10, [enviada])).toBeNull();
+    expect(avisoDaUltima(-3, [{ ...enviada, enviada: false }])).toBeNull();
+  });
+});

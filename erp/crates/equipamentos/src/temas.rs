@@ -7,11 +7,11 @@ use eng_erp_inspecao_base::pdf::layout::TemaRelatorio;
 use eng_plataforma::banco::auditar;
 use eng_plataforma::erro::{Erro, Resultado};
 use eng_sistema::db::Db;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 /// Um tema do Denys para a tela.
-#[derive(Debug, Clone, Serialize, TS, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq)]
 pub struct TemaGuardado {
     /// Id.
     pub id: i64,

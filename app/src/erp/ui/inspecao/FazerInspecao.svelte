@@ -27,6 +27,8 @@
   // o texto de cada uma.
   // Fase 15 (F15-R05): a mesma tela corrige a inspeção já registrada (`correcao`): começa pelas respostas dela, guarda
   // o rascunho à parte e, no fim, entrega a versão nova a quem chamou (a data da inspeção do ERP não muda).
+  // Fase 16 (F16-R04): a inspeção começa pelas "Pendências da última visita" (todas as abertas, da mais nova para a
+  // mais antiga, com a observação e as fotos de quando abriram); o "Concluir" espera a resposta de cada uma.
   import { onMount } from 'svelte';
   import type { ComecoInspecao, FotoInspecao, InspecaoCompleta, NovaInspecao, RespostaPendencia } from '../../gerado/api';
   import { data as dataBr, hojeISO } from '$lib/formato';
@@ -38,8 +40,10 @@
   import { faltaFoto } from './formato';
   import { novoUuid, reduzirFoto, type ServicoInspecao } from './servico';
 
-  let { equipamento, servico, onconcluida, correcao }: {
+  let { equipamento, servico, onconcluida, correcao, aviso }: {
     equipamento: number; servico: ServicoInspecao; onconcluida: (i: InspecaoCompleta) => void; correcao?: Correcao;
+    /** um aviso sobre as pendências (F16-R04: no celular, a última inspeção que ainda espera a importação) */
+    aviso?: string | null;
   } = $props();
 
   /** O rascunho guardado no aparelho. */
@@ -75,11 +79,15 @@
         // a pergunta leva a definição dela (o formato, a faixa, a seção…) e começa sem resposta
         itens: comeco.checklist.map((c) => ({ ...c, resposta: null, valor: null, observacao: null, fotos: [] })),
         assinaturas: (comeco.modelo?.assinaturas ?? []).map((a) => ({ papel: a.papel, obrigatoria: a.obrigatoria, nome: '', cargo: null, imagem: null })),
-        pendencias: comeco.pendencias.map((p) => ({ pendencia_id: p.id, corrigida: false, observacao: null, fotos: [], respondida: false })),
+        // F16-R04: a mais nova primeiro
+        pendencias: [...comeco.pendencias].sort((a, b) => b.aberta_em.localeCompare(a.aberta_em))
+          .map((p) => ({ pendencia_id: p.id, corrigida: false, observacao: null, fotos: [], respondida: false })),
       });
       r.assinaturas ??= [];
       r.fora ??= [];
-      for (const f of [...r.itens.flatMap((i) => i.fotos), ...r.pendencias.flatMap((p) => p.fotos), ...r.fora.flatMap((p) => p.fotos), ...r.assinaturas.flatMap((a) => (a.imagem ? [a.imagem] : []))]) {
+      // as fotos do rascunho e as de quando cada pendência abriu (F16-R04)
+      const deQuandoAbriram = comeco.pendencias.flatMap((p) => p.historico[0]?.fotos ?? []);
+      for (const f of [...r.itens.flatMap((i) => i.fotos), ...r.pendencias.flatMap((p) => p.fotos), ...r.fora.flatMap((p) => p.fotos), ...r.assinaturas.flatMap((a) => (a.imagem ? [a.imagem] : [])), ...deQuandoAbriram]) {
         servico.verFoto(f).then((u) => (fotos[f.sha256] = u), () => {});
       }
     } catch (e) {
@@ -131,11 +139,13 @@
   const faltamAssinaturas = $derived(r ? (r.assinaturas ?? []).filter((a) => a.obrigatoria && !a.imagem).length : 0);
   // F14-R02: a pendência fora do checklist sem texto
   const faltamTextos = $derived(r ? (r.fora ?? []).filter((p) => !p.texto.trim()).length : 0);
+  // F16-R04: a pendência da última visita sem a resposta (corrigido ou ainda pendente)
+  const faltamPendencias = $derived(r ? r.pendencias.filter((p) => !p.respondida).length : 0);
   /** as categorias para a pendência fora do checklist: as seções do checklist, na ordem */
   const categorias = $derived([...new Set((r?.itens ?? []).map((i) => i.secao?.trim()).filter((s): s is string => !!s))]);
   /** O que ainda trava o "Concluir", em texto (vazio = pode concluir). */
   const pendente = $derived(
-    [faltam && `${faltam} resposta(s)`, faltamFotos && `${faltamFotos} foto(s)`, faltamAssinaturas && `${faltamAssinaturas} assinatura(s)`, faltamTextos && `${faltamTextos} texto(s) de pendência`].filter(Boolean).join(', '),
+    [faltam && `${faltam} resposta(s)`, faltamFotos && `${faltamFotos} foto(s)`, faltamAssinaturas && `${faltamAssinaturas} assinatura(s)`, faltamTextos && `${faltamTextos} texto(s) de pendência`, faltamPendencias && `${faltamPendencias} pendência(s) da última visita`].filter(Boolean).join(', '),
   );
   /** A seção muda: o subtítulo aparece quando a seção é diferente da pergunta de cima. */
   const secaoNova = (k: number) => !!r?.itens[k].secao && r.itens[k].secao !== r.itens[k - 1]?.secao;
@@ -193,14 +203,24 @@
       {#if correcao}<p class="mt-1 t-legenda text-alerta" data-modo-correcao>Correção da inspeção: mude o que precisar e salve.</p>{/if}
     </div>
 
+    {#if aviso}<p class="t-cartao t-legenda text-alerta" data-aviso-pendencias>{aviso}</p>{/if}
     {#if r.pendencias.length}
+      <!-- F16-R04: o primeiro passo é conferir o que ficou da última visita -->
       <section class="space-y-2" data-pendencias-abertas>
-        <h2 class="font-semibold">Pendências abertas ({r.pendencias.length})</h2>
+        <h2 class="font-semibold">Pendências da última visita ({r.pendencias.length})</h2>
+        <p class="t-legenda text-texto-2">Confira cada uma antes do checklist: corrigido ou ainda pendente.</p>
         {#each r.pendencias as p, k (p.pendencia_id)}
           {@const info = textoDa(p.pendencia_id)}
-          <div class="t-cartao space-y-2" data-pendencia={p.pendencia_id}>
+          {@const abriu = info?.historico[0]}
+          <div class="t-cartao space-y-2 {p.respondida ? '' : 'border-alerta'}" data-pendencia={p.pendencia_id}>
             <p class="t-texto font-medium">{info?.texto}</p>
-            <p class="t-legenda text-texto-3">Aberta em {info ? dataBr(info.aberta_em) : ''}</p>
+            <p class="t-legenda text-texto-3">Aberta em {info ? dataBr(info.aberta_em) : ''}{info && info.historico.length > 1 ? ` · ainda pendente em ${info.historico.length - 1} visita(s)` : ''}</p>
+            {#if abriu?.observacao}<p class="t-legenda text-texto-2" data-observacao-de-quando-abriu>{abriu.observacao}</p>{/if}
+            {#if abriu?.fotos.some((f) => fotos[f.sha256])}
+              <div class="flex flex-wrap gap-2">
+                {#each abriu.fotos as f (f.sha256)}{#if fotos[f.sha256]}<img class="h-16 w-16 rounded-[2px] object-cover opacity-90" src={fotos[f.sha256]} alt="Foto de quando a pendência abriu" />{/if}{/each}
+              </div>
+            {/if}
             <div class="grid grid-cols-2 gap-2">
               <button class="btn min-h-11 justify-center" class:font-semibold={p.respondida && p.corrigida} aria-pressed={p.respondida && p.corrigida}
                 data-corrigido onclick={() => { p.respondida = true; p.corrigida = true; }}>Corrigido</button>

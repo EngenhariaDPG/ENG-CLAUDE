@@ -28,6 +28,7 @@
   import ParaEnviar from './ParaEnviar.svelte';
   import Parear from './Parear.svelte';
   import VerInspecao from './VerInspecao.svelte';
+  import { avisoDaUltima } from './inspecoes';
   import { aEnviar, campo, carregar, servicoDoCampo } from './nucleo.svelte';
   import { atual, inicio, ir, ligarHistorico, nav, TITULO, trocar, voltar } from './navegacao.svelte';
 
@@ -80,7 +81,7 @@
     {:else if tela.nome === 'novo-equipamento'}
       <NovoEquipamento onpronto={(id) => trocar({ nome: 'equipamento', id })} oncancelar={voltar} />
     {:else if tela.nome === 'inspecionar'}
-      <FazerInspecao equipamento={tela.id} servico={servicoDoCampo} onconcluida={concluida} />
+      <FazerInspecao equipamento={tela.id} servico={servicoDoCampo} onconcluida={concluida} aviso={avisoDaUltima(tela.id, campo.mudancas)} />
     {:else if tela.nome === 'clientes'}
       <Clientes />
     {:else if tela.nome === 'cliente'}

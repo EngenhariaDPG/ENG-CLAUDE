@@ -59,4 +59,10 @@ describe('o Eng Campo antes de parear', () => {
     expect(d.tipos.filter((t) => t.id < 0)).toHaveLength(8);
     expect(d.tipos.some((t) => t.id === 7)).toBe(true);
   });
+
+  it('[F16-R03] o modelo do ERP feito de um pronto, sem tipo que o use, não esconde o pronto', () => {
+    const balancim = PRONTOS.find((p) => p.chave === 'balancim')!;
+    const doErp = { ...dadosLocais(inicio), modelos: [{ id: 31, dados: balancim.dados, pronto: 'balancim', tipos: 0, arquivado: false }] };
+    expect(prontosParaEscolher(comProntos(doErp))).toHaveLength(8);
+  });
 });

@@ -43,7 +43,7 @@ pub struct DadosLaudo {
 }
 
 /// Um laudo emitido.
-#[derive(Debug, Clone, Serialize, TS, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq)]
 pub struct Laudo {
     /// Id.
     pub id: i64,
@@ -337,6 +337,20 @@ async fn guardar_documento(
 
 /// Emite o laudo (a primeira vez cria, as seguintes emitem de novo), com o PDF nos documentos do cliente.
 pub async fn emitir(db: &Db, inspecao_id: i64, dados: DadosLaudo) -> Resultado<Laudo> {
+    let mut tx = db.begin().await?;
+    let l = emitir_na_transacao(&mut tx, db, inspecao_id, dados).await?;
+    tx.commit().await?;
+    Ok(l)
+}
+
+/// O mesmo que [`emitir`], dentro da transação de quem chama (fase 16, F16-R02: o laudo que vem do celular). A
+/// inspeção já tem de estar gravada (o `db` lê a ficha dela). Não faz o commit.
+pub async fn emitir_na_transacao(
+    tx: &mut Tx<'_>,
+    db: &Db,
+    inspecao_id: i64,
+    dados: DadosLaudo,
+) -> Resultado<Laudo> {
     let d = conferir(dados)?;
     let i = inspecoes::ver(db, inspecao_id).await?;
     if i.resumo.arquivada {
@@ -344,13 +358,12 @@ pub async fn emitir(db: &Db, inspecao_id: i64, dados: DadosLaudo) -> Resultado<L
             "Inspeção arquivada: desarquive para fazer o laudo".into(),
         ));
     }
-    let mut tx = db.begin().await?;
-    let existente = Laudos::travar_da_inspecao(&mut tx, inspecao_id).await?;
+    let existente = Laudos::travar_da_inspecao(tx, inspecao_id).await?;
     let codigo = match &existente {
         Some(l) => l.codigo.clone(),
-        None => proximo_codigo(&mut tx, "LAU").await?,
+        None => proximo_codigo(tx, "LAU").await?,
     };
-    let (pdf, locadora, identificacao) = gerar(&mut tx, db, &i, &codigo, &d).await?;
+    let (pdf, locadora, identificacao) = gerar(tx, db, &i, &codigo, &d).await?;
     let nome = format!("laudo-{codigo}.pdf");
     let n2 = nome.clone();
     let g = tokio::task::spawn_blocking(move || arquivos::guardar_bytes(&n2, &pdf))
@@ -364,15 +377,14 @@ pub async fn emitir(db: &Db, inspecao_id: i64, dados: DadosLaudo) -> Resultado<L
     };
     let id = match existente {
         None => {
-            let id =
-                Laudos::inserir(&mut tx, &codigo, inspecao_id, i.resumo.equipamento_id, &e).await?;
-            auditar::<(), _>(&mut tx, "laudo", id, "emitir", None, Some(&d)).await?;
+            let id = Laudos::inserir(tx, &codigo, inspecao_id, i.resumo.equipamento_id, &e).await?;
+            auditar::<(), _>(tx, "laudo", id, "emitir", None, Some(&d)).await?;
             id
         }
         Some(l) => {
-            Laudos::reemitir(&mut tx, l.id, &e).await?;
+            Laudos::reemitir(tx, l.id, &e).await?;
             auditar(
-                &mut tx,
+                tx,
                 "laudo",
                 l.id,
                 "emitir_de_novo",
@@ -383,10 +395,9 @@ pub async fn emitir(db: &Db, inspecao_id: i64, dados: DadosLaudo) -> Resultado<L
             l.id
         }
     };
-    guardar_documento(&mut tx, &i, id, &codigo, &identificacao, locadora, &g).await?;
-    let l = Laudos::travar_da_inspecao(&mut tx, inspecao_id)
+    guardar_documento(tx, &i, id, &codigo, &identificacao, locadora, &g).await?;
+    let l = Laudos::travar_da_inspecao(tx, inspecao_id)
         .await?
         .ok_or_else(|| Erro::NaoEncontrado("Laudo".into()))?;
-    tx.commit().await?;
     Ok(para_tela(&l))
 }

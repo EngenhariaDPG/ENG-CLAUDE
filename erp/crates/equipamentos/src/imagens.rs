@@ -12,11 +12,11 @@ use eng_plataforma::erro::{Erro, Resultado};
 use eng_plataforma::Tx;
 use eng_sistema::arquivos;
 use eng_sistema::db::Db;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 /// Uma imagem da biblioteca para a tela.
-#[derive(Debug, Clone, Serialize, TS, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq)]
 pub struct ImagemRelatorio {
     /// Id (o bloco de imagens usa "biblioteca:ID").
     pub id: i64,

@@ -247,7 +247,7 @@ pub(crate) async fn tipo_do_pronto(tx: &mut Tx<'_>, chave: &str) -> Resultado<i6
 }
 
 /// O primeiro nome livre a partir de `base` ("base", "base (2)"…) entre os tipos (`tipo`) ou os modelos em uso.
-async fn livre(tx: &mut Tx<'_>, base: &str, tipo: bool) -> Resultado<String> {
+pub(crate) async fn livre(tx: &mut Tx<'_>, base: &str, tipo: bool) -> Resultado<String> {
     for n in 1.. {
         let nome: String = match n {
             1 => base.to_string(),

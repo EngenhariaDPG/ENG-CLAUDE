@@ -1223,7 +1223,23 @@ logos_clientes?: Array<[number, string]>,
 /**
  * As últimas inspeções de cada equipamento (fase 15, F15-R05).
  */
-inspecoes?: Array<InspecaoNoCampo>, };
+inspecoes?: Array<InspecaoNoCampo>, 
+/**
+ * O histórico de cada equipamento: as inspeções e os laudos, com o PDF (fase 16, F16-R01).
+ */
+historico?: Array<ItemDoHistorico>, 
+/**
+ * Os laudos dos equipamentos, inteiros (fase 16, F16-R02).
+ */
+laudos?: Array<LaudoNoCampo>, 
+/**
+ * Os temas do Denys, para o editor de modelos do celular (fase 16, F16-R03).
+ */
+temas?: Array<TemaGuardado>, 
+/**
+ * A biblioteca de imagens (sem o conteúdo: vai em `imagens`), para o editor de modelos (F16-R03).
+ */
+biblioteca?: Array<ImagemRelatorio>, };
 
 export type DadosConexao = { 
 /**
@@ -3570,6 +3586,36 @@ recorrente: boolean,
  */
 periodicidade_meses: number | null, };
 
+export type ItemDoHistorico = { 
+/**
+ * O equipamento.
+ */
+equipamento_id: number, 
+/**
+ * "inspecao" ou "laudo".
+ */
+tipo: string, 
+/**
+ * O número (INS-… ou LAU-…).
+ */
+codigo: string, 
+/**
+ * A data da inspeção ou da emissão do laudo.
+ */
+data: string, 
+/**
+ * O resumo para a lista ("2 não conformes", "Apto com restrição").
+ */
+situacao: string, 
+/**
+ * A revisão do PDF que vale (vazio = sem PDF).
+ */
+revisao_id?: number | null, 
+/**
+ * O identificador da inspeção no celular (a do laudo também), para ligar ao que o celular tem.
+ */
+inspecao_uuid: string, };
+
 export type ItemOrcamento = { 
 /**
  * O serviço do catálogo de onde veio (vazio = avulso).
@@ -3787,6 +3833,16 @@ sugestao: DadosLaudo,
  * O nome do modelo de checklist que a inspeção seguiu (o laudo sai pelos blocos dele).
  */
 modelo?: string | null, };
+
+export type LaudoNoCampo = { 
+/**
+ * O identificador da inspeção no celular.
+ */
+inspecao_uuid: string, 
+/**
+ * O laudo.
+ */
+laudo: Laudo, };
 
 export type LayoutRelatorio = { 
 /**
@@ -4158,7 +4214,47 @@ equipamento: number,
 /**
  * A versão nova da inspeção.
  */
-inspecao: NovaInspecao, } };
+inspecao: NovaInspecao, } } | { "tipo": "laudo", "dados": { 
+/**
+ * O equipamento.
+ */
+equipamento: number, 
+/**
+ * A inspeção do laudo, pelo identificador do celular.
+ */
+inspecao_uuid: string, 
+/**
+ * A conclusão, o parecer e as recomendações.
+ */
+dados: DadosLaudo, } } | { "tipo": "modelo_novo", "dados": { 
+/**
+ * O id provisório (negativo).
+ */
+local_id: number, 
+/**
+ * O modelo inteiro.
+ */
+dados: DadosModelo, 
+/**
+ * A chave do modelo pronto de onde veio.
+ */
+pronto?: string | null, } } | { "tipo": "modelo_editado", "dados": { 
+/**
+ * O modelo.
+ */
+modelo: number, 
+/**
+ * O modelo inteiro, como ficou.
+ */
+dados: DadosModelo, } } | { "tipo": "tipo_novo", "dados": { 
+/**
+ * O id provisório (negativo).
+ */
+local_id: number, 
+/**
+ * O nome, a periodicidade e o modelo (`modelo_id` pode ser o id provisório de um modelo novo).
+ */
+dados: DadosTipo, } };
 
 export type MudancaFicha = { 
 /**

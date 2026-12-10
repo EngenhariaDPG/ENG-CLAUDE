@@ -206,7 +206,8 @@ async fn onde(db: &Db, m: &Mudanca, linhas: &[LinhaMudanca]) -> Resultado<Option
         | Mudanca::EquipamentoEditado { equipamento, .. }
         | Mudanca::Arquivo { equipamento, .. }
         | Mudanca::Inspecao { equipamento, .. }
-        | Mudanca::InspecaoCorrigida { equipamento, .. } => {
+        | Mudanca::InspecaoCorrigida { equipamento, .. }
+        | Mudanca::Laudo { equipamento, .. } => {
             Some(nome_equipamento(db, *equipamento, linhas).await?)
         }
         Mudanca::EquipamentoNovo { equipamento, .. } => {
@@ -231,6 +232,11 @@ async fn onde(db: &Db, m: &Mudanca, linhas: &[LinhaMudanca]) -> Resultado<Option
                 .find(|t| t.id == equipamento.tipo_id);
             tipo.map(|t| t.dados.nome)
         }
+        // o modelo e o tipo do celular (F16-R03) aparecem pelo próprio nome
+        Mudanca::ModeloNovo { dados, .. } | Mudanca::ModeloEditado { dados, .. } => {
+            Some(dados.nome.clone())
+        }
+        Mudanca::TipoNovo { dados, .. } => Some(dados.nome.clone()),
         Mudanca::ClienteNovo { .. } | Mudanca::ObraNova { .. } | Mudanca::ClienteEditado { .. } => {
             None
         }
@@ -296,6 +302,7 @@ async fn parecidas(db: &Db, m: &Mudanca) -> Resultado<Vec<Parecida>> {
 /// já existe, sem criar. Devolve o id gravado no ERP.
 pub async fn aceitar(db: &Db, id: i64, mesmo_que: Option<i64>) -> Resultado<i64> {
     let ctx = Contexto {
+        db: db.clone(),
         empresa: eng_erp_cadastro::empresa::ver(db).await?,
         ajustes: tipos::ajustes(db).await?,
     };

@@ -87,7 +87,7 @@ fn f8_r13_conferencia() {
     .is_ok());
 }
 
-/// [F13-R03] o equipamento do celular com tipo de id não positivo só entra com um modelo pronto conhecido.
+/// [F13-R03] [F16-R03] o equipamento do celular com modelo pronto só entra com um pronto conhecido; sem tipo, não entra.
 #[test]
 fn f13_r03_tipo_do_modelo_pronto() {
     let com = |tipo_id: i64, pronto: Option<&str>| {
@@ -107,7 +107,9 @@ fn f13_r03_tipo_do_modelo_pronto() {
         .conferir()
     };
     assert!(com(-104, Some("elevador_cremalheira")).is_ok());
-    assert!(com(-104, None).is_err(), "sem o pronto");
+    // desde a fase 16 (F16-R03) o id negativo sem pronto é um tipo novo do celular: espera a mudança tipo_novo
+    assert!(com(-104, None).is_ok(), "o tipo novo do celular");
+    assert!(com(0, None).is_err(), "sem tipo");
     assert!(com(-104, Some("nada")).is_err(), "pronto que não existe");
     assert!(com(5, None).is_ok(), "o tipo do ERP");
 }
@@ -285,6 +287,87 @@ fn f15_r04_r05_dependencias_das_correcoes() {
             uuid: " ".into(),
             ..insp
         },
+    };
+    assert!(sem_uuid.conferir().is_err());
+}
+
+/// Um modelo de checklist do celular, de uma pergunta.
+fn modelo(nome: &str) -> DadosModelo {
+    serde_json::from_value(
+        json!({ "nome": nome, "itens": [{ "id": "a", "texto": "Cabo de aço" }] }),
+    )
+    .unwrap()
+}
+
+/// [F16-R03] o modelo novo vem antes do tipo novo, que vem antes do equipamento; o tipo novo espera o modelo
+/// provisório, e o equipamento novo espera o tipo provisório.
+#[test]
+fn f16_r03_ordem_e_dependencias_dos_modelos() {
+    let novo = Mudanca::ModeloNovo {
+        local_id: -3,
+        dados: modelo("Elevador de obra"),
+        pronto: None,
+    };
+    let tipo: DadosTipo = serde_json::from_value(json!({ "nome": "Elevador de obra", "campos": [],
+        "checklist": [], "periodicidade": { "numero": 1, "unidade": "meses" }, "modelo_id": -3 }))
+    .unwrap();
+    let tipo = Mudanca::TipoNovo {
+        local_id: -4,
+        dados: tipo,
+    };
+    let mut equip = equipamento_novo(-5, 2);
+    if let Mudanca::EquipamentoNovo { equipamento, .. } = &mut equip {
+        equipamento.tipo_id = -4;
+    }
+    assert!(novo.ordem() < tipo.ordem() && tipo.ordem() < equip.ordem());
+    assert_eq!(novo.local_id(), Some(-3));
+    assert_eq!(tipo.local_id(), Some(-4));
+    assert_eq!(tipo.provisorias(), vec![-3]);
+    assert!(equip.provisorias().contains(&-4));
+    assert!(equip.conferir().is_ok(), "o tipo provisório vale");
+    let editado = Mudanca::ModeloEditado {
+        modelo: -3,
+        dados: modelo("Elevador de obra"),
+    };
+    assert_eq!(editado.provisorias(), vec![-3]);
+    assert!(editado.ordem() > novo.ordem());
+    let sem_nome = Mudanca::ModeloNovo {
+        local_id: -6,
+        dados: modelo(" "),
+        pronto: None,
+    };
+    assert!(sem_nome.conferir().is_err());
+}
+
+/// [F16-R02] o laudo do celular vem depois da inspeção do mesmo equipamento e precisa do uuid dela.
+#[test]
+fn f16_r02_laudo_depois_da_inspecao() {
+    let dados: crate::laudos::DadosLaudo = serde_json::from_value(
+        json!({ "conclusao": "apto", "parecer": "Em condições de uso.", "recomendacoes": [] }),
+    )
+    .unwrap();
+    let laudo = Mudanca::Laudo {
+        equipamento: 7,
+        inspecao_uuid: "u-1".into(),
+        dados: dados.clone(),
+    };
+    let insp: NovaInspecao = serde_json::from_value(json!({ "uuid": "u-1", "equipamento_id": 7,
+        "data": "2026-12-01", "itens": [], "pendencias": [] }))
+    .unwrap();
+    assert!(
+        laudo.ordem()
+            > Mudanca::Inspecao {
+                equipamento: 7,
+                inspecao: insp
+            }
+            .ordem()
+    );
+    assert_eq!(laudo.equipamento(), Some(7));
+    assert_eq!(laudo.tipo(), "laudo");
+    let sem_uuid = Mudanca::Laudo {
+        equipamento: 7,
+        inspecao_uuid: "".into(),
+        dados,
     };
     assert!(sem_uuid.conferir().is_err());
 }

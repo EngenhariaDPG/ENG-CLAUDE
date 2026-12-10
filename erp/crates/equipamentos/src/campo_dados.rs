@@ -85,28 +85,48 @@ pub struct DadosCampo {
     #[serde(default)]
     #[ts(as = "Option<Vec<InspecaoNoCampo>>", optional)]
     pub inspecoes: Vec<InspecaoNoCampo>,
+    /// O histórico de cada equipamento: as inspeções e os laudos, com o PDF (fase 16, F16-R01).
+    #[serde(default)]
+    #[ts(as = "Option<Vec<crate::campo_historico::ItemDoHistorico>>", optional)]
+    pub historico: Vec<crate::campo_historico::ItemDoHistorico>,
+    /// Os laudos dos equipamentos, inteiros (fase 16, F16-R02).
+    #[serde(default)]
+    #[ts(as = "Option<Vec<crate::campo_historico::LaudoNoCampo>>", optional)]
+    pub laudos: Vec<crate::campo_historico::LaudoNoCampo>,
+    /// Os temas do Denys, para o editor de modelos do celular (fase 16, F16-R03).
+    #[serde(default)]
+    #[ts(as = "Option<Vec<crate::temas::TemaGuardado>>", optional)]
+    pub temas: Vec<crate::temas::TemaGuardado>,
+    /// A biblioteca de imagens (sem o conteúdo: vai em `imagens`), para o editor de modelos (F16-R03).
+    #[serde(default)]
+    #[ts(as = "Option<Vec<crate::imagens::ImagemRelatorio>>", optional)]
+    pub biblioteca: Vec<crate::imagens::ImagemRelatorio>,
 }
 
-/// Os modelos dos tipos em uso, as imagens da biblioteca deles e os logos dos clientes (F11-R05).
+/// Todos os modelos em uso (F11-R05; desde a fase 16, F16-R03, também os que nenhum tipo usa, para o editor do
+/// celular), as imagens da biblioteca e os logos dos clientes.
 async fn modelos_e_imagens(
     db: &Db,
-    tipos: &[TipoNoCampo],
 ) -> Resultado<(
     Vec<ModeloChecklist>,
     Vec<(String, String)>,
     Vec<(i64, String)>,
 )> {
-    let mut ids: Vec<i64> = tipos.iter().filter_map(|t| t.dados.modelo_id).collect();
-    ids.sort_unstable();
-    ids.dedup();
-    let modelos: Vec<ModeloChecklist> = Modelos::varios(db, &ids)
+    let modelos: Vec<ModeloChecklist> = Modelos::listar(db, false)
         .await?
         .iter()
         .map(crate::modelos::para_tela)
         .collect();
+    // as imagens que os modelos usam e as da biblioteca (o editor do celular escolhe entre elas)
     let mut imagens_ids: Vec<i64> = modelos
         .iter()
         .flat_map(|m| m.dados.imagens_da_biblioteca())
+        .chain(
+            crate::modelos_repositorio::Imagens::listar(db, false)
+                .await?
+                .iter()
+                .map(|i| i.id),
+        )
         .collect();
     imagens_ids.sort_unstable();
     imagens_ids.dedup();
@@ -217,23 +237,19 @@ pub struct ArquivoNoCampo {
     pub tamanho: i64,
 }
 
-/// Monta os dados para o celular.
-pub async fn montar(db: &Db) -> Resultado<DadosCampo> {
-    let empresa = eng_erp_cadastro::empresa::ver(db).await?;
-    let ajustes = tipos::ajustes(db).await?;
-    let logo = match ajustes
-        .relatorio_logo
-        .as_deref()
-        .and_then(|l| l.split_once('.'))
-    {
-        Some((sha256, extensao)) => inspecoes::endereco_da_foto(&Foto {
-            sha256: sha256.into(),
-            extensao: extensao.into(),
-        })
-        .await
-        .ok(),
-        None => None,
-    };
+/// O endereço do logo do relatório (guardado como "sha256.extensão"), se houver.
+async fn logo_da_empresa(guardado: Option<&str>) -> Option<String> {
+    let (sha256, extensao) = guardado?.split_once('.')?;
+    inspecoes::endereco_da_foto(&Foto {
+        sha256: sha256.into(),
+        extensao: extensao.into(),
+    })
+    .await
+    .ok()
+}
+
+/// Os equipamentos em uso, cada um com o tipo, a obra, o checklist e as pendências em aberto.
+async fn equipamentos(db: &Db) -> Resultado<Vec<EquipamentoNoCampo>> {
     let mut equipamentos = Vec::new();
     for r in servico::listar(db, &Filtro::default()).await? {
         let e = servico::ver(db, r.id).await?;
@@ -250,8 +266,18 @@ pub async fn montar(db: &Db) -> Resultado<DadosCampo> {
             pendencias: e.pendencias.into_iter().filter(|p| p.aberta).collect(),
         });
     }
+    Ok(equipamentos)
+}
+
+/// Monta os dados para o celular.
+pub async fn montar(db: &Db) -> Resultado<DadosCampo> {
+    let empresa = eng_erp_cadastro::empresa::ver(db).await?;
+    let ajustes = tipos::ajustes(db).await?;
+    let logo = logo_da_empresa(ajustes.relatorio_logo.as_deref()).await;
+    let equipamentos = equipamentos(db).await?;
     let nome = crate::relatorio_inspecao::nome_da_empresa(&empresa);
     let equipamentos_ids: Vec<i64> = equipamentos.iter().map(|e| e.resumo.id).collect();
+    let (historico, laudos) = crate::campo_historico::montar(db, &equipamentos_ids).await?;
     let arquivos = arquivos(db, &equipamentos).await?;
     let tipos_no_campo: Vec<TipoNoCampo> = tipos::listar(db, false)
         .await?
@@ -261,7 +287,7 @@ pub async fn montar(db: &Db) -> Resultado<DadosCampo> {
             dados: t.dados,
         })
         .collect();
-    let (modelos, imagens, logos_clientes) = modelos_e_imagens(db, &tipos_no_campo).await?;
+    let (modelos, imagens, logos_clientes) = modelos_e_imagens(db).await?;
     Ok(DadosCampo {
         gerado_em: eng_plataforma::tempo::agora(),
         empresa: nome,
@@ -295,6 +321,10 @@ pub async fn montar(db: &Db) -> Resultado<DadosCampo> {
         imagens,
         logos_clientes,
         inspecoes: inspecoes_recentes(db, &equipamentos_ids).await?,
+        historico,
+        laudos,
+        temas: crate::temas::listar(db, false).await?,
+        biblioteca: crate::imagens::listar(db, false).await?,
     })
 }
 

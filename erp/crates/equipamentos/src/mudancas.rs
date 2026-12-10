@@ -10,9 +10,10 @@
 //! mudança recusa junto as que dependem dela.
 
 use crate::inspecao::NovaInspecao;
-use crate::modelo::DadosObra;
+use crate::modelo::{DadosObra, DadosTipo};
 use crate::periodicidade::Periodicidade;
 use chrono::{NaiveDate, NaiveDateTime};
+use eng_erp_inspecao_base::modelo_checklist::DadosModelo;
 use eng_erp_inspecao_base::modelos_prontos;
 use eng_plataforma::erro::{Erro, Resultado};
 use serde::{Deserialize, Serialize};
@@ -222,6 +223,41 @@ pub enum Mudanca {
         /// A versão nova da inspeção.
         inspecao: NovaInspecao,
     },
+    /// O laudo técnico emitido no celular (fase 16, F16-R02): o ERP dá o número LAU ao aceitar (ou faz a revisão
+    /// nova, se a inspeção já tem laudo).
+    Laudo {
+        /// O equipamento.
+        equipamento: Referencia,
+        /// A inspeção do laudo, pelo identificador do celular.
+        inspecao_uuid: String,
+        /// A conclusão, o parecer e as recomendações.
+        dados: crate::laudos::DadosLaudo,
+    },
+    /// O modelo de checklist criado no celular (fase 16, F16-R03), do zero ou de um modelo pronto (`pronto`).
+    ModeloNovo {
+        /// O id provisório (negativo).
+        local_id: i64,
+        /// O modelo inteiro.
+        dados: DadosModelo,
+        /// A chave do modelo pronto de onde veio.
+        #[serde(default)]
+        #[ts(optional = nullable)]
+        pronto: Option<String>,
+    },
+    /// A correção de um modelo de checklist (fase 16, F16-R03).
+    ModeloEditado {
+        /// O modelo.
+        modelo: Referencia,
+        /// O modelo inteiro, como ficou.
+        dados: DadosModelo,
+    },
+    /// O tipo de equipamento criado no celular (fase 16, F16-R03), em geral com o modelo novo.
+    TipoNovo {
+        /// O id provisório (negativo).
+        local_id: i64,
+        /// O nome, a periodicidade e o modelo (`modelo_id` pode ser o id provisório de um modelo novo).
+        dados: DadosTipo,
+    },
 }
 
 /// Uma mudança como chega do celular.
@@ -250,6 +286,10 @@ impl Mudanca {
             Mudanca::Inspecao { .. } => "inspecao",
             Mudanca::ClienteEditado { .. } => "cliente_editado",
             Mudanca::InspecaoCorrigida { .. } => "inspecao_corrigida",
+            Mudanca::Laudo { .. } => "laudo",
+            Mudanca::ModeloNovo { .. } => "modelo_novo",
+            Mudanca::ModeloEditado { .. } => "modelo_editado",
+            Mudanca::TipoNovo { .. } => "tipo_novo",
         }
     }
 
@@ -257,6 +297,9 @@ impl Mudanca {
     /// arquivos e inspeções.
     pub fn ordem(&self) -> u8 {
         match self {
+            // F16-R03: o modelo vem antes do tipo, e o tipo antes do equipamento que o usa
+            Mudanca::ModeloNovo { .. } => 0,
+            Mudanca::TipoNovo { .. } => 1,
             Mudanca::ClienteNovo { .. } => 1,
             Mudanca::ObraNova { .. } => 2,
             Mudanca::EquipamentoNovo { .. } => 3,
@@ -264,10 +307,12 @@ impl Mudanca {
             Mudanca::Saida { .. } => 5,
             Mudanca::ObraEditada { .. }
             | Mudanca::EquipamentoEditado { .. }
-            | Mudanca::ClienteEditado { .. } => 6,
+            | Mudanca::ClienteEditado { .. }
+            | Mudanca::ModeloEditado { .. } => 6,
             Mudanca::Arquivo { .. } => 7,
             Mudanca::Inspecao { .. } => 8,
             Mudanca::InspecaoCorrigida { .. } => 9,
+            Mudanca::Laudo { .. } => 10,
         }
     }
 
@@ -276,7 +321,9 @@ impl Mudanca {
         match self {
             Mudanca::ClienteNovo { local_id, .. }
             | Mudanca::ObraNova { local_id, .. }
-            | Mudanca::EquipamentoNovo { local_id, .. } => Some(*local_id),
+            | Mudanca::EquipamentoNovo { local_id, .. }
+            | Mudanca::ModeloNovo { local_id, .. }
+            | Mudanca::TipoNovo { local_id, .. } => Some(*local_id),
             _ => None,
         }
     }
@@ -290,7 +337,8 @@ impl Mudanca {
             | Mudanca::EquipamentoEditado { equipamento, .. }
             | Mudanca::Arquivo { equipamento, .. }
             | Mudanca::Inspecao { equipamento, .. }
-            | Mudanca::InspecaoCorrigida { equipamento, .. } => Some(*equipamento),
+            | Mudanca::InspecaoCorrigida { equipamento, .. }
+            | Mudanca::Laudo { equipamento, .. } => Some(*equipamento),
             _ => None,
         }
     }
@@ -298,7 +346,14 @@ impl Mudanca {
     /// As referências a coisas novas do celular (negativas) que precisam ser aceitas antes.
     pub fn provisorias(&self) -> Vec<i64> {
         let mut r = match self {
+            // F16-R03: o tipo novo do celular (fora os modelos prontos, que o ERP resolve sozinho)
+            Mudanca::EquipamentoNovo { equipamento, .. } if equipamento.modelo_pronto.is_none() => {
+                vec![equipamento.cliente, equipamento.tipo_id]
+            }
             Mudanca::EquipamentoNovo { equipamento, .. } => vec![equipamento.cliente],
+            Mudanca::ModeloNovo { .. } => vec![],
+            Mudanca::ModeloEditado { modelo, .. } => vec![*modelo],
+            Mudanca::TipoNovo { dados, .. } => dados.modelo_id.into_iter().collect(),
             Mudanca::Ida {
                 equipamento, obra, ..
             } => vec![*equipamento, *obra],
@@ -343,6 +398,18 @@ impl Mudanca {
             Mudanca::InspecaoCorrigida { inspecao, .. } if vazio(&inspecao.uuid) => Err(
                 Erro::validacao("uuid", "A correção não diz qual inspeção corrige"),
             ),
+            Mudanca::Laudo { inspecao_uuid, .. } if vazio(inspecao_uuid) => Err(Erro::validacao(
+                "inspecao_uuid",
+                "O laudo não diz de qual inspeção é",
+            )),
+            Mudanca::ModeloNovo { dados, .. } | Mudanca::ModeloEditado { dados, .. }
+                if vazio(&dados.nome) =>
+            {
+                Err(Erro::validacao("nome", "Diga o nome do modelo"))
+            }
+            Mudanca::TipoNovo { dados, .. } if vazio(&dados.nome) => {
+                Err(Erro::validacao("nome", "Diga o nome do tipo"))
+            }
             Mudanca::ObraNova { obra, .. } if vazio(&obra.nome) => {
                 Err(Erro::validacao("nome", "Diga o nome da obra"))
             }
@@ -352,13 +419,13 @@ impl Mudanca {
                     "Diga como o equipamento se chama",
                 ))
             }
-            // F13-R03: o tipo do celular (id não positivo) só vale com um modelo pronto conhecido
+            // F13-R03: o modelo pronto do celular tem de ser conhecido; F16-R03: sem pronto, o tipo de id negativo é
+            // um tipo novo do celular (a importação espera ele ser aceito)
             Mudanca::EquipamentoNovo { equipamento: e, .. }
-                if e.tipo_id <= 0
-                    && e.modelo_pronto
+                if e.tipo_id == 0
+                    || e.modelo_pronto
                         .as_deref()
-                        .and_then(modelos_prontos::pela_chave)
-                        .is_none() =>
+                        .is_some_and(|p| modelos_prontos::pela_chave(p).is_none()) =>
             {
                 Err(Erro::validacao(
                     "tipo_id",
@@ -408,6 +475,10 @@ impl Mudanca {
                 format!("Inspeção de {}", inspecao.data.format("%d/%m/%Y"))
             }
             Mudanca::ClienteEditado { nome, .. } => format!("Correção do cliente {nome}"),
+            Mudanca::Laudo { dados, .. } => format!("Laudo técnico ({})", dados.conclusao.rotulo()),
+            Mudanca::ModeloNovo { dados, .. } => format!("Modelo novo {}", dados.nome),
+            Mudanca::ModeloEditado { dados, .. } => format!("Correção do modelo {}", dados.nome),
+            Mudanca::TipoNovo { dados, .. } => format!("Tipo novo {}", dados.nome),
             Mudanca::InspecaoCorrigida { inspecao, .. } => {
                 format!(
                     "Correção da inspeção de {}",

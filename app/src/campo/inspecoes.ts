@@ -85,3 +85,14 @@ export function listarInspecoes(d: DadosCampo | null, fila: InspecaoDaFila[], mu
 export function correcaoNaFila(uuid: string, mudancas: MudancaNaFila[]): MudancaNaFila | undefined {
   return mudancas.find((m) => !m.enviada && m.mudanca.tipo === 'inspecao_corrigida' && m.mudanca.dados.inspecao.uuid === uuid);
 }
+
+/**
+ * O aviso da inspeção nova (fase 16, F16-R04): a última inspeção do equipamento ainda espera a importação no ERP, e
+ * as pendências dela só aparecem depois. Sem isso, nada.
+ */
+export function avisoDaUltima(equipamentoId: number, mudancas: MudancaNaFila[]): string | null {
+  const esperando = mudancas.some((m) => m.enviada && m.mudanca.tipo === 'inspecao' && m.mudanca.dados.equipamento === equipamentoId);
+  return esperando
+    ? 'A última inspeção deste equipamento ainda espera a importação no Eng ERP. As pendências dela aparecem aqui depois de importada e sincronizada.'
+    : null;
+}

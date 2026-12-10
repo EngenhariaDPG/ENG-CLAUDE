@@ -56,9 +56,16 @@ export function comProntos(d: DadosCampo): DadosCampo {
   };
 }
 
-/** Os prontos para escolher no equipamento novo: some o que um tipo do ERP já usa (F13-R02 passo 3). */
+/**
+ * Os prontos para escolher no equipamento novo: some o que um tipo do ERP já usa (F13-R02 passo 3). Desde a
+ * fase 16 (F16-R03) todos os modelos descem, também os sem tipo; por isso o pronto só some quando um tipo do ERP
+ * usa o modelo feito dele.
+ */
 export function prontosParaEscolher(d: DadosCampo | null): TipoNoCampo[] {
-  const usados = new Set((d?.modelos ?? []).filter((m) => m.id > 0 && m.pronto).map((m) => m.pronto));
+  const emUso = new Set((d?.tipos ?? []).filter((t) => t.id > 0).map((t) => t.dados.modelo_id));
+  const usados = new Set(
+    (d?.modelos ?? []).filter((m) => m.id > 0 && m.pronto && emUso.has(m.id)).map((m) => m.pronto),
+  );
   return PRONTOS.map(tipoDoPronto).filter((_, k) => !usados.has(PRONTOS[k].chave));
 }
 

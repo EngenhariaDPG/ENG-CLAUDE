@@ -227,5 +227,10 @@ export function descrever(m: MudancaCampo, v: Visao): string {
     // fase 15 (F15-R02 e F15-R05)
     case 'cliente_editado': return `Correção do cliente ${m.dados.nome}`;
     case 'inspecao_corrigida': return `Correção da inspeção de ${nomeEq(m.dados.equipamento)}`;
+    // fase 16 (F16-R02 e F16-R03)
+    case 'laudo': return `Laudo técnico de ${nomeEq(m.dados.equipamento)}`;
+    case 'modelo_novo': return `Modelo de checklist novo: ${m.dados.dados.nome}`;
+    case 'modelo_editado': return `Correção do modelo ${m.dados.dados.nome}`;
+    case 'tipo_novo': return `Tipo de equipamento novo: ${m.dados.dados.nome}`;
   }
 }

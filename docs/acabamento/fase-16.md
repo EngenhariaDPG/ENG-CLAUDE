@@ -1,12 +1,14 @@
 # Fase 16 — o Eng Campo mais independente: o histórico, o laudo e os modelos
 
-**Situação da fase:** aceita, espera a fase 15
-**Início:** eea74ea
+**Situação da fase:** em andamento
+**Início:** 5a0c7c2
 **Versões:** Eng ERP 1.18.0 e Eng Campo 1.7.0
 
 **Objetivo:** o Denys consulta o histórico, emite o laudo e mexe nos modelos sem o computador.
 
 **Pedido do Denys (08/12):** além da fase 15, ele quer no celular os modelos, o laudo e o histórico com os documentos.
+
+**Pedido do Denys (10/12):** na inspeção do mês seguinte, as pendências da última visita aparecem primeiro, para ver se foram resolvidas.
 
 **Termos desta fase:**
 
@@ -59,3 +61,19 @@
 5. O modelo e o tipo vão ao ERP como mudanças do celular.
 
 **Como conferir:** teste `[F16-R03]` de banco e do front, e ponta a ponta `fase16.py`.
+
+### F16-R04 — As pendências da última visita primeiro
+
+**Situação:** aceito
+
+**Requisito:** a inspeção começa pelas pendências em aberto do equipamento, e cada uma recebe a resposta antes de concluir.
+
+**Como fazer:**
+1. Abra a inspeção com a parte "Pendências da última visita", antes do checklist.
+2. Mostre todas as pendências em aberto do equipamento, da mais nova para a mais antiga.
+3. Em cada uma, mostre o texto, a data em que abriu, a observação e as fotos de quando abriu.
+4. Peça "Corrigido" ou "Ainda pendente" em cada uma; o "Concluir" espera todas.
+5. No celular, avise quando a última inspeção ainda espera a importação no ERP.
+6. Nesse caso, diga que as pendências dela aparecem depois da importação.
+
+**Como conferir:** teste `[F16-R04]` do front e ponta a ponta `fase16.py`.

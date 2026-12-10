@@ -25,6 +25,7 @@
 //! | [`mudancas`] | O que o Eng Campo criou ou mudou na rua (F8-R11, F8-R12, F8-R14): o formato e as regras de dependência |
 //! | [`mudancas_servico`] | A importação revisada (F8-R13): receber, a lista "Vindos do celular", aceitar, recusar, aceitar tudo |
 //! | [`mudancas_aplicar`] | O que cada mudança aceita grava (pelas funções `*_na_transacao` das telas) |
+//! | [`mudancas_modelos`] | O modelo, o tipo e o laudo que vêm do celular (fase 16) |
 //! | [`mudancas_repositorio`] | O SQL das mudanças do celular (migração 0013) |
 //! | [`cno`] | A situação das obras no Cadastro Nacional de Obras da Receita (fase 9, F9-R02) |
 //! | [`cno_repositorio`] | O SQL da conferência no CNO (migração 0014) |
@@ -34,6 +35,7 @@
 pub mod agenda;
 pub mod campo;
 pub mod campo_dados;
+pub mod campo_historico;
 pub mod cno;
 pub mod cno_repositorio;
 pub mod comandos;
@@ -51,6 +53,7 @@ pub mod modelos;
 pub mod modelos_repositorio;
 pub mod mudancas;
 pub mod mudancas_aplicar;
+pub mod mudancas_modelos;
 pub mod mudancas_repositorio;
 pub mod mudancas_servico;
 pub mod obras;
