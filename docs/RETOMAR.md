@@ -9,7 +9,8 @@
   aparelho e o tipo novo). Tudo entra pelo "Vindos do celular" (mudanças `laudo`, `modelo_novo`, `modelo_editado`,
   `tipo_novo`; migração 0020).
 - Publicado no ramo `instaladores`: CRM 2.48.0, ERP 1.18.0, Financeiro 1.6.0 e `EngCampo.apk` 1.7.0 (versionCode
-  1007000, a mesma assinatura).
+  1007000, a mesma assinatura). No Wine: o instalador registrou 1.18.0, o EngERP.exe instalado é igual ao da saída e
+  `--version` diz "Eng ERP 1.18.0".
 - Abertos: (1) o Eng Campo 1.7 no M52 (a prévia e o PDF do laudo no leitor do Android); (2) os "gatilhos mentais"
   esperam a resposta do Denys.
 
