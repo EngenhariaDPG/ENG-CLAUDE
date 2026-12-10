@@ -1,7 +1,7 @@
 //! Teste do envio do que o celular fez antes de parear (fase 13) com PostgreSQL de verdade (ver `comum`):
 //!   [F13-R03] o equipamento novo com um modelo pronto (tipo de id negativo) vira um tipo do ERP: o primeiro cria o
 //!            modelo (cópia do pronto) e o tipo, com a auditoria; o segundo usa o mesmo tipo; a inspeção feita com o
-//!            modelo pronto fica com o modelo do tipo. O tipo negativo sem modelo pronto conhecido não entra.
+//!            modelo pronto fica com o modelo do tipo. O modelo pronto desconhecido não entra.
 //! Dados fictícios.
 
 mod comum;
@@ -79,11 +79,10 @@ async fn f13_r03_o_que_o_celular_fez_antes_de_parear() {
         return;
     };
     let hoje = eng_sistema::db::hoje().to_string();
-    // o tipo negativo sem modelo pronto conhecido não entra
-    for p in [None, Some("nada")] {
-        let errado = equipamento("s-errado", -9, "Elevador errado", p);
-        assert!(mudancas_servico::receber(&db, vec![errado]).await.is_err());
-    }
+    // o modelo pronto desconhecido não entra (desde a fase 16, F16-R03, o tipo negativo sem pronto é o tipo novo do
+    // celular, que espera a mudança `tipo_novo`: ver `celular_modelos_laudo.rs`)
+    let errado = equipamento("s-errado", -9, "Elevador errado", Some("nada"));
+    assert!(mudancas_servico::receber(&db, vec![errado]).await.is_err());
     let tipos_antes = ok(&app, "equipamento_tipo_listar", json!({})).await;
     assert_eq!(
         mudancas_servico::receber(&db, lote(&hoje)).await.unwrap(),
