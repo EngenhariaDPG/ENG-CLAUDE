@@ -1,4 +1,13 @@
-# Onde parou (10/12/2026, fase 16 entregue: ERP 1.18.0 e Eng Campo 1.7.0)
+# Onde parou (11/12/2026, fase 17 proposta: o Eng Campo e o ERP pelo Google Drive)
+
+## Fase 17 — proposta (11/12), esperando o Denys aceitar
+- `docs/acabamento/fase-17.md` (F17-R01 a F17-R05, todos "proposto"): a conta Google no ERP e no celular (escopo
+  `drive.appdata`), a sincronia pela caixa do Drive fora do escritório, os pacotes cifrados com a chave do pareamento,
+  o pareamento sem a mesma rede e o roteiro do projeto gratuito no Google Cloud.
+- O Denys não pode pagar API nem mensalidade; a conta é um Gmail pessoal. O app precisa ser publicado (política de
+  privacidade no site da DPG), senão a autorização vence a cada 7 dias.
+- Validado pelo Denys em 11/12: o Eng Campo 1.7 no Galaxy A57 (agora o celular dele, no lugar do M52), os modelos
+  prontos e o laudo padrão, o Eng CRM e o Financeiro no Windows. Falta: o ERP no Windows (ele não marcou).
 
 ## Fase 16 — o histórico, o laudo e os modelos no celular (entregue 10/12)
 - Requisitos: `docs/acabamento/fase-16.md` (F16-R01 a F16-R04). Etapas e decisões: **`docs/acabamento/plano-fase-16.md`**.
