@@ -1,0 +1,60 @@
+# Fase 19 — a tela de blocos e os ícones com personalidade
+
+**Situação da fase:** planejada
+**Início:** —
+**Versões:** Eng CRM 2.49.0, Eng ERP 1.20.0 e Eng Campo 1.9.0
+
+**Objetivo:** o CRM e o ERP abrem numa grade de blocos, como o Eng Campo, com ícones próprios e cores por área.
+
+**Pedido do Denys (11/12):** levar a tela de ícones do celular para o computador, com blocos que mostram informação.
+Ele quer ícones de verdade (uma máquina para equipamentos, uma obra para obras) e cores diferentes, para dar
+personalidade aos programas. A tela inicial de hoje diz pouco.
+
+**Escola seguida:** o launchpad de blocos (SAP Fiori: blocos de app e blocos com número). Lição das Live Tiles do
+Windows: o bloco só mostra o que pede ação.
+
+**Termos desta fase:**
+
+| Termo | Significado | Não use |
+| --- | --- | --- |
+| bloco | O quadrado da tela inicial que abre uma área e pode mostrar um número. | tile, card |
+| grade de blocos | A tela inicial com todos os blocos. | launchpad, dashboard |
+
+### F19-R01 — A grade de blocos no ERP e no CRM
+
+**Situação:** proposto
+
+**Requisito:** a tela Hoje do ERP e do CRM abre com a grade de blocos, um bloco para cada área.
+
+**Como fazer:**
+1. Ponha um bloco para cada área do menu, com o ícone, o nome e uma linha de informação.
+2. Abaixo da grade, deixe a lista "Precisa de você hoje".
+3. Mantenha o menu do topo para ir de uma área a outra sem voltar à grade.
+
+**Como conferir:** teste `[F19-R01]` do front e revisão das telas.
+
+### F19-R02 — O número que pede ação no bloco
+
+**Situação:** proposto
+
+**Requisito:** o bloco mostra o número que pede ação; o que precisa de você fica em destaque.
+
+**Como fazer:**
+1. Mostre em cada bloco um número da área, por exemplo "3 vencem esta semana".
+2. Destaque a borda do bloco quando o número pede ação.
+3. Mostre o ponto vermelho quando há algo vencido.
+
+**Como conferir:** teste `[F19-R02]` do front.
+
+### F19-R03 — Os ícones próprios com a cor de cada área
+
+**Situação:** proposto
+
+**Requisito:** cada área tem um ícone desenhado para o Eng e uma cor própria, no claro e no escuro.
+
+**Como fazer:**
+1. Desenhe os ícones em duas camadas: a área cheia na cor suave e as linhas na cor forte.
+2. Use a mesma cor da área no menu, nos blocos e no celular.
+3. Use os mesmos ícones no Eng Campo.
+
+**Como conferir:** teste `[F19-R03]` do front e revisão das telas no claro e no escuro.
