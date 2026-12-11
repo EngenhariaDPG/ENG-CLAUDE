@@ -1,6 +1,6 @@
 # Fase 17 — o Eng Campo e o ERP pelo Google Drive, fora do escritório
 
-**Situação da fase:** planejada
+**Situação da fase:** em espera
 **Início:** —
 **Versões:** Eng ERP 1.19.0 e Eng Campo 1.8.0
 
@@ -8,6 +8,20 @@
 
 **Pedido do Denys (11/12):** usar o Drive para o intercâmbio de dados, sem precisar estar na mesma rede. Ele não
 pode pagar API nem mensalidade. A conta é um Gmail pessoal.
+
+**Decisão do Denys (11/12):** a fase fica em espera e volta quando o projeto avançar. Até lá, o código mantém a
+sincronia trocável (regra em `AGENTS.md`, "A sincronia do Eng Campo fica trocável").
+
+**Caminhos estudados (11/12), todos sem custo para o Denys:**
+
+| Caminho | Como funciona | Trabalho no programa | PC ligado para sincronizar |
+| --- | --- | --- | --- |
+| Tailscale | Rede privada grátis entre o PC e o celular; o servidor local de hoje fica igual. | pequeno: o QR leva também o endereço do Tailscale | sim |
+| Google Drive | A caixa escondida do app no Drive; o ERP busca os pacotes depois. | grande: os requisitos F17-R01 a F17-R05 abaixo | não |
+| AWS | Um servidor na nuvem. Recusado: grátis só por até 6 meses, depois cobra. | o maior | não |
+
+Recomendação de 11/12: o Tailscale, pelo pouco trabalho; o Drive só se o Denys precisar sincronizar com o PC desligado.
+Os requisitos abaixo são do caminho pelo Drive e continuam "proposto".
 
 **Custo:** a API do Google Drive não cobra pelo uso. O projeto no Google Cloud não pede cartão. Os arquivos ocupam o
 espaço do Gmail do Denys (15 GB grátis), e as fotos são a maior parte.

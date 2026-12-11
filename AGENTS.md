@@ -78,6 +78,11 @@ Leia antes de mexer: `ARCHITECTURE.md` (como é e para onde vai), `MODULES.md` (
   no servidor. Tela nova: em `app/src/modulos/<módulo>/telas/`, com a linha da rota no `rotas.ts` do módulo (e a seção
   em `app/src/lib/programas.ts`); formulário que grava usa o kit (`$lib/kit`: `Formulario` + `FormModal`).
 - Não altere dados do usuário sem transação e sem caminho de volta.
+- **A sincronia do Eng Campo fica trocável** (pedido do Denys, 11/12, permanente; `docs/acabamento/fase-17.md`): hoje
+  ela vai pelo Wi-Fi do escritório; no futuro pode ir pelo Tailscale ou pelo Google Drive. Por isso o celular fala
+  com o ERP só por `pedir()` em `app/src/campo/nucleo.svelte.ts`, e o servidor de campo (`erp/crates/campo`) só
+  traduz HTTP: a regra fica em `mudancas_servico`, `campo_dados` e `inspecoes`. Nada de regra presa ao HTTP, ao
+  endereço do Wi-Fi ou à rede local; os dados trocados são JSON que pode ir num arquivo (pacote) do mesmo jeito.
 
 ## Verificações (rode antes de dizer que terminou)
 

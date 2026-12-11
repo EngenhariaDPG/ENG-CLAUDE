@@ -1,6 +1,8 @@
-# Onde parou (11/12/2026, fase 17 proposta: o Eng Campo e o ERP pelo Google Drive)
+# Onde parou (11/12/2026, fase 17 em espera: a sincronia do Eng Campo fora do escritório)
 
-## Fase 17 — proposta (11/12), esperando o Denys aceitar
+## Fase 17 — em espera (11/12), decisão do Denys
+- Ele deixou para mais à frente. Caminhos estudados no arquivo da fase: Tailscale (recomendado), Google Drive, AWS
+  (recusado: cobra depois de 6 meses). Regra permanente em `AGENTS.md`: a sincronia do Eng Campo fica trocável.
 - `docs/acabamento/fase-17.md` (F17-R01 a F17-R05, todos "proposto"): a conta Google no ERP e no celular (escopo
   `drive.appdata`), a sincronia pela caixa do Drive fora do escritório, os pacotes cifrados com a chave do pareamento,
   o pareamento sem a mesma rede e o roteiro do projeto gratuito no Google Cloud.
