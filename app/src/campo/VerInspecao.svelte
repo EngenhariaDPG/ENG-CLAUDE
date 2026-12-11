@@ -3,6 +3,7 @@
   // assinaturas; "Relatório em PDF" (feito no celular) e "Corrigir" (a mesma tela da inspeção). A que já está no ERP
   // mostra a versão corrigida quando há correção esperando.
   // Fase 16 (F16-R02): "Laudo técnico" abre o laudo da inspeção (o do ERP, com o número, ou o novo).
+  // Fase 18 (F18-R04): na obra com "só a parte da obra", "Relatório da obra" gera o PDF só com a parte dela.
   import { data as dataBr } from '$lib/formato';
   import { CLASSE_ETIQUETA } from '$lib/situacao';
   import { toast } from '$lib/toast.svelte';
@@ -20,12 +21,19 @@
   const e = $derived(i ? equipamento(i.equipamento_id) : undefined);
   const laudo = $derived(laudoDoErp(campo.dados, uuid));
 
-  /** O PDF feito no celular e o compartilhar do Android (a do ERP sai com o número dela e as fotos do celular). */
-  async function relatorio() {
+  // F18-R04: a obra do equipamento pede o relatório só com a parte dela
+  const soDaObra = $derived(!!e?.obra?.relatorio_so_da_obra);
+
+  /**
+   * O PDF feito no celular e o compartilhar do Android (a do ERP sai com o número dela e as fotos do celular). Com
+   * `daObra`, o relatório da obra só com a parte dela (F18-R04); sem, o completo de sempre (o do dono do equipamento).
+   */
+  async function relatorio(daObra = false) {
     if (!i) return;
     try {
-      const nome = `inspecao-${i.codigo ?? i.data}-${i.equipamento_id}.pdf`;
-      await compartilhar(await gerarPdf(nome, await montarRelatorio({ nova: i.nova }, i.codigo)));
+      const nome = `${daObra ? 'relatorio-obra' : 'inspecao'}-${i.codigo ?? i.data}-${i.equipamento_id}.pdf`;
+      const r = await montarRelatorio({ nova: i.nova }, i.codigo);
+      await compartilhar(await gerarPdf(nome, { ...r, so_da_obra: daObra }));
     } catch (x) {
       toast.erro(textoDoErro(x));
     }
@@ -43,7 +51,8 @@
       </div>
       <button class="btn min-h-11 shrink-0" disabled={!e} onclick={() => ir({ nome: 'corrigir-inspecao', uuid })} data-corrigir-inspecao>Corrigir</button>
     </div>
-    <button class="btn btn-primario min-h-11 w-full justify-center" disabled={!e} onclick={relatorio} data-relatorio>Relatório em PDF e compartilhar</button>
+    <button class="btn btn-primario min-h-11 w-full justify-center" disabled={!e} onclick={() => relatorio()} data-relatorio>Relatório em PDF e compartilhar</button>
+    {#if soDaObra}<button class="btn min-h-11 w-full justify-center" disabled={!e} onclick={() => relatorio(true)} data-relatorio-da-obra>Relatório da obra (só a parte dela)</button>{/if}
     <button class="btn min-h-11 w-full justify-center" disabled={!e} onclick={() => ir({ nome: 'laudo', uuid })} data-abrir-laudo>
       Laudo técnico{laudo ? ` ${laudo.codigo}` : ''}</button>
     {#if i.origem === 'erp'}<p class="t-legenda text-texto-3">O PDF do celular leva as fotos que estão nele; o do ERP tem todas.</p>{/if}

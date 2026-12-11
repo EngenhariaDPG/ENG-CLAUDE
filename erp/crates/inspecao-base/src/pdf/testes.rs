@@ -623,8 +623,9 @@ fn f14_r01_resumo_das_pendencias() {
         ..Default::default()
     }];
     let doc = lopdf::Document::load_mem(&gerar(&d).unwrap()).unwrap();
-    let ultima = doc.get_pages().len() as u32;
-    let texto = doc.extract_text(&[ultima]).unwrap();
+    // o resumo pode começar na penúltima página (fase 18: o título de cada lista ocupa uma linha a mais)
+    let paginas: Vec<u32> = (1..=doc.get_pages().len() as u32).collect();
+    let texto = doc.extract_text(&paginas).unwrap();
     let resumo = &texto[texto.rfind("Resumo das pendências").expect(&texto)..];
     assert!(
         resumo.contains("1. Cabo de aço da porta")
@@ -638,4 +639,57 @@ fn f14_r01_resumo_das_pendencias() {
     let doc = lopdf::Document::load_mem(&gerar(&vazio).unwrap()).unwrap();
     let texto = doc.extract_text(&[doc.get_pages().len() as u32]).unwrap();
     assert!(texto.contains("Nenhuma pendência em aberto."), "{texto}");
+}
+
+/// [F18-R03] o resumo separa as pendências do dono do equipamento (com o nome dele) das pendências da obra, e cada
+/// pendência da inspeção diz quem resolve.
+#[test]
+fn f18_r03_resumo_separado() {
+    use crate::checklist::Responsavel;
+    let mut d = dados(1);
+    d.dono = Some("Locadora Exemplo".into());
+    d.continuam = vec![PendenciaDoRelatorio {
+        texto: "Guarda-corpo do pavimento".into(),
+        responsavel: Responsavel::Obra,
+        ..Default::default()
+    }];
+    let doc = lopdf::Document::load_mem(&gerar(&d).unwrap()).unwrap();
+    let paginas: Vec<u32> = (1..=doc.get_pages().len() as u32).collect();
+    let texto = doc.extract_text(&paginas).unwrap();
+    let resumo = &texto[texto.rfind("Resumo das pendências").expect(&texto)..];
+    let dono = resumo.find("Pendências de Locadora Exemplo").expect(resumo);
+    let obra = resumo.find("Pendências da obra").expect(resumo);
+    assert!(dono < obra, "{resumo}");
+    assert!(
+        resumo[dono..obra].contains("1. Cabo de aço da porta"),
+        "{resumo}"
+    );
+    assert!(
+        resumo[obra..].contains("1. Guarda-corpo do pavimento"),
+        "{resumo}"
+    );
+    assert!(
+        texto.contains("Responsável: Obra") && texto.contains("Responsável: Locadora Exemplo"),
+        "{texto}"
+    );
+}
+
+/// [F18-R04] o relatório da obra com só a parte dela: as perguntas e as pendências da obra; o título diz isso.
+#[test]
+fn f18_r04_so_da_obra() {
+    use crate::checklist::Responsavel;
+    let mut d = dados(2);
+    d.itens[1].responsavel = Responsavel::Obra;
+    d.continuam = vec![PendenciaDoRelatorio {
+        texto: "Isolamento da área".into(),
+        responsavel: Responsavel::Obra,
+        ..Default::default()
+    }];
+    let obra = d.so_da_obra();
+    assert_eq!(obra.itens.len(), 1);
+    assert_eq!(obra.itens[0].texto, d.itens[1].texto);
+    assert!(obra.novas.is_empty(), "a nova do dono fica de fora");
+    assert_eq!(obra.continuam.len(), 1);
+    assert!(obra.titulo.ends_with("parte da obra"));
+    assert!(gerar(&obra).unwrap().starts_with(b"%PDF"));
 }

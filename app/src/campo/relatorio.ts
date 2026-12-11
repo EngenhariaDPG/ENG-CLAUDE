@@ -6,7 +6,7 @@
 // Fase 16 (F16-R02): o laudo técnico sai do mesmo jeito (`montarLaudo`): o relatório da inspeção com a conclusão, o
 // número do laudo (o provisório, até o ERP numerar), a norma do modelo e o desenho do laudo.
 
-import type { ConclusaoLaudo, DadosLaudo, EquipamentoNoCampo, ItemRespondido, LayoutRelatorio, Resposta } from '../erp/gerado/api';
+import type { ConclusaoLaudo, DadosLaudo, EquipamentoNoCampo, ItemRespondido, LayoutRelatorio, Resposta, Responsavel } from '../erp/gerado/api';
 import { CONCLUSAO } from '../erp/telas/equipamentos/comum';
 import { textoDaPendencia, valorParaLer } from '../erp/ui/inspecao/formato';
 import { data as dataBr } from '$lib/formato';
@@ -19,6 +19,8 @@ export interface PendenciaDoRelatorio {
   aberta_em: string | null;
   observacao: string | null;
   fotos: string[];
+  /** F18-R01: quem resolve */
+  responsavel: Responsavel;
 }
 
 /** O que o lado nativo recebe para desenhar o PDF (o espelho de `DadosRelatorio`). */
@@ -28,7 +30,7 @@ export interface RelatorioCampo {
   logo: string | null;
   empresa: string;
   ficha: [string, string][];
-  itens: { texto: string; resposta: Resposta; secao: string | null; referencia: string | null; valor: string | null; observacao: string | null; fotos: string[] }[];
+  itens: { texto: string; resposta: Resposta; secao: string | null; referencia: string | null; valor: string | null; observacao: string | null; fotos: string[]; responsavel: Responsavel }[];
   novas: PendenciaDoRelatorio[];
   corrigidas: PendenciaDoRelatorio[];
   continuam: PendenciaDoRelatorio[];
@@ -43,6 +45,10 @@ export interface RelatorioCampo {
   assinaturas: { papel: string; nome: string; cargo: string | null; imagem: string }[];
   /** F16-R02: a conclusão do laudo (com ela, o PDF é o laudo técnico) */
   conclusao?: { situacao: ConclusaoLaudo; parecer: string; recomendacoes: string[] } | null;
+  /** F18-R03: o nome do dono do equipamento, nos títulos das pendências */
+  dono?: string | null;
+  /** F18-R04: o relatório da obra só com a parte dela */
+  so_da_obra?: boolean;
 }
 
 /** As fotos guardadas no aparelho, como `data:` (a que sumiu fica de fora). */
@@ -123,31 +129,32 @@ export async function montarRelatorio(f: Pick<NaFila, 'nova'>, codigo: string | 
   if (!e || !campo.dados) throw new Error('Equipamento fora da cópia do celular');
   const n = f.nova;
   const respostas = new Map(n.pendencias.map((r) => [r.pendencia_id, r]));
-  const pend = async (texto: string, aberta: string | null, obs: string | null, fs: { sha256: string }[]) =>
-    ({ texto, aberta_em: aberta && dataBr(aberta), observacao: obs, fotos: await fotos(fs) });
+  const pend = async (texto: string, aberta: string | null, obs: string | null, fs: { sha256: string }[], responsavel: Responsavel = 'dono') =>
+    ({ texto, aberta_em: aberta && dataBr(aberta), observacao: obs, fotos: await fotos(fs), responsavel });
   const [corrigidas, continuam]: PendenciaDoRelatorio[][] = [[], []];
   const deAntes = codigo ? [] : e.pendencias;
   for (const p of deAntes) {
     const r = respostas.get(p.id);
     const item = n.itens.find((i) => i.id === p.item_id && i.resposta === 'nao_conforme');
     const alvo = r?.corrigida ? corrigidas : continuam;
-    alvo.push(await pend(p.texto, p.aberta_em, r?.observacao ?? item?.observacao ?? null, r?.fotos ?? item?.fotos ?? []));
+    // F18-R01: a troca desta visita vale já no relatório
+    alvo.push(await pend(p.texto, p.aberta_em, r?.observacao ?? item?.observacao ?? null, r?.fotos ?? item?.fotos ?? [], r?.responsavel ?? p.responsavel ?? 'dono'));
   }
   // item não conforme sem pendência aberta que continua abre uma nova
   const continuaItem = new Set(deAntes.filter((p) => !respostas.get(p.id)?.corrigida).map((p) => p.item_id));
   const novas: PendenciaDoRelatorio[] = [];
   for (const i of n.itens.filter((x: ItemRespondido) => x.resposta === 'nao_conforme' && !continuaItem.has(x.id))) {
-    novas.push(await pend(i.texto, n.data, i.observacao, i.fotos));
+    novas.push(await pend(i.texto, n.data, i.observacao, i.fotos, i.responsavel ?? 'dono'));
   }
   // F14-R02: as pendências fora do checklist também são novas, com a categoria antes do texto
   for (const p of n.fora_do_checklist ?? []) {
-    novas.push(await pend(textoDaPendencia(p), n.data, p.observacao ?? null, p.fotos ?? []));
+    novas.push(await pend(textoDaPendencia(p), n.data, p.observacao ?? null, p.fotos ?? [], p.responsavel ?? 'dono'));
   }
   const itens = [];
   for (const i of n.itens) {
     itens.push({
       texto: i.texto, resposta: i.resposta, secao: i.secao ?? null, referencia: i.referencia ?? null,
-      valor: valorParaLer(i, i.valor), observacao: i.observacao, fotos: await fotos(i.fotos),
+      valor: valorParaLer(i, i.valor), observacao: i.observacao, fotos: await fotos(i.fotos), responsavel: i.responsavel ?? 'dono',
     });
   }
   const a = campo.dados.ajustes;
@@ -161,6 +168,7 @@ export async function montarRelatorio(f: Pick<NaFila, 'nova'>, codigo: string | 
     titulo: a.relatorio_titulo, rodape: a.relatorio_rodape, logo: campo.dados.logo, empresa: campo.dados.empresa,
     ficha: ficha(e, n.data, codigo), itens, novas, corrigidas, continuam, observacoes: n.observacoes,
     layout: modelo?.dados.relatorio ?? null, valores: valores(e, n.data, n.observacoes, codigo), imagens: imagens(e, modelo?.dados.relatorio), assinaturas,
+    dono: e.resumo.parceiro_nome,
   };
 }
 

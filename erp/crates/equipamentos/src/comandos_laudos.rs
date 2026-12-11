@@ -1,4 +1,4 @@
-//! Comandos do laudo técnico (fase 12, F12-R01, F12-R03 e F12-R04). Os nomes começam por `equipamento_` (o dono no
+//! Comandos do laudo técnico (fase 12, F12-R01, F12-R03 e F12-R04) e do relatório da obra (fase 18, F18-R04). Os nomes começam por `equipamento_` (o dono no
 //! registro).
 
 use crate::laudos::{self, DadosLaudo, Laudo, LaudoDaInspecao};
@@ -14,6 +14,7 @@ pub fn registrar<C: Contexto>(r: &mut Registro<C>, nome: &'static str) {
     r.registrar::<EquipamentoLaudoPrevia>(nome);
     r.registrar::<EquipamentoLaudoEmitir>(nome);
     r.registrar::<EquipamentoLaudoListar>(nome);
+    r.registrar::<EquipamentoInspecaoRelatorioDaObra>(nome);
 }
 
 /// A tela do laudo de uma inspeção: o laudo emitido e a sugestão.
@@ -77,5 +78,31 @@ impl<C: Contexto> Comando<C> for EquipamentoLaudoListar {
     type Saida = Vec<Laudo>;
     async fn executar(self, app: &C) -> Resultado<Self::Saida> {
         laudos::do_equipamento(&app.db().await?, self.equipamento_id).await
+    }
+}
+
+/// O relatório da obra da inspeção (fase 18, F18-R04): completo ou só a parte da obra, como diz o cadastro da obra.
+#[derive(Debug, Deserialize, TS)]
+pub struct EquipamentoInspecaoRelatorioDaObra {
+    /// A inspeção.
+    pub inspecao_id: i64,
+}
+
+/// O PDF gerado na hora (endereço `data:`) e o nome do arquivo.
+#[derive(Debug, serde::Serialize, TS)]
+pub struct RelatorioDaObra {
+    /// O PDF em endereço `data:application/pdf;base64,…`.
+    pub pdf: String,
+    /// O nome do arquivo ("relatorio-obra-INS-2026-0001.pdf").
+    pub nome: String,
+}
+
+impl<C: Contexto> Comando<C> for EquipamentoInspecaoRelatorioDaObra {
+    const NOME: &'static str = "equipamento_inspecao_relatorio_da_obra";
+    type Saida = RelatorioDaObra;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        let (pdf, nome) =
+            crate::relatorio_da_obra::gerar(&app.db().await?, self.inspecao_id).await?;
+        Ok(RelatorioDaObra { pdf, nome })
     }
 }

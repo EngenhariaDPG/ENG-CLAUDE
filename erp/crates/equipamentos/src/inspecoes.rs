@@ -244,15 +244,23 @@ async fn gravar_pendencias(
     for k in &plano.novas {
         let i = &n.itens[*k];
         let p = passo(Passo::Aberta, &i.observacao, &i.fotos);
-        let pid = Pendencias::abrir(tx, n.equipamento_id, &i.id, &i.texto, &p).await?;
+        let r = i.definicao.responsavel;
+        let pid = Pendencias::abrir(tx, n.equipamento_id, &i.id, &i.texto, r, &p).await?;
         auditar::<(), _>(tx, "pendencia", pid, "abrir", None, Some(&p)).await?;
     }
     // F14-R02: as pendências fora do checklist abrem com a inspeção; o item "fora-…" nunca bate com uma pergunta
     for (k, f) in n.fora_do_checklist.iter().enumerate() {
         let p = passo(Passo::Aberta, &f.observacao, &f.fotos);
         let item = format!("fora-{inspecao_id}-{}", k + 1);
-        let pid =
-            Pendencias::abrir(tx, n.equipamento_id, &item, &f.texto_da_pendencia(), &p).await?;
+        let pid = Pendencias::abrir(
+            tx,
+            n.equipamento_id,
+            &item,
+            &f.texto_da_pendencia(),
+            f.responsavel,
+            &p,
+        )
+        .await?;
         auditar::<(), _>(tx, "pendencia", pid, "abrir", None, Some(&p)).await?;
     }
     for (lista, tipo, acao) in [
@@ -263,6 +271,19 @@ async fn gravar_pendencias(
             let p = passo(tipo, &r.observacao, &r.fotos);
             Pendencias::passo(tx, r.pendencia_id, &p).await?;
             auditar::<(), _>(tx, "pendencia", r.pendencia_id, acao, None, Some(&p)).await?;
+            // o RT trocou quem resolve nesta visita (F18-R01)
+            if let Some(quem) = r.responsavel {
+                Pendencias::trocar_responsavel(tx, r.pendencia_id, quem).await?;
+                auditar::<(), _>(
+                    tx,
+                    "pendencia",
+                    r.pendencia_id,
+                    "responsavel",
+                    None,
+                    Some(&quem),
+                )
+                .await?;
+            }
         }
     }
     Ok((plano, abertas))

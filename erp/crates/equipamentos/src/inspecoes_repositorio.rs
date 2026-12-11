@@ -3,6 +3,7 @@
 
 use crate::inspecao::{Assinatura, ItemRespondido, NovaInspecao, Passo, PassoPendencia, Pendencia};
 use chrono::{NaiveDate, NaiveDateTime};
+use eng_erp_inspecao_base::checklist::Responsavel;
 use eng_plataforma::erro::{Erro, Resultado};
 use eng_plataforma::Tx;
 use eng_sistema::db::Db;
@@ -227,6 +228,7 @@ pub struct LinhaPendencia {
     status: String,
     corrigida_em: Option<NaiveDate>,
     historico: Json<Vec<PassoPendencia>>,
+    responsavel: String,
 }
 
 impl LinhaPendencia {
@@ -242,13 +244,15 @@ impl LinhaPendencia {
             aberta: self.status == "aberta",
             corrigida_em: self.corrigida_em,
             historico: self.historico.0.clone(),
+            // o texto vem do banco (CHECK): o desconhecido vira o padrão, o dono do equipamento
+            responsavel: Responsavel::de_texto(&self.responsavel).unwrap_or_default(),
         }
     }
 }
 
 const SELECT_PENDENCIA: &str =
     "SELECT id, equipamento_id, inspecao_id, item_id, texto, aberta_em, status, \
-    corrigida_em, historico FROM equipamento.pendencia";
+    corrigida_em, historico, responsavel FROM equipamento.pendencia";
 
 /// O SQL das pendências.
 pub struct Pendencias;
@@ -302,17 +306,18 @@ impl Pendencias {
         .await?)
     }
 
-    /// Abre a pendência com o primeiro passo do histórico; devolve o id.
+    /// Abre a pendência com o primeiro passo do histórico e o responsável (F18-R01); devolve o id.
     pub async fn abrir(
         tx: &mut Tx<'_>,
         equipamento_id: i64,
         item_id: &str,
         texto: &str,
+        responsavel: Responsavel,
         p: &PassoPendencia,
     ) -> Resultado<i64> {
         Ok(sqlx::query_scalar(
-            "INSERT INTO equipamento.pendencia (equipamento_id, inspecao_id, item_id, texto, aberta_em, historico) \
-             VALUES ($1,$2,$3,$4,$5,$6) RETURNING id",
+            "INSERT INTO equipamento.pendencia (equipamento_id, inspecao_id, item_id, texto, aberta_em, historico, \
+             responsavel) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id",
         )
         .bind(equipamento_id)
         .bind(p.inspecao_id)
@@ -320,8 +325,21 @@ impl Pendencias {
         .bind(texto)
         .bind(p.data)
         .bind(Json(vec![p]))
+        .bind(responsavel.as_str())
         .fetch_one(&mut **tx)
         .await?)
+    }
+
+    /// Troca quem resolve a pendência (F18-R01).
+    pub async fn trocar_responsavel(tx: &mut Tx<'_>, id: i64, r: Responsavel) -> Resultado<()> {
+        sqlx::query(
+            "UPDATE equipamento.pendencia SET responsavel=$2, atualizado_em=LOCALTIMESTAMP(3) WHERE id=$1",
+        )
+        .bind(id)
+        .bind(r.as_str())
+        .execute(&mut **tx)
+        .await?;
+        Ok(())
     }
 
     /// Acrescenta um passo; "corrigida" fecha a pendência.

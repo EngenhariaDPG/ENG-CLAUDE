@@ -73,6 +73,15 @@ obra da construtora que alugou. O ERP marca as inspeções e o celular faz o res
 5. No escritório: **Sincronizar.** As inspeções vão para o ERP (a mesma não entra duas vezes) e o celular recebe os
    prazos e as pendências atualizados. "Trocar a chave" no computador desliga um celular perdido.
 
+### As pendências da obra e as do dono do equipamento (1.19 e Eng Campo 1.8)
+
+1. **Quem resolve:** na pergunta não conforme, escolha **Quem resolve**: o dono do equipamento (pelo nome) ou
+   **Obra**. Faça o mesmo na pendência fora do checklist e nas pendências da última visita.
+2. **O padrão:** no modelo de checklist, cada pergunta tem **Pendência de**. A inspeção começa com essa escolha.
+3. **O relatório:** o resumo no fim separa as pendências do dono do equipamento e as da obra.
+4. **O relatório da obra:** no cadastro da obra, escolha **Relatório da obra**: completo ou só a parte da obra. Com
+   "só a parte da obra", a inspeção mostra **Relatório da obra**, só com as perguntas e as pendências dela.
+
 ### O histórico, o laudo e os modelos no celular (1.18 e Eng Campo 1.7)
 
 1. **As pendências da última visita:** a inspeção começa por elas. Em cada uma, toque **Corrigido** ou **Ainda

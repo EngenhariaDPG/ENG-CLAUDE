@@ -636,13 +636,13 @@ fn pendencias(pdf: &mut Pdf, d: &DadosRelatorio, titulo: Option<&str>, e: Estilo
             pdf.paragrafo(MARGEM, UTIL, t, l.fonte, tam, cor)
         });
         for p in lista.iter() {
-            pendencia(pdf, p, e);
+            pendencia(pdf, p, &d.nome_do_responsavel(p.responsavel), e);
         }
     }
 }
 
-/// Uma pendência: o texto, desde quando, a observação e as fotos.
-fn pendencia(pdf: &mut Pdf, p: &PendenciaDoRelatorio, e: Estilo) {
+/// Uma pendência: o texto, quem resolve (F18-R03), desde quando, a observação e as fotos.
+fn pendencia(pdf: &mut Pdf, p: &PendenciaDoRelatorio, quem: &str, e: Estilo) {
     let largura_texto = UTIL - 22.0;
     let guardadas = preparar_fotos(pdf, &p.fotos, 2);
     pdf.garantir(30.0 + primeira_fileira(&guardadas, 2));
@@ -653,6 +653,14 @@ fn pendencia(pdf: &mut Pdf, p: &PendenciaDoRelatorio, e: Estilo) {
         Fonte::Negrito,
         e.t,
         e.tx,
+    );
+    pdf.paragrafo(
+        MARGEM + 30.0,
+        largura_texto,
+        &format!("Responsável: {quem}"),
+        Fonte::Normal,
+        e.t - 1.0,
+        CINZA,
     );
     if let Some(d) = p.aberta_em {
         pdf.paragrafo(

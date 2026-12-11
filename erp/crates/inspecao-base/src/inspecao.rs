@@ -2,7 +2,7 @@
 //! plano das pendências (quais abrem, quais continuam, quais fecham). O serviço (`inspecoes.rs`) grava o
 //! plano numa transação; o Eng Campo usa as mesmas regras no celular.
 
-use crate::checklist::{resposta_do_valor, DefinicaoItem, Formato, ItemChecklist};
+use crate::checklist::{resposta_do_valor, DefinicaoItem, Formato, ItemChecklist, Responsavel};
 use chrono::NaiveDate;
 use eng_plataforma::enum_texto;
 use eng_plataforma::erro::{Erro, Resultado};
@@ -72,6 +72,10 @@ pub struct RespostaPendencia {
     /// As fotos novas.
     #[serde(default)]
     pub fotos: Vec<Foto>,
+    /// O responsável trocado nesta visita (F18-R01); sem nada, fica o que estava.
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub responsavel: Option<Responsavel>,
 }
 
 /// A pendência fora do checklist (fase 14, F14-R02): o RT escreve na inspeção o que achou e o checklist não pergunta.
@@ -92,6 +96,10 @@ pub struct PendenciaForaDoChecklist {
     #[serde(default)]
     #[ts(as = "Option<Vec<Foto>>", optional)]
     pub fotos: Vec<Foto>,
+    /// Quem resolve (F18-R01); sem nada, o dono do equipamento.
+    #[serde(default)]
+    #[ts(as = "Option<Responsavel>", optional)]
+    pub responsavel: Responsavel,
 }
 
 impl PendenciaForaDoChecklist {
@@ -202,6 +210,10 @@ pub struct Pendencia {
     pub corrigida_em: Option<NaiveDate>,
     /// Cada vez que foi vista, da primeira à última.
     pub historico: Vec<PassoPendencia>,
+    /// Quem resolve (F18-R01): o dono do equipamento ou a obra.
+    #[serde(default)]
+    #[ts(as = "Option<Responsavel>", optional)]
+    pub responsavel: Responsavel,
 }
 
 /// Uma pendência aberta, como o plano precisa.
@@ -388,6 +400,7 @@ pub fn planejar(n: &NovaInspecao, abertas: &[Aberta]) -> Resultado<PlanoPendenci
             corrigida: false,
             observacao: i.and_then(|i| i.observacao.clone()),
             fotos: i.map(|i| i.fotos.clone()).unwrap_or_default(),
+            responsavel: None,
         });
     }
     // os itens que já têm pendência aberta que continua não abrem outra

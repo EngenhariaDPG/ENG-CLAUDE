@@ -191,6 +191,7 @@ fn f8_r01_obra() {
         cno: None,
         latitude: None,
         longitude: None,
+        relatorio_so_da_obra: false,
     };
     let o = conferir_obra(o).unwrap();
     assert_eq!(
@@ -219,6 +220,7 @@ fn f9_r01_numero_do_cno() {
         cno: Some(cno.into()),
         latitude: None,
         longitude: None,
+        relatorio_so_da_obra: false,
     };
     assert_eq!(
         conferir_obra(obra("90.000.00000/01"))
@@ -250,6 +252,7 @@ fn f15_r03_ponto_do_gps() {
         cno: None,
         latitude: la,
         longitude: lo,
+        relatorio_so_da_obra: false,
     };
     assert!(conferir_obra(obra(Some(-21.7642), Some(-43.3496))).is_ok());
     assert!(conferir_obra(obra(None, None)).is_ok());

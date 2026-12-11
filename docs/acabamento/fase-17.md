@@ -2,7 +2,7 @@
 
 **Situação da fase:** em espera
 **Início:** —
-**Versões:** Eng ERP 1.19.0 e Eng Campo 1.8.0
+**Versões:** a definir (quando voltar)
 
 **Objetivo:** o celular e o ERP trocam os dados pelo Google Drive do Denys, sem a mesma rede e sem custo.
 

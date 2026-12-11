@@ -125,6 +125,18 @@ async fn acertar_pendencias(tx: &mut Tx<'_>, l: &LinhaInspecao, n: &NovaInspecao
             auditar::<(), _>(tx, "pendencia", p.id, "corrigir", None, Some(&ps)).await?;
         }
     }
+    // a que abriu aqui e continua não conforme: o responsável segue o da pergunta corrigida (F18-R01)
+    for p in daqui.iter().filter(|p| p.aberta && p.inspecao_id == l.id) {
+        let quem = n
+            .itens
+            .iter()
+            .find(|i| i.id == p.item_id)
+            .map(|i| i.definicao.responsavel);
+        if let Some(quem) = quem.filter(|q| *q != p.responsavel) {
+            Pendencias::trocar_responsavel(tx, p.id, quem).await?;
+            auditar::<(), _>(tx, "pendencia", p.id, "responsavel", None, Some(&quem)).await?;
+        }
+    }
     // a pergunta que passou a ser não conforme, sem outra pendência aberta do mesmo item: abre
     let abertas: HashSet<String> = Pendencias::abertas_travadas(tx, l.equipamento_id)
         .await?
@@ -140,7 +152,8 @@ async fn acertar_pendencias(tx: &mut Tx<'_>, l: &LinhaInspecao, n: &NovaInspecao
             continue;
         }
         let ps = passo(l, Passo::Aberta, i.observacao.clone(), i.fotos.clone());
-        let pid = Pendencias::abrir(tx, l.equipamento_id, &i.id, &i.texto, &ps).await?;
+        let r = i.definicao.responsavel;
+        let pid = Pendencias::abrir(tx, l.equipamento_id, &i.id, &i.texto, r, &ps).await?;
         auditar::<(), _>(tx, "pendencia", pid, "abrir", None, Some(&ps)).await?;
     }
     // as fora do checklist novas continuam a numeração das que a inspeção já abriu
@@ -151,8 +164,15 @@ async fn acertar_pendencias(tx: &mut Tx<'_>, l: &LinhaInspecao, n: &NovaInspecao
     for (k, f) in n.fora_do_checklist.iter().enumerate() {
         let ps = passo(l, Passo::Aberta, f.observacao.clone(), f.fotos.clone());
         let item = format!("fora-{}-{}", l.id, ja + k + 1);
-        let pid =
-            Pendencias::abrir(tx, l.equipamento_id, &item, &f.texto_da_pendencia(), &ps).await?;
+        let pid = Pendencias::abrir(
+            tx,
+            l.equipamento_id,
+            &item,
+            &f.texto_da_pendencia(),
+            f.responsavel,
+            &ps,
+        )
+        .await?;
         auditar::<(), _>(tx, "pendencia", pid, "abrir", None, Some(&ps)).await?;
     }
     Ok(())

@@ -145,6 +145,7 @@ pub fn dados_de_exemplo(
                 observacao: (resposta == Some(Resposta::NaoConforme))
                     .then(|| "Observação de exemplo".to_string()),
                 fotos: vec![],
+                responsavel: i.definicao.responsavel,
             }
         })
         .collect();
@@ -154,6 +155,7 @@ pub fn dados_de_exemplo(
         .map(|i| PendenciaDoRelatorio {
             texto: i.texto.clone(),
             observacao: i.observacao.clone(),
+            responsavel: i.responsavel,
             ..Default::default()
         })
         .collect();

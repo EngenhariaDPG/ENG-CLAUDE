@@ -11,6 +11,7 @@
 
 use base64::Engine;
 use eng_erp_inspecao_base::inspecao::Resposta;
+use eng_erp_inspecao_base::checklist::Responsavel;
 use eng_erp_inspecao_base::laudo::Conclusao;
 use eng_erp_inspecao_base::pdf::layout::Layout;
 use eng_erp_inspecao_base::pdf::relatorio::{
@@ -34,6 +35,9 @@ pub struct ItemDaTela {
     valor: Option<String>,
     observacao: Option<String>,
     fotos: Vec<String>,
+    /// De quem é a pendência da pergunta (F18-R01); sem nada, o dono do equipamento.
+    #[serde(default)]
+    responsavel: Responsavel,
 }
 
 /// Um dado pela chave, como a tela manda (F11-R03).
@@ -60,6 +64,9 @@ pub struct PendenciaDaTela {
     aberta_em: Option<String>,
     observacao: Option<String>,
     fotos: Vec<String>,
+    /// Quem resolve (F18-R01); sem nada, o dono do equipamento.
+    #[serde(default)]
+    responsavel: Responsavel,
 }
 
 /// A conclusão do laudo como a tela manda (fase 16, F16-R02).
@@ -98,6 +105,12 @@ pub struct RelatorioDaTela {
     /// A conclusão do laudo (F16-R02): com ela, o PDF é o laudo técnico.
     #[serde(default)]
     conclusao: Option<ConclusaoDaTela>,
+    /// O nome do dono do equipamento, para os títulos das pendências (F18-R03).
+    #[serde(default)]
+    dono: Option<String>,
+    /// O relatório da obra só com a parte dela (F18-R04).
+    #[serde(default)]
+    so_da_obra: bool,
 }
 
 /// Os bytes de um endereço `data:…;base64,…` (o que não decodifica fica de fora).
@@ -116,11 +129,27 @@ fn pendencia(p: &PendenciaDaTela) -> PendenciaDoRelatorio {
         Some(d) => format!("{} (aberta em {d})", p.texto),
         None => p.texto.clone(),
     };
-    PendenciaDoRelatorio { texto, aberta_em: None, observacao: p.observacao.clone(), fotos: fotos(&p.fotos) }
+    PendenciaDoRelatorio {
+        texto,
+        aberta_em: None,
+        observacao: p.observacao.clone(),
+        fotos: fotos(&p.fotos),
+        responsavel: p.responsavel,
+    }
 }
 
-/// O relatório da tela no formato do gerador de PDF.
+/// O relatório da tela no formato do gerador de PDF; com `so_da_obra`, só a parte da obra (F18-R04).
 pub fn dados(r: &RelatorioDaTela) -> DadosRelatorio {
+    let d = todos_os_dados(r);
+    if r.so_da_obra {
+        d.so_da_obra()
+    } else {
+        d
+    }
+}
+
+/// O relatório completo da tela no formato do gerador de PDF.
+fn todos_os_dados(r: &RelatorioDaTela) -> DadosRelatorio {
     DadosRelatorio {
         titulo: r.titulo.clone(),
         rodape: r.rodape.clone(),
@@ -138,6 +167,7 @@ pub fn dados(r: &RelatorioDaTela) -> DadosRelatorio {
                 valor: i.valor.clone(),
                 observacao: i.observacao.clone(),
                 fotos: fotos(&i.fotos),
+                responsavel: i.responsavel,
             })
             .collect(),
         novas: r.novas.iter().map(pendencia).collect(),
@@ -160,6 +190,7 @@ pub fn dados(r: &RelatorioDaTela) -> DadosRelatorio {
             parecer: c.parecer.clone(),
             recomendacoes: c.recomendacoes.clone(),
         }),
+        dono: r.dono.clone(),
     }
 }
 

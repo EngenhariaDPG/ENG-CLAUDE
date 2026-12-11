@@ -1,5 +1,22 @@
 # Changelog do Eng ERP
 
+## 1.19.0 — 2026-12-11 (com o Eng Campo 1.8.0)
+
+Fase 18 do acabamento, requisitos F18-R01 a F18-R04 (pedido do Denys em 11/12).
+
+- **Quem resolve a pendência:** cada pendência é do dono do equipamento (a locadora, pelo nome) ou da obra. Na
+  pergunta não conforme, na pendência fora do checklist e nas pendências da última visita, o Denys troca com um
+  toque. As pendências que já estavam abertas ficam do dono do equipamento.
+- **O padrão no modelo:** no editor de perguntas, "Pendência de: dono do equipamento ou obra". A inspeção começa
+  com esse padrão.
+- **O resumo separado:** o relatório completo separa "Pendências de <dono>" e "Pendências da obra", e cada pendência
+  diz o responsável.
+- **O relatório da obra:** no cadastro da obra, "Relatório da obra: completo ou só a parte da obra". Com "só a parte
+  da obra", a inspeção ganha o botão "Relatório da obra" (no ERP e no celular), com só as perguntas e as pendências
+  da obra. O relatório completo continua indo para o dono do equipamento.
+- Por dentro: coluna `responsavel` na pendência e `relatorio_so_da_obra` na obra (migração 0021); comando
+  `equipamento_inspecao_relatorio_da_obra`.
+
 ## 1.18.0 — 2026-12-10 (com o Eng Campo 1.7.0)
 
 Fase 16 do acabamento, requisitos F16-R01 a F16-R04 (pedidos do Denys em 08/12 e 10/12).

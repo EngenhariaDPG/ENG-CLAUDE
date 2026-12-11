@@ -3,7 +3,8 @@
   // referência da norma, a ajuda e a foto obrigatória; a medição com a unidade e a faixa aceitável, o sim ou não com a
   // resposta certa e a lista com as opções. Cada pergunta sobe, desce, copia e sai. A pergunta nova entra na seção da
   // última (o Denys escreve as perguntas de uma seção em sequência).
-  import type { Formato, ItemChecklistEquipamento } from '../../../gerado/api';
+  // Fase 18 (F18-R02): cada pergunta diz de quem costuma ser a pendência (o dono do equipamento ou a obra).
+  import type { Formato, ItemChecklistEquipamento, Responsavel } from '../../../gerado/api';
   import { copiar, FORMATOS, mover, perguntaNova, tirar } from './comum';
 
   let { itens = $bindable() }: { itens: ItemChecklistEquipamento[] } = $props();
@@ -61,6 +62,13 @@
             oninput={(e) => (i.opcoes = e.currentTarget.value.split(',').map((o) => o.trim()).filter(Boolean))} data-opcoes />
         {/if}
         <label class="flex items-center gap-1 t-legenda text-texto-2"><input type="checkbox" bind:checked={i.foto_obrigatoria} data-foto-obrigatoria /> Foto obrigatória</label>
+        <!-- F18-R02: de quem costuma ser a pendência desta pergunta (o padrão na inspeção) -->
+        <label class="flex items-center gap-1 t-legenda text-texto-2">Pendência de
+          <select class="input" value={i.responsavel ?? 'dono'} onchange={(e) => (i.responsavel = e.currentTarget.value as Responsavel)}
+            aria-label="Pendência de" data-responsavel-padrao>
+            <option value="dono">Dono do equipamento</option>
+            <option value="obra">Obra</option>
+          </select></label>
         <button class="btn btn-fantasma t-legenda" onclick={() => (comAjuda = comAjuda === k ? null : k)}>{i.ajuda ? 'Ajuda ✓' : 'Ajuda'}</button>
       </div>
       {#if comAjuda === k}

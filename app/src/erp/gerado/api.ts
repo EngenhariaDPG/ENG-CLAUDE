@@ -1562,7 +1562,11 @@ latitude?: number | null,
 /**
  * A longitude do ponto do GPS, em graus.
  */
-longitude?: number | null, };
+longitude?: number | null, 
+/**
+ * O relatório que vai para a obra traz só a parte dela (F18-R04); sem nada, o relatório completo.
+ */
+relatorio_so_da_obra?: boolean, };
 
 export type DadosOrcamento = { 
 /**
@@ -2424,6 +2428,12 @@ export type EquipamentoImagemListar = {
  * As arquivadas em vez das em uso.
  */
 arquivadas?: boolean, };
+
+export type EquipamentoInspecaoRelatorioDaObra = { 
+/**
+ * A inspeção.
+ */
+inspecao_id: number, };
 
 export type EquipamentoLaudoDaInspecao = { 
 /**
@@ -3516,7 +3526,12 @@ esperado?: boolean | null,
 /**
  * O item só fecha com foto (a não ser "não se aplica").
  */
-foto_obrigatoria?: boolean, };
+foto_obrigatoria?: boolean, 
+/**
+ * De quem é a pendência quando a resposta é não conforme (F18-R02): no modelo, o padrão; na inspeção, o que o
+ * RT escolheu. Sem nada, o dono do equipamento.
+ */
+responsavel?: Responsavel, };
 
 export type ItemComposicao = { 
 /**
@@ -3760,7 +3775,12 @@ esperado?: boolean | null,
 /**
  * O item só fecha com foto (a não ser "não se aplica").
  */
-foto_obrigatoria?: boolean, };
+foto_obrigatoria?: boolean, 
+/**
+ * De quem é a pendência quando a resposta é não conforme (F18-R02): no modelo, o padrão; na inspeção, o que o
+ * RT escolheu. Sem nada, o dono do equipamento.
+ */
+responsavel?: Responsavel, };
 
 export type ItemSugerido = { 
 /**
@@ -5187,7 +5207,11 @@ corrigida_em: string | null,
 /**
  * Cada vez que foi vista, da primeira à última.
  */
-historico: Array<PassoPendencia>, };
+historico: Array<PassoPendencia>, 
+/**
+ * Quem resolve (F18-R01): o dono do equipamento ou a obra.
+ */
+responsavel?: Responsavel, };
 
 export type PendenciaForaDoChecklist = { 
 /**
@@ -5205,7 +5229,11 @@ observacao?: string | null,
 /**
  * As fotos.
  */
-fotos?: Array<FotoInspecao>, };
+fotos?: Array<FotoInspecao>, 
+/**
+ * Quem resolve (F18-R01); sem nada, o dono do equipamento.
+ */
+responsavel?: Responsavel, };
 
 export type Perigo = "consulta" | "grava" | "arquiva";
 
@@ -5533,6 +5561,16 @@ em: string | null, };
 
 export type RegimeTributario = "mei" | "simples" | "presumido" | "real";
 
+export type RelatorioDaObra = { 
+/**
+ * O PDF em endereço `data:application/pdf;base64,…`.
+ */
+pdf: string, 
+/**
+ * O nome do arquivo ("relatorio-obra-INS-2026-0001.pdf").
+ */
+nome: string, };
+
 export type Renovacao = { 
 /**
  * O fim novo (vazio = 12 meses depois do fim atual).
@@ -5546,6 +5584,8 @@ reajuste: string | null,
  * Observação.
  */
 obs: string | null, };
+
+export type Responsavel = "dono" | "obra";
 
 export type Resposta = "conforme" | "nao_conforme" | "nao_se_aplica" | "informado";
 
@@ -5565,7 +5605,11 @@ observacao: string | null,
 /**
  * As fotos novas.
  */
-fotos: Array<FotoInspecao>, };
+fotos: Array<FotoInspecao>, 
+/**
+ * O responsável trocado nesta visita (F18-R01); sem nada, fica o que estava.
+ */
+responsavel?: Responsavel | null, };
 
 export type ResultadoAceitarTudo = { 
 /**
@@ -6990,6 +7034,7 @@ export interface Comandos {
   equipamento_imagem_arquivar: { entrada: EquipamentoImagemArquivar; saida: ImagemRelatorio };
   equipamento_imagem_guardar: { entrada: EquipamentoImagemGuardar; saida: ImagemRelatorio };
   equipamento_imagem_listar: { entrada: EquipamentoImagemListar; saida: Array<ImagemRelatorio> };
+  equipamento_inspecao_relatorio_da_obra: { entrada: EquipamentoInspecaoRelatorioDaObra; saida: RelatorioDaObra };
   equipamento_laudo_da_inspecao: { entrada: EquipamentoLaudoDaInspecao; saida: LaudoDaInspecao };
   equipamento_laudo_emitir: { entrada: EquipamentoLaudoEmitir; saida: Laudo };
   equipamento_laudo_listar: { entrada: EquipamentoLaudoListar; saida: Array<Laudo> };

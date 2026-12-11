@@ -4,6 +4,9 @@
 //! unidade e a faixa aceitável), sim ou não (com a resposta certa), lista (as opções) e texto. Também tem a seção, a
 //! referência da norma, a ajuda e a foto obrigatória. Tudo fica em [`DefinicaoItem`], achatado no JSON: o checklist
 //! antigo (`{id, texto}`) continua valendo como conformidade.
+//!
+//! Desde a fase 18 (F18-R02) a pergunta também diz de quem costuma ser a pendência ([`Responsavel`]): o dono do
+//! equipamento (a locadora) ou a obra. Sem nada, o dono do equipamento.
 
 use crate::inspecao::Resposta;
 use eng_plataforma::enum_texto;
@@ -24,6 +27,22 @@ enum_texto! {
         Lista => "lista",
         /// Um texto (só informa).
         Texto => "texto",
+    }
+}
+
+enum_texto! {
+    /// Quem resolve a pendência (fase 18, F18-R01): o dono do equipamento ou a obra onde ele está.
+    Responsavel {
+        /// O cliente dono do equipamento (a locadora): o padrão, também para as pendências antigas.
+        Dono => "dono",
+        /// A obra (a construtora): o guarda-corpo do pavimento, o isolamento da área, a energia.
+        Obra => "obra",
+    }
+}
+
+impl Default for Responsavel {
+    fn default() -> Self {
+        Responsavel::Dono
     }
 }
 
@@ -76,6 +95,11 @@ pub struct DefinicaoItem {
     #[serde(default)]
     #[ts(as = "Option<bool>", optional)]
     pub foto_obrigatoria: bool,
+    /// De quem é a pendência quando a resposta é não conforme (F18-R02): no modelo, o padrão; na inspeção, o que o
+    /// RT escolheu. Sem nada, o dono do equipamento.
+    #[serde(default)]
+    #[ts(as = "Option<Responsavel>", optional)]
+    pub responsavel: Responsavel,
 }
 
 /// Uma pergunta do checklist (o modelo do tipo ou o do equipamento). Nas telas é `ItemChecklistEquipamento`
@@ -358,5 +382,30 @@ mod testes {
         let velho: ItemChecklist =
             serde_json::from_str(r#"{"id": "a", "texto": "Freio"}"#).unwrap();
         assert_eq!(velho, ItemChecklist::simples("a", "Freio"));
+    }
+
+    /// [F18-R02] a pergunta diz de quem costuma ser a pendência: sem nada (o checklist antigo e os modelos prontos),
+    /// o dono do equipamento; "obra" vai e volta no JSON.
+    #[test]
+    fn f18_r02_responsavel_padrao() {
+        let velho: ItemChecklist =
+            serde_json::from_str(r#"{"id": "a", "texto": "Freio"}"#).unwrap();
+        assert_eq!(velho.definicao.responsavel, Responsavel::Dono);
+        let obra: ItemChecklist =
+            serde_json::from_str(r#"{"id": "b", "texto": "Guarda-corpo", "responsavel": "obra"}"#)
+                .unwrap();
+        assert_eq!(obra.definicao.responsavel, Responsavel::Obra);
+        let json = serde_json::to_value(&obra).unwrap();
+        assert_eq!(json["responsavel"], "obra");
+        for p in crate::modelos_prontos::todos() {
+            assert!(
+                p.dados
+                    .itens
+                    .iter()
+                    .all(|i| i.definicao.responsavel == Responsavel::Dono),
+                "{}",
+                p.chave
+            );
+        }
     }
 }

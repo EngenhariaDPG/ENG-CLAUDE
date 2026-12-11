@@ -3,7 +3,7 @@
 // aceitável em texto e o valor como sai no relatório. É o espelho de `inspecao-base/src/checklist.rs`: o servidor
 // confere de novo ao registrar, então a tela e o PDF do celular mostram o mesmo que o ERP grava.
 
-import type { ItemChecklistEquipamento, Resposta } from '../../gerado/api';
+import type { ItemChecklistEquipamento, Resposta, Responsavel } from '../../gerado/api';
 
 /** A definição da pergunta (o formato e o que ele pede). */
 export type Definicao = Pick<ItemChecklistEquipamento, 'formato' | 'unidade' | 'minimo' | 'maximo' | 'opcoes' | 'esperado'>;
@@ -82,3 +82,16 @@ export function textoDaPendencia(p: { texto: string; categoria?: string | null }
   const c = p.categoria?.trim();
   return [...(c ? `${c}: ${p.texto.trim()}` : p.texto.trim())].slice(0, 300).join('');
 }
+
+/**
+ * O responsável que vai na resposta a uma pendência da última visita (fase 18, F18-R01): só quando o RT trocou; sem
+ * troca, nada (o servidor mantém o que estava e não audita à toa).
+ */
+export function trocaDeResponsavel(escolhido: Responsavel | null | undefined, antes: Responsavel | null | undefined): Responsavel | null {
+  const atual = antes ?? 'dono';
+  return escolhido && escolhido !== atual ? escolhido : null;
+}
+
+/** O nome de quem resolve, como sai na tela e no PDF: o nome do dono do equipamento ou "Obra" (F18-R03). */
+export const nomeDoResponsavel = (r: Responsavel | null | undefined, dono: string) =>
+  r === 'obra' ? 'Obra' : dono.trim() || 'Dono do equipamento';

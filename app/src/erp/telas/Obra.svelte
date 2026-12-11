@@ -3,6 +3,7 @@
   // canteiro), os equipamentos que estão nela agora, com a próxima inspeção, e os que já passaram.
   // A obra com equipamentos não se arquiva: marque a saída deles antes.
   // Fase 9: o número do CNO na ficha (F9-R01) e o cartão do Cadastro Nacional de Obras (F9-R02, `NoCno`).
+  // Fase 18 (F18-R04): o relatório da obra, completo ou só a parte da obra.
   import { chamar, executar, tratarErro } from '../api';
   import type { DadosObra, ObraCompleta } from '../gerado/api';
   import { paraErro } from '$lib/canal';
@@ -103,6 +104,12 @@
         <Campo rotulo="Contato no canteiro"><input class="input" bind:value={dados.contato_nome} maxlength="120" /></Campo>
         <Campo rotulo="Telefone do contato"><input class="input" bind:value={dados.contato_telefone} maxlength="40" /></Campo>
         <Campo rotulo="Número do CNO" dica="O Cadastro Nacional de Obras da Receita: 00.000.00000/00" erro={erros.cno}><input class="input" bind:value={dados.cno} maxlength="16" placeholder="00.000.00000/00" data-cno /></Campo>
+        <Campo rotulo="Relatório da obra" dica="O relatório completo vai sempre para o dono do equipamento.">
+          <select class="input" value={dados.relatorio_so_da_obra ? 'parte' : 'completo'} data-relatorio-da-obra
+            onchange={(e) => (dados && (dados.relatorio_so_da_obra = e.currentTarget.value === 'parte'))}>
+            <option value="completo">Completo</option>
+            <option value="parte">Só a parte da obra</option>
+          </select></Campo>
         <Campo rotulo="Observações" classe="inteiro"><textarea class="input min-h-20" bind:value={dados.observacoes}></textarea></Campo>
       </div>
       <div class="flex justify-end gap-2">

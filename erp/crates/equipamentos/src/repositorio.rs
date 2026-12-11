@@ -519,6 +519,7 @@ pub struct LinhaObra {
     cno: Option<String>,
     latitude: Option<f64>,
     longitude: Option<f64>,
+    relatorio_so_da_obra: bool,
     /// Arquivada em.
     pub arquivado_em: Option<NaiveDateTime>,
     /// Os equipamentos na obra agora.
@@ -543,12 +544,13 @@ impl LinhaObra {
             cno: self.cno.clone(),
             latitude: self.latitude,
             longitude: self.longitude,
+            relatorio_so_da_obra: self.relatorio_so_da_obra,
         }
     }
 }
 
 const SELECT_OBRA: &str = "SELECT o.id, o.nome, o.endereco, o.cidade, o.uf, o.construtora, o.contato_nome, \
-    o.contato_telefone, o.observacoes, o.cno, o.latitude, o.longitude, o.arquivado_em, o.cno_achado, o.cno_situacao, o.cno_situacao_data, \
+    o.contato_telefone, o.observacoes, o.cno, o.latitude, o.longitude, o.relatorio_so_da_obra, o.arquivado_em, o.cno_achado, o.cno_situacao, o.cno_situacao_data, \
     o.cno_inicio, o.cno_responsavel, o.cno_responsavel_cnpj, o.cno_conferido_em, \
     (SELECT count(*) FROM equipamento.estadia s WHERE s.obra_id = o.id AND s.saida IS NULL) AS equipamentos \
     FROM equipamento.obra o";
@@ -597,15 +599,15 @@ impl Obras {
     pub async fn gravar(tx: &mut Tx<'_>, id: Option<i64>, d: &DadosObra) -> Resultado<i64> {
         Ok(sqlx::query_scalar(
             "INSERT INTO equipamento.obra AS o (id, nome, endereco, cidade, uf, construtora, contato_nome, \
-             contato_telefone, observacoes, cno, latitude, longitude) \
-             VALUES (coalesce($1, nextval(pg_get_serial_sequence('equipamento.obra', 'id'))), $2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) \
+             contato_telefone, observacoes, cno, latitude, longitude, relatorio_so_da_obra) \
+             VALUES (coalesce($1, nextval(pg_get_serial_sequence('equipamento.obra', 'id'))), $2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) \
              ON CONFLICT (id) DO UPDATE SET nome=EXCLUDED.nome, endereco=EXCLUDED.endereco, cidade=EXCLUDED.cidade, \
              uf=EXCLUDED.uf, construtora=EXCLUDED.construtora, contato_nome=EXCLUDED.contato_nome, \
              contato_telefone=EXCLUDED.contato_telefone, observacoes=EXCLUDED.observacoes, \
              cno_achado = CASE WHEN o.cno IS DISTINCT FROM EXCLUDED.cno THEN NULL ELSE o.cno_achado END, \
              cno_conferido_em = CASE WHEN o.cno IS DISTINCT FROM EXCLUDED.cno THEN NULL ELSE o.cno_conferido_em END, \
              cno=EXCLUDED.cno, latitude=EXCLUDED.latitude, longitude=EXCLUDED.longitude, \
-             atualizado_em=LOCALTIMESTAMP(3) RETURNING o.id",
+             relatorio_so_da_obra=EXCLUDED.relatorio_so_da_obra, atualizado_em=LOCALTIMESTAMP(3) RETURNING o.id",
         )
         .bind(id)
         .bind(&d.nome)
@@ -619,6 +621,7 @@ impl Obras {
         .bind(&d.cno)
         .bind(d.latitude)
         .bind(d.longitude)
+        .bind(d.relatorio_so_da_obra)
         .fetch_one(&mut **tx)
         .await?)
     }

@@ -4,6 +4,7 @@
   // Usada sozinha (tela "Nova obra") e dentro do equipamento novo (`embutida`: sem os botões).
   // Fase 15 (F15-R03): "Usar a minha localização" guarda o ponto do GPS e, com internet, preenche o endereço, a
   // cidade e a UF do ponto (o Denys confere). Sem internet, fica só o ponto.
+  // Fase 18 (F18-R04): o relatório da obra: completo (o padrão) ou só a parte da obra.
   import type { DadosObra } from '../erp/gerado/api';
   import { arredondar, enderecoDoPonto, lerPonto } from './gps';
   import { textoDoErro } from './nativo';
@@ -80,6 +81,13 @@
         oninput={(e) => (dados[chave] = (e.currentTarget.value || null) as never)} />
     </label>
   {/each}
+  <label class="block t-legenda text-texto-2">Relatório da obra
+    <select class="input mt-1 w-full" value={dados.relatorio_so_da_obra ? 'parte' : 'completo'} data-relatorio-da-obra
+      onchange={(e) => (dados.relatorio_so_da_obra = e.currentTarget.value === 'parte')}>
+      <option value="completo">Completo</option>
+      <option value="parte">Só a parte da obra</option>
+    </select>
+  </label>
   {#if !embutida}
     <div class="flex gap-2 pt-2">
       <button class="btn btn-primario min-h-11 flex-1 justify-center" disabled={!dados.nome.trim()} onclick={onsalvar} data-salvar-obra>Salvar no celular</button>

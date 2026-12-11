@@ -177,6 +177,7 @@ pub(crate) async fn pendencia(p: &Pendencia, inspecao_id: i64) -> PendenciaDoRel
         aberta_em: Some(p.aberta_em),
         observacao: passo.and_then(|h| h.observacao.clone()),
         fotos,
+        responsavel: p.responsavel,
     }
 }
 
@@ -198,15 +199,13 @@ async fn pendencias(i: &InspecaoCompleta) -> [Vec<PendenciaDoRelatorio>; 3] {
     listas
 }
 
-/// O PDF do laudo: os dados da inspeção montados de novo, a conclusão e as variáveis do laudo. Devolve o PDF, a
-/// locadora e a identificação do equipamento.
-async fn gerar(
+/// A inspeção gravada montada de novo para um PDF (o laudo; desde a fase 18, também o relatório da obra): os dados
+/// do relatório, a locadora, a identificação e o modelo.
+pub(crate) async fn montar_gravada(
     tx: &mut Tx<'_>,
     db: &Db,
     i: &InspecaoCompleta,
-    codigo: &str,
-    d: &DadosLaudo,
-) -> Resultado<(Vec<u8>, i64, String)> {
+) -> Resultado<(Montado, Option<DadosModelo>)> {
     let empresa = eng_erp_cadastro::empresa::ver(db).await?;
     let ajustes = LinhaAjustes::ler(db).await?;
     let estadia_id = Inspecoes::buscar(db, i.resumo.id).await?.estadia_id;
@@ -238,11 +237,27 @@ async fn gerar(
         modelo: modelo.as_ref(),
     };
     let listas = pendencias(i).await;
-    let Montado {
-        mut dados,
-        locadora,
-        identificacao,
-    } = relatorio_inspecao::montar(tx, &n, &f, listas).await?;
+    let montado = relatorio_inspecao::montar(tx, &n, &f, listas).await?;
+    Ok((montado, modelo))
+}
+
+/// O PDF do laudo: os dados da inspeção montados de novo, a conclusão e as variáveis do laudo. Devolve o PDF, a
+/// locadora e a identificação do equipamento.
+async fn gerar(
+    tx: &mut Tx<'_>,
+    db: &Db,
+    i: &InspecaoCompleta,
+    codigo: &str,
+    d: &DadosLaudo,
+) -> Resultado<(Vec<u8>, i64, String)> {
+    let (
+        Montado {
+            mut dados,
+            locadora,
+            identificacao,
+        },
+        modelo,
+    ) = montar_gravada(tx, db, i).await?;
     // as variáveis do laudo: o número, a conclusão e a norma do modelo
     let norma = modelo
         .as_ref()

@@ -2,6 +2,7 @@
 //! assinaturas. Ficam aqui para o `blocos.rs` não passar do tamanho; usam o estilo e as ajudas de lá.
 
 use super::*;
+use crate::checklist::Responsavel;
 
 /// A conclusão do laudo (F12-R02): a situação numa faixa da cor dela, o parecer e as recomendações numeradas. Sem
 /// conclusão (o relatório da inspeção), o bloco some.
@@ -61,13 +62,17 @@ pub(super) fn resumo_pendencias(
     if let Some(t) = titulo {
         titulo_de_secao(pdf, t, e);
     }
-    let abertas: Vec<String> = d
+    // as abertas depois da inspeção (as novas e as que continuam), com quem resolve
+    let abertas: Vec<(Responsavel, String)> = d
         .novas
         .iter()
-        .map(|p| p.texto.trim().to_string())
-        .chain(d.continuam.iter().map(|p| match p.aberta_em {
-            Some(desde) => format!("{} (aberta desde {})", p.texto.trim(), data_br(desde)),
-            None => p.texto.trim().to_string(),
+        .map(|p| (p.responsavel, p.texto.trim().to_string()))
+        .chain(d.continuam.iter().map(|p| {
+            let t = match p.aberta_em {
+                Some(desde) => format!("{} (aberta desde {})", p.texto.trim(), data_br(desde)),
+                None => p.texto.trim().to_string(),
+            };
+            (p.responsavel, t)
         }))
         .collect();
     if abertas.is_empty() {
@@ -82,18 +87,38 @@ pub(super) fn resumo_pendencias(
         pdf.y -= 6.0;
         return;
     }
-    for (k, t) in abertas.iter().enumerate() {
-        pdf.garantir(e.t * 2.0 + 4.0);
-        pdf.paragrafo(
-            MARGEM + 12.0,
-            UTIL - 12.0,
-            &format!("{}. {t}", k + 1),
-            Fonte::Normal,
-            e.t,
-            e.tx,
-        );
+    // F18-R03: uma lista para o dono do equipamento e outra para a obra (só as que têm alguma)
+    for (quem, titulo) in [
+        (
+            Responsavel::Dono,
+            format!("Pendências de {}", d.nome_do_responsavel(Responsavel::Dono)),
+        ),
+        (Responsavel::Obra, "Pendências da obra".to_string()),
+    ] {
+        let lista: Vec<&String> = abertas
+            .iter()
+            .filter(|(r, _)| *r == quem)
+            .map(|(_, t)| t)
+            .collect();
+        if lista.is_empty() {
+            continue;
+        }
+        pdf.garantir(e.t * 4.0 + 8.0);
+        pdf.paragrafo(MARGEM, UTIL, &titulo, Fonte::Negrito, e.t, e.tx);
+        for (k, t) in lista.iter().enumerate() {
+            pdf.garantir(e.t * 2.0 + 4.0);
+            pdf.paragrafo(
+                MARGEM + 12.0,
+                UTIL - 12.0,
+                &format!("{}. {t}", k + 1),
+                Fonte::Normal,
+                e.t,
+                e.tx,
+            );
+        }
+        pdf.y -= 4.0;
     }
-    pdf.y -= 6.0;
+    pdf.y -= 2.0;
 }
 
 /// Todas as fotos das perguntas juntas, com o número e o texto da pergunta embaixo.

@@ -39,6 +39,7 @@ fn resposta(id: i64, corrigida: bool) -> RespostaPendencia {
         corrigida,
         observacao: None,
         fotos: vec![],
+        responsavel: None,
     }
 }
 
@@ -273,6 +274,7 @@ fn f14_r02_pendencia_fora_do_checklist() {
         categoria: categoria.map(String::from),
         observacao: None,
         fotos: vec![],
+        responsavel: Default::default(),
     };
     let base = inspecao(vec![item("c1", Resposta::Conforme)], vec![]);
     let com = |f| {

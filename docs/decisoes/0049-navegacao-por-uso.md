@@ -246,6 +246,13 @@ seguir o que está estabelecido na etapa". Decisão:
    próprio aparelho.
 5. **A inspeção começa pelas pendências em aberto**, e cada uma precisa de resposta antes de concluir.
 
+## O que entrou no ERP 1.19 e no Eng Campo 1.8 (fase 18, F18-R01 a F18-R04, 11/12)
+
+1. **A pendência tem responsável:** o dono do equipamento (o cliente, a locadora) ou a obra. O padrão vem da pergunta
+   do modelo; o RT troca na inspeção. A pendência antiga é do dono.
+2. **Dois relatórios a partir da mesma inspeção:** o completo (o documento do dono, como sempre) e o da obra, gerado
+   na hora, completo ou só com a parte dela, como diz o cadastro da obra. O relatório da obra não vira documento.
+
 ## Fases seguintes
 
-Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5), CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6), CRM 2.46 + ERP 1.8 + Financeiro 1.6 (fase 7) ERP 1.9 e 1.10 + Eng Campo 1.0 e 1.1 (fase 8) CRM 2.47 + ERP 1.11 + Eng Campo 1.2 (fase 9) CRM 2.48 + ERP 1.12 (fase 10) ERP 1.13 + Eng Campo 1.3 (fase 11) ERP 1.14 (fase 12) ERP 1.15 + Eng Campo 1.4 (fase 13) ERP 1.16 + Eng Campo 1.5 (fase 14), ERP 1.17 + Eng Campo 1.6 (fase 15) e ERP 1.18 + Eng Campo 1.7 (fase 16). O que vier depois entra como fase nova em `docs/acabamento/`.
+Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5), CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6), CRM 2.46 + ERP 1.8 + Financeiro 1.6 (fase 7) ERP 1.9 e 1.10 + Eng Campo 1.0 e 1.1 (fase 8) CRM 2.47 + ERP 1.11 + Eng Campo 1.2 (fase 9) CRM 2.48 + ERP 1.12 (fase 10) ERP 1.13 + Eng Campo 1.3 (fase 11) ERP 1.14 (fase 12) ERP 1.15 + Eng Campo 1.4 (fase 13) ERP 1.16 + Eng Campo 1.5 (fase 14), ERP 1.17 + Eng Campo 1.6 (fase 15) , ERP 1.18 + Eng Campo 1.7 (fase 16) e ERP 1.19 + Eng Campo 1.8 (fase 18). O que vier depois entra como fase nova em `docs/acabamento/`.

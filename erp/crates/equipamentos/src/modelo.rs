@@ -114,6 +114,10 @@ pub struct DadosObra {
     #[serde(default)]
     #[ts(optional = nullable)]
     pub longitude: Option<f64>,
+    /// O relatório que vai para a obra traz só a parte dela (F18-R04); sem nada, o relatório completo.
+    #[serde(default)]
+    #[ts(as = "Option<bool>", optional)]
+    pub relatorio_so_da_obra: bool,
 }
 
 /// Levar o equipamento a uma obra (fecha a obra anterior, se houver).

@@ -1,7 +1,7 @@
 // Testes do formato da pergunta na tela da inspeção (fase 11, docs/acabamento/fase-11.md): o espelho de
 // `checklist.rs`. O código do requisito vai no nome do teste para o `tools/rastreio.py` achar.
 import { describe, expect, it } from 'vitest';
-import { faixa, faltaFoto, numero, respostaDoValor, textoDaPendencia, valorParaLer } from './formato';
+import { faixa, faltaFoto, nomeDoResponsavel, numero, respostaDoValor, textoDaPendencia, trocaDeResponsavel, valorParaLer } from './formato';
 
 describe('formato da pergunta (fase 11)', () => {
   it('[F11-R05] a medição: a vírgula, a faixa e a resposta pelo valor', () => {
@@ -38,5 +38,21 @@ describe('a pendência fora do checklist (fase 14)', () => {
     expect(textoDaPendencia({ texto: ' Corrimão solto ', categoria: 'Guarda-corpo' })).toBe('Guarda-corpo: Corrimão solto');
     expect(textoDaPendencia({ texto: 'Corrimão solto', categoria: '  ' })).toBe('Corrimão solto');
     expect(textoDaPendencia({ texto: 'x'.repeat(400), categoria: null })).toHaveLength(300);
+  });
+});
+
+describe('quem resolve a pendência (fase 18)', () => {
+  it('[F18-R01] a resposta leva o responsável só quando o RT trocou; a antiga é do dono', () => {
+    expect(trocaDeResponsavel('obra', undefined)).toBe('obra');
+    expect(trocaDeResponsavel('dono', undefined)).toBeNull();
+    expect(trocaDeResponsavel('dono', 'obra')).toBe('dono');
+    expect(trocaDeResponsavel('obra', 'obra')).toBeNull();
+    expect(trocaDeResponsavel(null, 'obra')).toBeNull();
+  });
+
+  it('[F18-R03] o nome de quem resolve: o dono pelo nome, ou "Obra"', () => {
+    expect(nomeDoResponsavel('dono', 'JF Locações Exemplo')).toBe('JF Locações Exemplo');
+    expect(nomeDoResponsavel(undefined, ' ')).toBe('Dono do equipamento');
+    expect(nomeDoResponsavel('obra', 'JF Locações Exemplo')).toBe('Obra');
   });
 });

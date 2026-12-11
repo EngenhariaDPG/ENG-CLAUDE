@@ -231,6 +231,7 @@ async fn pendencias(n: &NovaInspecao, f: &Fontes<'_>) -> [Vec<PendenciaDoRelator
             aberta_em: Some(n.data),
             observacao: i.observacao.clone(),
             fotos: bytes(&i.fotos).await,
+            responsavel: i.definicao.responsavel,
         });
     }
     // F14-R02: as fora do checklist também são novas
@@ -240,6 +241,7 @@ async fn pendencias(n: &NovaInspecao, f: &Fontes<'_>) -> [Vec<PendenciaDoRelator
             aberta_em: Some(n.data),
             observacao: p.observacao.clone(),
             fotos: bytes(&p.fotos).await,
+            responsavel: p.responsavel,
         });
     }
     let mut outras = [Vec::new(), Vec::new()];
@@ -256,6 +258,8 @@ async fn pendencias(n: &NovaInspecao, f: &Fontes<'_>) -> [Vec<PendenciaDoRelator
                 aberta_em: Some(p.aberta_em),
                 observacao: r.observacao.clone(),
                 fotos: bytes(&r.fotos).await,
+                // a troca desta visita vale já neste relatório (F18-R01)
+                responsavel: r.responsavel.unwrap_or(p.responsavel),
             });
         }
     }
@@ -277,6 +281,7 @@ async fn itens_e_assinaturas(
             valor: valor_para_ler(&i.definicao, i.valor.as_deref()),
             observacao: i.observacao.clone(),
             fotos: bytes(&i.fotos).await,
+            responsavel: i.definicao.responsavel,
         });
     }
     let mut assinaturas = Vec::new();
@@ -326,6 +331,10 @@ pub(crate) async fn montar(
         Some(m) => imagens::do_relatorio(tx, m, locadora).await?,
         None => vec![],
     };
+    let dono = valores
+        .iter()
+        .find(|v| v.chave == "cliente")
+        .map(|v| v.valor.clone());
     let dados = DadosRelatorio {
         titulo: f.ajustes.relatorio_titulo.clone(),
         rodape: f.ajustes.relatorio_rodape.clone(),
@@ -341,6 +350,8 @@ pub(crate) async fn montar(
         imagens,
         assinaturas,
         conclusao: None,
+        // o nome do dono do equipamento (o cliente) nos títulos das pendências (F18-R03)
+        dono,
     };
     Ok(Montado {
         dados,

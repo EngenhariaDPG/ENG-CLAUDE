@@ -5,12 +5,14 @@
   // Fase 11 (F11-R05): a resposta segue o formato da pergunta. A medição tem o teclado de números e mostra a faixa
   // aceitável; o sim ou não e a lista são botões; o texto é uma caixa. Nesses formatos a conformidade sai do valor
   // (`formato.ts`), e "Não se aplica" fica sempre à mão. A referência da norma e a ajuda aparecem embaixo do texto.
+  // Fase 18 (F18-R01): na resposta não conforme, quem resolve (o dono do equipamento ou a obra), com o padrão do modelo.
   import type { FotoInspecao, ItemRespondido, Resposta } from '../../gerado/api';
   import { toast } from '$lib/toast.svelte';
   import { CLASSE_ETIQUETA } from '$lib/situacao';
   import { RESPOSTA } from '../../telas/equipamentos/comum';
   import { reduzirFoto, type ServicoInspecao } from './servico';
   import { faixa, faltaFoto, respostaDoValor } from './formato';
+  import EscolherResponsavel from './EscolherResponsavel.svelte';
 
   let {
     item = $bindable(),
@@ -20,8 +22,11 @@
     onsubir,
     ondescer,
     ontirar,
+    dono = '',
   }: {
     item: ItemRespondidoTela;
+    /** o nome do dono do equipamento, no botão de quem resolve (F18-R01) */
+    dono?: string;
     numero: number;
     servico: ServicoInspecao;
     /** as fotos já vistas: sha256 → endereço data: */
@@ -129,6 +134,7 @@
       </div>
     </div>
   {/if}
+  {#if item.resposta === 'nao_conforme'}<EscolherResponsavel bind:valor={item.responsavel} {dono} />{/if}
   <textarea class="input min-h-10 w-full" rows="2" placeholder={item.resposta === 'nao_conforme' ? 'O que está errado e o que pedir à construtora' : 'Observação (opcional)'}
     value={item.observacao ?? ''} oninput={(e) => (item.observacao = e.currentTarget.value || null)} aria-label="Observação"></textarea>
   {#if item.fotos.length}

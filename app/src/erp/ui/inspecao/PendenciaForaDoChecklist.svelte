@@ -2,7 +2,7 @@
   // Fase 14 (F14-R02): a pendência fora do checklist na tela da inspeção, a mesma no Eng ERP e no Eng Campo. O RT
   // escreve o que achou, escolhe a categoria (uma seção do checklist ou uma nova, escrita na hora) e põe a observação
   // e as fotos. Ela abre com a inspeção, como a de uma pergunta não conforme; a categoria vai antes do texto.
-  import type { FotoInspecao } from '../../gerado/api';
+  import type { FotoInspecao, Responsavel } from '../../gerado/api';
 
   /** A pendência fora do checklist na tela: `nova` = a categoria é escrita na hora. */
   export interface ForaDoChecklistTela {
@@ -11,12 +11,15 @@
     nova: boolean;
     observacao: string | null;
     fotos: FotoInspecao[];
+    /** quem resolve (F18-R01; o rascunho antigo não tem: o dono do equipamento) */
+    responsavel?: Responsavel;
   }
 </script>
 
 <script lang="ts">
   import { toast } from '$lib/toast.svelte';
   import { reduzirFoto, type ServicoInspecao } from './servico';
+  import EscolherResponsavel from './EscolherResponsavel.svelte';
 
   let {
     pendencia = $bindable(),
@@ -24,6 +27,7 @@
     servico,
     fotos = $bindable({}),
     ontirar,
+    dono = '',
   }: {
     pendencia: ForaDoChecklistTela;
     /** as seções do checklist desta inspeção */
@@ -32,6 +36,8 @@
     /** as fotos já vistas: sha256 → endereço data: */
     fotos?: Record<string, string>;
     ontirar: () => void;
+    /** o nome do dono do equipamento (F18-R01) */
+    dono?: string;
   } = $props();
 
   let enviando = $state(false);
@@ -75,6 +81,7 @@
       maxlength="60" placeholder="Nome da categoria nova" aria-label="Nome da categoria nova" data-categoria-nova />
   {/if}
   <textarea class="input w-full" rows="2" bind:value={pendencia.texto} maxlength="240" placeholder="O que está pendente" aria-label="O que está pendente" data-texto-pendencia></textarea>
+  <EscolherResponsavel bind:valor={pendencia.responsavel} {dono} />
   <textarea class="input w-full" rows="2" placeholder="Observação" value={pendencia.observacao ?? ''} oninput={(e) => (pendencia.observacao = e.currentTarget.value || null)}></textarea>
   <div class="flex flex-wrap gap-2">
     {#each pendencia.fotos as f (f.sha256)}{#if fotos[f.sha256]}<img class="h-16 w-16 rounded-[2px] object-cover" src={fotos[f.sha256]} alt="Foto da pendência" />{/if}{/each}

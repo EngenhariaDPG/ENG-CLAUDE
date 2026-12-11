@@ -23,6 +23,8 @@
   // O rascunho fica guardado neste aparelho enquanto a inspeção não termina (sair da tela não perde nada).
   // Fase 11 (F11-R05): as perguntas pelas seções do modelo, com o formato de cada uma; as assinaturas pedidas pelo
   // modelo, com o dedo; o "Concluir" espera as respostas, as fotos obrigatórias e as assinaturas obrigatórias.
+  // Fase 18 (F18-R01): cada pendência diz quem resolve (o dono do equipamento ou a obra): a da pergunta não conforme
+  // (com o padrão do modelo), a fora do checklist e a da última visita (o RT troca com um toque).
   // Fase 14 (F14-R02): "Acrescentar pendência" abre a pendência fora do checklist, com a categoria; o "Concluir" espera
   // o texto de cada uma.
   // Fase 15 (F15-R05): a mesma tela corrige a inspeção já registrada (`correcao`): começa pelas respostas dela, guarda
@@ -37,7 +39,8 @@
   import ItemInspecao, { type ItemRespondidoTela } from './ItemInspecao.svelte';
   import AssinaturaComDedo, { type AssinaturaTela } from './AssinaturaComDedo.svelte';
   import PendenciaForaDoChecklist, { type ForaDoChecklistTela } from './PendenciaForaDoChecklist.svelte';
-  import { faltaFoto } from './formato';
+  import EscolherResponsavel from './EscolherResponsavel.svelte';
+  import { faltaFoto, trocaDeResponsavel } from './formato';
   import { novoUuid, reduzirFoto, type ServicoInspecao } from './servico';
 
   let { equipamento, servico, onconcluida, correcao, aviso }: {
@@ -81,7 +84,7 @@
         assinaturas: (comeco.modelo?.assinaturas ?? []).map((a) => ({ papel: a.papel, obrigatoria: a.obrigatoria, nome: '', cargo: null, imagem: null })),
         // F16-R04: a mais nova primeiro
         pendencias: [...comeco.pendencias].sort((a, b) => b.aberta_em.localeCompare(a.aberta_em))
-          .map((p) => ({ pendencia_id: p.id, corrigida: false, observacao: null, fotos: [], respondida: false })),
+          .map((p) => ({ pendencia_id: p.id, corrigida: false, observacao: null, fotos: [], respondida: false, responsavel: p.responsavel ?? 'dono' })),
       });
       r.assinaturas ??= [];
       r.fora ??= [];
@@ -110,10 +113,11 @@
       itens: n.itens.map((i) => ({ ...i })),
       pendencias: c.comeco.pendencias.map((p) => {
         const resp = n.pendencias.find((x) => x.pendencia_id === p.id);
-        return resp ? { ...resp, respondida: true } : { pendencia_id: p.id, corrigida: false, observacao: null, fotos: [], respondida: false };
+        return resp ? { ...resp, respondida: true, responsavel: resp.responsavel ?? p.responsavel ?? 'dono' }
+          : { pendencia_id: p.id, corrigida: false, observacao: null, fotos: [], respondida: false, responsavel: p.responsavel ?? 'dono' };
       }),
       assinaturas: [...pedidas, ...sobra],
-      fora: (n.fora_do_checklist ?? []).map((p) => ({ texto: p.texto, categoria: p.categoria ?? null, nova: false, observacao: p.observacao ?? null, fotos: p.fotos ?? [] })),
+      fora: (n.fora_do_checklist ?? []).map((p) => ({ texto: p.texto, categoria: p.categoria ?? null, nova: false, observacao: p.observacao ?? null, fotos: p.fotos ?? [], responsavel: p.responsavel ?? 'dono' })),
     };
   }
   // guarda o rascunho a cada mudança
@@ -168,12 +172,15 @@
       const dados: NovaInspecao = {
         uuid: r.uuid, equipamento_id: equipamento, data: r.data, observacoes: r.observacoes || null,
         itens: r.itens.map((i) => ({ ...i, resposta: i.resposta! })),
-        pendencias: r.pendencias.filter((p) => p.respondida).map(({ respondida: _, ...p }) => p),
+        // F18-R01: o responsável vai só quando o RT trocou (o servidor guarda a troca)
+        pendencias: r.pendencias.filter((p) => p.respondida).map(({ respondida: _, ...p }) => ({
+          ...p, responsavel: trocaDeResponsavel(p.responsavel, textoDa(p.pendencia_id)?.responsavel),
+        })),
         // as assinaturas feitas (a não obrigatória sem desenho fica de fora) e o modelo seguido
         assinaturas: (r.assinaturas ?? []).filter((a) => a.imagem).map((a) => ({ papel: a.papel, nome: a.nome.trim(), cargo: a.cargo, imagem: a.imagem! })),
         modelo_id: comeco?.modelo?.id ?? null,
         // F14-R02: a categoria vazia (ou a nova sem nome) fica de fora
-        fora_do_checklist: (r.fora ?? []).map((p) => ({ texto: p.texto.trim(), categoria: p.categoria?.trim() || null, observacao: p.observacao, fotos: p.fotos })),
+        fora_do_checklist: (r.fora ?? []).map((p) => ({ texto: p.texto.trim(), categoria: p.categoria?.trim() || null, observacao: p.observacao, fotos: p.fotos, responsavel: p.responsavel ?? 'dono' })),
       };
       // F15-R05: a correção entrega a versão nova a quem chamou
       const i = correcao ? (await correcao.salvar(dados), { resumo: { codigo: '', data: dados.data } } as unknown as InspecaoCompleta) : await servico.registrar(dados);
@@ -227,6 +234,7 @@
               <button class="btn min-h-11 justify-center" class:font-semibold={p.respondida && !p.corrigida} aria-pressed={p.respondida && !p.corrigida}
                 data-ainda-pendente onclick={() => { p.respondida = true; p.corrigida = false; }}>Ainda pendente</button>
             </div>
+            <EscolherResponsavel bind:valor={p.responsavel} dono={comeco.equipamento.parceiro_nome} />
             <textarea class="input w-full" rows="2" placeholder="Observação" value={p.observacao ?? ''} oninput={(e) => (p.observacao = e.currentTarget.value || null)}></textarea>
             <div class="flex flex-wrap gap-2">
               {#each p.fotos as f (f.sha256)}{#if fotos[f.sha256]}<img class="h-16 w-16 rounded-[2px] object-cover" src={fotos[f.sha256]} alt="Foto da pendência" />{/if}{/each}
@@ -242,7 +250,7 @@
       <ol class="space-y-2">
         {#each r.itens as _, k (r.itens[k].id + k)}
           {#if secaoNova(k)}<li class="pt-2 t-legenda font-semibold uppercase tracking-wide text-acento" data-secao-inspecao>{r.itens[k].secao}</li>{/if}
-          <ItemInspecao bind:item={r.itens[k]} numero={k + 1} {servico} bind:fotos
+          <ItemInspecao bind:item={r.itens[k]} numero={k + 1} {servico} bind:fotos dono={comeco.equipamento.parceiro_nome}
             onsubir={k > 0 ? () => mover(k, -1) : undefined} ondescer={k < r.itens.length - 1 ? () => mover(k, 1) : undefined}
             ontirar={() => r && (r.itens = r.itens.filter((_, j) => j !== k))} />
         {/each}
@@ -255,10 +263,10 @@
     <section class="space-y-2" data-pendencias-fora>
       <h2 class="font-semibold">Pendências fora do checklist</h2>
       {#each r.fora ?? [] as _, k (k)}
-        <PendenciaForaDoChecklist bind:pendencia={r.fora![k]} {categorias} {servico} bind:fotos ontirar={() => r && (r.fora = (r.fora ?? []).filter((_, j) => j !== k))} />
+        <PendenciaForaDoChecklist bind:pendencia={r.fora![k]} {categorias} {servico} bind:fotos dono={comeco.equipamento.parceiro_nome} ontirar={() => r && (r.fora = (r.fora ?? []).filter((_, j) => j !== k))} />
       {/each}
       <button class="btn min-h-11 w-full justify-center" data-acrescentar-pendencia
-        onclick={() => r && (r.fora = [...(r.fora ?? []), { texto: '', categoria: null, nova: false, observacao: null, fotos: [] }])}>Acrescentar pendência</button>
+        onclick={() => r && (r.fora = [...(r.fora ?? []), { texto: '', categoria: null, nova: false, observacao: null, fotos: [], responsavel: 'dono' }])}>Acrescentar pendência</button>
     </section>
 
     <textarea class="input w-full" rows="3" placeholder="Observações gerais (vão no relatório)" bind:value={r.observacoes}></textarea>

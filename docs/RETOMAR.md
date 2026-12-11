@@ -1,4 +1,14 @@
-# Onde parou (11/12/2026, fase 17 em espera: a sincronia do Eng Campo fora do escritório)
+# Onde parou (11/12/2026, fase 18 entregue: ERP 1.19.0 e Eng Campo 1.8.0)
+
+## Fase 18 — as pendências da obra e as do dono do equipamento (entregue 11/12)
+- Requisitos: `docs/acabamento/fase-18.md` (F18-R01 a F18-R04), aceitos pelas respostas do Denys de 11/12.
+- `Responsavel` (dono | obra) em `inspecao-base/src/checklist.rs`: na pergunta do modelo (o padrão), no item
+  respondido, na pendência fora do checklist, na resposta à pendência (a troca) e na `Pendencia` (coluna nova,
+  migração 0021; as antigas ficam "dono").
+- PDF: `DadosRelatorio.dono` (o nome nos títulos) e `so_da_obra()`; o resumo em duas listas (`blocos/fim.rs`).
+- Relatório da obra: `relatorio_da_obra.rs` (ERP, gerado na hora, não vira documento) e `so_da_obra` no PDF do celular.
+- Publicado no ramo `instaladores`: ERP 1.19.0 e `EngCampo.apk` 1.8.0 (CRM 2.48.0 e Financeiro 1.6.0 iguais).
+- Aberto: o Eng Campo 1.8 no A57.
 
 ## Fase 17 — em espera (11/12), decisão do Denys
 - Ele deixou para mais à frente. Caminhos estudados no arquivo da fase: Tailscale (recomendado), Google Drive, AWS

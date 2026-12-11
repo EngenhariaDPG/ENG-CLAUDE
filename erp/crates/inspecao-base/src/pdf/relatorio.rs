@@ -2,9 +2,13 @@
 //! geração. Sem banco: quem chama (o ERP ou o celular) junta os dados, as fotos, as imagens e as assinaturas. O
 //! desenho segue os blocos do modelo de checklist ([`super::layout::Layout`], em [`super::blocos`]); sem modelo, o
 //! relatório de sempre ([`super::layout::Layout::padrao`]).
+//!
+//! Fase 18: cada pergunta e cada pendência têm o responsável (o dono do equipamento ou a obra). O resumo separa as
+//! duas listas (F18-R03), e [`DadosRelatorio::so_da_obra`] faz o relatório da obra só com a parte dela (F18-R04).
 
 use super::layout::Layout;
 use super::Cor;
+use crate::checklist::Responsavel;
 use crate::inspecao::Resposta;
 use crate::laudo::Conclusao;
 use chrono::NaiveDate;
@@ -34,6 +38,8 @@ pub struct ItemDoRelatorio {
     pub observacao: Option<String>,
     /// As fotos (JPEG ou PNG).
     pub fotos: Vec<Vec<u8>>,
+    /// De quem é a pendência desta pergunta, se ela não for conforme (F18-R01).
+    pub responsavel: Responsavel,
 }
 
 /// Uma pendência no relatório.
@@ -47,6 +53,8 @@ pub struct PendenciaDoRelatorio {
     pub observacao: Option<String>,
     /// As fotos desta inspeção.
     pub fotos: Vec<Vec<u8>>,
+    /// Quem resolve (F18-R01).
+    pub responsavel: Responsavel,
 }
 
 /// Tudo o que o relatório mostra.
@@ -80,6 +88,46 @@ pub struct DadosRelatorio {
     pub assinaturas: Vec<AssinaturaDoRelatorio>,
     /// A conclusão do laudo (fase 12; vazio no relatório da inspeção).
     pub conclusao: Option<ConclusaoDoRelatorio>,
+    /// O nome do dono do equipamento (o cliente, "JF Locações"), para os títulos das pendências (F18-R03).
+    pub dono: Option<String>,
+}
+
+impl DadosRelatorio {
+    /// O nome de quem resolve, como sai no PDF: o nome do dono do equipamento ou "Obra".
+    pub fn nome_do_responsavel(&self, r: Responsavel) -> String {
+        match r {
+            Responsavel::Dono => self
+                .dono
+                .clone()
+                .filter(|n| !n.trim().is_empty())
+                .unwrap_or_else(|| "Dono do equipamento".into()),
+            Responsavel::Obra => "Obra".into(),
+        }
+    }
+
+    /// O relatório da obra com só a parte dela (F18-R04): as perguntas e as pendências que a obra resolve. O resto
+    /// (a ficha, as observações, as assinaturas) fica igual; o título diz que é a parte da obra.
+    pub fn so_da_obra(&self) -> DadosRelatorio {
+        let da_obra = |l: &[PendenciaDoRelatorio]| -> Vec<PendenciaDoRelatorio> {
+            l.iter()
+                .filter(|p| p.responsavel == Responsavel::Obra)
+                .cloned()
+                .collect()
+        };
+        DadosRelatorio {
+            titulo: format!("{} — parte da obra", self.titulo),
+            itens: self
+                .itens
+                .iter()
+                .filter(|i| i.responsavel == Responsavel::Obra)
+                .cloned()
+                .collect(),
+            novas: da_obra(&self.novas),
+            corrigidas: da_obra(&self.corrigidas),
+            continuam: da_obra(&self.continuam),
+            ..self.clone()
+        }
+    }
 }
 
 /// A conclusão do laudo no PDF.
