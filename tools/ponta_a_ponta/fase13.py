@@ -9,8 +9,11 @@
 # Como rodar (o ERP zerado):
 #   (cd app && pnpm build:erp && pnpm build:campo) && bash tools/ponta_a_ponta/so-erp.sh && python3 tools/ponta_a_ponta/fase13.py
 # Dados fictícios. As capturas ficam em /tmp/claude-0/e2e8/f13-*.png.
-import json, re, subprocess, sys
+import json, os, re, subprocess, sys
 from playwright.sync_api import sync_playwright
+
+# os modelos prontos que o Eng Campo leva (a contagem segue a lista: a fase 20 pôs a grua, F20-R02)
+PRONTOS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../app/src/erp/gerado/modelos_prontos.json')))
 
 ERP = 'http://127.0.0.1:8799/'
 CAMPO = 'http://127.0.0.1:8796/campo.html'
@@ -74,7 +77,7 @@ def equipamento_novo(cel):
     ir_equipamentos(cel)
     cel.locator('[data-novo-equipamento-abrir]').click()
     tipos = cel.locator('[data-tipos-prontos] option')
-    conferir(tipos.count() == 8, f'[F13-R02] os oito prontos deviam estar no tipo: {tipos.count()}')
+    conferir(tipos.count() == len(PRONTOS), f'[F13-R02] os prontos deviam estar no tipo: {tipos.count()}')
     cel.locator('[data-cliente]').select_option('novo')
     cel.locator('[data-cliente-novo]').fill('Locadora Exemplo da Fase 13')
     cel.locator('[data-tipo]').select_option(TIPO_DO_PRONTO)
@@ -92,7 +95,8 @@ def inspecao(cel):
     insp = cel.locator('[data-fazer-inspecao]')
     insp.wait_for(timeout=10000)
     itens = insp.locator('[data-item]')
-    conferir(itens.count() == 25, f'[F13-R02] a inspeção devia ter as 25 perguntas do pronto: {itens.count()}')
+    n = len(next(p for p in PRONTOS if p['chave'] == 'elevador_cremalheira')['dados']['itens'])
+    conferir(itens.count() == n, f'[F13-R02] a inspeção devia ter as {n} perguntas do pronto: {itens.count()}')
     for k in range(itens.count()):
         itens.nth(k).locator('[data-responder="nao_se_aplica"]').last.click()
     conferir(insp.locator('[data-concluir]').is_disabled(), '[F13-R02] o "Concluir" devia esperar a assinatura do RT')
@@ -158,7 +162,7 @@ def depois(cel, tipo):
     ir_equipamentos(cel)
     cel.locator('[data-novo-equipamento-abrir]').click()
     valores = [o.get_attribute('value') for o in cel.locator('[data-tipos-prontos] option').all()]
-    conferir(len(valores) == 7 and TIPO_DO_PRONTO not in valores, f'[F13-R02] o pronto do elevador devia sumir: {valores}')
+    conferir(len(valores) == len(PRONTOS) - 1 and TIPO_DO_PRONTO not in valores, f'[F13-R02] o pronto do elevador devia sumir: {valores}')
     doErp = cel.locator('[data-tipo] optgroup[label="Tipos do ERP"] option').all_inner_texts()
     conferir(tipo in doErp, f'[F13-R02] o tipo novo do ERP devia aparecer: {doErp}')
     cel.screenshot(path=F + 'f13-depois.png', full_page=True)

@@ -1,4 +1,9 @@
-# Onde parou (12/12/2026, fase 19 entregue e corrigida: CRM 2.49.1, ERP 1.20.1 e Eng Campo 1.9.1)
+# Onde parou (12/12/2026, fase 20 entregue: ERP 1.21.0 e Eng Campo 1.10.0)
+
+## Fase 20 — os modelos prontos da locação completos (entregue 12/12)
+- `erp/crates/inspecao-base/src/modelos_prontos.rs`: mini grua, elevador e balancim completos; `grua()` novo, no fim da
+  lista (o celular guarda o pronto pela posição: -101 - posição; não reordene). `.obra()` marca a pergunta da obra.
+- Publicado: ERP 1.21.0 e `EngCampo.apk` 1.10.0 (CRM 2.49.1 e Financeiro 1.6.0 iguais).
 
 ## Fase 19 — a tela de blocos e os ícones com personalidade (entregue 12/12)
 - Requisitos: `docs/acabamento/fase-19.md` (F19-R01 a F19-R03), aceitos pelo Denys depois da prova visual.

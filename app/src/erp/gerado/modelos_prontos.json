@@ -433,7 +433,7 @@
           "texto": "Capacidade nominal",
           "formato": "medicao",
           "secao": "Identificação",
-          "referencia": "NR-18",
+          "referencia": "NR-18, NR-12",
           "ajuda": null,
           "unidade": "kg",
           "minimo": null,
@@ -448,7 +448,7 @@
           "texto": "Placa com a capacidade visível ao operador",
           "formato": "conformidade",
           "secao": "Identificação",
-          "referencia": "NR-18",
+          "referencia": "NR-18, NR-12",
           "ajuda": null,
           "unidade": null,
           "minimo": null,
@@ -460,6 +460,51 @@
         },
         {
           "id": "p3",
+          "texto": "Há ART da instalação?",
+          "formato": "sim_nao",
+          "secao": "Identificação",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": true,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p4",
+          "texto": "Manual do fabricante na obra",
+          "formato": "conformidade",
+          "secao": "Identificação",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p5",
+          "texto": "Laje ou estrutura de apoio com a capacidade indicada no projeto",
+          "formato": "conformidade",
+          "secao": "Estrutura e fixação",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "obra"
+        },
+        {
+          "id": "p6",
           "texto": "Fixação da mini grua na laje ou na estrutura conforme o projeto",
           "formato": "conformidade",
           "secao": "Estrutura e fixação",
@@ -474,7 +519,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p4",
+          "id": "p7",
           "texto": "Lança, coluna e base sem trincas, deformações ou corrosão",
           "formato": "conformidade",
           "secao": "Estrutura e fixação",
@@ -489,7 +534,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p5",
+          "id": "p8",
           "texto": "Parafusos e pinos completos e travados",
           "formato": "conformidade",
           "secao": "Estrutura e fixação",
@@ -504,7 +549,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p6",
+          "id": "p9",
           "texto": "Contrapeso ou ancoragem conforme o manual do fabricante",
           "formato": "conformidade",
           "secao": "Estrutura e fixação",
@@ -519,7 +564,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p7",
+          "id": "p10",
           "texto": "Cabo de aço sem fios rompidos, amassamentos ou gaiola de passarinho",
           "formato": "conformidade",
           "secao": "Cabo e gancho",
@@ -534,7 +579,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p8",
+          "id": "p11",
           "texto": "Diâmetro do cabo medido",
           "formato": "medicao",
           "secao": "Cabo e gancho",
@@ -549,7 +594,37 @@
           "responsavel": "dono"
         },
         {
-          "id": "p9",
+          "id": "p12",
+          "texto": "Terminais do cabo (no tambor e no gancho) firmes",
+          "formato": "conformidade",
+          "secao": "Cabo e gancho",
+          "referencia": "NR-18, ABNT NBR ISO 4309",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p13",
+          "texto": "Polias sem desgaste e com proteção contra a saída do cabo",
+          "formato": "conformidade",
+          "secao": "Cabo e gancho",
+          "referencia": "NR-18, ABNT NBR ISO 4309",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p14",
           "texto": "Gancho com trava de segurança",
           "formato": "conformidade",
           "secao": "Cabo e gancho",
@@ -564,7 +639,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p10",
+          "id": "p15",
           "texto": "Tambor com no mínimo as voltas de cabo do manual do fabricante",
           "formato": "conformidade",
           "secao": "Cabo e gancho",
@@ -579,7 +654,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p11",
+          "id": "p16",
           "texto": "Fim de curso de subida funcionando",
           "formato": "conformidade",
           "secao": "Comandos e segurança",
@@ -594,7 +669,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p12",
+          "id": "p17",
           "texto": "Freio do motor segurando a carga nominal",
           "formato": "conformidade",
           "secao": "Comandos e segurança",
@@ -609,7 +684,22 @@
           "responsavel": "dono"
         },
         {
-          "id": "p13",
+          "id": "p18",
+          "texto": "Limitador de carga funcionando (se houver)",
+          "formato": "conformidade",
+          "secao": "Comandos e segurança",
+          "referencia": "NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p19",
           "texto": "Botoeira com parada de emergência",
           "formato": "conformidade",
           "secao": "Comandos e segurança",
@@ -624,7 +714,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p14",
+          "id": "p20",
           "texto": "Cabo de alimentação sem emendas, cortes ou isolação danificada",
           "formato": "conformidade",
           "secao": "Elétrica",
@@ -639,7 +729,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p15",
+          "id": "p21",
           "texto": "Plugue e tomada industriais, com aterramento",
           "formato": "conformidade",
           "secao": "Elétrica",
@@ -654,7 +744,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p16",
+          "id": "p22",
           "texto": "O circuito tem dispositivo DR (diferencial residual)?",
           "formato": "sim_nao",
           "secao": "Elétrica",
@@ -669,7 +759,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p17",
+          "id": "p23",
           "texto": "Resistência do aterramento",
           "formato": "medicao",
           "secao": "Elétrica",
@@ -684,7 +774,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p18",
+          "id": "p24",
           "texto": "Botão de parada de emergência acessível e funcionando",
           "formato": "conformidade",
           "secao": "Elétrica",
@@ -699,7 +789,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p19",
+          "id": "p25",
           "texto": "Painel de comando fechado, sem partes vivas expostas",
           "formato": "conformidade",
           "secao": "Elétrica",
@@ -714,8 +804,38 @@
           "responsavel": "dono"
         },
         {
-          "id": "p20",
+          "id": "p26",
           "texto": "Área de içamento isolada e sinalizada",
+          "formato": "conformidade",
+          "secao": "Operação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "obra"
+        },
+        {
+          "id": "p27",
+          "texto": "Guarda-corpo no ponto de recebimento da carga",
+          "formato": "conformidade",
+          "secao": "Operação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "obra"
+        },
+        {
+          "id": "p28",
+          "texto": "Acessórios de içamento (cintas, manilhas) inspecionados",
           "formato": "conformidade",
           "secao": "Operação",
           "referencia": "NR-18",
@@ -729,7 +849,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p21",
+          "id": "p29",
           "texto": "O operador recebeu o treinamento da máquina?",
           "formato": "sim_nao",
           "secao": "Operação",
@@ -1351,7 +1471,7 @@
     "chave": "elevador_cremalheira",
     "dados": {
       "nome": "Elevador de cremalheira (pronto)",
-      "norma": "NR-18, ABNT NBR 16200, NR-10",
+      "norma": "NR-18, ABNT NBR 16200, NR-10, NR-12",
       "descricao": "Inspeção periódica de elevador de cremalheira de obra.",
       "itens": [
         {
@@ -1419,7 +1539,82 @@
         },
         {
           "id": "p5",
-          "texto": "Ancoragens da torre na estrutura conforme o projeto",
+          "texto": "Manual do fabricante e plano de manutenção na obra",
+          "formato": "conformidade",
+          "secao": "Identificação",
+          "referencia": "NR-18, ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p6",
+          "texto": "Base de concreto conforme o projeto, sem recalque ou trincas",
+          "formato": "conformidade",
+          "secao": "Base",
+          "referencia": "ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "obra"
+        },
+        {
+          "id": "p7",
+          "texto": "Cercado da base com porta intertravada",
+          "formato": "conformidade",
+          "secao": "Base",
+          "referencia": "ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p8",
+          "texto": "Amortecedores da base em ordem",
+          "formato": "conformidade",
+          "secao": "Base",
+          "referencia": "ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p9",
+          "texto": "Pontos de ancoragem na estrutura da obra firmes",
+          "formato": "conformidade",
+          "secao": "Torre e ancoragens",
+          "referencia": "ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "obra"
+        },
+        {
+          "id": "p10",
+          "texto": "Ancoragens da torre conforme o projeto",
           "formato": "conformidade",
           "secao": "Torre e ancoragens",
           "referencia": "ABNT NBR 16200",
@@ -1433,7 +1628,37 @@
           "responsavel": "dono"
         },
         {
-          "id": "p6",
+          "id": "p11",
+          "texto": "Desvio de prumo da torre",
+          "formato": "medicao",
+          "secao": "Torre e ancoragens",
+          "referencia": "ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": "mm",
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p12",
+          "texto": "Altura livre acima da última ancoragem conforme o manual",
+          "formato": "conformidade",
+          "secao": "Torre e ancoragens",
+          "referencia": "ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p13",
           "texto": "Módulos da torre sem trincas, deformações ou corrosão",
           "formato": "conformidade",
           "secao": "Torre e ancoragens",
@@ -1448,7 +1673,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p7",
+          "id": "p14",
           "texto": "Parafusos dos módulos completos e apertados",
           "formato": "conformidade",
           "secao": "Torre e ancoragens",
@@ -1463,7 +1688,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p8",
+          "id": "p15",
           "texto": "Cremalheira sem dentes quebrados ou desgaste excessivo",
           "formato": "conformidade",
           "secao": "Torre e ancoragens",
@@ -1478,11 +1703,11 @@
           "responsavel": "dono"
         },
         {
-          "id": "p9",
-          "texto": "Portas da cabine com intertravamento",
+          "id": "p16",
+          "texto": "Pinhões sem desgaste além do limite do fabricante",
           "formato": "conformidade",
-          "secao": "Cabine e acessos",
-          "referencia": "NR-18, ABNT NBR 16200",
+          "secao": "Tração",
+          "referencia": "ABNT NBR 16200, NR-12",
           "ajuda": null,
           "unidade": null,
           "minimo": null,
@@ -1493,11 +1718,11 @@
           "responsavel": "dono"
         },
         {
-          "id": "p10",
-          "texto": "Portas dos pavimentos com intertravamento e fechadas",
+          "id": "p17",
+          "texto": "Roletes-guia e contra-roletes regulados e sem desgaste",
           "formato": "conformidade",
-          "secao": "Cabine e acessos",
-          "referencia": "NR-18, ABNT NBR 16200",
+          "secao": "Tração",
+          "referencia": "ABNT NBR 16200, NR-12",
           "ajuda": null,
           "unidade": null,
           "minimo": null,
@@ -1508,11 +1733,11 @@
           "responsavel": "dono"
         },
         {
-          "id": "p11",
-          "texto": "Rampas de acesso com guarda-corpo",
+          "id": "p18",
+          "texto": "Freios dos motores param a cabine com a carga nominal",
           "formato": "conformidade",
-          "secao": "Cabine e acessos",
-          "referencia": "NR-18, ABNT NBR 16200",
+          "secao": "Tração",
+          "referencia": "ABNT NBR 16200, NR-12",
           "ajuda": null,
           "unidade": null,
           "minimo": null,
@@ -1523,11 +1748,11 @@
           "responsavel": "dono"
         },
         {
-          "id": "p12",
-          "texto": "Cercado da base com porta intertravada",
+          "id": "p19",
+          "texto": "Redutores sem vazamento de óleo",
           "formato": "conformidade",
-          "secao": "Cabine e acessos",
-          "referencia": "NR-18, ABNT NBR 16200",
+          "secao": "Tração",
+          "referencia": "ABNT NBR 16200, NR-12",
           "ajuda": null,
           "unidade": null,
           "minimo": null,
@@ -1538,7 +1763,22 @@
           "responsavel": "dono"
         },
         {
-          "id": "p13",
+          "id": "p20",
+          "texto": "Motores sem ruído, vibração ou aquecimento anormal",
+          "formato": "conformidade",
+          "secao": "Tração",
+          "referencia": "ABNT NBR 16200, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p21",
           "texto": "Freio de segurança (paraquedas) dentro da validade do teste",
           "formato": "conformidade",
           "secao": "Segurança",
@@ -1553,7 +1793,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p14",
+          "id": "p22",
           "texto": "Fins de curso de subida, de descida e final funcionando",
           "formato": "conformidade",
           "secao": "Segurança",
@@ -1568,7 +1808,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p15",
+          "id": "p23",
           "texto": "Limitador de carga funcionando",
           "formato": "conformidade",
           "secao": "Segurança",
@@ -1583,8 +1823,8 @@
           "responsavel": "dono"
         },
         {
-          "id": "p16",
-          "texto": "Amortecedores da base em ordem",
+          "id": "p24",
+          "texto": "Botão de emergência na cabine e na base",
           "formato": "conformidade",
           "secao": "Segurança",
           "referencia": "ABNT NBR 16200",
@@ -1598,8 +1838,8 @@
           "responsavel": "dono"
         },
         {
-          "id": "p17",
-          "texto": "Botão de emergência na cabine",
+          "id": "p25",
+          "texto": "Descida manual de emergência funcionando",
           "formato": "conformidade",
           "secao": "Segurança",
           "referencia": "ABNT NBR 16200",
@@ -1613,7 +1853,112 @@
           "responsavel": "dono"
         },
         {
-          "id": "p18",
+          "id": "p26",
+          "texto": "Portas da cabine com intertravamento",
+          "formato": "conformidade",
+          "secao": "Cabine",
+          "referencia": "NR-18, ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p27",
+          "texto": "Placa de capacidade (pessoas e kg) visível",
+          "formato": "conformidade",
+          "secao": "Cabine",
+          "referencia": "NR-18, ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p28",
+          "texto": "Iluminação e comunicação com a base",
+          "formato": "conformidade",
+          "secao": "Cabine",
+          "referencia": "NR-18, ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p29",
+          "texto": "Portas dos pavimentos com intertravamento e fechadas",
+          "formato": "conformidade",
+          "secao": "Pavimentos",
+          "referencia": "NR-18, ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p30",
+          "texto": "Plataformas de acesso com guarda-corpo e rodapé",
+          "formato": "conformidade",
+          "secao": "Pavimentos",
+          "referencia": "NR-18, ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "obra"
+        },
+        {
+          "id": "p31",
+          "texto": "Vão entre a cabine e a laje dentro do limite",
+          "formato": "conformidade",
+          "secao": "Pavimentos",
+          "referencia": "NR-18, ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "obra"
+        },
+        {
+          "id": "p32",
+          "texto": "Sinalização do pavimento e área de desembarque livre",
+          "formato": "conformidade",
+          "secao": "Pavimentos",
+          "referencia": "NR-18, ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "obra"
+        },
+        {
+          "id": "p33",
           "texto": "Cabo de alimentação sem emendas, cortes ou isolação danificada",
           "formato": "conformidade",
           "secao": "Elétrica",
@@ -1628,7 +1973,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p19",
+          "id": "p34",
           "texto": "Plugue e tomada industriais, com aterramento",
           "formato": "conformidade",
           "secao": "Elétrica",
@@ -1643,7 +1988,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p20",
+          "id": "p35",
           "texto": "O circuito tem dispositivo DR (diferencial residual)?",
           "formato": "sim_nao",
           "secao": "Elétrica",
@@ -1658,7 +2003,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p21",
+          "id": "p36",
           "texto": "Resistência do aterramento",
           "formato": "medicao",
           "secao": "Elétrica",
@@ -1673,7 +2018,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p22",
+          "id": "p37",
           "texto": "Botão de parada de emergência acessível e funcionando",
           "formato": "conformidade",
           "secao": "Elétrica",
@@ -1688,7 +2033,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p23",
+          "id": "p38",
           "texto": "Painel de comando fechado, sem partes vivas expostas",
           "formato": "conformidade",
           "secao": "Elétrica",
@@ -1703,7 +2048,22 @@
           "responsavel": "dono"
         },
         {
-          "id": "p24",
+          "id": "p39",
+          "texto": "Cabo de alimentação correndo na guia ou no cesto, sem danos",
+          "formato": "conformidade",
+          "secao": "Elétrica",
+          "referencia": "NR-10, ABNT NBR 16200",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p40",
           "texto": "O ascensorista recebeu o treinamento?",
           "formato": "sim_nao",
           "secao": "Operação",
@@ -1718,7 +2078,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p25",
+          "id": "p41",
           "texto": "Livro de inspeção diária preenchido",
           "formato": "conformidade",
           "secao": "Operação",
@@ -1731,6 +2091,51 @@
           "esperado": null,
           "foto_obrigatoria": false,
           "responsavel": "dono"
+        },
+        {
+          "id": "p42",
+          "texto": "Teste com a carga nominal: nivelamento nas paradas e frenagem",
+          "formato": "conformidade",
+          "secao": "Operação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p43",
+          "texto": "Limite de vento de operação respeitado",
+          "formato": "conformidade",
+          "secao": "Operação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p44",
+          "texto": "Área da base isolada e sinalizada",
+          "formato": "conformidade",
+          "secao": "Operação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "obra"
         }
       ],
       "assinaturas": [
@@ -1945,6 +2350,36 @@
         },
         {
           "id": "p4",
+          "texto": "Manual do fabricante na obra",
+          "formato": "conformidade",
+          "secao": "Identificação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p5",
+          "texto": "Laje ou platibanda de apoio com a capacidade indicada no projeto",
+          "formato": "conformidade",
+          "secao": "Sustentação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "obra"
+        },
+        {
+          "id": "p6",
           "texto": "Vigas de sustentação (afastadores) fixadas conforme o projeto",
           "formato": "conformidade",
           "secao": "Sustentação",
@@ -1959,7 +2394,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p5",
+          "id": "p7",
           "texto": "Contrapesos fixos à viga, sem materiais soltos",
           "formato": "conformidade",
           "secao": "Sustentação",
@@ -1974,7 +2409,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p6",
+          "id": "p8",
           "texto": "Cabos de sustentação sem fios rompidos ou amassamentos",
           "formato": "conformidade",
           "secao": "Sustentação",
@@ -1989,7 +2424,22 @@
           "responsavel": "dono"
         },
         {
-          "id": "p7",
+          "id": "p9",
+          "texto": "Terminais e grampos dos cabos corretos e apertados",
+          "formato": "conformidade",
+          "secao": "Sustentação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p10",
           "texto": "Guarda-corpo e rodapé em todo o perímetro",
           "formato": "conformidade",
           "secao": "Plataforma",
@@ -2004,7 +2454,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p8",
+          "id": "p11",
           "texto": "Piso sem aberturas ou peças soltas",
           "formato": "conformidade",
           "secao": "Plataforma",
@@ -2019,7 +2469,22 @@
           "responsavel": "dono"
         },
         {
-          "id": "p9",
+          "id": "p12",
+          "texto": "Plataforma nivelada e sem deformações",
+          "formato": "conformidade",
+          "secao": "Plataforma",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p13",
           "texto": "Placa com a carga máxima",
           "formato": "conformidade",
           "secao": "Plataforma",
@@ -2034,7 +2499,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p10",
+          "id": "p14",
           "texto": "Guinchos com trava e dispositivo de segurança",
           "formato": "conformidade",
           "secao": "Guinchos e freios",
@@ -2049,7 +2514,22 @@
           "responsavel": "dono"
         },
         {
-          "id": "p11",
+          "id": "p15",
+          "texto": "Dispositivo secundário contra a queda da plataforma funcionando",
+          "formato": "conformidade",
+          "secao": "Guinchos e freios",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p16",
           "texto": "Freio do guincho motorizado funcionando",
           "formato": "conformidade",
           "secao": "Guinchos e freios",
@@ -2064,7 +2544,37 @@
           "responsavel": "dono"
         },
         {
-          "id": "p12",
+          "id": "p17",
+          "texto": "Fim de curso superior e limitador de carga (motorizado)",
+          "formato": "conformidade",
+          "secao": "Guinchos e freios",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p18",
+          "texto": "Ponto de ancoragem do cabo-guia independente da sustentação",
+          "formato": "conformidade",
+          "secao": "Proteção contra queda",
+          "referencia": "NR-35",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "obra"
+        },
+        {
+          "id": "p19",
           "texto": "Cabo-guia (linha de vida vertical) independente para cada trabalhador",
           "formato": "conformidade",
           "secao": "Proteção contra queda",
@@ -2079,7 +2589,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p13",
+          "id": "p20",
           "texto": "Trava-quedas compatível com o cabo-guia",
           "formato": "conformidade",
           "secao": "Proteção contra queda",
@@ -2094,7 +2604,7 @@
           "responsavel": "dono"
         },
         {
-          "id": "p14",
+          "id": "p21",
           "texto": "Os trabalhadores têm o treinamento de trabalho em altura?",
           "formato": "sim_nao",
           "secao": "Proteção contra queda",
@@ -2105,6 +2615,126 @@
           "maximo": null,
           "opcoes": [],
           "esperado": true,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p22",
+          "texto": "Cabo de alimentação sem emendas, cortes ou isolação danificada",
+          "formato": "conformidade",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p23",
+          "texto": "Plugue e tomada industriais, com aterramento",
+          "formato": "conformidade",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p24",
+          "texto": "O circuito tem dispositivo DR (diferencial residual)?",
+          "formato": "sim_nao",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": true,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p25",
+          "texto": "Resistência do aterramento",
+          "formato": "medicao",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": "ohm",
+          "minimo": null,
+          "maximo": 10.0,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p26",
+          "texto": "Botão de parada de emergência acessível e funcionando",
+          "formato": "conformidade",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p27",
+          "texto": "Painel de comando fechado, sem partes vivas expostas",
+          "formato": "conformidade",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p28",
+          "texto": "Área abaixo do balancim isolada e sinalizada",
+          "formato": "conformidade",
+          "secao": "Operação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "obra"
+        },
+        {
+          "id": "p29",
+          "texto": "Trabalho interrompido com vento ou chuva acima do limite",
+          "formato": "conformidade",
+          "secao": "Operação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
           "foto_obrigatoria": false,
           "responsavel": "dono"
         }
@@ -3296,6 +3926,773 @@
           "formato": "texto",
           "secao": "Qualidade do ar",
           "referencia": "Resolução ANVISA RE 9/2003",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        }
+      ],
+      "assinaturas": [
+        {
+          "papel": "Responsável técnico",
+          "obrigatoria": true
+        },
+        {
+          "papel": "Responsável na obra",
+          "obrigatoria": false
+        }
+      ],
+      "relatorio": {
+        "tema": "Padrão azul",
+        "cor": "#3b82f6",
+        "titulos": {
+          "fonte": "helvetica",
+          "tamanho": 16.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "subtitulos": {
+          "fonte": "helvetica",
+          "tamanho": 12.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "texto": {
+          "fonte": "helvetica",
+          "tamanho": 10.0,
+          "cor": "#111827",
+          "negrito": false
+        },
+        "rodape": null,
+        "blocos": [
+          {
+            "bloco": "cabecalho",
+            "imagem": "logo_empresa",
+            "titulo": "{titulo}",
+            "subtitulo": "{empresa}"
+          },
+          {
+            "bloco": "dados",
+            "titulo": null,
+            "chaves": [],
+            "colunas": 1
+          },
+          {
+            "bloco": "checklist",
+            "titulo": "Checklist",
+            "por_secao": true,
+            "referencia": true,
+            "observacao": true,
+            "fotos": true,
+            "resumo": true
+          },
+          {
+            "bloco": "pendencias",
+            "titulo": "Pendências"
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Observações",
+            "texto": "{observacoes}"
+          },
+          {
+            "bloco": "resumo_pendencias",
+            "titulo": "Resumo das pendências"
+          },
+          {
+            "bloco": "assinaturas",
+            "titulo": "Assinaturas",
+            "colunas": 2
+          }
+        ]
+      },
+      "laudo": {
+        "tema": "Padrão azul",
+        "cor": "#3b82f6",
+        "titulos": {
+          "fonte": "helvetica",
+          "tamanho": 16.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "subtitulos": {
+          "fonte": "helvetica",
+          "tamanho": 12.0,
+          "cor": "#111827",
+          "negrito": true
+        },
+        "texto": {
+          "fonte": "helvetica",
+          "tamanho": 10.0,
+          "cor": "#111827",
+          "negrito": false
+        },
+        "rodape": null,
+        "blocos": [
+          {
+            "bloco": "cabecalho",
+            "imagem": "logo_empresa",
+            "titulo": "Laudo técnico {laudo}",
+            "subtitulo": "{empresa}"
+          },
+          {
+            "bloco": "dados",
+            "titulo": null,
+            "chaves": [],
+            "colunas": 1
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Objetivo",
+            "texto": "Avaliar as condições de segurança e de operação do equipamento {equipamento}, instalado na obra {obra}, a partir da inspeção {inspecao} de {data}."
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Normas de referência",
+            "texto": "{norma}"
+          },
+          {
+            "bloco": "texto",
+            "titulo": "Metodologia",
+            "texto": "Inspeção visual e funcional do equipamento, com as medições e o registro fotográfico, pelo checklist do modelo."
+          },
+          {
+            "bloco": "checklist",
+            "titulo": "Resultado da inspeção",
+            "por_secao": true,
+            "referencia": true,
+            "observacao": true,
+            "fotos": false,
+            "resumo": true
+          },
+          {
+            "bloco": "pendencias",
+            "titulo": "Não conformidades"
+          },
+          {
+            "bloco": "conclusao",
+            "titulo": "Conclusão"
+          },
+          {
+            "bloco": "fotos",
+            "titulo": "Registro fotográfico",
+            "por_linha": 3
+          },
+          {
+            "bloco": "assinaturas",
+            "titulo": "Assinaturas",
+            "colunas": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "chave": "grua",
+    "dados": {
+      "nome": "Grua de torre (pronto)",
+      "norma": "NR-18, NR-12, NR-10, NR-35",
+      "descricao": "Inspeção periódica de grua de torre: fundação, torre, lança, cabos, freios, limitadores e elétrica.",
+      "itens": [
+        {
+          "id": "p1",
+          "texto": "Tipo",
+          "formato": "lista",
+          "secao": "Identificação",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [
+            "Fixa",
+            "Ascensional",
+            "Sobre trilhos"
+          ],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p2",
+          "texto": "Capacidade máxima",
+          "formato": "medicao",
+          "secao": "Identificação",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": "kg",
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p3",
+          "texto": "Carga na ponta da lança",
+          "formato": "medicao",
+          "secao": "Identificação",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": "kg",
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p4",
+          "texto": "Altura sob o gancho",
+          "formato": "medicao",
+          "secao": "Identificação",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": "m",
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p5",
+          "texto": "Há projeto, ART da montagem e plano de cargas?",
+          "formato": "sim_nao",
+          "secao": "Identificação",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": true,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p6",
+          "texto": "Tabela de cargas no comando, visível ao operador",
+          "formato": "conformidade",
+          "secao": "Identificação",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p7",
+          "texto": "Fundação (base ou chumbadores) conforme o projeto",
+          "formato": "conformidade",
+          "secao": "Fundação e torre",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": true,
+          "responsavel": "obra"
+        },
+        {
+          "id": "p8",
+          "texto": "Desvio de prumo da torre",
+          "formato": "medicao",
+          "secao": "Fundação e torre",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": "mm",
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p9",
+          "texto": "Seções da torre sem trincas, deformações ou corrosão",
+          "formato": "conformidade",
+          "secao": "Fundação e torre",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p10",
+          "texto": "Parafusos e pinos das seções completos e travados",
+          "formato": "conformidade",
+          "secao": "Fundação e torre",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p11",
+          "texto": "Pontos de ancoragem na edificação firmes (ascensional)",
+          "formato": "conformidade",
+          "secao": "Fundação e torre",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "obra"
+        },
+        {
+          "id": "p12",
+          "texto": "Lança e contralança sem trincas ou deformações",
+          "formato": "conformidade",
+          "secao": "Lança e contralança",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p13",
+          "texto": "Contrapesos conforme o manual, bem fixados",
+          "formato": "conformidade",
+          "secao": "Lança e contralança",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p14",
+          "texto": "Tirantes e pinos travados",
+          "formato": "conformidade",
+          "secao": "Lança e contralança",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p15",
+          "texto": "Carrinho e roldanas sem desgaste",
+          "formato": "conformidade",
+          "secao": "Lança e contralança",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p16",
+          "texto": "Cabo de elevação sem fios rompidos, amassamentos ou gaiola de passarinho",
+          "formato": "conformidade",
+          "secao": "Cabos e gancho",
+          "referencia": "NR-18, ABNT NBR ISO 4309",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": true,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p17",
+          "texto": "Cabo do carrinho tensionado e sem danos",
+          "formato": "conformidade",
+          "secao": "Cabos e gancho",
+          "referencia": "NR-18, ABNT NBR ISO 4309",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p18",
+          "texto": "Moitão e gancho sem trincas, com trava de segurança",
+          "formato": "conformidade",
+          "secao": "Cabos e gancho",
+          "referencia": "NR-18, ABNT NBR ISO 4309",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p19",
+          "texto": "Freios de elevação, de giro e do carrinho funcionando",
+          "formato": "conformidade",
+          "secao": "Mecanismos",
+          "referencia": "NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p20",
+          "texto": "Redutores sem vazamento de óleo",
+          "formato": "conformidade",
+          "secao": "Mecanismos",
+          "referencia": "NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p21",
+          "texto": "Coroa de giro sem folga anormal",
+          "formato": "conformidade",
+          "secao": "Mecanismos",
+          "referencia": "NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p22",
+          "texto": "Limitador de carga máxima funcionando",
+          "formato": "conformidade",
+          "secao": "Dispositivos de segurança",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p23",
+          "texto": "Limitador de momento (carga na ponta) funcionando",
+          "formato": "conformidade",
+          "secao": "Dispositivos de segurança",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p24",
+          "texto": "Fins de curso de elevação, do carrinho e de giro funcionando",
+          "formato": "conformidade",
+          "secao": "Dispositivos de segurança",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p25",
+          "texto": "Anemômetro funcionando",
+          "formato": "conformidade",
+          "secao": "Dispositivos de segurança",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p26",
+          "texto": "Luz de sinalização de topo funcionando",
+          "formato": "conformidade",
+          "secao": "Dispositivos de segurança",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p27",
+          "texto": "Para-raios e aterramento da torre em ordem",
+          "formato": "conformidade",
+          "secao": "Dispositivos de segurança",
+          "referencia": "NR-18, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p28",
+          "texto": "Escadas, plataformas e guarda-corpos da torre em ordem",
+          "formato": "conformidade",
+          "secao": "Acesso",
+          "referencia": "NR-18, NR-35",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p29",
+          "texto": "Linha de vida ou trava-quedas para a subida à cabine",
+          "formato": "conformidade",
+          "secao": "Acesso",
+          "referencia": "NR-18, NR-35",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p30",
+          "texto": "Cabo de alimentação sem emendas, cortes ou isolação danificada",
+          "formato": "conformidade",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p31",
+          "texto": "Plugue e tomada industriais, com aterramento",
+          "formato": "conformidade",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p32",
+          "texto": "O circuito tem dispositivo DR (diferencial residual)?",
+          "formato": "sim_nao",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": true,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p33",
+          "texto": "Resistência do aterramento",
+          "formato": "medicao",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": "ohm",
+          "minimo": null,
+          "maximo": 10.0,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p34",
+          "texto": "Botão de parada de emergência acessível e funcionando",
+          "formato": "conformidade",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p35",
+          "texto": "Painel de comando fechado, sem partes vivas expostas",
+          "formato": "conformidade",
+          "secao": "Elétrica",
+          "referencia": "NR-10, NR-12",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p36",
+          "texto": "O operador de grua tem a habilitação e o treinamento?",
+          "formato": "sim_nao",
+          "secao": "Operação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": true,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p37",
+          "texto": "Há sinaleiro e amarrador capacitados?",
+          "formato": "sim_nao",
+          "secao": "Operação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": true,
+          "foto_obrigatoria": false,
+          "responsavel": "obra"
+        },
+        {
+          "id": "p38",
+          "texto": "Área de giro sem interferência com a rede elétrica ou outras gruas",
+          "formato": "conformidade",
+          "secao": "Operação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "obra"
+        },
+        {
+          "id": "p39",
+          "texto": "Rádio de comunicação entre o operador e o sinaleiro",
+          "formato": "conformidade",
+          "secao": "Operação",
+          "referencia": "NR-18",
+          "ajuda": null,
+          "unidade": null,
+          "minimo": null,
+          "maximo": null,
+          "opcoes": [],
+          "esperado": null,
+          "foto_obrigatoria": false,
+          "responsavel": "dono"
+        },
+        {
+          "id": "p40",
+          "texto": "Livro de inspeção diária preenchido",
+          "formato": "conformidade",
+          "secao": "Operação",
+          "referencia": "NR-18",
           "ajuda": null,
           "unidade": null,
           "minimo": null,

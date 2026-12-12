@@ -1,6 +1,6 @@
 // Fase 13 (F13-R01 e F13-R02): o Eng Campo antes de parear. O celular traz os oito modelos prontos do Eng ERP
 // (`modelos_prontos.json`, gerado do Rust pelo teste `f13_r02_modelos_prontos_do_celular_em_dia`) e os mostra como
-// tipos de equipamento, com ids negativos (-101 a -108). O tipo e o modelo do pronto têm o mesmo id; o equipamento
+// tipos de equipamento, com ids negativos (-101 a -109; a grua da fase 20 é a última). O tipo e o modelo do pronto têm o mesmo id; o equipamento
 // novo leva a chave do pronto (`modelo_pronto`), e o ERP troca pelo tipo dele ao aceitar (F13-R03).
 //
 // No modo sem computador, a cópia do ERP é montada aqui (`dadosLocais`), só com a empresa, o RT e o CREA que o Denys

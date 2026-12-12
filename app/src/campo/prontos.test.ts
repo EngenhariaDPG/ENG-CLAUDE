@@ -17,10 +17,10 @@ describe('o Eng Campo antes de parear', () => {
     expect(d.tipos).toEqual([]);
   });
 
-  it('[F13-R02] os oito modelos prontos viram tipos com as perguntas e o modelo de mesmo id', () => {
+  it('[F13-R02] os modelos prontos viram tipos com as perguntas e o modelo de mesmo id', () => {
     const d = comProntos(dadosLocais(inicio));
-    expect(PRONTOS).toHaveLength(8);
-    expect(d.tipos).toHaveLength(8);
+    expect(PRONTOS).toHaveLength(9);
+    expect(d.tipos).toHaveLength(9);
     const elevador = PRONTOS.findIndex((p) => p.chave === 'elevador_cremalheira');
     const tipo = d.tipos.find((t) => t.id === idDoPronto(elevador))!;
     expect(tipo.dados.nome).not.toMatch(/\(pronto\)/);
@@ -32,7 +32,7 @@ describe('o Eng Campo antes de parear', () => {
     expect(prontoDoTipo(tipo.id)?.chave).toBe('elevador_cremalheira');
     expect(prontoDoTipo(3)).toBeUndefined(); // o tipo do ERP não é pronto
     // pôr de novo não duplica
-    expect(comProntos(d).tipos).toHaveLength(8);
+    expect(comProntos(d).tipos).toHaveLength(9);
   });
 
   it('[F13-R02] o equipamento novo de modelo pronto segue as perguntas do pronto na visão', () => {
@@ -51,18 +51,26 @@ describe('o Eng Campo antes de parear', () => {
     const betoneira = PRONTOS.find((p) => p.chave === 'betoneira')!;
     const doErp = { ...dadosLocais(inicio), tipos: [{ id: 7, dados: { nome: 'Betoneira', campos: [], checklist: [], periodicidade: { numero: 1, unidade: 'meses' as const }, modelo_id: 30 } }],
       modelos: [{ id: 30, dados: betoneira.dados, pronto: 'betoneira', tipos: 1, arquivado: false }] };
-    expect(prontosParaEscolher(local)).toHaveLength(8);
+    expect(prontosParaEscolher(local)).toHaveLength(9);
     const d = comProntos(doErp);
     const escolher = prontosParaEscolher(d);
-    expect(escolher).toHaveLength(7);
+    expect(escolher).toHaveLength(8);
     expect(escolher.some((t) => t.dados.nome.startsWith('Betoneira'))).toBe(false);
-    expect(d.tipos.filter((t) => t.id < 0)).toHaveLength(8);
+    expect(d.tipos.filter((t) => t.id < 0)).toHaveLength(9);
     expect(d.tipos.some((t) => t.id === 7)).toBe(true);
   });
 
   it('[F16-R03] o modelo do ERP feito de um pronto, sem tipo que o use, não esconde o pronto', () => {
     const balancim = PRONTOS.find((p) => p.chave === 'balancim')!;
     const doErp = { ...dadosLocais(inicio), modelos: [{ id: 31, dados: balancim.dados, pronto: 'balancim', tipos: 0, arquivado: false }] };
-    expect(prontosParaEscolher(comProntos(doErp))).toHaveLength(8);
+    expect(prontosParaEscolher(comProntos(doErp))).toHaveLength(9);
+  });
+
+  it('[F20-R02] a grua entra no fim: os prontos antigos guardados no celular não mudam de id', () => {
+    const chaves = PRONTOS.map((p) => p.chave);
+    expect(chaves.slice(0, 8)).toEqual(['betoneira', 'mini_grua', 'guincho_de_coluna', 'elevador_cremalheira', 'balancim',
+      'linha_de_vida', 'vaso_de_pressao', 'pmoc']);
+    expect(chaves[8]).toBe('grua');
   });
 });
+

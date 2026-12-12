@@ -9,6 +9,7 @@
 import type { DadosCampo, DadosModelo, ItemChecklistEquipamento, ModeloChecklist, Periodicidade, TipoNoCampo } from '../erp/gerado/api';
 import { modeloNovo } from '../erp/telas/equipamentos/modelos/comum';
 import type { MudancaNaFila } from './visao';
+import { idDoPronto, PRONTOS } from './prontos';
 import { resolvedor } from './visao';
 
 /** Uma cópia simples (a cópia do ERP não muda). */
@@ -72,9 +73,14 @@ export function comLocais(d: DadosCampo, fila: MudancaNaFila[]): DadosCampo {
 
 /** Os modelos para a lista: os do ERP e os novos do celular, pelo nome (os prontos de fábrica ficam de fora). */
 export function modelosDaLista(d: DadosCampo | null): ModeloChecklist[] {
-  const prontos = (m: ModeloChecklist) => m.id <= -101 && m.id >= -108;
+  const prontos = (m: ModeloChecklist) => ehPronto(m.id);
   return (d?.modelos ?? []).filter((m) => !prontos(m) && !m.arquivado).sort((a, b) => a.dados.nome.localeCompare(b.dados.nome));
 }
 
 /** O modelo ou o tipo ainda não entrou no ERP (id provisório que o ERP não aceitou). */
-export const doCelular = (d: DadosCampo | null, idLocal: number) => idLocal < 0 && resolvedor(d)(idLocal) < 0 && (idLocal < -108 || idLocal > -101);
+export const doCelular = (d: DadosCampo | null, idLocal: number) => idLocal < 0 && resolvedor(d)(idLocal) < 0 && !ehPronto(idLocal);
+
+/** O id é de um modelo pronto (-101 até o último; a fase 20 pôs a grua no fim, -109). */
+function ehPronto(id: number): boolean {
+  return id <= idDoPronto(0) && id >= idDoPronto(PRONTOS.length - 1);
+}

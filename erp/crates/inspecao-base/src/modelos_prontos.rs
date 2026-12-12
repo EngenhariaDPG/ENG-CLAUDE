@@ -2,7 +2,7 @@
 //! pergunta cita a norma de referência só pelo nome da norma (sem o número do item): o RT confere o texto da versão
 //! em vigor e o manual do fabricante antes do primeiro uso. A tela avisa isso na cópia.
 
-use crate::checklist::{DefinicaoItem, Formato, ItemChecklist};
+use crate::checklist::{DefinicaoItem, Formato, ItemChecklist, Responsavel};
 use crate::modelo_checklist::{AssinaturaPedida, DadosModelo};
 use crate::pdf::layout::Layout;
 use serde::Serialize;
@@ -53,6 +53,14 @@ impl Montador {
             texto: texto.into(),
             definicao,
         });
+        self
+    }
+
+    /// A última pergunta é da obra (fase 20, F20-R01): a pendência dela começa com a obra como responsável.
+    fn obra(&mut self) -> &mut Self {
+        if let Some(i) = self.itens.last_mut() {
+            i.definicao.responsavel = Responsavel::Obra;
+        }
         self
     }
 
@@ -192,13 +200,17 @@ fn betoneira() -> DadosModelo {
     )
 }
 
-/// Mini grua.
+/// Mini grua (fase 20: completa, com as perguntas da obra marcadas).
 fn mini_grua() -> DadosModelo {
     let mut b = Montador::novo();
-    b.secao("Identificação", "NR-18")
+    b.secao("Identificação", "NR-18, NR-12")
         .m("Capacidade nominal", "kg", None, None)
-        .c("Placa com a capacidade visível ao operador");
+        .c("Placa com a capacidade visível ao operador")
+        .sn("Há ART da instalação?", true)
+        .c("Manual do fabricante na obra");
     b.secao("Estrutura e fixação", "NR-18, NR-12")
+        .c("Laje ou estrutura de apoio com a capacidade indicada no projeto")
+        .obra()
         .cf("Fixação da mini grua na laje ou na estrutura conforme o projeto")
         .c("Lança, coluna e base sem trincas, deformações ou corrosão")
         .c("Parafusos e pinos completos e travados")
@@ -206,15 +218,22 @@ fn mini_grua() -> DadosModelo {
     b.secao("Cabo e gancho", "NR-18, ABNT NBR ISO 4309")
         .cf("Cabo de aço sem fios rompidos, amassamentos ou gaiola de passarinho")
         .m("Diâmetro do cabo medido", "mm", None, None)
+        .c("Terminais do cabo (no tambor e no gancho) firmes")
+        .c("Polias sem desgaste e com proteção contra a saída do cabo")
         .c("Gancho com trava de segurança")
         .c("Tambor com no mínimo as voltas de cabo do manual do fabricante");
     b.secao("Comandos e segurança", "NR-12")
         .c("Fim de curso de subida funcionando")
         .c("Freio do motor segurando a carga nominal")
+        .c("Limitador de carga funcionando (se houver)")
         .c("Botoeira com parada de emergência");
     eletrica(&mut b, "NR-10, NR-12");
     b.secao("Operação", "NR-18")
         .c("Área de içamento isolada e sinalizada")
+        .obra()
+        .c("Guarda-corpo no ponto de recebimento da carga")
+        .obra()
+        .c("Acessórios de içamento (cintas, manilhas) inspecionados")
         .sn("O operador recebeu o treinamento da máquina?", true);
     b.modelo(
         "Mini grua (pronto)",
@@ -252,70 +271,172 @@ fn guincho_de_coluna() -> DadosModelo {
     )
 }
 
-/// Elevador de cremalheira.
+/// Elevador de cremalheira (fase 20: completo, com as perguntas da obra marcadas).
 fn elevador_cremalheira() -> DadosModelo {
     let mut b = Montador::novo();
     b.secao("Identificação", "NR-18, ABNT NBR 16200")
         .l("Uso", &["Passageiros e carga", "Só carga"])
         .m("Capacidade nominal", "kg", None, None)
         .m("Altura da torre", "m", None, None)
-        .sn("Há ART do projeto de instalação e da manutenção?", true);
+        .sn("Há ART do projeto de instalação e da manutenção?", true)
+        .c("Manual do fabricante e plano de manutenção na obra");
+    b.secao("Base", "ABNT NBR 16200")
+        .c("Base de concreto conforme o projeto, sem recalque ou trincas")
+        .obra()
+        .c("Cercado da base com porta intertravada")
+        .c("Amortecedores da base em ordem");
     b.secao("Torre e ancoragens", "ABNT NBR 16200")
-        .cf("Ancoragens da torre na estrutura conforme o projeto")
+        .c("Pontos de ancoragem na estrutura da obra firmes")
+        .obra()
+        .cf("Ancoragens da torre conforme o projeto")
+        .m("Desvio de prumo da torre", "mm", None, None)
+        .c("Altura livre acima da última ancoragem conforme o manual")
         .c("Módulos da torre sem trincas, deformações ou corrosão")
         .c("Parafusos dos módulos completos e apertados")
         .c("Cremalheira sem dentes quebrados ou desgaste excessivo");
-    b.secao("Cabine e acessos", "NR-18, ABNT NBR 16200")
-        .c("Portas da cabine com intertravamento")
-        .c("Portas dos pavimentos com intertravamento e fechadas")
-        .c("Rampas de acesso com guarda-corpo")
-        .c("Cercado da base com porta intertravada");
+    b.secao("Tração", "ABNT NBR 16200, NR-12")
+        .c("Pinhões sem desgaste além do limite do fabricante")
+        .c("Roletes-guia e contra-roletes regulados e sem desgaste")
+        .c("Freios dos motores param a cabine com a carga nominal")
+        .c("Redutores sem vazamento de óleo")
+        .c("Motores sem ruído, vibração ou aquecimento anormal");
     b.secao("Segurança", "ABNT NBR 16200")
         .cf("Freio de segurança (paraquedas) dentro da validade do teste")
         .c("Fins de curso de subida, de descida e final funcionando")
         .c("Limitador de carga funcionando")
-        .c("Amortecedores da base em ordem")
-        .c("Botão de emergência na cabine");
+        .c("Botão de emergência na cabine e na base")
+        .c("Descida manual de emergência funcionando");
+    b.secao("Cabine", "NR-18, ABNT NBR 16200")
+        .c("Portas da cabine com intertravamento")
+        .c("Placa de capacidade (pessoas e kg) visível")
+        .c("Iluminação e comunicação com a base");
+    b.secao("Pavimentos", "NR-18, ABNT NBR 16200")
+        .c("Portas dos pavimentos com intertravamento e fechadas")
+        .c("Plataformas de acesso com guarda-corpo e rodapé")
+        .obra()
+        .c("Vão entre a cabine e a laje dentro do limite")
+        .obra()
+        .c("Sinalização do pavimento e área de desembarque livre")
+        .obra();
     eletrica(&mut b, "NR-10, ABNT NBR 16200");
+    b.c("Cabo de alimentação correndo na guia ou no cesto, sem danos");
     b.secao("Operação", "NR-18")
         .sn("O ascensorista recebeu o treinamento?", true)
-        .c("Livro de inspeção diária preenchido");
+        .c("Livro de inspeção diária preenchido")
+        .c("Teste com a carga nominal: nivelamento nas paradas e frenagem")
+        .c("Limite de vento de operação respeitado")
+        .c("Área da base isolada e sinalizada")
+        .obra();
     b.modelo(
         "Elevador de cremalheira (pronto)",
-        "NR-18, ABNT NBR 16200, NR-10",
+        "NR-18, ABNT NBR 16200, NR-10, NR-12",
         "Inspeção periódica de elevador de cremalheira de obra.",
     )
 }
 
-/// Balancim e andaime suspenso.
+/// Balancim e andaime suspenso (fase 20: completo, com as perguntas da obra marcadas).
 fn balancim() -> DadosModelo {
     let mut b = Montador::novo();
     b.secao("Identificação", "NR-18")
         .l("Acionamento", &["Manual", "Motorizado"])
         .m("Comprimento da plataforma", "m", None, None)
-        .sn("Há projeto e ART da instalação?", true);
+        .sn("Há projeto e ART da instalação?", true)
+        .c("Manual do fabricante na obra");
     b.secao("Sustentação", "NR-18")
+        .c("Laje ou platibanda de apoio com a capacidade indicada no projeto")
+        .obra()
         .cf("Vigas de sustentação (afastadores) fixadas conforme o projeto")
         .c("Contrapesos fixos à viga, sem materiais soltos")
-        .c("Cabos de sustentação sem fios rompidos ou amassamentos");
+        .c("Cabos de sustentação sem fios rompidos ou amassamentos")
+        .c("Terminais e grampos dos cabos corretos e apertados");
     b.secao("Plataforma", "NR-18")
         .c("Guarda-corpo e rodapé em todo o perímetro")
         .c("Piso sem aberturas ou peças soltas")
+        .c("Plataforma nivelada e sem deformações")
         .c("Placa com a carga máxima");
     b.secao("Guinchos e freios", "NR-18, NR-12")
         .c("Guinchos com trava e dispositivo de segurança")
-        .c("Freio do guincho motorizado funcionando");
+        .c("Dispositivo secundário contra a queda da plataforma funcionando")
+        .c("Freio do guincho motorizado funcionando")
+        .c("Fim de curso superior e limitador de carga (motorizado)");
     b.secao("Proteção contra queda", "NR-35")
+        .c("Ponto de ancoragem do cabo-guia independente da sustentação")
+        .obra()
         .cf("Cabo-guia (linha de vida vertical) independente para cada trabalhador")
         .c("Trava-quedas compatível com o cabo-guia")
         .sn(
             "Os trabalhadores têm o treinamento de trabalho em altura?",
             true,
         );
+    eletrica(&mut b, "NR-10, NR-12");
+    b.secao("Operação", "NR-18")
+        .c("Área abaixo do balancim isolada e sinalizada")
+        .obra()
+        .c("Trabalho interrompido com vento ou chuva acima do limite");
     b.modelo(
         "Balancim e andaime suspenso (pronto)",
         "NR-18, NR-35, NR-12",
         "Inspeção de balancim (andaime suspenso) manual ou motorizado.",
+    )
+}
+
+/// Grua de torre (fase 20, F20-R02).
+fn grua() -> DadosModelo {
+    let mut b = Montador::novo();
+    b.secao("Identificação", "NR-18, NR-12")
+        .l("Tipo", &["Fixa", "Ascensional", "Sobre trilhos"])
+        .m("Capacidade máxima", "kg", None, None)
+        .m("Carga na ponta da lança", "kg", None, None)
+        .m("Altura sob o gancho", "m", None, None)
+        .sn("Há projeto, ART da montagem e plano de cargas?", true)
+        .c("Tabela de cargas no comando, visível ao operador");
+    b.secao("Fundação e torre", "NR-18, NR-12")
+        .cf("Fundação (base ou chumbadores) conforme o projeto")
+        .obra()
+        .m("Desvio de prumo da torre", "mm", None, None)
+        .c("Seções da torre sem trincas, deformações ou corrosão")
+        .c("Parafusos e pinos das seções completos e travados")
+        .c("Pontos de ancoragem na edificação firmes (ascensional)")
+        .obra();
+    b.secao("Lança e contralança", "NR-18, NR-12")
+        .c("Lança e contralança sem trincas ou deformações")
+        .c("Contrapesos conforme o manual, bem fixados")
+        .c("Tirantes e pinos travados")
+        .c("Carrinho e roldanas sem desgaste");
+    b.secao("Cabos e gancho", "NR-18, ABNT NBR ISO 4309")
+        .cf("Cabo de elevação sem fios rompidos, amassamentos ou gaiola de passarinho")
+        .c("Cabo do carrinho tensionado e sem danos")
+        .c("Moitão e gancho sem trincas, com trava de segurança");
+    b.secao("Mecanismos", "NR-12")
+        .c("Freios de elevação, de giro e do carrinho funcionando")
+        .c("Redutores sem vazamento de óleo")
+        .c("Coroa de giro sem folga anormal");
+    b.secao("Dispositivos de segurança", "NR-18, NR-12")
+        .c("Limitador de carga máxima funcionando")
+        .c("Limitador de momento (carga na ponta) funcionando")
+        .c("Fins de curso de elevação, do carrinho e de giro funcionando")
+        .c("Anemômetro funcionando")
+        .c("Luz de sinalização de topo funcionando")
+        .c("Para-raios e aterramento da torre em ordem");
+    b.secao("Acesso", "NR-18, NR-35")
+        .c("Escadas, plataformas e guarda-corpos da torre em ordem")
+        .c("Linha de vida ou trava-quedas para a subida à cabine");
+    eletrica(&mut b, "NR-10, NR-12");
+    b.secao("Operação", "NR-18")
+        .sn(
+            "O operador de grua tem a habilitação e o treinamento?",
+            true,
+        )
+        .sn("Há sinaleiro e amarrador capacitados?", true)
+        .obra()
+        .c("Área de giro sem interferência com a rede elétrica ou outras gruas")
+        .obra()
+        .c("Rádio de comunicação entre o operador e o sinaleiro")
+        .c("Livro de inspeção diária preenchido");
+    b.modelo(
+        "Grua de torre (pronto)",
+        "NR-18, NR-12, NR-10, NR-35",
+        "Inspeção periódica de grua de torre: fundação, torre, lança, cabos, freios, limitadores e elétrica.",
     )
 }
 
@@ -452,6 +573,8 @@ pub fn todos() -> Vec<ModeloPronto> {
         ("linha_de_vida", linha_de_vida()),
         ("vaso_de_pressao", vaso_de_pressao()),
         ("pmoc", pmoc()),
+        // a grua entrou na fase 20 no fim da lista: o celular guarda o pronto pela posição (id -101 - posição)
+        ("grua", grua()),
     ]
     .into_iter()
     .map(|(chave, dados)| ModeloPronto {
@@ -475,7 +598,7 @@ mod testes {
     #[test]
     fn f11_r06_modelos_prontos_passam_na_conferencia() {
         let prontos = todos();
-        assert_eq!(prontos.len(), 8);
+        assert_eq!(prontos.len(), 9);
         for p in prontos {
             let antes = p.dados.itens.len();
             let m =
@@ -491,6 +614,38 @@ mod testes {
             }
         }
         assert!(pela_chave("betoneira").is_some() && pela_chave("nada").is_none());
+    }
+
+    /// [F20-R01] [F20-R02] a mini grua, a grua, o elevador e o balancim trazem perguntas da obra (a laje, a área
+    /// isolada, as plataformas) e as do dono do equipamento; os outros prontos ficam só com o dono.
+    #[test]
+    fn f20_perguntas_da_obra_nos_prontos_de_locacao() {
+        let da_obra = |p: &ModeloPronto| {
+            p.dados
+                .itens
+                .iter()
+                .filter(|i| i.definicao.responsavel == Responsavel::Obra)
+                .count()
+        };
+        for p in todos() {
+            let n = da_obra(&p);
+            if ["mini_grua", "grua", "elevador_cremalheira", "balancim"].contains(&p.chave.as_str())
+            {
+                assert!(
+                    n >= 2 && n * 3 < p.dados.itens.len(),
+                    "{}: {n} da obra",
+                    p.chave
+                );
+            } else {
+                assert_eq!(n, 0, "{}", p.chave);
+            }
+        }
+        let g = pela_chave("grua").expect("[F20-R02] a grua de torre");
+        assert!(g
+            .dados
+            .itens
+            .iter()
+            .any(|i| i.texto.contains("Limitador de momento")));
     }
 
     /// [F13-R02] o Eng Campo leva os modelos prontos dentro do aplicativo, para inspecionar antes de parear. O arquivo

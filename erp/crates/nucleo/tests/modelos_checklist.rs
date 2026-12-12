@@ -337,10 +337,10 @@ async fn celular(app: &App, m: &Value) {
     assert_eq!(d["logos_clientes"].as_array().unwrap().len(), 1);
 }
 
-/// [F11-R06] os oito modelos prontos; o usado vira modelo do Denys com a marca de onde veio.
+/// [F11-R06] [F20-R02] os nove modelos prontos (a grua entrou na fase 20); o usado vira modelo do Denys com a marca.
 async fn prontos(app: &App) {
     let p = ok(app, "equipamento_modelo_prontos", json!({})).await;
-    assert_eq!(p.as_array().unwrap().len(), 8);
+    assert_eq!(p.as_array().unwrap().len(), 9);
     let m = ok(
         app,
         "equipamento_modelo_usar_pronto",

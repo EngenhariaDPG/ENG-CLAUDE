@@ -384,8 +384,8 @@ mod testes {
         assert_eq!(velho, ItemChecklist::simples("a", "Freio"));
     }
 
-    /// [F18-R02] a pergunta diz de quem costuma ser a pendência: sem nada (o checklist antigo e os modelos prontos),
-    /// o dono do equipamento; "obra" vai e volta no JSON.
+    /// [F18-R02] a pergunta diz de quem costuma ser a pendência: sem nada (o checklist antigo), o dono do equipamento;
+    /// "obra" vai e volta no JSON; todo modelo pronto tem perguntas do dono.
     #[test]
     fn f18_r02_responsavel_padrao() {
         let velho: ItemChecklist =
@@ -397,12 +397,13 @@ mod testes {
         assert_eq!(obra.definicao.responsavel, Responsavel::Obra);
         let json = serde_json::to_value(&obra).unwrap();
         assert_eq!(json["responsavel"], "obra");
+        // desde a fase 20 (F20-R01) os prontos de locação marcam as perguntas da obra (ver modelos_prontos.rs)
         for p in crate::modelos_prontos::todos() {
             assert!(
                 p.dados
                     .itens
                     .iter()
-                    .all(|i| i.definicao.responsavel == Responsavel::Dono),
+                    .any(|i| i.definicao.responsavel == Responsavel::Dono),
                 "{}",
                 p.chave
             );

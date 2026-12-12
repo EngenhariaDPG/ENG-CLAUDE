@@ -1,5 +1,17 @@
 # Changelog do Eng ERP
 
+## 1.21.0 — 2026-12-12 (com o Eng Campo 1.10.0)
+
+Fase 20 do acabamento, requisitos F20-R01 e F20-R02 (pedido do Denys em 12/12).
+
+- **Modelos prontos da locação completos:** o elevador de cremalheira ganha a base, o prumo da torre, a tração
+  (pinhões, roletes, freios dos motores, redutores), a descida de emergência, os pavimentos e o teste de carga; a mini
+  grua e o balancim ganham a laje de apoio, os terminais dos cabos e os dispositivos que faltavam.
+- **Novo pronto: grua de torre** — fundação, torre, lança e contralança, cabos, mecanismos, limitadores de carga e de
+  momento, anemômetro, acesso e operação.
+- As perguntas que a obra resolve (a laje, a área isolada, as plataformas, a fundação, o sinaleiro) já vêm com a obra
+  como responsável. O modelo que você já copiou de um pronto não muda; use o pronto de novo para ter os itens novos.
+
 ## 1.20.1 — 2026-12-12 (com o Eng Campo 1.9.1 e o Eng CRM 2.49.1)
 
 - **Correção:** no Eng Campo 1.9.0 (no Galaxy A57) os ícones das áreas sumiram. A política de segurança dos apps

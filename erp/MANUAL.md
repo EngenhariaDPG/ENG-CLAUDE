@@ -73,6 +73,12 @@ obra da construtora que alugou. O ERP marca as inspeções e o celular faz o res
 5. No escritório: **Sincronizar.** As inspeções vão para o ERP (a mesma não entra duas vezes) e o celular recebe os
    prazos e as pendências atualizados. "Trocar a chave" no computador desliga um celular perdido.
 
+### Os modelos prontos da locação (1.21 e Eng Campo 1.10)
+
+1. Em **Modelos de checklist**, use o pronto de mini grua, grua de torre, elevador de cremalheira ou balancim.
+2. As perguntas da obra já vêm com **Pendência de: Obra**; confira e troque se precisar.
+3. Confira cada pergunta com a norma em vigor e com o manual do fabricante do equipamento.
+
 ### Os blocos da tela Hoje (1.20, Eng Campo 1.9 e Eng CRM 2.49)
 
 1. **Hoje** abre nos blocos das áreas. Clique no bloco para abrir a área.
