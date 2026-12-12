@@ -1,95 +1,119 @@
 <script lang="ts">
-  // Menu do topo por grupos (2.34, no lugar do menu lateral): cada grupo abre a lista das telas
-  // dele; grupo de uma tela só vira link direto. Com um grupo aberto, passar o mouse em outro troca
-  // a lista (como nos menus do Windows); Esc ou clique fora fecha; setas andam entre os itens.
+  // O menu do topo dos dois programas (fase 21, no lugar dos grupos da 2.34): um botão Áreas e, ao lado, o nome
+  // da tela aberta. O botão abre um painel com todas as telas do menu em blocos, na ordem e nos grupos do menu
+  // (`areas.ts`). Assim o topo e a tela Hoje mostram as áreas do mesmo jeito, e não há dois menus diferentes.
+  // Fecha com Esc (o foco volta ao botão), com clique fora, ao escolher uma tela ou quando a rota muda (Alt+número).
+  // As setas andam entre os blocos.
+  import { tick } from 'svelte';
   import Icone from './Icone.svelte';
   import IconeApp from './IconeApp.svelte';
   import { ICONE_DO_CAMINHO } from './iconesApp';
+  import { areaAtual, secoesDasAreas, type GrupoDeAreas } from './areas';
 
-  type Item = { caminho: string; rotulo: string; icone: string; tecla?: string };
-  type Grupo = { id: string; rotulo: string; itens: Item[] };
+  // os grupos vêm do `menuPorGrupo()` de cada programa; `ativo` diz se um caminho é a tela aberta
+  let { grupos, ativo }: { grupos: GrupoDeAreas[]; ativo: (caminho: string) => boolean } = $props();
 
-  // os ícones são a família dos dois programas (`./icones.ts`, F6-R07)
-  let { grupos, ativo }: { grupos: Grupo[]; ativo: (caminho: string) => boolean } = $props();
+  let aberto = $state(false);
+  let botao: HTMLButtonElement | undefined = $state();
+  let painel: HTMLElement | undefined = $state();
 
-  let aberto = $state<string | null>(null);
-  let raiz: HTMLElement | undefined = $state();
+  const secoes = $derived(secoesDasAreas(grupos));
+  const atual = $derived(areaAtual(grupos, ativo));
 
-  const grupoAtivo = (g: Grupo) => g.itens.some((i) => ativo(i.caminho));
+  /** Os blocos do painel, na ordem da tela (para as setas). */
+  function blocos(): HTMLAnchorElement[] {
+    return [...(painel?.querySelectorAll<HTMLAnchorElement>('[data-area]') ?? [])];
+  }
 
-  function alternar(id: string) {
-    aberto = aberto === id ? null : id;
+  async function abrir() {
+    aberto = true;
+    await tick();
+    // o foco vai para a tela aberta, ou para a primeira
+    (painel?.querySelector<HTMLAnchorElement>('[data-area][aria-current=page]') ?? blocos()[0])?.focus();
   }
   function fechar() {
-    aberto = null;
+    aberto = false;
   }
-  function foraDoMenu(e: MouseEvent) {
-    if (aberto && raiz && !raiz.contains(e.target as Node)) fechar();
+  function alternar() {
+    if (aberto) fechar();
+    else abrir();
   }
-  function teclaNoMenu(e: KeyboardEvent) {
+
+  /** Clique fora do botão e do painel fecha (F21-R02). */
+  function foraDoPainel(e: MouseEvent) {
+    const alvo = e.target as Node;
+    if (aberto && !painel?.contains(alvo) && !botao?.contains(alvo)) fechar();
+  }
+
+  /** Esc fecha e devolve o foco ao botão; as setas andam entre os blocos. */
+  function teclaNoPainel(e: KeyboardEvent) {
     if (!aberto) return;
     if (e.key === 'Escape') {
       e.preventDefault();
-      const botao = raiz?.querySelector<HTMLButtonElement>(`[data-grupo="${aberto}"]`);
       fechar();
       botao?.focus();
       return;
     }
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      const itens = [...(raiz?.querySelectorAll<HTMLAnchorElement>('[role=menuitem]') ?? [])];
-      if (!itens.length) return;
-      const i = itens.indexOf(document.activeElement as HTMLAnchorElement);
-      const prox = e.key === 'ArrowDown' ? (i + 1) % itens.length : (i - 1 + itens.length) % itens.length;
-      itens[i < 0 ? 0 : prox].focus();
-    }
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-      const comLista = grupos.filter((g) => g.itens.length > 1);
-      const i = comLista.findIndex((g) => g.id === aberto);
-      if (i < 0) return;
-      e.preventDefault();
-      const prox = comLista[(i + (e.key === 'ArrowRight' ? 1 : comLista.length - 1)) % comLista.length];
-      aberto = prox.id;
-    }
+    const passo = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!passo) return;
+    const todos = blocos();
+    if (!todos.length) return;
+    e.preventDefault();
+    const i = todos.indexOf(document.activeElement as HTMLAnchorElement);
+    todos[i < 0 ? 0 : (i + passo + todos.length) % todos.length].focus();
   }
 </script>
 
-<svelte:window onmousedown={foraDoMenu} onkeydown={teclaNoMenu} />
+<!-- a troca de rota (um bloco, Alt+número, a busca) fecha o painel -->
+<svelte:window onmousedown={foraDoPainel} onkeydown={teclaNoPainel} onhashchange={fechar} />
 
-<nav bind:this={raiz} class="flex min-w-0 items-center gap-0.5" aria-label="Menu">
-  {#each grupos as g (g.id)}
-    {#if g.itens.length === 1}
-      {@const i = g.itens[0]}
-      <a href={'#' + i.caminho} title={i.tecla ? `${i.rotulo} (Alt+${i.tecla})` : i.rotulo}
-        class="flex h-7 items-center rounded-[2px] px-2.5 t-texto whitespace-nowrap transition-colors
-          {ativo(i.caminho) ? 'bg-acento-suave text-acento' : 'text-texto-2 hover:bg-superficie-2 hover:text-texto'}">
-        {g.rotulo}
-      </a>
-    {:else}
-      <div class="relative">
-        <button type="button" data-grupo={g.id} aria-haspopup="menu" aria-expanded={aberto === g.id}
-          class="flex h-7 items-center gap-1 rounded-[2px] px-2.5 t-texto whitespace-nowrap transition-colors
-            {aberto === g.id ? 'bg-superficie-2 text-texto' : grupoAtivo(g) ? 'bg-acento-suave text-acento' : 'text-texto-2 hover:bg-superficie-2 hover:text-texto'}"
-          onclick={() => alternar(g.id)}
-          onmouseenter={() => { if (aberto && aberto !== g.id) aberto = g.id; }}>
-          {g.rotulo}<Icone nome="seta-baixo" tamanho={11} />
-        </button>
-        {#if aberto === g.id}
-          <div role="menu" aria-label={g.rotulo}
-            class="absolute top-full left-0 z-40 mt-1 w-max min-w-56 rounded-[3px] border border-borda bg-superficie p-1 shadow-lg">
-            {#each g.itens as i (i.caminho)}
-              <a role="menuitem" href={'#' + i.caminho} onclick={fechar}
-                class="flex h-8 items-center gap-2.5 rounded-[2px] px-2.5 t-texto outline-none
-                  {ativo(i.caminho) ? 'bg-acento-suave text-texto' : 'text-texto-2 hover:bg-superficie-2 hover:text-texto focus:bg-superficie-2 focus:text-texto'}">
-                <!-- F19-R03: a área com ícone próprio aparece com ele, na cor da área; as outras, com o ícone comum -->
-                {#if ICONE_DO_CAMINHO[i.caminho]}<IconeApp nome={ICONE_DO_CAMINHO[i.caminho]} tamanho={22} />{:else}<Icone nome={i.icone} tamanho={15} />{/if}
-                <span class="flex-1 whitespace-nowrap">{i.rotulo}</span>
-                {#if i.tecla}<span class="kbd">Alt {i.tecla}</span>{/if}
+<div class="flex min-w-0 items-center gap-2.5">
+  <button type="button" bind:this={botao} data-botao-areas aria-haspopup="true" aria-expanded={aberto}
+    title="Todas as áreas"
+    class="flex h-7 shrink-0 items-center gap-1.5 rounded-[2px] px-2.5 t-texto whitespace-nowrap transition-colors
+      {aberto ? 'bg-superficie-2 text-texto' : 'text-texto-2 hover:bg-superficie-2 hover:text-texto'}"
+    onclick={alternar}>
+    <Icone nome="painel" tamanho={14} />Áreas<Icone nome="seta-baixo" tamanho={11} />
+  </button>
+  <!-- F21-R01: o nome da tela aberta, com o ícone da área quando ela tem um -->
+  {#if atual}
+    <span class="flex min-w-0 items-center gap-1.5 t-texto font-semibold whitespace-nowrap" data-area-atual>
+      {#if ICONE_DO_CAMINHO[atual.caminho]}<IconeApp nome={ICONE_DO_CAMINHO[atual.caminho]} tamanho={20} />{/if}
+      <span class="truncate">{atual.rotulo}</span>
+    </span>
+  {/if}
+</div>
+
+{#if aberto}
+  <!-- F21-R02: o painel cobre a tela abaixo do topo; o fundo escurecido mostra que um clique fora fecha -->
+  <div class="fixed inset-x-0 top-11 bottom-0 z-40 bg-black/30 px-3 pt-2">
+    <nav bind:this={painel} aria-label="Todas as áreas" data-painel-areas
+      class="mx-auto max-h-full max-w-[980px] overflow-y-auto rounded-[10px] border border-borda bg-superficie p-4 shadow-lg">
+      {#each secoes as s (s.id)}
+        <section class="mb-4 last:mb-0">
+          {#if s.titulo}<h2 class="mb-2 t-legenda font-semibold text-texto-3">{s.titulo}</h2>{/if}
+          <div class="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-2">
+            {#each s.itens as i (i.caminho)}
+              <a href={'#' + i.caminho} data-area={i.caminho} aria-current={ativo(i.caminho) ? 'page' : undefined}
+                onclick={fechar}
+                class="flex items-center gap-3 rounded-[8px] border p-2.5 outline-none transition-colors
+                  focus-visible:outline-2 focus-visible:outline-acento
+                  {ativo(i.caminho) ? 'border-acento bg-acento-suave' : 'border-borda hover:border-borda-forte hover:bg-superficie-2'}">
+                <!-- a área com ícone próprio aparece com ele (fase 19); as outras telas, com o ícone comum no mesmo tamanho -->
+                {#if ICONE_DO_CAMINHO[i.caminho]}
+                  <IconeApp nome={ICONE_DO_CAMINHO[i.caminho]} tamanho={36} />
+                {:else}
+                  <span class="inline-flex h-9 w-9 flex-none items-center justify-center rounded-[22%] bg-superficie-2 text-texto-2">
+                    <Icone nome={i.icone} tamanho={18} />
+                  </span>
+                {/if}
+                <div class="min-w-0 flex-1 truncate t-texto font-semibold">{i.rotulo}</div>
+                {#if i.tecla}<div class="kbd" title="Atalho">Alt {i.tecla}</div>{/if}
               </a>
             {/each}
           </div>
-        {/if}
-      </div>
-    {/if}
-  {/each}
-</nav>
+        </section>
+      {/each}
+    </nav>
+  </div>
+{/if}

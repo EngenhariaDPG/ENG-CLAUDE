@@ -1,6 +1,6 @@
 # Revisão automática das telas (ERP 0.9; nos dois programas desde a fase 6 do acabamento,
 # docs/acabamento/fase-6.md). Passa por todas as telas em duas larguras (notebook 1366 e monitor 1920)
-# e nos dois modos (claro e escuro) [F6-R05], abre cada grupo do menu e procura:
+# e nos dois modos (claro e escuro) [F6-R05], abre o painel de áreas do topo e procura:
 # - erro de página, erro no console, texto cortado (overflow sem reticências), texto quebrado em
 #   controles de uma linha (botões, menus, cabeçalhos de tabela, etiquetas), rolagem de lado;
 # - [F6-R06] tamanho de texto fora dos quatro (`t-pagina`, `t-cartao`, `t-texto`, `t-legenda`) [F6-R03],
@@ -173,16 +173,15 @@ def revisar(pg, largura, altura, modo=''):
             a += pg.evaluate(MOLDE)
         if a: todos[f'financeiro/{aba}'] = {'achados': sorted({tuple(x) for x in a}), 'erros': []}
         pg.screenshot(path=f'{OUT}{modo}-{largura}-fin-{aba}.png', full_page=True)
-    # os grupos do menu abertos
+    # o painel de áreas aberto (fase 21: o botão Áreas no lugar dos grupos do menu)
     pg.goto(ERP + '#/'); pg.wait_for_timeout(1200)
-    for g in ['Orçamentos e contratos']:  # 1.4: o único grupo com lista (o resto é link direto)
-        b = pg.get_by_role('button', name=g)
-        if b.count():
-            b.first.click(); pg.wait_for_timeout(300)
-            a = [x for x in pg.evaluate(PROBLEMAS) if 'R$' not in x[2] and not x[2].split(' ')[0].isupper()]
-            if a: todos[f'menu {g}'] = {'achados': sorted({tuple(x) for x in a}), 'erros': []}
-            pg.screenshot(path=f'{OUT}{modo}-{largura}-menu-{g}.png', clip={'x': 0, 'y': 0, 'width': 900, 'height': 300})
-            pg.keyboard.press('Escape')
+    b = pg.locator('[data-botao-areas]')
+    if b.count():
+        b.first.click(); pg.wait_for_timeout(300)
+        a = [x for x in pg.evaluate(PROBLEMAS) if 'R$' not in x[2] and not x[2].split(' ')[0].isupper()]
+        if a: todos['painel de áreas'] = {'achados': sorted({tuple(x) for x in a}), 'erros': []}
+        pg.screenshot(path=f'{OUT}{modo}-{largura}-areas.png')
+        pg.keyboard.press('Escape')
     return todos
 
 def no_modo(pg, modo):

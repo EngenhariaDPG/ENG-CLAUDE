@@ -12,9 +12,10 @@ os filtros ("Ver arquivadas"), a ação principal à direita e as abas com a con
 Sem resposta · Respondido · Virou oportunidade · Descartado). As situações usam as mesmas cinco cores nos dois
 programas: cinza, azul, amarelo, vermelho e verde.
 
-**Menu** (2.42). Cinco itens na barra do topo, na ordem do dia de trabalho:
+**Menu** (2.42; botão **Áreas** desde a 2.50). No topo, o botão **Áreas** abre todas as telas em blocos, de qualquer
+tela; ao lado dele fica o nome da tela aberta. Esc ou um clique fora fecha. Os blocos seguem a ordem do dia de trabalho:
 
-| Item | O que tem |
+| Seção | O que tem |
 | --- | --- |
 | Hoje | o painel do dia, com a aba Agenda |
 | Vender | Entradas (quem chegou), Funil, Propostas, Carteira |

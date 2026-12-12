@@ -1,5 +1,14 @@
 # Changelog do Eng ERP
 
+## 1.22.0 — 2026-12-12 (com o Eng CRM 2.50.0)
+
+Fase 21 do acabamento, requisitos F21-R01 a F21-R03 (pedido do Denys em 12/12).
+
+- **O topo tem o botão Áreas:** abre as telas em blocos, de qualquer tela, com o ícone da área e a tecla Alt+número.
+  Esc, um clique fora ou a escolha de uma tela fecha. Ao lado do botão fica o nome da tela aberta.
+- O grupo "Orçamentos e contratos" saiu do topo e virou uma seção do painel.
+- A tela Hoje não muda: os blocos com o número e a lista "Precisa de você" com a ação.
+
 ## 1.21.0 — 2026-12-12 (com o Eng Campo 1.10.0)
 
 Fase 20 do acabamento, requisitos F20-R01 e F20-R02 (pedido do Denys em 12/12).

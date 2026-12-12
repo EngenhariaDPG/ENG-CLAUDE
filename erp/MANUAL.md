@@ -79,12 +79,19 @@ obra da construtora que alugou. O ERP marca as inspeções e o celular faz o res
 2. As perguntas da obra já vêm com **Pendência de: Obra**; confira e troque se precisar.
 3. Confira cada pergunta com a norma em vigor e com o manual do fabricante do equipamento.
 
+### O botão Áreas do topo (1.22 e Eng CRM 2.50)
+
+1. No topo, clique em **Áreas** para ver todas as telas em blocos, de qualquer tela.
+2. Clique no bloco para abrir a tela. **Esc** ou um clique fora fecha.
+3. Ao lado do botão aparece o nome da tela aberta.
+4. As teclas **Alt+número** continuam; o bloco mostra a tecla dele.
+
 ### Os blocos da tela Hoje (1.20, Eng Campo 1.9 e Eng CRM 2.49)
 
 1. **Hoje** abre nos blocos das áreas. Clique no bloco para abrir a área.
 2. O número do bloco pede ação. A borda amarela é o que precisa de você; o ponto vermelho, o que já venceu.
-3. Cada área tem o seu ícone e a sua cor, iguais no menu do topo e no celular.
-4. O menu do topo continua: use para ir de uma área a outra sem voltar à tela Hoje.
+3. Cada área tem o seu ícone e a sua cor, iguais no botão **Áreas** do topo e no celular.
+4. Para ir de uma área a outra sem voltar à tela Hoje, use o botão **Áreas** do topo (1.22).
 
 ### As pendências da obra e as do dono do equipamento (1.19 e Eng Campo 1.8)
 

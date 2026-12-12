@@ -1,4 +1,11 @@
-# Onde parou (12/12/2026, fase 20 entregue: ERP 1.21.0 e Eng Campo 1.10.0)
+# Onde parou (12/12/2026, fase 21 entregue: CRM 2.50.0 e ERP 1.22.0)
+
+## Fase 21 — o botão Áreas no lugar do menu do topo (entregue 12/12)
+- Requisitos: `docs/acabamento/fase-21.md` (F21-R01 a F21-R03), aceitos pelas respostas do Denys de 12/12.
+- `app/src/lib/ui/MenuSuperior.svelte`: o botão Áreas, o nome da tela aberta e o painel de blocos; as seções e a
+  tela aberta saem de `app/src/lib/ui/areas.ts` (testado). Os dois programas passam os mesmos `grupos` de antes.
+- `tools/ponta_a_ponta/fase21.py` confere o ERP e o CRM; a revisão abre o painel no lugar dos grupos.
+- Publicado: CRM 2.50.0 e ERP 1.22.0 (Financeiro 1.6.0 e Eng Campo 1.10.0 iguais).
 
 ## Fase 20 — os modelos prontos da locação completos (entregue 12/12)
 - `erp/crates/inspecao-base/src/modelos_prontos.rs`: mini grua, elevador e balancim completos; `grua()` novo, no fim da

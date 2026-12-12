@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.50.0 — 2026-12-12
+
+**Fase 21: o botão Áreas no lugar do menu do topo** (`docs/acabamento/fase-21.md`, F21-R01 a F21-R03, com o Eng ERP
+1.22.0). Pedido do Denys: o menu do topo e os blocos da tela Hoje abriam as mesmas coisas.
+
+- **O topo tem o botão Áreas:** abre as telas em blocos, de qualquer tela, com o ícone da área e a tecla Alt+número.
+  Esc, um clique fora ou a escolha de uma tela fecha. Ao lado do botão fica o nome da tela aberta.
+- Os grupos do menu (Clientes, Vender, Prospectar) saíram do topo e viraram as seções do painel.
+- A tela Hoje não muda: os blocos com o número e a lista "Precisa de você" com a ação.
+
 ## 2.49.1 — 2026-12-12
 
 - **Correção:** no Eng Campo 1.9.0 (no Galaxy A57) os ícones das áreas sumiram. A política de segurança dos apps
