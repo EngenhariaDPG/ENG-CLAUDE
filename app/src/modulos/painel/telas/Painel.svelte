@@ -3,6 +3,7 @@
   // ERP: uma lista só do que precisa de você (`../hoje.ts`), a mais urgente no alto, cada linha com o
   // botão da tela que resolve; três números do mês, cada um abrindo a lista dele, sem repetir o que a
   // lista já conta; à direita, a agenda de hoje (para marcar como feito ali mesmo) e o Raio-X.
+  // Fase 19 (F19-R01): abre nos blocos das áreas, com o ícone próprio e o número que pede ação (`../blocos.ts`).
   import { onMount } from 'svelte';
   import { executar, tratarErro } from '$lib/api';
   import { ir } from '$lib/rota.svelte';
@@ -10,6 +11,8 @@
   import { dataHora, inteiro, moedaCurta, rotulo, TIPO_ATIVIDADE } from '$lib/formato';
   import { COR_GRAVIDADE } from '$lib/pendencias';
   import Kpi from '$lib/ui/Kpi.svelte';
+  import Blocos from '$lib/ui/Blocos.svelte';
+  import { blocosDoCrm } from '../blocos';
   import Carregando from '$lib/ui/Carregando.svelte';
   import ListaTarefas from '../../base/ListaTarefas.svelte';
   import PainelRadar from '../../prospeccao/PainelRadar.svelte';
@@ -53,6 +56,9 @@
       <button class="btn btn-primario" onclick={() => ir('/funil?novo=1')}>Nova oportunidade</button>
     </div>
   </div>
+
+  <!-- F19-R01: os blocos das áreas; sem os dados ainda, só os ícones -->
+  <div class="mb-5"><Blocos blocos={blocosDoCrm(d)} /></div>
 
   {#if !d}
     <Carregando />

@@ -73,6 +73,13 @@ obra da construtora que alugou. O ERP marca as inspeções e o celular faz o res
 5. No escritório: **Sincronizar.** As inspeções vão para o ERP (a mesma não entra duas vezes) e o celular recebe os
    prazos e as pendências atualizados. "Trocar a chave" no computador desliga um celular perdido.
 
+### Os blocos da tela Hoje (1.20, Eng Campo 1.9 e Eng CRM 2.49)
+
+1. **Hoje** abre nos blocos das áreas. Clique no bloco para abrir a área.
+2. O número do bloco pede ação. A borda amarela é o que precisa de você; o ponto vermelho, o que já venceu.
+3. Cada área tem o seu ícone e a sua cor, iguais no menu do topo e no celular.
+4. O menu do topo continua: use para ir de uma área a outra sem voltar à tela Hoje.
+
 ### As pendências da obra e as do dono do equipamento (1.19 e Eng Campo 1.8)
 
 1. **Quem resolve:** na pergunta não conforme, escolha **Quem resolve**: o dono do equipamento (pelo nome) ou

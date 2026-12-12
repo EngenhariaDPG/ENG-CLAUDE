@@ -1,5 +1,17 @@
 # Changelog do Eng ERP
 
+## 1.20.0 — 2026-12-12 (com o Eng Campo 1.9.0 e o Eng CRM 2.49.0)
+
+Fase 19 do acabamento, requisitos F19-R01 a F19-R03 (pedido do Denys em 11/12).
+
+- **Hoje abre nos blocos das áreas:** Projetos, Clientes, Orçamentos, Contratos, Ordens de serviço, Equipamentos,
+  Obras, Vindos do celular, Modelos de checklist, Documentos e Financeiro. O bloco mostra o número que pede ação
+  (projetos atrasados, parcelas vencidas, OS de hoje, inspeções atrasadas ou perto de vencer, mudanças do celular,
+  documentos vencidos, a receber vencido); a borda em destaque é o que precisa de você, e o ponto vermelho, o vencido.
+- **Ícones próprios com uma cor por área** (a betoneira dos equipamentos, a obra com grua, o capacete das OS…), no
+  claro e no escuro, no menu do topo e no Eng Campo.
+- A lista "Precisa de você", os fixados, os recentes e o a receber em 30 dias continuam embaixo dos blocos.
+
 ## 1.19.0 — 2026-12-11 (com o Eng Campo 1.8.0)
 
 Fase 18 do acabamento, requisitos F18-R01 a F18-R04 (pedido do Denys em 11/12).

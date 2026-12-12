@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.49.0 — 2026-12-12
+
+**Fase 19: a tela de blocos e os ícones com personalidade** (`docs/acabamento/fase-19.md`, F19-R01 a F19-R03, com o
+Eng ERP 1.20.0 e o Eng Campo 1.9.0). Pedido do Denys: levar a tela de ícones do celular para o computador.
+
+- **Hoje abre nos blocos das áreas:** Empresas, Funil, Entradas, Propostas, Carteira, Parceiros, Campanhas,
+  Licitações, Obras do CNO, Raio-X, E-mail e Resultados. O bloco mostra o número que pede ação (retornos vencidos,
+  contatos sem resposta, propostas sem retorno, serviços a renovar, obras novas no CNO, respostas de e-mail); a borda
+  em destaque é o que precisa de você, e o ponto vermelho, o que já venceu.
+- **Ícones próprios com uma cor por área**, desenhados para o Eng, no claro e no escuro; o menu do topo usa os mesmos.
+- O menu do topo, a lista "Precisa de você" e os números do mês continuam.
+
 ## 2.48.0 — 2026-11-29
 
 **Fase 10: mais bases públicas** (ADR 0049, `docs/acabamento/fase-10.md`, F10-R01 a F10-R05 e F10-R08). Pedido do

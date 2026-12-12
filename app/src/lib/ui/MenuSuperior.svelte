@@ -3,6 +3,8 @@
   // dele; grupo de uma tela só vira link direto. Com um grupo aberto, passar o mouse em outro troca
   // a lista (como nos menus do Windows); Esc ou clique fora fecha; setas andam entre os itens.
   import Icone from './Icone.svelte';
+  import IconeApp from './IconeApp.svelte';
+  import { ICONE_DO_CAMINHO } from './iconesApp';
 
   type Item = { caminho: string; rotulo: string; icone: string; tecla?: string };
   type Grupo = { id: string; rotulo: string; itens: Item[] };
@@ -79,7 +81,8 @@
               <a role="menuitem" href={'#' + i.caminho} onclick={fechar}
                 class="flex h-8 items-center gap-2.5 rounded-[2px] px-2.5 t-texto outline-none
                   {ativo(i.caminho) ? 'bg-acento-suave text-texto' : 'text-texto-2 hover:bg-superficie-2 hover:text-texto focus:bg-superficie-2 focus:text-texto'}">
-                <Icone nome={i.icone} tamanho={15} />
+                <!-- F19-R03: a área com ícone próprio aparece com ele, na cor da área; as outras, com o ícone comum -->
+                {#if ICONE_DO_CAMINHO[i.caminho]}<IconeApp nome={ICONE_DO_CAMINHO[i.caminho]} tamanho={22} />{:else}<Icone nome={i.icone} tamanho={15} />{/if}
                 <span class="flex-1 whitespace-nowrap">{i.rotulo}</span>
                 {#if i.tecla}<span class="kbd">Alt {i.tecla}</span>{/if}
               </a>

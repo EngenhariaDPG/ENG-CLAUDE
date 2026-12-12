@@ -3,6 +3,7 @@
   // o mais urgente no alto, cada linha com o botão da tela que resolve —, os projetos fixados e os
   // recentes, e o mês em três números (cada um abre a lista dele). Os primeiros passos só aparecem
   // enquanto falta algo do essencial (empresa, custo da hora, catálogo, clientes).
+  // Fase 19 (F19-R01): abre nos blocos das áreas, com o ícone próprio e o número que pede ação (`blocos.ts`).
   import { criar } from '../criar.svelte';
   import PopupGestao from '../ui/PopupGestao.svelte';
   import { onMount } from 'svelte';
@@ -14,6 +15,8 @@
   import Carregando from '$lib/ui/Carregando.svelte';
   import Kpi from '$lib/ui/Kpi.svelte';
   import Icone from '$lib/ui/Icone.svelte';
+  import Blocos from '$lib/ui/Blocos.svelte';
+  import { blocosDoErp } from '../blocos';
 
   let d = $state<DadosHoje | null>(null);
   let lista = $state<Pendencia[]>([]);
@@ -76,6 +79,9 @@
     </section>
   {/if}
 
+  <!-- F19-R01: os blocos das áreas, com o número que pede ação (F19-R02); sem os dados ainda, só os ícones -->
+  <Blocos blocos={blocosDoErp(d)} />
+
   {#if !d}
     <Carregando />
   {:else}
@@ -123,11 +129,8 @@
             {/each}
           </section>
         {/if}
-        <div class="grid grid-cols-1 gap-3">
-          <Kpi rotulo="Projetos em andamento" valor={String(d.projetos.em_andamento)} detalhe={d.projetos.atrasados.length ? `${d.projetos.atrasados.length} atrasado(s)` : 'nenhum atrasado'} tom={d.projetos.atrasados.length ? 'alerta' : 'normal'} onclick={() => ir('/projetos')} />
-          <Kpi rotulo="A receber em 30 dias" valor={moeda(d.contratos.proximas_valor)} detalhe={`${d.contratos.proximas} ${d.contratos.proximas === 1 ? 'parcela' : 'parcelas'} dos contratos`} onclick={() => ir(d?.financeiro ? '/financeiro' : '/contratos')} />
-          <Kpi rotulo="Ordens de serviço em 7 dias" valor={String(d.os.proximos_7)} detalhe={`${d.os.hoje} hoje`} onclick={() => ir('/os')} />
-        </div>
+        <!-- os três números do mês (1.4) passaram para os blocos (fase 19); fica o a receber, que não tem bloco próprio -->
+<div class="grid grid-cols-1">        <Kpi rotulo="A receber em 30 dias" valor={moeda(d.contratos.proximas_valor)} detalhe={`${d.contratos.proximas} ${d.contratos.proximas === 1 ? 'parcela' : 'parcelas'} dos contratos`} onclick={() => ir(d?.financeiro ? '/financeiro' : '/contratos')} /></div>
       </div>
     </div>
   {/if}

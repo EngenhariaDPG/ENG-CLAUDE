@@ -1,4 +1,12 @@
-# Onde parou (11/12/2026, fase 18 entregue: ERP 1.19.0 e Eng Campo 1.8.0)
+# Onde parou (12/12/2026, fase 19 entregue: CRM 2.49.0, ERP 1.20.0 e Eng Campo 1.9.0)
+
+## Fase 19 — a tela de blocos e os ícones com personalidade (entregue 12/12)
+- Requisitos: `docs/acabamento/fase-19.md` (F19-R01 a F19-R03), aceitos pelo Denys depois da prova visual.
+- Ícones: `app/src/lib/ui/icones-app.json` (desenho e cores, a fonte única), `iconesApp.ts` (põe as cores
+  `--app-<cor>` na página), `IconeApp.svelte`; o menu do topo usa `ICONE_DO_CAMINHO`.
+- Blocos: `app/src/lib/ui/Blocos.svelte`; as regras em `app/src/erp/blocos.ts` e `app/src/modulos/painel/blocos.ts`,
+  com os mesmos painéis do "Precisa de você" (sem comando novo no servidor).
+- Publicado no ramo `instaladores`: CRM 2.49.0, ERP 1.20.0, Financeiro 1.6.0 e `EngCampo.apk` 1.9.0.
 
 ## Fase 18 — as pendências da obra e as do dono do equipamento (entregue 11/12)
 - Requisitos: `docs/acabamento/fase-18.md` (F18-R01 a F18-R04), aceitos pelas respostas do Denys de 11/12.

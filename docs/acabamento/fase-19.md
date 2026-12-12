@@ -1,7 +1,7 @@
 # Fase 19 — a tela de blocos e os ícones com personalidade
 
-**Situação da fase:** planejada
-**Início:** —
+**Situação da fase:** feita
+**Início:** 012cd89
 **Versões:** Eng CRM 2.49.0, Eng ERP 1.20.0 e Eng Campo 1.9.0
 
 **Objetivo:** o CRM e o ERP abrem numa tela de blocos, como o Eng Campo, com ícones próprios e cores por área.
@@ -9,6 +9,8 @@
 **Pedido do Denys (11/12):** levar a tela de ícones do celular para o computador, com blocos que mostram informação.
 Ele quer ícones de verdade (uma máquina para equipamentos, uma obra para obras) e cores diferentes, para dar
 personalidade aos programas. A tela inicial de hoje diz pouco.
+
+**Aceite do Denys (11/12):** "Gostei de tudo e isso mesmo, pode dar prosseguimento", depois de ver a prova visual.
 
 **Escola seguida:** a tela de blocos do SAP Fiori (blocos que abrem o app e blocos com número). Lição das Live Tiles do
 Windows: o bloco só mostra o que pede ação.
@@ -22,7 +24,7 @@ Windows: o bloco só mostra o que pede ação.
 
 ### F19-R01 — A tela de blocos no ERP e no CRM
 
-**Situação:** proposto
+**Situação:** aceito
 
 **Requisito:** a tela Hoje do ERP e do CRM abre com a tela de blocos, um bloco para cada área.
 
@@ -35,7 +37,7 @@ Windows: o bloco só mostra o que pede ação.
 
 ### F19-R02 — O número que pede ação no bloco
 
-**Situação:** proposto
+**Situação:** aceito
 
 **Requisito:** o bloco mostra o número que pede ação; o que precisa de você fica em destaque.
 
@@ -48,7 +50,7 @@ Windows: o bloco só mostra o que pede ação.
 
 ### F19-R03 — Os ícones próprios com a cor de cada área
 
-**Situação:** proposto
+**Situação:** aceito
 
 **Requisito:** cada área tem um ícone desenhado para o Eng e uma cor própria, no claro e no escuro.
 
