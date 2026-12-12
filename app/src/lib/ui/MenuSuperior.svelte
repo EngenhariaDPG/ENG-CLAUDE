@@ -10,15 +10,16 @@
   import { ICONE_DO_CAMINHO } from './iconesApp';
   import { areaAtual, secoesDasAreas, type GrupoDeAreas } from './areas';
 
-  // os grupos vêm do `menuPorGrupo()` de cada programa; `ativo` diz se um caminho é a tela aberta
-  let { grupos, ativo }: { grupos: GrupoDeAreas[]; ativo: (caminho: string) => boolean } = $props();
+  // os grupos vêm de cada programa (o menu; no ERP, também as abas com ícone próprio); `ativo` diz se um caminho é a
+  // seção aberta; `aberta`, o padrão da rota aberta (para a aba com área própria, como Obras)
+  let { grupos, ativo, aberta }: { grupos: GrupoDeAreas[]; ativo: (caminho: string) => boolean; aberta?: string } = $props();
 
   let aberto = $state(false);
   let botao: HTMLButtonElement | undefined = $state();
   let painel: HTMLElement | undefined = $state();
 
   const secoes = $derived(secoesDasAreas(grupos));
-  const atual = $derived(areaAtual(grupos, ativo));
+  const atual = $derived(areaAtual(grupos, ativo, aberta));
 
   /** Os blocos do painel, na ordem da tela (para as setas). */
   function blocos(): HTMLAnchorElement[] {
@@ -88,17 +89,18 @@
   <!-- F21-R02: o painel cobre a tela abaixo do topo; o fundo escurecido mostra que um clique fora fecha -->
   <div class="fixed inset-x-0 top-11 bottom-0 z-40 bg-black/30 px-3 pt-2">
     <nav bind:this={painel} aria-label="Todas as áreas" data-painel-areas
-      class="mx-auto max-h-full max-w-[980px] overflow-y-auto rounded-[10px] border border-borda bg-superficie p-4 shadow-lg">
+      class="mx-auto max-h-full max-w-[1120px] overflow-y-auto rounded-[10px] border border-borda bg-superficie p-4 shadow-lg">
       {#each secoes as s (s.id)}
-        <section class="mb-4 last:mb-0">
+        <!-- uma linha separa as seções: a seção sem título não parece parte da de cima -->
+        <section class="border-t border-borda pt-3 mt-3 first:mt-0 first:border-t-0 first:pt-0">
           {#if s.titulo}<h2 class="mb-2 t-legenda font-semibold text-texto-3">{s.titulo}</h2>{/if}
-          <div class="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-2">
+          <div class="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-2">
             {#each s.itens as i (i.caminho)}
-              <a href={'#' + i.caminho} data-area={i.caminho} aria-current={ativo(i.caminho) ? 'page' : undefined}
+              <a href={'#' + i.caminho} data-area={i.caminho} aria-current={atual?.caminho === i.caminho ? 'page' : undefined}
                 onclick={fechar}
                 class="flex items-center gap-3 rounded-[8px] border p-2.5 outline-none transition-colors
                   focus-visible:outline-2 focus-visible:outline-acento
-                  {ativo(i.caminho) ? 'border-acento bg-acento-suave' : 'border-borda hover:border-borda-forte hover:bg-superficie-2'}">
+                  {atual?.caminho === i.caminho ? 'border-acento bg-acento-suave' : 'border-borda hover:border-borda-forte hover:bg-superficie-2'}">
                 <!-- a área com ícone próprio aparece com ele (fase 19); as outras telas, com o ícone comum no mesmo tamanho -->
                 {#if ICONE_DO_CAMINHO[i.caminho]}
                   <IconeApp nome={ICONE_DO_CAMINHO[i.caminho]} tamanho={36} />

@@ -3,6 +3,7 @@
 
 import CriarPelaRota from './telas/CriarPelaRota.svelte';
 import type { RotaBase } from '$lib/roteador';
+import { ICONE_DO_CAMINHO } from '$lib/ui/iconesApp';
 import Hoje from './telas/Hoje.svelte';
 import Configuracoes from './telas/Configuracoes.svelte';
 import Parceiros from './telas/Parceiros.svelte';
@@ -141,4 +142,21 @@ export function menuPorGrupo() {
     .map((r) => ({ ...r.menu!, caminho: r.padrao }))
     .sort((a, b) => a.ordem - b.ordem);
   return GRUPOS.map(([id, rotulo]) => ({ id, rotulo, itens: itens.filter((i) => i.grupo === id) })).filter((g) => g.itens.length);
+}
+
+/**
+ * As áreas do botão Áreas do topo (fase 21, F21-R02): o menu e, depois de cada tela, as abas dela que têm ícone
+ * próprio (Obras, Vindos do celular e Modelos de checklist, em Equipamentos). Assim o painel tem os mesmos blocos da
+ * tela Hoje. Abas sem ícone próprio (o Calendário) ficam só nas abas da tela.
+ */
+export function areasPorGrupo() {
+  return menuPorGrupo().map((g) => ({
+    ...g,
+    itens: g.itens.flatMap((i) => [
+      i,
+      ...ROTAS.filter((r) => r.aba?.grupo === i.caminho && r.padrao !== i.caminho && ICONE_DO_CAMINHO[r.padrao])
+        .sort((a, b) => a.aba!.ordem - b.aba!.ordem)
+        .map((r) => ({ caminho: r.padrao, rotulo: r.aba!.rotulo, icone: i.icone, tecla: r.tecla })),
+    ]),
+  }));
 }

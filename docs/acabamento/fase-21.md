@@ -1,6 +1,6 @@
 # Fase 21 — o botão Áreas no lugar do menu do topo
 
-**Situação da fase:** em andamento
+**Situação da fase:** feita
 **Início:** c5f1146
 **Versões:** Eng CRM 2.50.0 e Eng ERP 1.22.0
 
@@ -34,11 +34,13 @@ o bloco mostra o número, e a lista "Precisa de você" mostra o detalhe e o bot�
 **Requisito:** o botão Áreas abre um painel com todas as telas do menu em blocos, agrupadas como no menu.
 
 **Como fazer:**
-1. Use o ícone próprio da área quando ele existir, e o ícone comum nas outras telas.
-2. Mostre a tecla Alt+número no bloco que tem uma.
-3. Destaque o bloco da tela aberta.
-4. Feche o painel com Esc, com um clique fora ou ao escolher uma tela.
-5. Ao fechar com Esc, devolva o foco ao botão Áreas.
+1. Ponha também as abas com ícone próprio, para o painel ter os mesmos blocos da tela Hoje.
+   No ERP, são Obras, Vindos do celular e Modelos de checklist, logo depois de Equipamentos.
+2. Use o ícone próprio da área quando ele existir, e o ícone comum nas outras telas.
+3. Mostre a tecla Alt+número no bloco que tem uma.
+4. Destaque o bloco da tela aberta.
+5. Feche o painel com Esc, com um clique fora ou ao escolher uma tela.
+6. Ao fechar com Esc, devolva o foco ao botão Áreas.
 
 **Como conferir:** teste `[F21-R02]` do front, o roteiro `fase21.py` e a revisão das telas.
 

@@ -48,6 +48,21 @@ describe('[F21-R01] o nome da área aberta ao lado do botão', () => {
     expect(areaAtual(g, (c) => c.startsWith('/equipamentos'))?.rotulo).toBe('Modelos');
   });
 
+  it('a rota aberta ganha da seção (a aba Obras dentro de Equipamentos)', () => {
+    const g: GrupoDeAreas[] = [
+      {
+        id: 'equipamentos',
+        rotulo: 'Equipamentos',
+        itens: [
+          { caminho: '/equipamentos', rotulo: 'Equipamentos', icone: 'equipamento' },
+          { caminho: '/obras', rotulo: 'Obras', icone: 'equipamento' },
+        ],
+      },
+    ];
+    expect(areaAtual(g, (c) => c === '/equipamentos', '/obras')?.rotulo).toBe('Obras');
+    expect(areaAtual(g, (c) => c === '/equipamentos', '/equipamentos/:id')?.rotulo).toBe('Equipamentos');
+  });
+
   it('fora das telas do menu não mostra nome', () => {
     expect(areaAtual(GRUPOS, () => false)).toBeNull();
   });

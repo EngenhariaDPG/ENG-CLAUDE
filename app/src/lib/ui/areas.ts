@@ -34,10 +34,14 @@ export function secoesDasAreas(grupos: GrupoDeAreas[]): SecaoDeAreas[] {
 }
 
 /**
- * A tela do menu que está aberta (F21-R01), para o nome ao lado do botão Áreas. Quando mais de um caminho
- * se diz ativo, fica o mais longo (o mais específico). Fora das telas do menu, `null`.
+ * A tela do menu que está aberta (F21-R01), para o nome ao lado do botão Áreas e o destaque no painel.
+ * `aberta` é o padrão da rota aberta: a área com esse caminho ganha (Obras, aba de Equipamentos, é "Obras").
+ * Senão vale `ativo` (a seção da tela); com mais de um ativo, fica o mais longo. Fora das áreas, `null`.
  */
-export function areaAtual(grupos: GrupoDeAreas[], ativo: (caminho: string) => boolean): ItemDeArea | null {
-  const ativos = grupos.flatMap((g) => g.itens).filter((i) => ativo(i.caminho));
+export function areaAtual(grupos: GrupoDeAreas[], ativo: (caminho: string) => boolean, aberta?: string): ItemDeArea | null {
+  const todas = grupos.flatMap((g) => g.itens);
+  const exata = aberta ? todas.find((i) => i.caminho === aberta) : undefined;
+  if (exata) return exata;
+  const ativos = todas.filter((i) => ativo(i.caminho));
   return ativos.sort((a, b) => b.caminho.length - a.caminho.length)[0] ?? null;
 }

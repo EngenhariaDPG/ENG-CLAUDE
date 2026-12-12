@@ -93,6 +93,18 @@ def programa(pg, qual, url):
     conferir(pg.url.endswith(caminho), f'[F21-R01] {qual}: Alt+{tecla} não abriu {caminho} ({pg.url})')
     conferir(painel.count() == 0, f'[F21-R01] {qual}: Alt+{tecla} não fechou o painel')
     print('  ', len(nomes), 'telas no painel; nome ao lado:', nome_atual(pg))
+    if qual == 'ERP':
+        # [F21-R02] os mesmos blocos da tela Hoje: as abas com ícone próprio; a aba aberta tem o nome dela
+        pg.goto(url + '#/')
+        pg.wait_for_timeout(800)
+        hoje = sorted(pg.locator('main [data-bloco]').evaluate_all('(e) => e.map((x) => x.dataset.bloco)'))
+        pg.locator('[data-botao-areas]').click()
+        no_painel = pg.locator('[data-painel-areas] [data-area]').evaluate_all('(e) => e.map((x) => x.dataset.area)')
+        faltam = [c for c in hoje if c not in no_painel]
+        conferir(not faltam, f'[F21-R02] ERP: blocos da Hoje fora do painel: {faltam}')
+        pg.keyboard.press('Escape')
+        pg.goto(url + '#/obras'); pg.wait_for_timeout(800)
+        conferir(nome_atual(pg) == 'Obras', f'[F21-R01] ERP: em Obras o nome ao lado é "{nome_atual(pg)}"')
 
 
 def main():

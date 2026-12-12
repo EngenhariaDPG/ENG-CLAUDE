@@ -24,7 +24,7 @@
   import Icone from '$lib/ui/Icone.svelte';
   import Prumo from '$lib/prumo/Prumo.svelte';
   import BotaoPrumo from '$lib/prumo/BotaoPrumo.svelte';
-  import { ROTAS, menuPorGrupo } from './rotas';
+  import { ROTAS, areasPorGrupo, menuPorGrupo } from './rotas';
 
 
   // O Prumo no ERP (0.8, ADR 0044): o mesmo painel do Eng CRM, com o que ele sabe fazer aqui.
@@ -82,6 +82,8 @@
   });
 
   const grupos = menuPorGrupo();
+  // o botão Áreas do topo (fase 21): o menu e as abas com ícone próprio, os mesmos blocos da tela Hoje
+  const areas = areasPorGrupo();
   // Alt+número: os itens do menu e as telas da engrenagem que guardaram a tecla delas
   const atalhos = [
     ...grupos.flatMap((g) => g.itens).filter((i) => i.tecla),
@@ -164,7 +166,7 @@
         <span class="t-texto font-semibold">Eng ERP</span>
       </a>
       <span class="h-5 border-l border-borda"></span>
-      <MenuSuperior {grupos} {ativo} />
+      <MenuSuperior grupos={areas} {ativo} aberta={atual?.rota.padrao} />
       <div class="ml-auto"></div>
       <button class="flex h-7 w-full max-w-56 min-w-32 items-center gap-2 rounded-[2px] border border-borda bg-superficie px-2 t-legenda text-texto-3 hover:border-acento/50"
         onclick={() => (paleta = true)}>
