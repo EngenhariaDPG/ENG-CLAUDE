@@ -1,5 +1,11 @@
 # Changelog do Eng ERP
 
+## 1.20.1 — 2026-12-12 (com o Eng Campo 1.9.1 e o Eng CRM 2.49.1)
+
+- **Correção:** no Eng Campo 1.9.0 (no Galaxy A57) os ícones das áreas sumiram. A política de segurança dos apps
+  recusava as cores postas numa tag de estilo criada na hora; agora cada ícone leva as cores no próprio elemento. O
+  mesmo valia para o menu e os blocos do ERP e do CRM instalados. Novo `fase19.py` confere com essa política.
+
 ## 1.20.0 — 2026-12-12 (com o Eng Campo 1.9.0 e o Eng CRM 2.49.0)
 
 Fase 19 do acabamento, requisitos F19-R01 a F19-R03 (pedido do Denys em 11/12).

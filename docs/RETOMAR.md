@@ -1,4 +1,4 @@
-# Onde parou (12/12/2026, fase 19 entregue: CRM 2.49.0, ERP 1.20.0 e Eng Campo 1.9.0)
+# Onde parou (12/12/2026, fase 19 entregue e corrigida: CRM 2.49.1, ERP 1.20.1 e Eng Campo 1.9.1)
 
 ## Fase 19 — a tela de blocos e os ícones com personalidade (entregue 12/12)
 - Requisitos: `docs/acabamento/fase-19.md` (F19-R01 a F19-R03), aceitos pelo Denys depois da prova visual.
@@ -6,7 +6,10 @@
   `--app-<cor>` na página), `IconeApp.svelte`; o menu do topo usa `ICONE_DO_CAMINHO`.
 - Blocos: `app/src/lib/ui/Blocos.svelte`; as regras em `app/src/erp/blocos.ts` e `app/src/modulos/painel/blocos.ts`,
   com os mesmos painéis do "Precisa de você" (sem comando novo no servidor).
-- Publicado no ramo `instaladores`: CRM 2.49.0, ERP 1.20.0, Financeiro 1.6.0 e `EngCampo.apk` 1.9.0.
+- Publicado no ramo `instaladores`: CRM 2.49.1, ERP 1.20.1, Financeiro 1.6.0 e `EngCampo.apk` 1.9.1.
+- 1.9.0 no A57 (12/12): os ícones sumiram. O Tauri põe nonce no style-src da CSP, e isso anula o 'unsafe-inline':
+  a tag <style> criada na hora foi recusada. Regra: estilo dinâmico só por `style:` (CSSOM), nunca <style> criado
+  em execução. `tools/ponta_a_ponta/fase19.py` serve o Eng Campo com essa CSP (`servir_csp.py`).
 
 ## Fase 18 — as pendências da obra e as do dono do equipamento (entregue 11/12)
 - Requisitos: `docs/acabamento/fase-18.md` (F18-R01 a F18-R04), aceitos pelas respostas do Denys de 11/12.

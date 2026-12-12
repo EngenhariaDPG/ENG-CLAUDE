@@ -259,3 +259,14 @@ body {
     @apply border-borda-forte bg-superficie;
   }
 }
+
+/* Fase 19 (F19-R03): o ícone próprio da área escolhe as cores do tema; as quatro vêm no elemento (IconeApp.svelte). */
+.icone-app {
+  color: var(--forte-claro);
+  background: var(--suave-claro);
+}
+:root.dark .icone-app {
+  color: var(--forte-escuro);
+  background: var(--suave-escuro);
+}
+

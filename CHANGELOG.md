@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.49.1 — 2026-12-12
+
+- **Correção:** no Eng Campo 1.9.0 (no Galaxy A57) os ícones das áreas sumiram. A política de segurança dos apps
+  recusava as cores postas numa tag de estilo criada na hora; agora cada ícone leva as cores no próprio elemento. O
+  mesmo valia para o menu e os blocos do ERP e do CRM instalados. Novo `fase19.py` confere com essa política.
+
 ## 2.49.0 — 2026-12-12
 
 **Fase 19: a tela de blocos e os ícones com personalidade** (`docs/acabamento/fase-19.md`, F19-R01 a F19-R03, com o

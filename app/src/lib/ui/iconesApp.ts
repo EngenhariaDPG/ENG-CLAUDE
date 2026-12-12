@@ -1,7 +1,8 @@
 // Os ícones próprios das áreas (fase 19, F19-R03): o desenho e as cores em `icones-app.json` (duas camadas, 48×48;
-// a cor forte e a suave de cada área, no claro e no escuro). As cores viram as variáveis `--app-<cor>` e
-// `--app-<cor>-suave`, postas na página uma vez (`cssDasCores`): o JSON é a única fonte. Usados nos blocos da tela
-// Hoje (ERP e CRM), no menu e no Eng Campo.
+// a cor forte e a suave de cada área, no claro e no escuro). O JSON é a única fonte: o `IconeApp` põe as quatro cores
+// no próprio elemento (pelo CSSOM, que a política de segurança dos apps Tauri aceita; uma tag <style> criada na hora
+// ela recusa) e o `app.css` escolhe as do tema (`.icone-app`). Usados nos blocos da tela Hoje (ERP e CRM), no menu e
+// no Eng Campo.
 import dados from './icones-app.json';
 
 /** Um ícone: a família de cores, as áreas cheias e as linhas. */
@@ -19,20 +20,9 @@ export const NOMES_ICONES_APP = Object.keys(icones);
 /** As famílias de cores. */
 export const CORES_APP = Object.keys(dados.cores);
 
-/** As variáveis das cores das áreas, no claro (`:root`) e no escuro (`:root.dark`). */
-export function cssDasCores(): string {
-  const cores = dados.cores as Record<string, { claro: string[]; escuro: string[] }>;
-  const vars = (tema: 'claro' | 'escuro') =>
-    Object.entries(cores).map(([n, c]) => `--app-${n}: ${c[tema][0]}; --app-${n}-suave: ${c[tema][1]};`).join(' ');
-  return `:root { ${vars('claro')} } :root.dark { ${vars('escuro')} }`;
-}
-
-// põe as cores na página uma vez (fora do navegador, nos testes, não há página)
-if (typeof document !== 'undefined' && !document.getElementById('cores-app')) {
-  const s = document.createElement('style');
-  s.id = 'cores-app';
-  s.textContent = cssDasCores();
-  document.head.appendChild(s);
+/** As cores de uma família: a forte (linhas) e a suave (fundo), no claro e no escuro. */
+export function coresApp(cor: string): { claro: string[]; escuro: string[] } | undefined {
+  return (dados.cores as Record<string, { claro: string[]; escuro: string[] }>)[cor];
 }
 
 /** O desenho do ícone pelo nome (sem ele, nada: a tela cai no ícone comum). */
