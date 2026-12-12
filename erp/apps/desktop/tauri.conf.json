@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Eng ERP",
-  "version": "1.22.0",
+  "version": "1.23.0",
   "identifier": "br.com.dpgengenharia.eng.erp",
   "build": {
     "frontendDist": "../../../app/dist-erp"
@@ -9,7 +9,7 @@
   "app": {
     "windows": [],
     "security": {
-      "csp": "default-src 'self' ipc: http://ipc.localhost; script-src 'self' blob:; img-src 'self' data: blob: https://tile.openstreetmap.org; style-src 'self' 'unsafe-inline'; frame-src 'self' about: data: blob:"
+      "csp": "default-src 'self' ipc: http://ipc.localhost; script-src 'self' blob:; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://ibasemaps-api.arcgis.com https://wayback.maptiles.arcgis.com https://api.mapbox.com https://tile.googleapis.com; style-src 'self' 'unsafe-inline'; frame-src 'self' about: data: blob:"
     }
   },
   "bundle": {

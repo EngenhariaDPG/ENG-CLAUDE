@@ -287,14 +287,24 @@ fn f22_r06_evidencias_numeradas_com_fonte() {
         .any(|e| e.fato.contains("Pendência da obra") && e.fato.contains("Guarda-corpo")));
 }
 
+/// O número da evidência com o trecho.
+fn ev_do(r: &super::raio_x::RaioXObra, trecho: &str) -> u32 {
+    r.evidencias
+        .iter()
+        .find(|e| e.fato.contains(trecho))
+        .unwrap()
+        .numero
+}
+
 #[test]
 fn f22_r06_raio_x_por_regras() {
     let m = material();
     let r = por_regras(&m, evidencias(&m));
     assert!(
-        r.resumo.contains("1 equipamento(s)")
-            && r.resumo.contains("2 pendência(s)")
-            && r.resumo.contains("1 delas da obra")
+        r.resumo.contains("1 equipamento na obra")
+            && r.resumo.contains("2 pendências abertas, 1 da obra."),
+        "{}",
+        r.resumo
     );
     let atencao = r.atencao.join(" | ");
     assert!(atencao.contains("não está ativa no CNO"), "{atencao}");
@@ -317,6 +327,17 @@ fn f22_r06_raio_x_por_regras() {
     let perguntas = r.perguntas.join(" | ");
     assert!(
         perguntas.contains("contato no canteiro") && perguntas.contains("pendências da obra"),
+        "{perguntas}"
+    );
+    // a pergunta do contato cita a evidência do contato, não a primeira do cadastro
+    let contato = r
+        .evidencias
+        .iter()
+        .find(|e| e.fato.contains("contato no canteiro"))
+        .unwrap()
+        .numero;
+    assert!(
+        perguntas.contains(&format!("Quem é o contato no canteiro? [E{contato}]")),
         "{perguntas}"
     );
     assert_eq!(r.aviso, None);

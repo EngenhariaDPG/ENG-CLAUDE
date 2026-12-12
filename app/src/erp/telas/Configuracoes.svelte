@@ -19,6 +19,7 @@
   import EngCrm from './EngCrm.svelte';
   import Financeiro from './Financeiro.svelte';
   import ConfigInspecoes from './equipamentos/ConfigInspecoes.svelte';
+  import ConfigMapas from './obra/ConfigMapas.svelte';
   import ConfigCampo from './equipamentos/ConfigCampo.svelte';
   import { escolherTelaInicial, telaInicial, TELAS_INICIAIS, type TelaInicial } from '../recentes';
 
@@ -37,6 +38,8 @@
         // fase 8 (F8-R09): tipos de equipamento, campos próprios, checklist modelo, aviso e relatório
         { id: 'inspecoes', rotulo: 'Inspeções' },
         { id: 'campo', rotulo: 'Eng Campo (celular)' },
+        // fase 22 (F22-R03): o fornecedor da imagem de satélite da ficha da obra e as chaves
+        { id: 'mapas', rotulo: 'Mapas e satélite' },
       ],
     },
     {
@@ -112,6 +115,7 @@
     {:else if atual === 'crm'}<EngCrm />
     {:else if atual === 'inspecoes'}<ConfigInspecoes />
     {:else if atual === 'campo'}<ConfigCampo />
+    {:else if atual === 'mapas'}<div class="max-w-4xl px-6 py-5"><ConfigMapas /></div>
     {:else if atual === 'financeiro'}
       <div class="max-w-5xl px-6 py-5">
         <h2 class="mb-3 t-cartao font-semibold">Financeiro: contas e plano de contas</h2>

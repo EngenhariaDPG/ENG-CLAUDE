@@ -4,6 +4,8 @@
   // A obra com equipamentos não se arquiva: marque a saída deles antes.
   // Fase 9: o número do CNO na ficha (F9-R01) e o cartão do Cadastro Nacional de Obras (F9-R02, `NoCno`).
   // Fase 18 (F18-R04): o relatório da obra, completo ou só a parte da obra.
+  // Fase 22: o lugar da obra (o mapa, o satélite com a data da foto, as fotos antigas e os dados públicos) e o
+  // Raio-X da obra, logo abaixo do CNO.
   import { chamar, executar, tratarErro } from '../api';
   import type { DadosObra, ObraCompleta } from '../gerado/api';
   import { paraErro } from '$lib/canal';
@@ -16,6 +18,8 @@
   import CabecalhoFicha from '$lib/ui/ficha/CabecalhoFicha.svelte';
   import { cnoFormatado, periodicidade, SITUACAO } from './equipamentos/comum';
   import NoCno from './equipamentos/NoCno.svelte';
+  import LugarDaObra from './obra/LugarDaObra.svelte';
+  import RaioXObra from './obra/RaioXObra.svelte';
 
   let { id }: { id?: number } = $props();
   let o = $state<ObraCompleta | null>(null);
@@ -46,6 +50,12 @@
       toast.erro(x.message);
     }
   }
+  /** O ponto novo (marcado no mapa ou achado pelo endereço) entra no cadastro e no formulário, sem perder o que se
+   * está editando: senão, gravar o formulário depois voltaria o ponto antigo. */
+  function pontoNovo([lat, lon]: [number, number]) {
+    if (o) o.resumo.dados = { ...o.resumo.dados, latitude: lat, longitude: lon };
+    if (dados) dados = { ...dados, latitude: lat, longitude: lon };
+  }
   async function arquivar(arq: boolean) {
     if (!o) return;
     const r = await executar('obra_arquivar', { id: o.resumo.id, arquivar: arq }, arq ? 'Obra arquivada' : 'Obra de volta');
@@ -65,6 +75,9 @@
     </CabecalhoFicha>
 
     <NoCno numero={r.dados.cno} no_cno={r.no_cno} onconferido={() => chamar('obra_ver', { id: r.id }).then(mostrar, tratarErro)} />
+
+    <LugarDaObra obraId={r.id} onponto={pontoNovo} />
+    <RaioXObra obraId={r.id} nome={r.dados.nome} />
 
     <div class="t-cartao" data-equipamentos-da-obra>
       <h2 class="mb-2 font-semibold">Equipamentos na obra</h2>

@@ -1,5 +1,17 @@
 # Changelog do Eng ERP
 
+## 1.23.0 — 2026-12-12
+
+Fase 22 do acabamento, requisitos F22-R01 a F22-R06 (pedido do Denys em 12/12).
+
+- **O lugar da obra na ficha:** o ponto no satélite e no mapa, com "Acertar o ponto" por um clique (com auditoria).
+  Sem o GPS, o ERP procura o endereço no OpenStreetMap.
+- **A data da foto de satélite** no ponto, com a resolução e de quem é a foto (metadados públicos do Esri).
+- **Mais de um fornecedor de satélite:** Esri (padrão, sem chave), Mapbox e Google, em Configurações, Mapas e satélite.
+- **As fotos antigas do lugar**, uma por data, pelo arquivo Wayback do Esri.
+- **Os dados públicos do lugar:** o município do IBGE com a população, a altitude e o endereço do ponto.
+- **O Raio-X da obra**, como o dos leads: evidências numeradas e o texto da IA local, ou por regras sem a IA.
+
 ## 1.22.0 — 2026-12-12 (com o Eng CRM 2.50.0)
 
 Fase 21 do acabamento, requisitos F21-R01 a F21-R03 (pedido do Denys em 12/12).

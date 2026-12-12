@@ -1,6 +1,6 @@
 # Fase 22 — o lugar da obra: mapa, satélite com data, imagens antigas e Raio-X
 
-**Situação da fase:** em andamento
+**Situação da fase:** feita
 **Início:** 8d18af8
 **Versões:** Eng ERP 1.23.0
 

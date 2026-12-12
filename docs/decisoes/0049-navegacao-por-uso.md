@@ -273,6 +273,13 @@ seguir o que está estabelecido na etapa". Decisão:
 2. **A tela Hoje não muda:** o bloco dá o número; a lista "Precisa de você" dá o detalhe e o botão da ação.
 3. A busca (Ctrl K), o sino, as teclas Alt+número e as configurações continuam no topo.
 
+## O que entrou no ERP 1.23 (fase 22, F22-R01 a F22-R06, 12/12)
+
+1. **O lugar da obra na ficha:** o ponto no mapa e no satélite, a data da foto no ponto, as fotos antigas do lugar
+   (uma por data), os dados públicos (IBGE, altitude, endereço do ponto) e o Raio-X da obra.
+2. **O fornecedor de satélite fica trocável** (Esri sem chave, Mapbox, Google), como a sincronia do celular.
+   Nenhum tem mensalidade. A data da foto e as fotos antigas vêm do arquivo público do Esri.
+
 ## Fases seguintes
 
-Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5), CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6), CRM 2.46 + ERP 1.8 + Financeiro 1.6 (fase 7) ERP 1.9 e 1.10 + Eng Campo 1.0 e 1.1 (fase 8) CRM 2.47 + ERP 1.11 + Eng Campo 1.2 (fase 9) CRM 2.48 + ERP 1.12 (fase 10) ERP 1.13 + Eng Campo 1.3 (fase 11) ERP 1.14 (fase 12) ERP 1.15 + Eng Campo 1.4 (fase 13) ERP 1.16 + Eng Campo 1.5 (fase 14), ERP 1.17 + Eng Campo 1.6 (fase 15) , ERP 1.18 + Eng Campo 1.7 (fase 16) , ERP 1.19 + Eng Campo 1.8 (fase 18) ERP 1.20 + Eng Campo 1.9 + CRM 2.49 (fase 19), ERP 1.21 + Eng Campo 1.10 (fase 20) e CRM 2.50 + ERP 1.22 (fase 21). O que vier depois entra como fase nova em `docs/acabamento/`.
+Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5), CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6), CRM 2.46 + ERP 1.8 + Financeiro 1.6 (fase 7) ERP 1.9 e 1.10 + Eng Campo 1.0 e 1.1 (fase 8) CRM 2.47 + ERP 1.11 + Eng Campo 1.2 (fase 9) CRM 2.48 + ERP 1.12 (fase 10) ERP 1.13 + Eng Campo 1.3 (fase 11) ERP 1.14 (fase 12) ERP 1.15 + Eng Campo 1.4 (fase 13) ERP 1.16 + Eng Campo 1.5 (fase 14), ERP 1.17 + Eng Campo 1.6 (fase 15) , ERP 1.18 + Eng Campo 1.7 (fase 16) , ERP 1.19 + Eng Campo 1.8 (fase 18) ERP 1.20 + Eng Campo 1.9 + CRM 2.49 (fase 19), ERP 1.21 + Eng Campo 1.10 (fase 20) CRM 2.50 + ERP 1.22 (fase 21) e ERP 1.23 (fase 22). O que vier depois entra como fase nova em `docs/acabamento/`.

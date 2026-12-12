@@ -121,14 +121,14 @@ fn evidencias_da_ficha(m: &Material, ev: &mut Vec<(String, String)>) {
         .flatten()
         .collect::<Vec<_>>()
         .join(", ");
-    let mut f = format!("Obra {}", d.nome);
+    let mut f = format!("A obra se chama {}.", d.nome);
     if let Some(c) = &d.construtora {
-        f.push_str(&format!(", da construtora {c}"));
+        f.push_str(&format!(" Construtora: {c}."));
     }
     if !onde.is_empty() {
-        f.push_str(&format!(", em {onde}"));
+        f.push_str(&format!(" Endereço: {onde}."));
     }
-    ev.push(("cadastro".into(), f + "."));
+    ev.push(("cadastro".into(), f));
     match &d.contato_nome {
         Some(c) => ev.push(("cadastro".into(), format!("O contato no canteiro é {c}."))),
         None => ev.push((
@@ -334,7 +334,7 @@ fn regras_do_cno(
     if d.contato_nome.is_none() {
         perguntas.push(format!(
             "Quem é o contato no canteiro?{}",
-            citar(ev, "cadastro")
+            citar_fato(ev, "contato no canteiro")
         ));
     }
 }
@@ -405,16 +405,48 @@ fn regras_dos_equipamentos(
     }
 }
 
+/// O número da evidência cujo fato tem o trecho (quando a fonte tem várias, como o cadastro).
+fn citar_fato(ev: &[EvidenciaObra], trecho: &str) -> String {
+    ev.iter()
+        .find(|e| e.fato.contains(trecho))
+        .map(|e| format!(" [E{}]", e.numero))
+        .unwrap_or_default()
+}
+
+/// "1 equipamento", "2 equipamentos", "nenhum equipamento".
+fn quantos(n: usize, um: &str, varios: &str, nenhum: &str) -> String {
+    match n {
+        0 => nenhum.to_string(),
+        1 => format!("1 {um}"),
+        _ => format!("{n} {varios}"),
+    }
+}
+
 /// O Raio-X montado com regras, sem a IA (F22-R06, item 4): o resumo em números e as regras acima.
 pub fn por_regras(m: &Material, ev: Vec<EvidenciaObra>) -> RaioXObra {
     let da_obra = m.pendencias.iter().filter(|p| p.da_obra).count();
     let mut resumo = format!(
-        "{}: {} equipamento(s) na obra e {} pendência(s) aberta(s), {} delas da obra.",
+        "{}: {} na obra e {}",
         m.obra.resumo.dados.nome,
-        m.obra.equipamentos.len(),
-        m.pendencias.len(),
-        da_obra
+        quantos(
+            m.obra.equipamentos.len(),
+            "equipamento",
+            "equipamentos",
+            "nenhum equipamento"
+        ),
+        quantos(
+            m.pendencias.len(),
+            "pendência aberta",
+            "pendências abertas",
+            "nenhuma pendência aberta"
+        ),
     );
+    resumo.push_str(&match (m.pendencias.len(), da_obra) {
+        (0, _) => ".".to_string(),
+        (_, 0) => ", nenhuma da obra.".to_string(),
+        (1, 1) => ", da obra.".to_string(),
+        (_, n) => format!(", {n} da obra."),
+    });
     if let Some(f) = &m.lugar.foto {
         resumo.push(' ');
         resumo.push_str(&frase_da_foto(f));

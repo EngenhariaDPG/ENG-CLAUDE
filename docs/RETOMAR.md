@@ -1,4 +1,14 @@
-# Onde parou (12/12/2026, fase 21 entregue: CRM 2.50.0 e ERP 1.22.0)
+# Onde parou (12/12/2026, fase 22 entregue: ERP 1.23.0)
+
+## Fase 22 — o lugar da obra: mapa, satélite com data, fotos antigas e Raio-X (entregue 12/12)
+- Requisitos: `docs/acabamento/fase-22.md` (F22-R01 a F22-R06), das respostas do Denys de 12/12.
+- Back-end: `erp/crates/equipamentos/src/lugar/` (`fontes.rs` Esri/IBGE/altitude/OSM, `fornecedores.rs` Esri/Mapbox/Google,
+  `raio_x.rs`, `repositorio.rs`) e `comandos_lugar.rs`; migração 0022; `[mapas]` no `eng-erp.toml` (`ConfigMapas`).
+- Tela: `app/src/erp/telas/obra/` (LugarDaObra, MapaDaObra, RaioXObra, ConfigMapas, `lugar.ts`); a CSP do instalador
+  libera as imagens do Esri, do Mapbox e do Google.
+- Conferência: `fase22.py` (internet de verdade; confere também pela CSP do instalador com `servir_csp_erp.py`);
+  `cargo test -p eng-erp-equipamentos f22_fontes -- --ignored` testa as fontes reais.
+- Próximo: fase 23, as fontes novas da lista do Denys (12/12) no Raio-X dos leads e da obra.
 
 ## Fase 21 — o botão Áreas no lugar do menu do topo (entregue 12/12)
 - Requisitos: `docs/acabamento/fase-21.md` (F21-R01 a F21-R03), aceitos pelas respostas do Denys de 12/12.

@@ -79,6 +79,19 @@ obra da construtora que alugou. O ERP marca as inspeções e o celular faz o res
 2. As perguntas da obra já vêm com **Pendência de: Obra**; confira e troque se precisar.
 3. Confira cada pergunta com a norma em vigor e com o manual do fabricante do equipamento.
 
+### O lugar da obra: mapa, satélite e Raio-X (1.23)
+
+1. Abra a obra. O cartão **Onde fica** mostra o ponto da obra no satélite. O botão **Mapa** troca para o mapa de ruas.
+2. Clique em **Atualizar dados**. O ERP lê a data da foto de satélite no ponto, o município, a altitude e o endereço.
+3. Embaixo do satélite aparece a data da foto. Uma foto antiga mostra a obra como estava naquele dia.
+4. Para acertar o ponto, clique em **Acertar o ponto** e depois no lugar certo do mapa. A mudança fica na auditoria.
+5. Clique em **Buscar fotos antigas** para ver as fotos do lugar ao longo dos anos. Clique numa foto para ver no mapa.
+6. Os botões **Google Maps**, **Street View** e **Google Earth** abrem o mesmo ponto fora do ERP.
+7. O **Raio-X da obra** junta o cadastro, o CNO, as fotos, os dados públicos, os equipamentos e as pendências.
+   **Gerar com a IA** usa a IA local; **Sem a IA** monta na hora, com regras. **Copiar** leva o texto.
+8. O fornecedor do satélite fica em **Configurações, Mapas e satélite**. O Esri funciona sem chave. O Mapbox e o
+   Google pedem chave. O botão **Testar** confere a chave.
+
 ### O botão Áreas do topo (1.22 e Eng CRM 2.50)
 
 1. No topo, clique em **Áreas** para ver todas as telas em blocos, de qualquer tela.
