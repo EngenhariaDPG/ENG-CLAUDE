@@ -13,6 +13,11 @@ eng-erp-inspecao-base = { path = "../inspecao-base" }
 eng-erp-cadastro = { path = "../cadastro" }
 eng-erp-documentos = { path = "../documentos" }
 eng-cno.workspace = true
+# fase 22: o lugar da obra (o mapa, o satélite e os dados públicos) e o Raio-X da obra com a IA local
+eng-geo.workspace = true
+eng-erp-sugestoes = { path = "../sugestoes" }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-native-roots"] }
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
 base64.workspace = true
 getrandom = "0.2"
 qrcode = { version = "0.14", default-features = false, features = ["svg"] }

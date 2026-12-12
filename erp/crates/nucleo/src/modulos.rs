@@ -109,6 +109,8 @@ pub const MODULOS: &[Modulo] = &[
             "modelo_checklist", "imagem_relatorio", "logo_cliente", "tema_relatorio",
             // fase 12: o laudo técnico (F12-R01)
             "laudo",
+            // fase 22: o lugar da obra (F22-R02 a F22-R05) e o Raio-X da obra (F22-R06)
+            "lugar_obra", "raio_x_obra",
         ],
         comandos: &["equipamento", "obra", "inspecao", "campo"],
     },

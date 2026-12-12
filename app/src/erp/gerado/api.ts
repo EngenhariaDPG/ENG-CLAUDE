@@ -519,6 +519,28 @@ desvio: number | null, };
 
 export type Calendario = "uteis" | "corridos";
 
+export type CamadaSatelite = { 
+/**
+ * `esri`, `mapbox` ou `google`.
+ */
+fornecedor: string, 
+/**
+ * O endereço dos pedaços, com `{z}`, `{x}` e `{y}`.
+ */
+url: string, 
+/**
+ * O aviso de direitos, no canto do mapa.
+ */
+atribuicao: string, 
+/**
+ * O maior zoom que o fornecedor tem.
+ */
+zoom_maximo: number, 
+/**
+ * A data da foto quando é o próprio fornecedor que a dá (o Google: só o ano).
+ */
+data_texto?: string | null, };
+
 export type CampoDados = Record<symbol, never>;
 
 export type CampoMudancaAceitar = { 
@@ -779,6 +801,16 @@ export type ConfigPrimeiraAbertura = {
  * O assistente foi feito ou pulado.
  */
 feita: boolean, };
+
+export type ConfigSatelite = { 
+/**
+ * O fornecedor padrão.
+ */
+fornecedor: string, 
+/**
+ * Os fornecedores.
+ */
+fornecedores: Array<FornecedorSatelite>, };
 
 export type ConsultaCnpj = { 
 /**
@@ -1799,6 +1831,20 @@ calendario: Calendario,
  * Observações.
  */
 observacoes: string | null, };
+
+export type DadosPublicos = { 
+/**
+ * O município da obra.
+ */
+municipio?: Municipio | null, 
+/**
+ * A altitude do terreno no ponto, em metros (SRTM 30 m).
+ */
+altitude_m?: number | null, 
+/**
+ * O endereço que o OpenStreetMap dá para o ponto.
+ */
+endereco_osm?: string | null, };
 
 export type DadosReceita = { 
 /**
@@ -3001,6 +3047,20 @@ construtora: string | null,
  */
 inspecao_id: number | null, };
 
+export type EvidenciaObra = { 
+/**
+ * O número (E1, E2...), para o texto citar.
+ */
+numero: number, 
+/**
+ * De onde veio: `cadastro`, `cno`, `satelite`, `ibge`, `altitude`, `osm`, `equipamentos` ou `pendencias`.
+ */
+fonte: string, 
+/**
+ * O fato, numa frase.
+ */
+fato: string, };
+
 export type ExecucaoPrumo = { 
 /**
  * o resultado em poucas palavras, para a conversa continuar
@@ -3083,6 +3143,24 @@ export type FontePdf = "helvetica" | "times" | "courier";
 
 export type Formato = "conformidade" | "medicao" | "sim_nao" | "lista" | "texto";
 
+export type FornecedorSatelite = { 
+/**
+ * `esri`, `mapbox` ou `google`.
+ */
+codigo: string, 
+/**
+ * O nome.
+ */
+nome: string, 
+/**
+ * Já tem chave guardada.
+ */
+tem_chave: boolean, 
+/**
+ * Só funciona com chave.
+ */
+chave_obrigatoria: boolean, };
+
 export type Foto = { 
 /**
  * O SHA-256 do arquivo no cofre.
@@ -3106,6 +3184,36 @@ sha256: string,
  * A extensão (jpg, png, webp).
  */
 extensao: string, };
+
+export type FotoSatelite = { 
+/**
+ * O dia em que a foto foi tirada (nada = o fornecedor não informa).
+ */
+data?: string | null, 
+/**
+ * O tamanho de um pixel no chão, em metros.
+ */
+resolucao_m?: number | null, 
+/**
+ * A precisão da posição da foto, em metros.
+ */
+precisao_m?: number | null, 
+/**
+ * De quem é a foto (Vantor, Maxar, Airbus).
+ */
+origem?: string | null, 
+/**
+ * O produto do fornecedor ("Vivid Advanced").
+ */
+produto?: string | null, 
+/**
+ * A versão do arquivo do Esri que tem esta foto (para mostrar a foto antiga no mapa).
+ */
+versao?: number | null, 
+/**
+ * Quando o Esri publicou essa versão.
+ */
+versao_publicada?: string | null, };
 
 export type Geracao = { 
 /**
@@ -3922,6 +4030,36 @@ achados: number,
  */
 faltam: number, };
 
+export type LugarDaObra = { 
+/**
+ * O ponto da obra (latitude, longitude); nada = sem GPS e sem endereço achado.
+ */
+ponto?: [number, number] | null, 
+/**
+ * A foto atual do Esri no ponto, com a data (F22-R02).
+ */
+foto?: FotoSatelite | null, 
+/**
+ * Os dados públicos (F22-R05).
+ */
+publicos: DadosPublicos, 
+/**
+ * Quando a foto e os dados públicos foram consultados.
+ */
+consultado_em?: string | null, 
+/**
+ * As fotos antigas, uma por data, da mais nova para a mais velha (F22-R04).
+ */
+antigas: Array<FotoSatelite>, 
+/**
+ * Quando as fotos antigas foram buscadas (nada = ainda não).
+ */
+antigas_em?: string | null, 
+/**
+ * O que não deu para consultar (uma fonte fora do ar não derruba as outras).
+ */
+avisos: Array<string>, };
+
 export type Mapa = { 
 /**
  * Os pontos.
@@ -4294,6 +4432,36 @@ frase: string,
  */
 quem: string, };
 
+export type Municipio = { 
+/**
+ * O código do IBGE (7 algarismos).
+ */
+codigo: number, 
+/**
+ * O nome.
+ */
+nome: string, 
+/**
+ * A UF.
+ */
+uf?: string | null, 
+/**
+ * A mesorregião ("Zona da Mata").
+ */
+mesorregiao?: string | null, 
+/**
+ * A região imediata.
+ */
+regiao_imediata?: string | null, 
+/**
+ * A população residente no censo.
+ */
+populacao?: number | null, 
+/**
+ * O ano do censo da população.
+ */
+ano_censo?: number | null, };
+
 export type NaoConformidade = { 
 /**
  * O que está errado.
@@ -4434,6 +4602,38 @@ busca?: string | null,
  */
 arquivadas?: boolean | null, };
 
+export type ObraLugar = { 
+/**
+ * A obra.
+ */
+obra_id: number, };
+
+export type ObraLugarAntigas = { 
+/**
+ * A obra.
+ */
+obra_id: number, };
+
+export type ObraLugarAtualizar = { 
+/**
+ * A obra.
+ */
+obra_id: number, };
+
+export type ObraLugarPonto = { 
+/**
+ * A obra.
+ */
+obra_id: number, 
+/**
+ * A latitude.
+ */
+lat: number, 
+/**
+ * A longitude.
+ */
+lon: number, };
+
 export type ObraNoCampo = { 
 /**
  * Id.
@@ -4444,6 +4644,22 @@ id: number,
  */
 dados: DadosObra, };
 
+export type ObraRaioX = { 
+/**
+ * A obra.
+ */
+obra_id: number, };
+
+export type ObraRaioXGerar = { 
+/**
+ * A obra.
+ */
+obra_id: number, 
+/**
+ * Usar a IA local.
+ */
+ia: boolean, };
+
 export type ObraSalvar = { 
 /**
  * Id; vazio = nova.
@@ -4453,6 +4669,46 @@ id?: number | null,
  * A ficha.
  */
 dados: DadosObra, };
+
+export type ObraSatelite = { 
+/**
+ * `esri`, `mapbox` ou `google`; vazio = o padrão das configurações.
+ */
+fornecedor?: string | null, 
+/**
+ * A obra (para o Google dizer o ano da foto no ponto).
+ */
+obra_id?: number | null, 
+/**
+ * Uma versão antiga do arquivo do Esri (F22-R04); vazio = a imagem atual.
+ */
+versao?: number | null, };
+
+export type ObraSateliteConfig = Record<symbol, never>;
+
+export type ObraSateliteConfigSalvar = { 
+/**
+ * O fornecedor padrão.
+ */
+fornecedor: string, 
+/**
+ * A chave do Esri.
+ */
+esri?: string | null, 
+/**
+ * A chave do Mapbox.
+ */
+mapbox?: string | null, 
+/**
+ * A chave do Google.
+ */
+google?: string | null, };
+
+export type ObraSateliteTestar = { 
+/**
+ * `esri`, `mapbox` ou `google`.
+ */
+fornecedor: string, };
 
 export type ObraVer = { 
 /**
@@ -5512,6 +5768,46 @@ export type ProjetoVer = {
  * Id.
  */
 id: number, };
+
+export type RaioXObra = { 
+/**
+ * O resumo da obra, em poucas frases.
+ */
+resumo: string, 
+/**
+ * O que pede atenção.
+ */
+atencao: Array<string>, 
+/**
+ * As perguntas para a próxima visita.
+ */
+perguntas: Array<string>, 
+/**
+ * As evidências numeradas.
+ */
+evidencias: Array<EvidenciaObra>, 
+/**
+ * Por que saiu sem a IA (a IA desligada ou sem resposta); nada quando veio da IA ou foi pedido sem ela.
+ */
+aviso?: string | null, };
+
+export type RaioXObraGravado = { 
+/**
+ * O id.
+ */
+id: number, 
+/**
+ * `ia` ou `regras`.
+ */
+origem: string, 
+/**
+ * Quando foi gerado.
+ */
+gerado_em: string, 
+/**
+ * O conteúdo.
+ */
+dados: RaioXObra, };
 
 export type Reajuste = { 
 /**
@@ -7095,7 +7391,17 @@ export interface Comandos {
   obra_cno_estado: { entrada: ObraCnoEstado; saida: EstadoCno };
   obra_cno_parar: { entrada: ObraCnoParar; saida: EstadoCno };
   obra_listar: { entrada: ObraListar; saida: Array<ResumoObra> };
+  obra_lugar: { entrada: ObraLugar; saida: LugarDaObra };
+  obra_lugar_antigas: { entrada: ObraLugarAntigas; saida: LugarDaObra };
+  obra_lugar_atualizar: { entrada: ObraLugarAtualizar; saida: LugarDaObra };
+  obra_lugar_ponto: { entrada: ObraLugarPonto; saida: LugarDaObra };
+  obra_raio_x: { entrada: ObraRaioX; saida: RaioXObraGravado | null };
+  obra_raio_x_gerar: { entrada: ObraRaioXGerar; saida: RaioXObraGravado };
   obra_salvar: { entrada: ObraSalvar; saida: ObraCompleta };
+  obra_satelite: { entrada: ObraSatelite; saida: CamadaSatelite };
+  obra_satelite_config: { entrada: ObraSateliteConfig; saida: ConfigSatelite };
+  obra_satelite_config_salvar: { entrada: ObraSateliteConfigSalvar; saida: ConfigSatelite };
+  obra_satelite_testar: { entrada: ObraSateliteTestar; saida: string };
   obra_ver: { entrada: ObraVer; saida: ObraCompleta };
   orcamento_aceitar: { entrada: OrcamentoAceitar; saida: OrcamentoCompleto };
   orcamento_arquivar: { entrada: OrcamentoArquivar; saida: null };

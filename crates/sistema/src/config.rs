@@ -172,6 +172,38 @@ pub struct Config {
     /// A primeira abertura (fase 7, F7-R05 e F7-R06): o assistente foi feito ou pulado.
     #[serde(default)]
     pub primeira_abertura: ConfigPrimeiraAbertura,
+    /// Os mapas e o satélite da ficha da obra no Eng ERP (fase 22, F22-R03). Fora dos tipos da tela: as chaves
+    /// não vão para o front; a tela recebe só se cada uma existe.
+    #[serde(default)]
+    #[ts(skip)]
+    pub mapas: ConfigMapas,
+}
+
+/// O satélite da ficha da obra (fase 22, F22-R03): o fornecedor padrão e as chaves de cada um. O Esri funciona sem
+/// chave; a chave da conta gratuita do Esri é opcional. O Mapbox (gratuito) e o Google (com cartão) pedem chave.
+/// Chave vazia = sem chave.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct ConfigMapas {
+    /// `esri`, `mapbox` ou `google`.
+    pub fornecedor: String,
+    /// A chave de API da conta gratuita do Esri (ArcGIS Location Platform), opcional.
+    pub esri_chave: String,
+    /// O token público do Mapbox.
+    pub mapbox_chave: String,
+    /// A chave do Google Maps Platform (Map Tiles API).
+    pub google_chave: String,
+}
+
+impl Default for ConfigMapas {
+    fn default() -> Self {
+        ConfigMapas {
+            fornecedor: "esri".into(),
+            esri_chave: String::new(),
+            mapbox_chave: String::new(),
+            google_chave: String::new(),
+        }
+    }
 }
 
 /// O assistente da primeira abertura (fase 7 do acabamento, `docs/acabamento/fase-7.md`). Ele abre

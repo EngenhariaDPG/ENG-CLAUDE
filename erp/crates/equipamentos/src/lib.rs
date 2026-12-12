@@ -49,6 +49,9 @@ pub mod inspecoes_correcao;
 pub mod inspecoes_repositorio;
 pub mod laudos;
 pub mod laudos_repositorio;
+/// O lugar da obra e o Raio-X da obra (fase 22).
+pub mod lugar;
+pub mod comandos_lugar;
 pub mod modelo;
 pub mod modelos;
 pub mod modelos_repositorio;

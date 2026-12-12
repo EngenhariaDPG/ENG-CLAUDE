@@ -90,6 +90,17 @@ pub fn centro_da_cidade(cidade: &str, uf: &str) -> Option<Ponto> {
     })
 }
 
+/// O código IBGE da cidade pelo nome e pela UF (com ou sem acento, maiúsculas ou não). Usado pela ficha da obra do
+/// Eng ERP (fase 22, F22-R05) para pedir ao IBGE os dados do município.
+pub fn codigo_ibge(cidade: &str, uf: &str) -> Option<i64> {
+    let (nome, uf) = (normalizar(cidade.trim()), uf.trim().to_uppercase());
+    municipios()
+        .0
+        .iter()
+        .find(|(_, m)| m.1 == uf && normalizar(&m.0) == nome)
+        .map(|(c, _)| *c)
+}
+
 /// O centro da cidade pelo código IBGE.
 pub fn centro_ibge(codigo: i64) -> Option<Ponto> {
     municipios().0.get(&codigo).map(|m| Ponto {

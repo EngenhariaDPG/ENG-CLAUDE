@@ -69,6 +69,8 @@ impl<C: Contexto> Modulo<C> for ModuloEquipamentos {
         crate::comandos_modelos::registrar(r, nome);
         // fase 12: o laudo técnico
         crate::comandos_laudos::registrar(r, nome);
+        // fase 22: o lugar da obra e o Raio-X da obra
+        crate::comandos_lugar::registrar(r, nome);
     }
 }
 
