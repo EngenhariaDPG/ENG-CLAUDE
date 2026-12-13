@@ -26,6 +26,8 @@ pub struct ValidacaoPublica {
     pub config: ConfigValidacao,
     /// "…abcd", para o engenheiro reconhecer a chave salva
     pub chave_final: Option<String>,
+    /// Há chave do Portal da Transparência salva (fase 24, F24-R01).
+    pub tem_transparencia: bool,
 }
 
 impl ConfigEmail {
@@ -52,8 +54,10 @@ impl ConfigValidacao {
                     k.chars().skip(k.chars().count() - 4).collect::<String>()
                 )
             }),
+            tem_transparencia: !self.transparencia_chave.trim().is_empty(),
             config: ConfigValidacao {
                 maps_chave: String::new(),
+                transparencia_chave: String::new(),
                 ..self.clone()
             },
         }
@@ -270,6 +274,9 @@ pub struct ConfigValidacao {
     pub verificar_email_dominio: bool,
     /// Serviço de DNS por HTTPS usado para o MX.
     pub dns_url: String,
+    /// A chave gratuita do Portal da Transparência (fase 24, F24-R01): os contratos federais no Raio-X.
+    /// Vazio = o Raio-X pula essa fonte. Como a do Google: em branco mantém, "-" apaga, não vai para a tela.
+    pub transparencia_chave: String,
 }
 
 impl Default for ConfigValidacao {
@@ -282,6 +289,7 @@ impl Default for ConfigValidacao {
             limite_compartilhado: 5,
             verificar_email_dominio: true,
             dns_url: "https://dns.google/resolve".into(),
+            transparencia_chave: String::new(),
         }
     }
 }
@@ -713,6 +721,31 @@ impl Config {
 mod testes {
     use super::*;
 
+    /// F24-R01: a chave do Portal da Transparência: em branco mantém, "-" apaga, curta recusa, não vai para a tela.
+    #[test]
+    fn f24_r01_chave_do_portal_da_transparencia() {
+        let atual = ConfigValidacao {
+            transparencia_chave: "a".repeat(32),
+            ..Default::default()
+        };
+        let mantem = ConfigValidacao::default().conferir(&atual).unwrap();
+        assert_eq!(mantem.transparencia_chave, "a".repeat(32));
+        let apaga = ConfigValidacao {
+            transparencia_chave: "-".into(),
+            ..Default::default()
+        }
+        .conferir(&atual)
+        .unwrap();
+        assert_eq!(apaga.transparencia_chave, "");
+        let curta = ConfigValidacao {
+            transparencia_chave: "abc".into(),
+            ..Default::default()
+        };
+        assert!(curta.conferir(&atual).is_err());
+        let p = atual.publica();
+        assert!(p.tem_transparencia && p.config.transparencia_chave.is_empty());
+    }
+
     #[test]
     fn url_codifica_senha_com_caracteres_especiais() {
         let c = ConfigConexao {
@@ -880,6 +913,18 @@ impl ConfigValidacao {
         if !self.maps_chave.is_empty() && !self.maps_configurado() {
             return Err(Erro::validacao("maps_chave", "Chave do Google muito curta"));
         }
+        // F24-R01: a chave do Portal da Transparência segue a mesma regra (32 letras e números)
+        self.transparencia_chave = match self.transparencia_chave.trim() {
+            "" => atual.transparencia_chave.clone(),
+            "-" => String::new(),
+            k if k.len() < 20 => {
+                return Err(Erro::validacao(
+                    "transparencia_chave",
+                    "Chave do Portal da Transparência muito curta",
+                ))
+            }
+            k => k.to_string(),
+        };
         if self.maps_limite_mes > 100_000 {
             return Err(Erro::validacao(
                 "maps_limite_mes",

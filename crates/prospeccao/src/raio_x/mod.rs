@@ -117,7 +117,7 @@ pub async fn gerar_lead(
 }
 
 /// Fontes de evidência que o dossiê consulta além do site e da busca (ADR 0026).
-const FONTES_PUBLICAS: [&str; 11] = [
+const FONTES_PUBLICAS: [&str; 16] = [
     "maps",
     "cnes",
     "autocompletar",
@@ -129,6 +129,12 @@ const FONTES_PUBLICAS: [&str; 11] = [
     "semad",
     "instagram",
     "facebook",
+    // fases 23 e 24: as fontes públicas comuns com o Raio-X da obra
+    "obrasgov",
+    "diarios",
+    "diario_jf",
+    "osm",
+    "transparencia",
 ];
 
 /// Raio-X de uma empresa do CRM: pesquisa na internet e nas fontes públicas (se houver pesquisador),
@@ -155,7 +161,13 @@ pub async fn gerar_empresa(
     let mut e = entrada_empresa(db, empresa_id, fontes.clone(), site, redes).await?;
     e.obrigacoes = obrigacoes::da_atividade(db, e.cnae, &e.secundarios).await?;
     let extras = match pesq {
-        Some(p) => crate::dossie::coletar(db, p, &alvo_do_dossie(&e), t).await?,
+        Some(p) => {
+            let mut alvo = alvo_do_dossie(&e);
+            // F24-R01: a chave do Portal da Transparência vem das configurações (Validação dos contatos)
+            alvo.transparencia_chave =
+                Some(cfg.validacao.transparencia_chave.clone()).filter(|k| !k.trim().is_empty());
+            crate::dossie::coletar(db, p, &alvo, t).await?
+        }
         None => reaproveitar(anterior.as_ref()).3,
     };
     completar_com_extras(&mut e, extras);
@@ -224,6 +236,8 @@ fn alvo_do_dossie(e: &Entrada) -> crate::dossie::Alvo {
         endereco: e.endereco.0.clone(),
         bairro: e.endereco.1.clone(),
         cep: e.endereco.2.clone(),
+        // a chave vem das configurações, quem chama põe (`gerar_empresa`)
+        transparencia_chave: None,
     }
 }
 

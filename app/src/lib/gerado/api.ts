@@ -1296,7 +1296,12 @@ verificar_email_dominio: boolean,
 /**
  * Serviço de DNS por HTTPS usado para o MX.
  */
-dns_url: string, };
+dns_url: string, 
+/**
+ * A chave gratuita do Portal da Transparência (fase 24, F24-R01): os contratos federais no Raio-X.
+ * Vazio = o Raio-X pula essa fonte. Como a do Google: em branco mantém, "-" apaga, não vai para a tela.
+ */
+transparencia_chave: string, };
 
 export type ConfigVendas = { 
 /**
@@ -10411,6 +10416,10 @@ export type ValidacaoPublica = {
  */
 chave_final: string | null, 
 /**
+ * Há chave do Portal da Transparência salva (fase 24, F24-R01).
+ */
+tem_transparencia: boolean, 
+/**
  * Chave da API do Google (Places API New). Vazio = valida sem o Maps.
  */
 maps_chave: string, 
@@ -10437,7 +10446,12 @@ verificar_email_dominio: boolean,
 /**
  * Serviço de DNS por HTTPS usado para o MX.
  */
-dns_url: string, };
+dns_url: string, 
+/**
+ * A chave gratuita do Portal da Transparência (fase 24, F24-R01): os contratos federais no Raio-X.
+ * Vazio = o Raio-X pula essa fonte. Como a do Google: em branco mantém, "-" apaga, não vai para a tela.
+ */
+transparencia_chave: string, };
 
 export type ValidacaoStatus = Record<symbol, never>;
 
@@ -10450,6 +10464,12 @@ chave?: string | null,
  * o que procurar; vazio procura o próprio escritório
  */
 consulta?: string | null, };
+
+export type ValidacaoTestarTransparencia = { 
+/**
+ * chave ainda não salva; vazio usa a salva
+ */
+chave?: string | null, };
 
 export type VendasCanais = { 
 /**
@@ -10730,6 +10750,7 @@ export interface Comandos {
   uso_responder: { entrada: UsoResponder; saida: RespostaUso };
   validacao_status: { entrada: ValidacaoStatus; saida: StatusValidacao };
   validacao_testar_maps: { entrada: ValidacaoTestarMaps; saida: TesteMaps };
+  validacao_testar_transparencia: { entrada: ValidacaoTestarTransparencia; saida: string };
   vendas_canais: { entrada: VendasCanais; saida: Array<NumerosCanalVenda> };
   vendas_taxas: { entrada: VendasTaxas; saida: Taxas };
 }

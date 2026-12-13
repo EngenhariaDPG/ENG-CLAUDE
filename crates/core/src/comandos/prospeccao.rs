@@ -43,6 +43,7 @@ impl Modulo<App> for Prospeccao {
         r.registrar::<RedesEntrar>(Self::NOME);
         r.registrar::<ValidacaoStatus>(Self::NOME);
         r.registrar::<ValidacaoTestarMaps>(Self::NOME);
+        r.registrar::<ValidacaoTestarTransparencia>(Self::NOME);
         r.registrar::<RaioXLeadGerar>(Self::NOME);
         r.registrar::<RaioXEmpresa>(Self::NOME);
         r.registrar::<RaioXEmpresaGerar>(Self::NOME);
@@ -378,6 +379,29 @@ impl Comando<App> for ValidacaoTestarMaps {
     type Saida = validacao::TesteMaps;
     async fn executar(self, app: &App) -> Resultado<Self::Saida> {
         app.validacao_testar_maps(self.chave, self.consulta).await
+    }
+}
+
+/// Testa a chave do Portal da Transparência (fase 24, F24-R01): a informada ou a salva.
+#[derive(Debug, Deserialize, TS)]
+pub struct ValidacaoTestarTransparencia {
+    /// chave ainda não salva; vazio usa a salva
+    #[ts(optional = nullable)]
+    pub chave: Option<String>,
+}
+
+impl Comando<App> for ValidacaoTestarTransparencia {
+    const NOME: &'static str = "validacao_testar_transparencia";
+    type Saida = String;
+    async fn executar(self, app: &App) -> Resultado<Self::Saida> {
+        let salva = app.config().await.validacao.transparencia_chave;
+        let chave = self.chave.filter(|k| !k.trim().is_empty()).unwrap_or(salva);
+        if chave.trim().is_empty() {
+            return Err(eng_plataforma::erro::Erro::Regra(
+                "Cole a chave do Portal da Transparência".into(),
+            ));
+        }
+        eng_prospeccao::dossie::publicas::testar_transparencia(&chave).await
     }
 }
 

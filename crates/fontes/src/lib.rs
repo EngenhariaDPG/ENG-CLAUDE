@@ -1,11 +1,12 @@
-//! Fontes públicas comuns ao Raio-X dos leads (Eng CRM) e ao Raio-X da obra (Eng ERP), fase 23 do acabamento
-//! (`docs/acabamento/fase-23.md`). Todas gratuitas e sem chave.
+//! Fontes públicas comuns ao Raio-X dos leads (Eng CRM) e ao Raio-X da obra (Eng ERP), fases 23 e 24 do acabamento
+//! (`docs/acabamento/fase-23.md` e `fase-24.md`). Todas gratuitas; só o Portal da Transparência pede chave.
 //!
 //! | Fonte | Arquivo | O quê |
 //! | --- | --- | --- |
 //! | Obrasgov.br | [`obrasgov`] | contratos de obras federais pelo CNPJ do fornecedor; obras federais em execução na cidade (F23-R01) |
 //! | Querido Diário | [`diarios`] | diários oficiais municipais que citam um CNPJ, um nome ou um número (F23-R02) |
 //! | OpenStreetMap | [`predio`] | o contorno do prédio no ponto, a área e o tipo (F23-R08) |
+//! | Portal da Transparência | [`transparencia`] | contratos federais pelo CNPJ do fornecedor; pede a chave gratuita (F24-R01) |
 //! | Diário de Juiz de Fora | [`diario_jf`] | os atos do Diário Oficial do Município que citam um termo (F24-R07) |
 //!
 //! Cada fonte tem o pedido (internet) e a leitura da resposta (`ler_*`, pura e testada com respostas no formato real).
@@ -15,6 +16,7 @@ pub mod diario_jf;
 pub mod diarios;
 pub mod obrasgov;
 pub mod predio;
+pub mod transparencia;
 
 use eng_plataforma::erro::{Erro, Resultado};
 use serde_json::Value;

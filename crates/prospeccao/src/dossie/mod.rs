@@ -61,6 +61,8 @@ pub struct Alvo {
     pub bairro: Option<String>,
     /// CEP.
     pub cep: Option<String>,
+    /// A chave do Portal da Transparência (fase 24, F24-R01); sem ela, a fonte é pulada.
+    pub transparencia_chave: Option<String>,
 }
 
 /// O que as fontes públicas acharam.

@@ -37,6 +37,24 @@
     const r = await executar('sistema_preferencias_salvar', { validacao: { ...numeros(cfg), maps_chave: '-' } }, 'Chave do Google removida');
     if (r) cfg = r.validacao;
   }
+  // F24-R01: a chave do Portal da Transparência (os contratos federais no Raio-X)
+  let testandoPortal = $state(false);
+  async function testarPortal() {
+    if (!cfg) return;
+    testandoPortal = true;
+    try {
+      toast.ok(await chamar('validacao_testar_transparencia', { chave: cfg.transparencia_chave || null }));
+    } catch (e) {
+      tratarErro(e);
+    } finally {
+      testandoPortal = false;
+    }
+  }
+  async function removerPortal() {
+    if (!cfg) return;
+    const r = await executar('sistema_preferencias_salvar', { validacao: { ...numeros(cfg), transparencia_chave: '-' } }, 'Chave do Portal removida');
+    if (r) cfg = r.validacao;
+  }
   async function testar() {
     if (!cfg) return;
     testando = true;
@@ -78,6 +96,19 @@
         <Campo rotulo="Provável contador a partir de" dica="Mesmo telefone/e-mail em quantas outras empresas da base">
           <div class="flex items-center gap-2 t-texto"><input class="input w-20" type="number" min="2" max="100" bind:value={cfg.limite_compartilhado} /> empresas</div>
         </Campo>
+      </div>
+      <!-- F24-R01: o Portal da Transparência (contratos federais no Raio-X), chave gratuita por e-mail -->
+      <div class="rounded-[2px] border border-borda p-3" data-config-transparencia>
+        <Campo rotulo="Chave do Portal da Transparência (opcional)" dica={cfg.tem_transparencia ? 'Salva; em branco mantém a atual' : 'Sem chave, o Raio-X pula os contratos federais do Portal'}>
+          <div class="flex flex-wrap items-center gap-2">
+            <input class="input max-w-md font-mono" type="password" bind:value={cfg.transparencia_chave} placeholder={cfg.tem_transparencia ? '••••••••••••' : 'cole a chave que chegou por e-mail'} autocomplete="off" data-chave-transparencia />
+            <button type="button" class="btn btn-sm" disabled={testandoPortal || (!cfg.transparencia_chave && !cfg.tem_transparencia)} onclick={testarPortal}>{testandoPortal ? 'Testando…' : 'Testar'}</button>
+            {#if cfg.tem_transparencia}<button type="button" class="btn btn-sm btn-fantasma" onclick={removerPortal}>Remover</button>{/if}
+          </div>
+        </Campo>
+        <p class="mt-1 t-legenda text-texto-3">A chave é gratuita: cadastre o e-mail em
+          <button type="button" class="link" onclick={() => abrirLink('https://portaldatransparencia.gov.br/api-de-dados/cadastrar-email')}>portaldatransparencia.gov.br/api-de-dados</button>
+          e cole aqui a chave que chega. O Raio-X mostra os contratos federais da empresa.</p>
       </div>
       {#if st}
         <p class="t-legenda text-texto-3">{st.maps_configurado ? `Google Maps: ${st.maps_uso_mes} de ${st.maps_limite_mes} consultas usadas neste mês.` : 'Google Maps desligado (sem chave).'}</p>

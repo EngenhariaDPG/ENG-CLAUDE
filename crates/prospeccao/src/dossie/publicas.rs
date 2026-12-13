@@ -3,6 +3,7 @@
 //!
 //! - F23-R01: os contratos de obra federal em que a empresa é a fornecedora (Obrasgov.br);
 //! - F23-R02: os diários oficiais municipais que citam o CNPJ ou a razão social (Querido Diário, dois anos);
+//! - F24-R01: os contratos federais pelo Portal da Transparência (só com a chave gratuita nas configurações);
 //! - F24-R07: os atos do Diário Oficial de Juiz de Fora (a prefeitura; o Querido Diário não lê Juiz de Fora);
 //! - F23-R08: o prédio no endereço, com a área do contorno e os andares (OpenStreetMap). O ponto vem da busca do
 //!   endereço no OpenStreetMap (`eng_geo`, a mesma do mapa), um pedido por Raio-X.
@@ -15,6 +16,7 @@ use eng_fontes::diario_jf::AtoJf;
 use eng_fontes::diarios::Mencao;
 use eng_fontes::obrasgov::ContratoFederal;
 use eng_fontes::predio::{self, Predio};
+use eng_fontes::transparencia::ContratoTransparencia;
 use eng_sistema::db;
 
 /// Quantos contratos e menções viram evidência (os mais novos).
@@ -127,6 +129,58 @@ async fn diarios(http: &reqwest::Client, alvo: &Alvo, x: &mut Extras) {
         }
         Err(e) => x.consulta("diarios", "falhou", e.to_string()),
     }
+}
+
+/// [F24-R01] Um contrato do Portal da Transparência vira evidência forte, com o link do contrato.
+pub fn evidencia_do_contrato_federal(c: &ContratoTransparencia) -> Evidencia {
+    let mut f = format!(
+        "Contrato federal {} com {}: {}",
+        c.numero, c.orgao, c.objeto
+    );
+    if let Some(v) = c.valor {
+        f.push_str(&format!(" ({})", reais(v)));
+    }
+    if let (Some(i), Some(fim)) = (c.inicio, c.fim) {
+        f.push_str(&format!(", de {} a {}", br(i), br(fim)));
+    }
+    if let Some(s) = &c.situacao {
+        f.push_str(&format!(", {}", s.to_lowercase()));
+    }
+    let mut e = evidencia("transparencia", f, "forte", Some(c.link.clone()));
+    e.data = c.inicio;
+    e
+}
+
+/// [F24-R01] Os contratos federais pelo CNPJ, quando há a chave do Portal.
+async fn transparencia(http: &reqwest::Client, alvo: &Alvo, x: &mut Extras) {
+    let Some(chave) = &alvo.transparencia_chave else {
+        return x.consulta(
+            "transparencia",
+            "pulado",
+            "Sem a chave do Portal da Transparência (Configurações)",
+        );
+    };
+    let Some(cnpj) = &alvo.cnpj else {
+        return x.consulta("transparencia", "pulado", "Empresa sem CNPJ");
+    };
+    match eng_fontes::transparencia::contratos(http, chave, cnpj).await {
+        Ok(l) if l.is_empty() => x.consulta("transparencia", "nada", "Nenhum contrato federal"),
+        Ok(l) => {
+            x.consulta(
+                "transparencia",
+                "ok",
+                format!("{} contrato(s) federal(is)", l.len()),
+            );
+            x.evidencias
+                .extend(l.iter().take(MAX).map(evidencia_do_contrato_federal));
+        }
+        Err(e) => x.consulta("transparencia", "falhou", e.to_string()),
+    }
+}
+
+/// [F24-R01] Testa a chave do Portal da Transparência (o botão "Testar" das configurações).
+pub async fn testar_transparencia(chave: &str) -> eng_plataforma::erro::Resultado<String> {
+    eng_fontes::transparencia::testar(&eng_fontes::cliente("Eng CRM")?, chave).await
 }
 
 /// [F24-R07] Um ato do diário de Juiz de Fora vira evidência forte, com o link do ato.
@@ -243,7 +297,7 @@ pub async fn coletar(alvo: &Alvo, x: &mut Extras) {
     let http = match eng_fontes::cliente("Eng CRM") {
         Ok(h) => h,
         Err(e) => {
-            for f in ["obrasgov", "diarios", "diario_jf", "osm"] {
+            for f in ["obrasgov", "diarios", "diario_jf", "osm", "transparencia"] {
                 x.consulta(f, "falhou", e.to_string());
             }
             return;
@@ -252,6 +306,7 @@ pub async fn coletar(alvo: &Alvo, x: &mut Extras) {
     obrasgov(&http, alvo, x).await;
     diarios(&http, alvo, x).await;
     diario_jf(&http, alvo, x).await;
+    transparencia(&http, alvo, x).await;
     planta(&http, alvo, x).await;
 }
 
@@ -313,6 +368,29 @@ mod testes {
             "Prédio no endereço (OpenStreetMap): contorno de 1.250 m², industrial, 2 andar(es)."
         );
         assert_eq!(e.forca, "media");
+    }
+
+    #[test]
+    fn f24_r01_evidencia_do_contrato_do_portal() {
+        let c = ContratoTransparencia {
+            numero: "3/2025".into(),
+            objeto: "PMOC".into(),
+            orgao: "Ministério Exemplo".into(),
+            situacao: Some("Ativo".into()),
+            inicio: NaiveDate::from_ymd_opt(2025, 1, 10),
+            fim: NaiveDate::from_ymd_opt(2026, 1, 9),
+            valor: Some(2500.5),
+            link: "https://portaldatransparencia.gov.br/contratos/1".into(),
+        };
+        let e = evidencia_do_contrato_federal(&c);
+        assert_eq!(e.fonte, "transparencia");
+        assert!(
+            e.fato.contains("Ministério Exemplo: PMOC")
+                && e.fato.contains("10/01/2025 a 09/01/2026")
+                && e.fato.ends_with(", ativo"),
+            "{}",
+            e.fato
+        );
     }
 
     #[test]
