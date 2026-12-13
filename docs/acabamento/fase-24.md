@@ -1,8 +1,8 @@
 # Fase 24 — fontes novas, segunda entrega: bases por setor, vagas e setores
 
-**Situação da fase:** em espera (começa quando a fase 23 for entregue)
-**Início:** a definir
-**Versões:** a definir
+**Situação da fase:** em andamento
+**Início:** 2d99987
+**Versões:** Eng CRM 2.52.0 e Eng ERP 1.25.0
 
 **Objetivo:** o resto da lista de fontes gratuitas do Denys (12/12), depois da primeira entrega (fase 23).
 
@@ -61,10 +61,13 @@ condomínios. Os requisitos abaixo vieram da fase 23 com o mesmo texto (o códig
 
 ### F24-R07 — O diário oficial de Juiz de Fora
 
-**Situação:** proposto
+**Situação:** aceito (Denys, 13/12: "Sim pode fazer isso e continuar")
 
 **Requisito:** o Raio-X procura a empresa e a obra no diário oficial eletrônico da prefeitura de Juiz de Fora.
 
 **Motivo:** Juiz de Fora não está no Querido Diário (conferido em 13/12).
 
-**Como fazer:** leia o diário da prefeitura pela busca do site dela, sem raspar em massa.
+**Como fazer:**
+1. Use a busca dos Atos do Governo (Diário Oficial do Município) no site da prefeitura, um pedido por termo.
+2. Procure o CNPJ com a máscara e a razão social; na obra do ERP, o número do CNO.
+3. Mostre a data, o tipo do ato, o trecho e o link do ato.

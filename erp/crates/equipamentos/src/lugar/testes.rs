@@ -430,3 +430,28 @@ fn f23_r08_vizinhanca_nas_evidencias_da_obra() {
         fato("diarios")
     );
 }
+
+/// [F24-R07] os atos do diário de Juiz de Fora que citam o CNO entram nas evidências; só obras de JF consultam.
+#[test]
+fn f24_r07_diario_de_juiz_de_fora_na_obra() {
+    use super::vizinhanca::eh_juiz_de_fora;
+    assert!(
+        eh_juiz_de_fora(" juiz de fora ")
+            && eh_juiz_de_fora("JUIZ DE FORA")
+            && !eh_juiz_de_fora("Matias Barbosa")
+    );
+    let mut m = material();
+    m.lugar.publicos.atos_jf = Some(vec![eng_fontes::diario_jf::AtoJf {
+        data: Some(data("2026-12-09")),
+        tipo: "Alvará".into(),
+        trecho: "ALVARÁ DE CONSTRUÇÃO".into(),
+        url: "https://www.pjf.mg.gov.br/e_atos/e_atos_vis.php?id=1".into(),
+    }]);
+    let ev = evidencias(&m);
+    let f = ev
+        .iter()
+        .find(|e| e.fonte == "diario_jf")
+        .map(|e| e.fato.clone())
+        .unwrap_or_default();
+    assert_eq!(f, "1 ato(s) do Diário Oficial de Juiz de Fora citam o CNO; o mais novo é de 09/12/2026, Alvará.");
+}

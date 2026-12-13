@@ -102,6 +102,10 @@ pub struct DadosPublicos {
     #[serde(default)]
     #[ts(optional = nullable)]
     pub diarios: Option<(u64, Vec<eng_fontes::diarios::Mencao>)>,
+    /// Os atos do Diário Oficial de Juiz de Fora que citam o número do CNO (fase 24, F24-R07; só obras de JF).
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub atos_jf: Option<Vec<eng_fontes::diario_jf::AtoJf>>,
 }
 
 /// Tudo do lugar da obra para a ficha.

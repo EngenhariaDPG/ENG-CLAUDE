@@ -31,6 +31,8 @@
     cnes_equip: 'equipamentos de saúde (CNES)', cno: 'obras (CNO)',
     // fase 23 (F23-R01, F23-R02, F23-R08)
     obrasgov: 'obras federais (Obrasgov.br)', diarios: 'diários oficiais (Querido Diário)', osm: 'planta do prédio (OpenStreetMap)',
+    // fase 24
+    diario_jf: 'diário oficial de Juiz de Fora',
   };
   const TOM_SITUACAO: Record<string, 'verde' | 'cinza' | 'vermelho' | 'amarelo'> = { ok: 'verde', nada: 'cinza', pulado: 'cinza', falhou: 'vermelho', bloqueado: 'amarelo' };
   let evidenciaAberta = $state<number | null>(null);

@@ -6,10 +6,12 @@
 //! | Obrasgov.br | [`obrasgov`] | contratos de obras federais pelo CNPJ do fornecedor; obras federais em execução na cidade (F23-R01) |
 //! | Querido Diário | [`diarios`] | diários oficiais municipais que citam um CNPJ, um nome ou um número (F23-R02) |
 //! | OpenStreetMap | [`predio`] | o contorno do prédio no ponto, a área e o tipo (F23-R08) |
+//! | Diário de Juiz de Fora | [`diario_jf`] | os atos do Diário Oficial do Município que citam um termo (F24-R07) |
 //!
 //! Cada fonte tem o pedido (internet) e a leitura da resposta (`ler_*`, pura e testada com respostas no formato real).
 //! Quem chama decide o que fazer com a falha: o Raio-X nunca cai por causa de uma fonte.
 
+pub mod diario_jf;
 pub mod diarios;
 pub mod obrasgov;
 pub mod predio;

@@ -264,6 +264,14 @@ fn evidencias_da_vizinhanca(p: &super::DadosPublicos, ev: &mut Vec<(String, Stri
             format!("{n} diário(s) oficial(is) citam o CNO da obra; o mais novo é de {}/{} de {quando}.", m.cidade, m.uf),
         ));
     }
+    if let Some(a) = p.atos_jf.as_ref().and_then(|l| l.first()) {
+        let quando = a.data.map(br).unwrap_or_default();
+        let n = p.atos_jf.as_ref().map_or(0, Vec::len);
+        ev.push((
+            "diario_jf".into(),
+            format!("{n} ato(s) do Diário Oficial de Juiz de Fora citam o CNO; o mais novo é de {quando}, {}.", a.tipo),
+        ));
+    }
 }
 
 /// As evidências dos equipamentos e das pendências.

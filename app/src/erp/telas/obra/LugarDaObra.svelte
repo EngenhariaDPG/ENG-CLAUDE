@@ -205,6 +205,14 @@
                 {#each p.diarios[1] as m (m.url)}<li><button class="link text-left" onclick={() => abrirLink(m.url)}>{m.cidade}/{m.uf}, {dataBr(m.data ?? null)}</button>{m.trecho ? `: ${m.trecho}` : ''}</li>{/each}
               </ul></dd>
           {/if}
+          <!-- fase 24 (F24-R07): os atos do Diário Oficial de Juiz de Fora que citam o CNO -->
+          {#if p?.atos_jf?.length}
+            <dt class="text-texto-3">Diário de Juiz de Fora</dt>
+            <dd data-atos-jf>{p.atos_jf.length} ato(s) citam o CNO da obra
+              <ul class="mt-0.5 list-disc pl-4">
+                {#each p.atos_jf.slice(0, 5) as a (a.url)}<li><button class="link text-left" onclick={() => abrirLink(a.url)}>{dataBr(a.data ?? null)}, {a.tipo}</button>: {a.trecho}</li>{/each}
+              </ul></dd>
+          {/if}
         </dl>
       {:else}
         <p class="t-legenda text-texto-3">Ainda não consultados. Clique em "Atualizar dados".</p>

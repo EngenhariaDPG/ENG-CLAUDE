@@ -307,6 +307,24 @@ export type AssistentePasso = {
  */
 historico: Array<MensagemPrumo>, };
 
+export type AtoJf = { 
+/**
+ * O dia da publicação.
+ */
+data?: string | null, 
+/**
+ * O tipo ("Extrato de Contrato", "Pregão Eletrônico/ Pregão Presencial"...).
+ */
+tipo: string, 
+/**
+ * O começo do texto do ato.
+ */
+trecho: string, 
+/**
+ * O ato completo no site da prefeitura.
+ */
+url: string, };
+
 export type AuditoriaDe = { 
 /**
  * A coisa: `parceiro`, `projeto`, `orcamento`, `contrato`, `os`, `documento` ou `servico`.
@@ -1856,7 +1874,11 @@ obras_federais?: [number, Array<ObraFederal>] | null,
 /**
  * Os diários oficiais que citam o número do CNO: (total, os mais novos) (fase 23, F23-R02).
  */
-diarios?: [number, Array<Mencao>] | null, };
+diarios?: [number, Array<Mencao>] | null, 
+/**
+ * Os atos do Diário Oficial de Juiz de Fora que citam o número do CNO (fase 24, F24-R07; só obras de JF).
+ */
+atos_jf?: Array<AtoJf> | null, };
 
 export type DadosReceita = { 
 /**

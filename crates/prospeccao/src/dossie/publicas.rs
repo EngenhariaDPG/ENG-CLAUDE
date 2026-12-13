@@ -3,6 +3,7 @@
 //!
 //! - F23-R01: os contratos de obra federal em que a empresa é a fornecedora (Obrasgov.br);
 //! - F23-R02: os diários oficiais municipais que citam o CNPJ ou a razão social (Querido Diário, dois anos);
+//! - F24-R07: os atos do Diário Oficial de Juiz de Fora (a prefeitura; o Querido Diário não lê Juiz de Fora);
 //! - F23-R08: o prédio no endereço, com a área do contorno e os andares (OpenStreetMap). O ponto vem da busca do
 //!   endereço no OpenStreetMap (`eng_geo`, a mesma do mapa), um pedido por Raio-X.
 //!
@@ -10,6 +11,7 @@
 
 use super::{curto, evidencia, reais, Alvo, Evidencia, Extras};
 use chrono::{Duration, NaiveDate};
+use eng_fontes::diario_jf::AtoJf;
 use eng_fontes::diarios::Mencao;
 use eng_fontes::obrasgov::ContratoFederal;
 use eng_fontes::predio::{self, Predio};
@@ -112,7 +114,7 @@ async fn diarios(http: &reqwest::Client, alvo: &Alvo, x: &mut Extras) {
         Ok((0, _)) => x.consulta(
             "diarios",
             "nada",
-            "Nenhum diário oficial lido cita a empresa (Juiz de Fora não está no Querido Diário)",
+            "Nenhum diário oficial lido cita a empresa (Juiz de Fora tem a fonte própria, diario_jf)",
         ),
         Ok((n, l)) => {
             x.consulta(
@@ -124,6 +126,64 @@ async fn diarios(http: &reqwest::Client, alvo: &Alvo, x: &mut Extras) {
                 .extend(l.iter().take(MAX).map(evidencia_da_mencao));
         }
         Err(e) => x.consulta("diarios", "falhou", e.to_string()),
+    }
+}
+
+/// [F24-R07] Um ato do diário de Juiz de Fora vira evidência forte, com o link do ato.
+pub fn evidencia_do_ato_jf(a: &AtoJf) -> Evidencia {
+    let quando = a.data.map(br).unwrap_or_default();
+    let mut e = evidencia(
+        "diario_jf",
+        format!(
+            "Diário Oficial de Juiz de Fora de {quando}, {}: \"{}\"",
+            a.tipo,
+            curto(&a.trecho, 220)
+        ),
+        "forte",
+        Some(a.url.clone()),
+    );
+    e.data = a.data;
+    e
+}
+
+/// [F24-R07] Os atos do Diário Oficial de Juiz de Fora dos últimos dois anos que citam o CNPJ (com a máscara) ou a
+/// razão social: dois pedidos, sem repetir o mesmo ato.
+async fn diario_jf(http: &reqwest::Client, alvo: &Alvo, x: &mut Extras) {
+    let cnpj = alvo.cnpj.as_deref().and_then(eng_fontes::cnpj_formatado);
+    let termos: Vec<&str> = cnpj
+        .iter()
+        .map(String::as_str)
+        .chain([alvo.razao_social.trim()])
+        .filter(|t| t.len() >= 3)
+        .collect();
+    if termos.is_empty() {
+        return x.consulta("diario_jf", "pulado", "Sem CNPJ e sem razão social");
+    }
+    let (ate, mut atos, mut erro) = (db::hoje(), Vec::<AtoJf>::new(), None);
+    for t in termos {
+        match eng_fontes::diario_jf::buscar(http, t, ate - Duration::days(730), ate).await {
+            Ok(l) => atos.extend(l),
+            Err(e) => erro = Some(e.to_string()),
+        }
+    }
+    atos.sort_by_key(|a| std::cmp::Reverse(a.data));
+    atos.dedup_by(|a, b| a.url == b.url);
+    match (atos.len(), erro) {
+        (0, Some(e)) => x.consulta("diario_jf", "falhou", e),
+        (0, None) => x.consulta(
+            "diario_jf",
+            "nada",
+            "Nenhum ato do diário de Juiz de Fora cita a empresa",
+        ),
+        (n, _) => {
+            x.consulta(
+                "diario_jf",
+                "ok",
+                format!("{n} ato(s) do diário de Juiz de Fora citam a empresa"),
+            );
+            x.evidencias
+                .extend(atos.iter().take(MAX).map(evidencia_do_ato_jf));
+        }
     }
 }
 
@@ -183,7 +243,7 @@ pub async fn coletar(alvo: &Alvo, x: &mut Extras) {
     let http = match eng_fontes::cliente("Eng CRM") {
         Ok(h) => h,
         Err(e) => {
-            for f in ["obrasgov", "diarios", "osm"] {
+            for f in ["obrasgov", "diarios", "diario_jf", "osm"] {
                 x.consulta(f, "falhou", e.to_string());
             }
             return;
@@ -191,6 +251,7 @@ pub async fn coletar(alvo: &Alvo, x: &mut Extras) {
     };
     obrasgov(&http, alvo, x).await;
     diarios(&http, alvo, x).await;
+    diario_jf(&http, alvo, x).await;
     planta(&http, alvo, x).await;
 }
 
@@ -252,5 +313,22 @@ mod testes {
             "Prédio no endereço (OpenStreetMap): contorno de 1.250 m², industrial, 2 andar(es)."
         );
         assert_eq!(e.forca, "media");
+    }
+
+    #[test]
+    fn f24_r07_evidencia_do_ato_de_juiz_de_fora() {
+        let a = AtoJf {
+            data: NaiveDate::from_ymd_opt(2026, 12, 9),
+            tipo: "Extrato de Contrato".into(),
+            trecho: "EXTRATO DO CONTRATO Nº 1. Contratada: EXEMPLO LTDA".into(),
+            url: "https://www.pjf.mg.gov.br/e_atos/e_atos_vis.php?id=1".into(),
+        };
+        let e = evidencia_do_ato_jf(&a);
+        assert_eq!((e.fonte.as_str(), e.forca.as_str()), ("diario_jf", "forte"));
+        assert_eq!(e.fato, "Diário Oficial de Juiz de Fora de 09/12/2026, Extrato de Contrato: \"EXTRATO DO CONTRATO Nº 1. Contratada: EXEMPLO LTDA\"");
+        assert_eq!(
+            e.url.as_deref(),
+            Some("https://www.pjf.mg.gov.br/e_atos/e_atos_vis.php?id=1")
+        );
     }
 }
