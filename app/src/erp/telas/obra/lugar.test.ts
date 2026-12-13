@@ -1,7 +1,7 @@
 // Os testes das contas da ficha do lugar da obra (fase 22). Ponto de exemplo: o centro de uma cidade.
 import { describe, expect, it } from 'vitest';
 import type { CamadaSatelite } from '../../gerado/api';
-import { detalheDaFoto, linksExternos, miniatura, pedacoDoPonto, resolucao, textoDaData } from './lugar';
+import { detalheDaFoto, linksExternos, miniatura, pedacoDoPonto, resolucao, textoDaData, tipoPredio } from './lugar';
 
 const camada = (fornecedor: string, data_texto: string | null = null): CamadaSatelite => ({
   fornecedor,
@@ -46,5 +46,13 @@ describe('[F22-R04] a miniatura da foto antiga', () => {
     // conta conferida com o pedido de verdade ao Esri (zoom 17)
     expect(pedacoDoPonto(-21.7613, -43.35, 17)).toEqual({ x: 49752, y: 73656 });
     expect(miniatura(6036, -21.7613, -43.35)).toContain('/tile/6036/17/73656/49752');
+  });
+});
+
+describe('[F23-R08] o tipo do prédio', () => {
+  it('em português, e o sem tipo', () => {
+    expect(tipoPredio('industrial')).toBe('industrial');
+    expect(tipoPredio('apartments')).toBe('residencial');
+    expect(tipoPredio('yes')).toBe('sem tipo no mapa');
   });
 });

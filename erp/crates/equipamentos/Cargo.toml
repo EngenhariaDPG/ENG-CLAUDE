@@ -1,6 +1,6 @@
 [package]
 name = "eng-erp-equipamentos"
-version = "1.23.0"
+version = "1.24.0"
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
@@ -15,6 +15,7 @@ eng-erp-documentos = { path = "../documentos" }
 eng-cno.workspace = true
 # fase 22: o lugar da obra (o mapa, o satélite e os dados públicos) e o Raio-X da obra com a IA local
 eng-geo.workspace = true
+eng-fontes.workspace = true
 eng-erp-sugestoes = { path = "../sugestoes" }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-native-roots"] }
 futures-util = { version = "0.3", default-features = false, features = ["std"] }

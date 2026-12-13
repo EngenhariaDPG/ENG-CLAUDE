@@ -182,6 +182,10 @@ fn onde_empresa(q: &mut QueryBuilder<'_, Postgres>, f: &Filtros, campanha_id: i6
     if f.excluir_individual {
         q.push(" AND COALESCE(m.natureza_juridica, 0) <> 2135");
     }
+    if f.so_condominios {
+        q.push(" AND m.natureza_juridica = ")
+            .push_bind(crate::campanha::filtros::CONDOMINIO_EDILICIO);
+    }
     if f.excluir_clientes {
         q.push(" AND NOT EXISTS (SELECT 1 FROM empresa x WHERE x.cnpj=e.cnpj)");
     }

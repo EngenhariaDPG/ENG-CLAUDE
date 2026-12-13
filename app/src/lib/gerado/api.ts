@@ -4422,7 +4422,12 @@ bases: Array<string>,
 /**
  * [F10-R05] Mantém as empresas punidas (CEIS e CNEP em vigor); por padrão elas saem do público.
  */
-manter_punidas: boolean, };
+manter_punidas: boolean, 
+/**
+ * [F23-R07] Só os condomínios edilícios (natureza jurídica 308-5 na Receita). Sozinho já define o público:
+ * dispensa o setor (o condomínio tem CNAE variado, e a natureza jurídica é que diz o que ele é).
+ */
+so_condominios: boolean, };
 
 export type FonteContato = { 
 /**

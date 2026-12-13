@@ -104,6 +104,7 @@ pub async fn entrada_lead(db: &Db, lead: &Lead) -> Resultado<Entrada> {
     let mut e = Entrada {
         perfil: perfil_do_lead(lead),
         cnae: lead.cnae,
+        endereco: (lead.endereco.clone(), lead.bairro.clone(), lead.cep.clone()),
         ..Default::default()
     };
     complemento_receita(db, &lead.cnpj, &mut e).await?;
@@ -277,6 +278,7 @@ pub async fn entrada_empresa(
         ..Default::default()
     };
     e.cnae = cnae;
+    e.endereco = (emp.endereco.clone(), emp.bairro.clone(), emp.cep.clone());
     if let Some(c) = &emp.cnpj {
         complemento_receita(db, c, &mut e).await?;
         let cap = ApoioRaioX::capital_social(db, c).await?;

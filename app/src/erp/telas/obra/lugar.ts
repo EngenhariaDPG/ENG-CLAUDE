@@ -65,3 +65,15 @@ export function miniatura(versao: number, lat: number, lon: number): string {
   const { x, y } = pedacoDoPonto(lat, lon, 17);
   return urlDoPedaco(ESRI_ANTIGA.replace('{versao}', String(versao)), 17, x, y);
 }
+
+/** O tipo do prédio no OpenStreetMap, em português (o mesmo de `eng_fontes::predio::tipo_em_portugues`). */
+export function tipoPredio(t: string): string {
+  const tipos: Record<string, string> = {
+    residential: 'residencial', apartments: 'residencial', house: 'residencial',
+    commercial: 'comercial', retail: 'comercial', office: 'comercial',
+    industrial: 'industrial', warehouse: 'industrial', factory: 'industrial',
+    hospital: 'hospital', school: 'escola', university: 'escola', college: 'escola',
+    church: 'igreja', hotel: 'hotel', construction: 'em construção',
+  };
+  return tipos[t] ?? 'sem tipo no mapa';
+}

@@ -16,6 +16,8 @@ eng-base.workspace = true
 eng-crm.workspace = true
 eng-cno.workspace = true
 eng-geo.workspace = true
+# fase 23: obras federais, diários oficiais e a planta do prédio (comum com o Raio-X da obra do ERP)
+eng-fontes.workspace = true
 sqlx.workspace = true
 tokio.workspace = true
 serde.workspace = true

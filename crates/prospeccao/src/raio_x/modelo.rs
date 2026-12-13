@@ -233,4 +233,6 @@ pub struct Entrada {
     pub consultas: Vec<Consulta>,
     /// Links para você abrir.
     pub links: Vec<LinkConsulta>,
+    /// O endereço (rua e número, bairro e CEP), para a planta do prédio no Raio-X (fase 23, F23-R08).
+    pub endereco: (Option<String>, Option<String>, Option<String>),
 }

@@ -1,5 +1,14 @@
 # Changelog do Eng ERP
 
+## 1.24.0 — 2026-12-13 (com o Eng CRM 2.51.0)
+
+Fase 23 do acabamento, primeira entrega (F23-R01, F23-R02 e F23-R08 na ficha da obra).
+
+- **Atualizar dados** também traz o prédio no ponto (área do contorno, tipo e andares, do OpenStreetMap), as obras
+  federais em execução na cidade (Obrasgov.br) e os diários oficiais que citam o número do CNO.
+- O Raio-X da obra cita essas fontes nas evidências.
+- As mensagens de fonte fora do ar ficaram mais claras ("IBGE: sem acesso", em vez de "a o IBGE").
+
 ## 1.23.0 — 2026-12-12
 
 Fase 22 do acabamento, requisitos F22-R01 a F22-R06 (pedido do Denys em 12/12).

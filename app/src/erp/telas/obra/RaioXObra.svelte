@@ -18,6 +18,8 @@
   const FONTE: Record<string, string> = {
     cadastro: 'cadastro', cno: 'CNO', satelite: 'satélite', ibge: 'IBGE', altitude: 'altitude', osm: 'OpenStreetMap',
     equipamentos: 'equipamentos', pendencias: 'pendências',
+    // fase 23
+    obrasgov: 'obras federais', diarios: 'diários oficiais',
   };
 
   $effect(() => {

@@ -287,15 +287,6 @@ fn f22_r06_evidencias_numeradas_com_fonte() {
         .any(|e| e.fato.contains("Pendência da obra") && e.fato.contains("Guarda-corpo")));
 }
 
-/// O número da evidência com o trecho.
-fn ev_do(r: &super::raio_x::RaioXObra, trecho: &str) -> u32 {
-    r.evidencias
-        .iter()
-        .find(|e| e.fato.contains(trecho))
-        .unwrap()
-        .numero
-}
-
 #[test]
 fn f22_r06_raio_x_por_regras() {
     let m = material();
@@ -350,7 +341,7 @@ fn f22_r06_raio_x_por_regras() {
 async fn f22_fontes_de_verdade_pela_internet() {
     let http = cliente().unwrap();
     let v = ler_versoes(
-        &pedir_json(&http, "o Esri", WAYBACK_CONFIG, &[])
+        &pedir_json(&http, "Esri", WAYBACK_CONFIG, &[])
             .await
             .unwrap(),
     );
@@ -376,5 +367,66 @@ async fn f22_fontes_de_verdade_pela_internet() {
         f.data,
         amostra.len(),
         m.nome
+    );
+}
+
+/// [F23-R08] [F23-R01] [F23-R02] o prédio, as obras federais e os diários entram nas evidências da obra.
+#[test]
+fn f23_r08_vizinhanca_nas_evidencias_da_obra() {
+    let mut m = material();
+    m.lugar.publicos.predio = Some(eng_fontes::predio::Predio {
+        tipo: "commercial".into(),
+        nome: None,
+        area_m2: 812.4,
+        andares: Some(6),
+        contem_o_ponto: true,
+        link: "https://www.openstreetmap.org/way/1".into(),
+    });
+    m.lugar.publicos.obras_federais = Some((
+        8,
+        vec![eng_fontes::obrasgov::ObraFederal {
+            id: "1.31-00".into(),
+            nome: "Sistema de vapor de exemplo".into(),
+            situacao: Some("Em execução".into()),
+            endereco: None,
+            executor: None,
+            fim_previsto: None,
+            investimento: None,
+            link: "https://exemplo".into(),
+        }],
+    ));
+    m.lugar.publicos.diarios = Some((
+        2,
+        vec![eng_fontes::diarios::Mencao {
+            cidade: "Cidade Exemplo".into(),
+            uf: "MG".into(),
+            data: Some(data("2026-11-03")),
+            trecho: String::new(),
+            url: "https://exemplo/d.pdf".into(),
+        }],
+    ));
+    let ev = evidencias(&m);
+    let fato = |f: &str| {
+        ev.iter()
+            .find(|e| e.fonte == f)
+            .map(|e| e.fato.clone())
+            .unwrap_or_default()
+    };
+    assert!(
+        fato("osm").contains("812 m²")
+            && fato("osm").contains("comercial")
+            && fato("osm").contains("6 andar"),
+        "{}",
+        fato("osm")
+    );
+    assert!(
+        fato("obrasgov").starts_with("8 obra(s) federal(is)") && fato("obrasgov").contains("vapor"),
+        "{}",
+        fato("obrasgov")
+    );
+    assert!(
+        fato("diarios").contains("03/11/2026"),
+        "{}",
+        fato("diarios")
     );
 }

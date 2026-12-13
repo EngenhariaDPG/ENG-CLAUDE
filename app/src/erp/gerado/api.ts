@@ -1844,7 +1844,19 @@ altitude_m?: number | null,
 /**
  * O endereço que o OpenStreetMap dá para o ponto.
  */
-endereco_osm?: string | null, };
+endereco_osm?: string | null, 
+/**
+ * O prédio no ponto, com a área do contorno (fase 23, F23-R08).
+ */
+predio?: Predio | null, 
+/**
+ * As obras federais em execução na cidade: (total, as primeiras) (fase 23, F23-R01).
+ */
+obras_federais?: [number, Array<ObraFederal>] | null, 
+/**
+ * Os diários oficiais que citam o número do CNO: (total, os mais novos) (fase 23, F23-R02).
+ */
+diarios?: [number, Array<Mencao>] | null, };
 
 export type DadosReceita = { 
 /**
@@ -4138,6 +4150,28 @@ unidade: string | null,
  */
 custo_unitario: string | null, };
 
+export type Mencao = { 
+/**
+ * A cidade do diário.
+ */
+cidade: string, 
+/**
+ * A UF.
+ */
+uf: string, 
+/**
+ * O dia da edição.
+ */
+data?: string | null, 
+/**
+ * O trecho que cita o termo.
+ */
+trecho: string, 
+/**
+ * O diário (o arquivo original).
+ */
+url: string, };
+
 export type MensagemPrumo = { 
 /**
  * `usuario`, `prumo` ou `resultado` (o que uma ferramenta devolveu, já resumido).
@@ -4591,6 +4625,40 @@ equipamentos: Array<ResumoEquipamento>,
  * Os que já passaram por ela, do que saiu por último para o mais antigo.
  */
 anteriores: Array<Estadia>, };
+
+export type ObraFederal = { 
+/**
+ * O código do projeto ("41628.31-25").
+ */
+id: string, 
+/**
+ * O nome, em uma linha curta.
+ */
+nome: string, 
+/**
+ * "Em execução", "Paralisada"...
+ */
+situacao?: string | null, 
+/**
+ * O endereço.
+ */
+endereco?: string | null, 
+/**
+ * Quem executa.
+ */
+executor?: string | null, 
+/**
+ * O fim previsto.
+ */
+fim_previsto?: string | null, 
+/**
+ * O investimento previsto (soma das fontes).
+ */
+investimento?: number | null, 
+/**
+ * O registro da obra no Obrasgov.br (para conferir).
+ */
+link: string, };
 
 export type ObraListar = { 
 /**
@@ -5526,6 +5594,32 @@ unidade?: string | null,
  * O preço na UF escolhida (vazio: a Caixa não publicou para ela).
  */
 preco: string | null, };
+
+export type Predio = { 
+/**
+ * O tipo no mapa ("residential", "commercial", "industrial", "yes" = sem tipo).
+ */
+tipo: string, 
+/**
+ * O nome, quando o mapa tem.
+ */
+nome?: string | null, 
+/**
+ * A área do contorno, em m² (a projeção do telhado).
+ */
+area_m2: number, 
+/**
+ * O número de andares, quando o mapa tem.
+ */
+andares?: number | null, 
+/**
+ * O ponto está dentro do contorno (senão, é o prédio mais perto).
+ */
+contem_o_ponto: boolean, 
+/**
+ * O prédio no OpenStreetMap (para conferir).
+ */
+link: string, };
 
 export type Previa = { 
 /**

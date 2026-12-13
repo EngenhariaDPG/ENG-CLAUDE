@@ -221,6 +221,9 @@ fn alvo_do_dossie(e: &Entrada) -> crate::dossie::Alvo {
         cnae: e.cnae,
         municipio_ibge: None,
         redes: e.presenca.redes.clone(),
+        endereco: e.endereco.0.clone(),
+        bairro: e.endereco.1.clone(),
+        cep: e.endereco.2.clone(),
     }
 }
 

@@ -230,6 +230,40 @@ fn evidencias_do_lugar(m: &Material, ev: &mut Vec<(String, String)>) {
             format!("O OpenStreetMap dá para o ponto o endereço: {e}."),
         ));
     }
+    evidencias_da_vizinhanca(p, ev);
+}
+
+/// As evidências da fase 23: o prédio no ponto, as obras federais da cidade e os diários que citam o CNO.
+fn evidencias_da_vizinhanca(p: &super::DadosPublicos, ev: &mut Vec<(String, String)>) {
+    if let Some(pr) = &p.predio {
+        let mut f = format!(
+            "O prédio no ponto tem contorno de {:.0} m² no OpenStreetMap ({})",
+            pr.area_m2,
+            eng_fontes::predio::tipo_em_portugues(&pr.tipo)
+        );
+        if let Some(a) = pr.andares {
+            f.push_str(&format!(", {a} andar(es)"));
+        }
+        ev.push(("osm".into(), f + "."));
+    }
+    if let Some((n, l)) = p.obras_federais.as_ref().filter(|(n, _)| *n > 0) {
+        let nomes: Vec<&str> = l.iter().take(2).map(|o| o.nome.as_str()).collect();
+        ev.push((
+            "obrasgov".into(),
+            format!(
+                "{n} obra(s) federal(is) em execução na cidade, entre elas: {}.",
+                nomes.join("; ")
+            ),
+        ));
+    }
+    if let Some((n, l)) = p.diarios.as_ref().filter(|(n, _)| *n > 0) {
+        let m = &l[0];
+        let quando = m.data.map(br).unwrap_or_default();
+        ev.push((
+            "diarios".into(),
+            format!("{n} diário(s) oficial(is) citam o CNO da obra; o mais novo é de {}/{} de {quando}.", m.cidade, m.uf),
+        ));
+    }
 }
 
 /// As evidências dos equipamentos e das pendências.

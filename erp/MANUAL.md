@@ -91,6 +91,8 @@ obra da construtora que alugou. O ERP marca as inspeções e o celular faz o res
    **Gerar com a IA** usa a IA local; **Sem a IA** monta na hora, com regras. **Copiar** leva o texto.
 8. O fornecedor do satélite fica em **Configurações, Mapas e satélite**. O Esri funciona sem chave. O Mapbox e o
    Google pedem chave. O botão **Testar** confere a chave.
+9. Desde a 1.24, **Atualizar dados** também traz o prédio no ponto (área do contorno e andares, do OpenStreetMap),
+   as obras federais em execução na cidade (Obrasgov.br) e os diários oficiais que citam o CNO da obra.
 
 ### O botão Áreas do topo (1.22 e Eng CRM 2.50)
 

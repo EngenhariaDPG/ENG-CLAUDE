@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.51.0 — 2026-12-13
+
+**Fase 23: fontes novas no Raio-X, primeira entrega** (`docs/acabamento/fase-23.md`, com o Eng ERP 1.24.0). Pedido do
+Denys: a lista de fontes gratuitas de 12/12.
+
+- **Obras federais (Obrasgov.br):** os contratos de obra federal em que a empresa é a fornecedora (F23-R01).
+- **Diários oficiais (Querido Diário):** as menções do CNPJ ou da razão social nos últimos dois anos (F23-R02).
+- **Planta do prédio (OpenStreetMap):** a área do contorno do prédio no endereço, o tipo e os andares (F23-R08).
+- **Campanha de condomínios:** "Só condomínios edilícios" (natureza jurídica 308-5), sem precisar de setor (F23-R07).
+- O "quem ganhou" do PNCP já existia; o resto da lista (Portal da Transparência, IBAMA, Censo Escolar, vagas,
+  Common Crawl, RAIS/Caged/CAT e o diário de Juiz de Fora) foi para a fase 24.
+
 ## 2.50.0 — 2026-12-12
 
 **Fase 21: o botão Áreas no lugar do menu do topo** (`docs/acabamento/fase-21.md`, F21-R01 a F21-R03, com o Eng ERP

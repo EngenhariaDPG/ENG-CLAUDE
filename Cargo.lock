@@ -1745,6 +1745,7 @@ dependencies = [
  "eng-erp-documentos",
  "eng-erp-inspecao-base",
  "eng-erp-sugestoes",
+ "eng-fontes",
  "eng-geo",
  "eng-plataforma",
  "eng-sistema",
@@ -1956,6 +1957,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "eng-fontes"
+version = "1.0.0"
+dependencies = [
+ "chrono",
+ "eng-plataforma",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "tokio",
+ "ts-rs",
+]
+
+[[package]]
 name = "eng-geo"
 version = "1.0.0"
 dependencies = [
@@ -1995,6 +2009,7 @@ dependencies = [
  "eng-base",
  "eng-cno",
  "eng-crm",
+ "eng-fontes",
  "eng-geo",
  "eng-plataforma",
  "eng-sistema",

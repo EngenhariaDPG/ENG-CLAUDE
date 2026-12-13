@@ -12,6 +12,7 @@
 //! | Diário de Justiça | [`djen`] | processos em que a empresa é parte (API Comunica do PJe, só do Brasil) |
 //! | Redes sociais | [`redes`] | Instagram e Facebook com a conta do escritório (opcional) |
 //! | Bases em lote | [`bases`] | PGFN, SIF e Semad, importadas e cruzadas pelo CNPJ |
+//! | Fase 23 | [`publicas`] | obras federais (Obrasgov.br), diários oficiais (Querido Diário), planta do prédio (OSM) |
 //! | Links | [`links`] | consultas que você abre (captcha ou login) |
 //! | Modelo | este módulo | [`Evidencia`], [`Consulta`], [`LinkConsulta`] (o Raio-X usa os mesmos) |
 //!
@@ -26,6 +27,7 @@ pub mod licitacoes;
 pub mod links;
 pub mod maps;
 mod modelo;
+pub mod publicas;
 pub mod redes;
 pub mod repositorio;
 
@@ -53,6 +55,12 @@ pub struct Alvo {
     pub municipio_ibge: Option<i32>,
     /// Perfis em redes sociais achados no site ou na busca.
     pub redes: Vec<String>,
+    /// Rua e número (fase 23: a planta do prédio no endereço).
+    pub endereco: Option<String>,
+    /// Bairro.
+    pub bairro: Option<String>,
+    /// CEP.
+    pub cep: Option<String>,
 }
 
 /// O que as fontes públicas acharam.
@@ -154,6 +162,9 @@ pub async fn coletar(
     bases::cadastur::coletar(db, alvo, &mut x).await;
     bases::saude_equip::coletar(db, alvo, &mut x).await;
     bases::obras::coletar(db, alvo, &mut x).await;
+    // fase 23 (F23-R01, F23-R02, F23-R08): obras federais, diários oficiais e a planta do prédio
+    t.texto("Procurando obras federais, diários oficiais e a planta do prédio");
+    publicas::coletar(alvo, &mut x).await;
     let cfg = pesq.config().clone();
     if cfg.redes_com_login {
         t.texto("Lendo as redes sociais com a conta do escritório");

@@ -47,13 +47,13 @@ pub async fn pedir_json(
         .query(consulta)
         .send()
         .await
-        .map_err(|e| Erro::Regra(format!("Sem acesso a {fonte} (internet?): {e}")))?;
+        .map_err(|e| Erro::Regra(format!("{fonte}: sem acesso (internet?): {e}")))?;
     if !r.status().is_success() {
         return Err(Erro::Regra(format!("{fonte} respondeu {}", r.status())));
     }
     r.json()
         .await
-        .map_err(|e| Erro::Regra(format!("Resposta de {fonte} fora do esperado: {e}")))
+        .map_err(|e| Erro::Regra(format!("{fonte}: resposta fora do esperado: {e}")))
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -172,7 +172,7 @@ pub async fn foto_na_versao(
             ("f", "json".into()),
         ];
         let url = format!("{}/{camada}/query", v.metadados);
-        if let Some(mut f) = ler_foto(&pedir_json(http, "o Esri", &url, &consulta).await?)? {
+        if let Some(mut f) = ler_foto(&pedir_json(http, "Esri", &url, &consulta).await?)? {
             f.versao = Some(v.numero);
             f.versao_publicada = Some(v.publicada);
             return Ok(Some(f));
@@ -238,13 +238,13 @@ pub fn ler_populacao(v: &Value) -> Option<i64> {
 
 /// O município pelo código, com a população do Censo 2022 (sem a população, o município vem assim mesmo).
 pub async fn municipio(http: &reqwest::Client, codigo: i64) -> Resultado<Option<Municipio>> {
-    let v = pedir_json(http, "o IBGE", &format!("{IBGE_MUNICIPIO}/{codigo}"), &[]).await?;
+    let v = pedir_json(http, "IBGE", &format!("{IBGE_MUNICIPIO}/{codigo}"), &[]).await?;
     let Some(mut m) = ler_municipio(&v) else {
         return Ok(None);
     };
     let pop = pedir_json(
         http,
-        "o IBGE",
+        "IBGE",
         IBGE_POPULACAO,
         &[("localidades", format!("N6[{codigo}]"))],
     )
@@ -265,7 +265,7 @@ pub fn ler_altitude(v: &Value) -> Option<f64> {
 pub async fn altitude(http: &reqwest::Client, lat: f64, lon: f64) -> Resultado<Option<f64>> {
     let v = pedir_json(
         http,
-        "o OpenTopoData",
+        "OpenTopoData",
         ALTITUDE,
         &[("locations", format!("{lat},{lon}"))],
     )
@@ -294,6 +294,6 @@ pub async fn endereco_do_ponto(
         ("accept-language", "pt-BR".into()),
     ];
     Ok(ler_endereco(
-        &pedir_json(http, "o OpenStreetMap", NOMINATIM_REVERSO, &consulta).await?,
+        &pedir_json(http, "OpenStreetMap", NOMINATIM_REVERSO, &consulta).await?,
     ))
 }

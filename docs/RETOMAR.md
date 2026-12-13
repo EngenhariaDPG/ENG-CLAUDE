@@ -1,4 +1,14 @@
-# Onde parou (12/12/2026, fase 22 entregue: ERP 1.23.0)
+# Onde parou (13/12/2026, fase 23 entregue: CRM 2.51.0 e ERP 1.24.0; fase 24 em espera)
+
+## Fase 23 — fontes novas no Raio-X, primeira entrega (13/12)
+- Requisitos: `docs/acabamento/fase-23.md` (F23-R01, R02, R07, R08; R03 já existia; o resto passou para a fase 24).
+- Crate nova `crates/fontes` (`eng-fontes`): `obrasgov.rs`, `diarios.rs` (Querido Diário), `predio.rs` (Overpass).
+- CRM: `crates/prospeccao/src/dossie/publicas.rs`; o filtro `so_condominios` da campanha. ERP: `lugar/vizinhanca.rs`.
+- Daqui, só o Obrasgov.br responde; o Overpass e o Querido Diário são testados com respostas no formato do código deles.
+- Próximo: fase 24 (`docs/acabamento/fase-24.md`), em espera.
+- Ambiente: a pasta `/tmp/claude-0/e2e8` foi refeita à mão (configs com `[conexao]` e o Financeiro por
+  `tools/ponta_a_ponta/financeiro-e2e.sh`). Se o disco encher, o PostgreSQL cai: `service postgresql start`.
+
 
 ## Fase 22 — o lugar da obra: mapa, satélite com data, fotos antigas e Raio-X (entregue 12/12)
 - Requisitos: `docs/acabamento/fase-22.md` (F22-R01 a F22-R06), das respostas do Denys de 12/12.

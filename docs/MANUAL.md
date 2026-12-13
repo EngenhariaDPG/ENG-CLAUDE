@@ -207,6 +207,17 @@ obras ativas do CNO em que a empresa é a responsável (as cidades de Obras do C
 deixa só as empresas de uma ou mais dessas bases; as empresas punidas ficam de fora, a não ser que você marque
 *Manter as empresas punidas*.
 
+**Fontes novas do Raio-X** (2.51, fase 23). O Raio-X também consulta, pela internet e sem chave:
+
+- *Obras federais (Obrasgov.br)*: os contratos de obra federal em que a empresa é a fornecedora.
+- *Diários oficiais (Querido Diário)*: alvarás, contratos e notificações que citam o CNPJ ou a razão social.
+  Juiz de Fora não está no Querido Diário; BH, Contagem, Uberlândia e Uberaba estão.
+- *Planta do prédio (OpenStreetMap)*: a área do contorno do prédio no endereço, o tipo e os andares. Serve para
+  ter a ordem de grandeza do telhado (linha de vida) e da área (carga térmica) antes do primeiro contato.
+
+Na campanha nova, *Só condomínios edilícios* acha os condomínios da base da Receita (natureza jurídica 308-5).
+Essa opção dispensa o setor.
+
 **Qualificação** (na oportunidade). A ficha de cada oportunidade: por que precisa agora, detalhe (qual NR, qual
 fiscalização), até quando, quem decide (e se você já falou com ele), verba, concorrentes, tamanho, a data e o resumo da
 visita técnica. A nota (0 a 100) soma 25 para cada um destes: motivo, prazo, falou com quem decide, verba aprovada — e a

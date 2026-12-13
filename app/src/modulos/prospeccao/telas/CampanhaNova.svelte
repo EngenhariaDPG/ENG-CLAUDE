@@ -47,6 +47,8 @@
     excluir_outras_campanhas: true,
     bases: [] as string[],
     manter_punidas: false,
+    // [F23-R07] só os condomínios edilícios: dispensa o setor
+    so_condominios: false,
   });
   // [F10-R05] "Está na base": as bases públicas que cruzam com a Receita pelo CNPJ (importadas em Configurações)
   const BASES_FILTRO: [string, string][] = [
@@ -159,6 +161,7 @@
       f.contato = fl.contato ?? '';
       f.so_matriz = fl.so_matriz;
       f.excluir_individual = fl.excluir_individual;
+      f.so_condominios = fl.so_condominios;
       if (!a.nome) a.nome = sg.nome;
     } catch (e) {
       tratarErro(e);
@@ -217,10 +220,12 @@
       excluir_outras_campanhas: f.excluir_outras_campanhas,
       bases: f.bases,
       manter_punidas: f.manter_punidas,
+      so_condominios: f.so_condominios,
     };
   }
 
-  const podeContar = $derived(ufs.length > 0 && setoresIds.length > 0);
+  // [F23-R07] "só condomínios" sozinho já define o público (o setor fica opcional)
+  const podeContar = $derived(ufs.length > 0 && (setoresIds.length > 0 || f.so_condominios));
   const faltando = $derived(ufs.filter((u) => !importadas.includes(u)));
 
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -289,7 +294,7 @@
 
   function avancar() {
     if (passo === 1) {
-      if (!podeContar) return toast.erro('Escolha ao menos um estado e um setor cadastrado');
+      if (!podeContar) return toast.erro('Escolha ao menos um estado e um setor cadastrado (ou só condomínios)');
       if (faltando.length) return toast.erro(`Importe ${faltando.join(', ')} na base da Receita primeiro`);
       if (contagem && contagem.total === 0) return toast.erro('Os filtros não encontraram nenhuma empresa');
       sugerirNome();
@@ -461,6 +466,7 @@
             <label class="flex items-center gap-2"><input type="checkbox" bind:checked={f.excluir_clientes} /> Tirar quem já está nas minhas empresas</label>
             <label class="flex items-center gap-2"><input type="checkbox" bind:checked={f.excluir_outras_campanhas} /> Tirar quem já está em outra campanha</label>
             <label class="flex items-center gap-2"><input type="checkbox" bind:checked={f.manter_punidas} /> Manter as empresas punidas (CEIS e CNEP)</label>
+            <label class="flex items-center gap-2" title="Natureza jurídica 308-5 na Receita: PMOC, linha de vida na cobertura e elevador"><input type="checkbox" bind:checked={f.so_condominios} data-so-condominios /> Só condomínios edilícios (dispensa o setor)</label>
           </div>
           <div class="mt-3" data-filtro-bases>
             <div class="rotulo">Está na base <span class="font-normal text-texto-3">(qualquer uma das marcadas; vazio = todas as empresas)</span></div>

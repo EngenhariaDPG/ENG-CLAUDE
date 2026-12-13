@@ -154,7 +154,7 @@ pub async fn google(
             ("east", (lon + d).to_string()),
             ("west", (lon - d).to_string()),
         ];
-        if let Ok(a) = pedir_json(http, "o Google", GOOGLE_AREA, &consulta).await {
+        if let Ok(a) = pedir_json(http, "Google", GOOGLE_AREA, &consulta).await {
             data_texto = a
                 .get("copyright")
                 .and_then(Value::as_str)

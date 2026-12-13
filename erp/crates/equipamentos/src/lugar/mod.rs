@@ -12,6 +12,7 @@ pub mod raio_x;
 pub mod repositorio;
 #[cfg(test)]
 mod testes;
+pub mod vizinhanca;
 
 use crate::modelo::DadosObra;
 use crate::obras;
@@ -89,6 +90,18 @@ pub struct DadosPublicos {
     /// O endereço que o OpenStreetMap dá para o ponto.
     #[ts(optional = nullable)]
     pub endereco_osm: Option<String>,
+    /// O prédio no ponto, com a área do contorno (fase 23, F23-R08).
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub predio: Option<eng_fontes::predio::Predio>,
+    /// As obras federais em execução na cidade: (total, as primeiras) (fase 23, F23-R01).
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub obras_federais: Option<(u64, Vec<eng_fontes::obrasgov::ObraFederal>)>,
+    /// Os diários oficiais que citam o número do CNO: (total, os mais novos) (fase 23, F23-R02).
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub diarios: Option<(u64, Vec<eng_fontes::diarios::Mencao>)>,
 }
 
 /// Tudo do lugar da obra para a ficha.
@@ -261,9 +274,8 @@ async fn versoes(http: &reqwest::Client) -> Resultado<Vec<VersaoWayback>> {
             return Ok(l);
         }
     }
-    let l = fontes::ler_versoes(
-        &fontes::pedir_json(http, "o Esri", fontes::WAYBACK_CONFIG, &[]).await?,
-    );
+    let l =
+        fontes::ler_versoes(&fontes::pedir_json(http, "Esri", fontes::WAYBACK_CONFIG, &[]).await?);
     if l.is_empty() {
         return Err(Erro::Regra("O Esri não mandou a lista das imagens".into()));
     }
@@ -325,6 +337,8 @@ pub async fn atualizar(db: &Db, obra_id: i64) -> Resultado<LugarDaObra> {
             &mut avisos,
         );
     }
+    // fase 23: o prédio no ponto, as obras federais da cidade e os diários que citam o CNO
+    vizinhanca::consultar(&d, lugar.ponto, &mut publicos, &mut avisos).await;
     let novo = LugarDaObra {
         foto,
         publicos,

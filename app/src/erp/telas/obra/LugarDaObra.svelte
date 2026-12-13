@@ -8,7 +8,7 @@
   import { toast } from '$lib/toast.svelte';
   import Icone from '$lib/ui/Icone.svelte';
   import MapaDaObra from './MapaDaObra.svelte';
-  import { detalheDaFoto, linksExternos, miniatura, textoDaData } from './lugar';
+  import { detalheDaFoto, linksExternos, miniatura, textoDaData, tipoPredio } from './lugar';
 
   let { obraId, onponto }: { obraId: number; /** o ponto mudou: a ficha põe o ponto novo no cadastro sem perder o que está editando */ onponto?: (p: [number, number]) => void } = $props();
 
@@ -174,7 +174,7 @@
     <div class="border-t border-borda pt-3" data-dados-publicos>
       <h3 class="mb-2 t-legenda font-semibold text-texto-2">Dados públicos do lugar
         {#if lugar.consultado_em}<span class="font-normal text-texto-3"> · consultados em {dataHora(lugar.consultado_em)}</span>{/if}</h3>
-      {#if p?.municipio || p?.altitude_m != null || p?.endereco_osm}
+      {#if p?.municipio || p?.altitude_m != null || p?.endereco_osm || p?.predio || p?.obras_federais}
         <dl class="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 t-legenda">
           {#if p?.municipio}
             <dt class="text-texto-3">Município (IBGE)</dt>
@@ -183,6 +183,28 @@
           {/if}
           {#if p?.altitude_m != null}<dt class="text-texto-3">Altitude do terreno</dt><dd>{Math.round(p.altitude_m)} m (SRTM 30 m)</dd>{/if}
           {#if p?.endereco_osm}<dt class="text-texto-3">Endereço do ponto</dt><dd>{p.endereco_osm} <span class="text-texto-3">(OpenStreetMap)</span></dd>{/if}
+          <!-- fase 23: o prédio no ponto (F23-R08), as obras federais da cidade (F23-R01) e os diários que citam o CNO (F23-R02) -->
+          {#if p?.predio}
+            <dt class="text-texto-3">Prédio no ponto</dt>
+            <dd data-predio>contorno de {inteiro(Math.round(p.predio.area_m2))} m² · {tipoPredio(p.predio.tipo)}{p.predio.andares ? ` · ${p.predio.andares} andar(es)` : ''}{p.predio.contem_o_ponto ? '' : ' · o prédio mais perto'}
+              <button class="link" onclick={() => p?.predio && abrirLink(p.predio.link)}>ver no mapa</button></dd>
+          {/if}
+          {#if p?.obras_federais && p.obras_federais[0] > 0}
+            <dt class="text-texto-3">Obras federais na cidade</dt>
+            <dd data-obras-federais>{p.obras_federais[0]} em execução (Obrasgov.br)
+              <ul class="mt-0.5 list-disc pl-4">
+                {#each p.obras_federais[1].slice(0, 5) as o (o.id)}
+                  <li><button class="link text-left" onclick={() => abrirLink(o.link)}>{o.nome}</button>{o.executor ? ` · ${o.executor}` : ''}</li>
+                {/each}
+              </ul></dd>
+          {/if}
+          {#if p?.diarios && p.diarios[0] > 0}
+            <dt class="text-texto-3">Diários oficiais</dt>
+            <dd data-diarios>{p.diarios[0]} citam o CNO da obra (Querido Diário)
+              <ul class="mt-0.5 list-disc pl-4">
+                {#each p.diarios[1] as m (m.url)}<li><button class="link text-left" onclick={() => abrirLink(m.url)}>{m.cidade}/{m.uf}, {dataBr(m.data ?? null)}</button>{m.trecho ? `: ${m.trecho}` : ''}</li>{/each}
+              </ul></dd>
+          {/if}
         </dl>
       {:else}
         <p class="t-legenda text-texto-3">Ainda não consultados. Clique em "Atualizar dados".</p>

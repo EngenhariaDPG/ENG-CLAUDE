@@ -84,7 +84,14 @@ pub struct Filtros {
     /// [F10-R05] Mantém as empresas punidas (CEIS e CNEP em vigor); por padrão elas saem do público.
     #[serde(default)]
     pub manter_punidas: bool,
+    /// [F23-R07] Só os condomínios edilícios (natureza jurídica 308-5 na Receita). Sozinho já define o público:
+    /// dispensa o setor (o condomínio tem CNAE variado, e a natureza jurídica é que diz o que ele é).
+    #[serde(default)]
+    pub so_condominios: bool,
 }
+
+/// [F23-R07] A natureza jurídica "condomínio edilício" (308-5) como a Receita grava, sem o traço.
+pub const CONDOMINIO_EDILICIO: i32 = 3085;
 
 /// [F10-R05] As bases do filtro "Está na base", na ordem da tela.
 pub const BASES_DO_FILTRO: [&str; 5] = ["sif", "rntrc", "cadastur", "cnes_equip", "cno"];
@@ -110,6 +117,7 @@ impl Default for Filtros {
             excluir_outras_campanhas: true,
             bases: Vec::new(),
             manter_punidas: false,
+            so_condominios: false,
         }
     }
 }
@@ -137,14 +145,22 @@ impl Filtros {
             }
         }
         self.contato = self.contato.filter(|c| !c.is_empty());
-        if let Some(b) = self.bases.iter().find(|b| !BASES_DO_FILTRO.contains(&b.as_str())) {
+        if let Some(b) = self
+            .bases
+            .iter()
+            .find(|b| !BASES_DO_FILTRO.contains(&b.as_str()))
+        {
             return Err(Erro::validacao("bases", format!("Base desconhecida: {b}")));
         }
         self.bases.sort_unstable();
         self.bases.dedup();
         self.setores.sort_unstable();
         self.setores.dedup();
-        if self.setores.is_empty() && self.cnaes.is_empty() && self.palavras.is_none() {
+        if self.setores.is_empty()
+            && self.cnaes.is_empty()
+            && self.palavras.is_none()
+            && !self.so_condominios
+        {
             return Err(Erro::validacao(
                 "setores",
                 "Escolha ao menos um setor cadastrado (Campanhas → Setores)",
@@ -158,7 +174,7 @@ impl Filtros {
     pub async fn preparar(self, db: &Db, exigir_setor: bool) -> Resultado<Filtros> {
         let mut f = self.normalizar()?;
         if f.setores.is_empty() {
-            if exigir_setor {
+            if exigir_setor && !f.so_condominios {
                 return Err(Erro::validacao(
                     "setores",
                     "Escolha ao menos um setor cadastrado (Campanhas → Setores)",

@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
     "crates/geo",
+    "crates/fontes",
     "crates/cno",
     "crates/protocolo",
     "crates/plataforma",
@@ -38,7 +39,7 @@ members = [
 ]
 
 [workspace.package]
-version = "2.50.0"
+version = "2.51.0"
 edition = "2021"
 license = "Proprietary"
 authors = ["Eng. Denys Pinto Gonçalves"]
@@ -50,6 +51,7 @@ eng-core = { path = "crates/core" }
 eng-protocolo = { path = "crates/protocolo" }
 eng-plataforma = { path = "crates/plataforma" }
 eng-geo = { path = "crates/geo" }
+eng-fontes = { path = "crates/fontes" }
 eng-cno = { path = "crates/cno" }
 eng-sistema = { path = "crates/sistema" }
 eng-base = { path = "crates/base" }

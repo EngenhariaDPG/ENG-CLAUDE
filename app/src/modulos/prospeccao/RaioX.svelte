@@ -29,6 +29,8 @@
     // fase 10 (F10-R01 a F10-R04, F10-R08)
     sancoes: 'empresas punidas (CEIS e CNEP)', rntrc: 'transportadoras (RNTRC)', cadastur: 'hotéis (Cadastur)',
     cnes_equip: 'equipamentos de saúde (CNES)', cno: 'obras (CNO)',
+    // fase 23 (F23-R01, F23-R02, F23-R08)
+    obrasgov: 'obras federais (Obrasgov.br)', diarios: 'diários oficiais (Querido Diário)', osm: 'planta do prédio (OpenStreetMap)',
   };
   const TOM_SITUACAO: Record<string, 'verde' | 'cinza' | 'vermelho' | 'amarelo'> = { ok: 'verde', nada: 'cinza', pulado: 'cinza', falhou: 'vermelho', bloqueado: 'amarelo' };
   let evidenciaAberta = $state<number | null>(null);
