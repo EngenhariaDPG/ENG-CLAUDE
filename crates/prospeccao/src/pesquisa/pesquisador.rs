@@ -555,10 +555,37 @@ impl Pesquisador {
                 Err(e) => {
                     coleta.avisos.push(e.to_string());
                     if lidas == 0 {
-                        break; // o site não abre: não insiste nas páginas internas
+                        // o site não abre: não insiste nas páginas internas; tenta a cópia do Common Crawl
+                        self.site_arquivado(&raiz, coleta, textos).await;
+                        break;
                     }
                 }
             }
+        }
+    }
+}
+
+impl Pesquisador {
+    /// [F24-R05] O site não respondeu: lê até duas páginas da cópia pública mais nova do Common Crawl. O texto entra
+    /// como página do site, com "(cópia de AAAA-MM-DD do Common Crawl)" no título, para o Raio-X dizer de onde veio.
+    async fn site_arquivado(&self, raiz: &str, coleta: &mut Coleta, textos: &mut Vec<String>) {
+        let Some(dominio) = host(raiz) else { return };
+        match eng_fontes::commoncrawl::paginas(&self.http, &dominio, 2).await {
+            Ok(l) => {
+                for p in l {
+                    let pg = navegador::html_para_pagina(&p.url, &p.html);
+                    textos.push(pg.texto.clone());
+                    coleta.fontes.push(Fonte {
+                        tipo: "site".into(),
+                        url: p.url,
+                        titulo: format!("{} (cópia de {} do Common Crawl)", pg.titulo, p.data)
+                            .trim()
+                            .to_string(),
+                        texto: pg.texto.chars().take(8000).collect(),
+                    });
+                }
+            }
+            Err(e) => coleta.avisos.push(format!("Common Crawl: {e}")),
         }
     }
 }

@@ -12,6 +12,7 @@
 //! | Diário de Justiça | [`djen`] | processos em que a empresa é parte (API Comunica do PJe, só do Brasil) |
 //! | Redes sociais | [`redes`] | Instagram e Facebook com a conta do escritório (opcional) |
 //! | Bases em lote | [`bases`] | PGFN, SIF e Semad, importadas e cruzadas pelo CNPJ |
+//! | Fase 24 | [`vagas`] | vagas de emprego que citam equipamento, pela busca |
 //! | Fase 23 | [`publicas`] | obras federais (Obrasgov.br), diários oficiais (Querido Diário), planta do prédio (OSM) |
 //! | Links | [`links`] | consultas que você abre (captcha ou login) |
 //! | Modelo | este módulo | [`Evidencia`], [`Consulta`], [`LinkConsulta`] (o Raio-X usa os mesmos) |
@@ -30,6 +31,7 @@ mod modelo;
 pub mod publicas;
 pub mod redes;
 pub mod repositorio;
+pub mod vagas;
 
 use eng_plataforma::erro::Resultado;
 use eng_plataforma::tarefa::Trabalho;
@@ -167,6 +169,9 @@ pub async fn coletar(
     // fase 23 (F23-R01, F23-R02, F23-R08): obras federais, diários oficiais e a planta do prédio
     t.texto("Procurando obras federais, diários oficiais e a planta do prédio");
     publicas::coletar(alvo, &mut x).await;
+    // fase 24 (F24-R04): as vagas que citam equipamento, só pela busca
+    t.texto("Procurando vagas de emprego que citam equipamento");
+    vagas::coletar(pesq, alvo, &mut x).await;
     let cfg = pesq.config().clone();
     if cfg.redes_com_login {
         t.texto("Lendo as redes sociais com a conta do escritório");

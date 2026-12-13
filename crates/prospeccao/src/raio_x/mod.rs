@@ -117,7 +117,7 @@ pub async fn gerar_lead(
 }
 
 /// Fontes de evidência que o dossiê consulta além do site e da busca (ADR 0026).
-const FONTES_PUBLICAS: [&str; 16] = [
+const FONTES_PUBLICAS: [&str; 17] = [
     "maps",
     "cnes",
     "autocompletar",
@@ -135,6 +135,7 @@ const FONTES_PUBLICAS: [&str; 16] = [
     "diario_jf",
     "osm",
     "transparencia",
+    "vagas",
 ];
 
 /// Raio-X de uma empresa do CRM: pesquisa na internet e nas fontes públicas (se houver pesquisador),

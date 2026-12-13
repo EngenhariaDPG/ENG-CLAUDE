@@ -7,11 +7,13 @@
 //! | Querido Diário | [`diarios`] | diários oficiais municipais que citam um CNPJ, um nome ou um número (F23-R02) |
 //! | OpenStreetMap | [`predio`] | o contorno do prédio no ponto, a área e o tipo (F23-R08) |
 //! | Portal da Transparência | [`transparencia`] | contratos federais pelo CNPJ do fornecedor; pede a chave gratuita (F24-R01) |
+//! | Common Crawl | [`commoncrawl`] | as cópias públicas do site da empresa, quando o site não responde (F24-R05) |
 //! | Diário de Juiz de Fora | [`diario_jf`] | os atos do Diário Oficial do Município que citam um termo (F24-R07) |
 //!
 //! Cada fonte tem o pedido (internet) e a leitura da resposta (`ler_*`, pura e testada com respostas no formato real).
 //! Quem chama decide o que fazer com a falha: o Raio-X nunca cai por causa de uma fonte.
 
+pub mod commoncrawl;
 pub mod diario_jf;
 pub mod diarios;
 pub mod obrasgov;
