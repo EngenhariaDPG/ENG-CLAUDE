@@ -126,6 +126,11 @@ pub const MODULOS: &[Modulo] = &[
             "rntrc_transportador",
             "cadastur_hospedagem",
             "cnes_equipamento",
+            // 2.52 (fase 24): CTF do IBAMA, escolas do Censo Escolar, empregos (RAIS e Caged) e acidentes (CAT)
+            "ibama_ctf",
+            "inep_escola",
+            "setor_emprego",
+            "cat_acidente",
         ],
         comandos: &[
             "oportunidade",
@@ -335,8 +340,9 @@ mod testes {
         }
         assert_eq!(
             vistas.len(),
-            103,
-            "o esquema tem 103 tabelas (2.41: + local_endereco; 2.44: + contrato_erp; 2.47: + obra_cno; 2.48: + 4 bases)"
+            107,
+            "o esquema tem 107 tabelas (2.41: + local_endereco; 2.44: + contrato_erp; 2.47: + obra_cno; 2.48: + 4 bases; \
+             2.52: + 4 bases)"
         );
     }
 

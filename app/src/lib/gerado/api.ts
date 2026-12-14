@@ -329,6 +329,12 @@ export type BasesSancoes = {
  */
 cnpj: string, };
 
+export type BasesSetores = { 
+/**
+ * O código do IBGE da cidade, com 6 algarismos.
+ */
+municipio?: number | null, };
+
 export type BasesStatus = Record<symbol, never>;
 
 export type BuscaGlobal = { 
@@ -800,6 +806,20 @@ uf: string,
  * O nome do município, como o Denys escreve ("Juiz de Fora"); a comparação é sem acento e sem maiúsculas.
  */
 nome: string, };
+
+export type CidadeDoPainel = { 
+/**
+ * O código do IBGE com 6 algarismos.
+ */
+codigo: number, 
+/**
+ * O nome.
+ */
+nome: string, 
+/**
+ * A UF.
+ */
+uf: string, };
 
 export type Classificacao = "interessado" | "retornar" | "sem_interesse" | "sair" | "auto_resposta" | "outro";
 
@@ -7186,6 +7206,28 @@ descartadas: number,
  */
 obras: Array<ObraNaLista>, };
 
+export type PainelSetores = { 
+/**
+ * As cidades que têm dados (para escolher).
+ */
+cidades: Array<CidadeDoPainel>, 
+/**
+ * A cidade mostrada (código do IBGE de 6 algarismos; vazio quando nenhuma base foi importada).
+ */
+municipio: number | null, 
+/**
+ * Os setores da cidade, os com mais vínculos primeiro.
+ */
+setores: Array<SetorDaCidade>, 
+/**
+ * A versão importada dos empregos ("RAIS 2025, Caged 10/2025 a 09/2026"); vazio = não importada.
+ */
+referencia_emprego: string | null, 
+/**
+ * A versão importada das CAT; vazio = não importada.
+ */
+referencia_cat: string | null, };
+
 export type ParDoCatalogo = { 
 /**
  * O serviço do CRM (fica arquivado ao juntar).
@@ -9456,6 +9498,36 @@ id: number,
  */
 arquivar?: boolean | null, };
 
+export type SetorDaCidade = { 
+/**
+ * A classe do CNAE, com 4 algarismos.
+ */
+cnae: string, 
+/**
+ * O nome da classe.
+ */
+descricao: string | null, 
+/**
+ * Os estabelecimentos com empregado (RAIS).
+ */
+estabelecimentos: number, 
+/**
+ * Os vínculos ativos (RAIS).
+ */
+vinculos: number, 
+/**
+ * O saldo de empregos dos últimos 12 meses (Novo Caged).
+ */
+saldo_12_meses: number, 
+/**
+ * Os acidentes comunicados (CAT).
+ */
+acidentes: number, 
+/**
+ * Os acidentes com morte.
+ */
+obitos: number, };
+
 export type SetorListar = { 
 /**
  * `true` inclui os arquivados
@@ -10498,6 +10570,7 @@ export interface Comandos {
   bases_cancelar: { entrada: BasesCancelar; saida: StatusBasesPublicas };
   bases_importar: { entrada: BasesImportar; saida: StatusBasesPublicas };
   bases_sancoes: { entrada: BasesSancoes; saida: Array<string> };
+  bases_setores: { entrada: BasesSetores; saida: PainelSetores };
   bases_status: { entrada: BasesStatus; saida: StatusBasesPublicas };
   busca_global: { entrada: BuscaGlobal; saida: Array<ResultadoBusca> };
   campanha_arquivar: { entrada: CampanhaArquivar; saida: Feito };

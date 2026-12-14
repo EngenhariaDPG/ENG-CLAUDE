@@ -33,6 +33,7 @@
     obrasgov: 'obras federais (Obrasgov.br)', diarios: 'diários oficiais (Querido Diário)', osm: 'planta do prédio (OpenStreetMap)',
     // fase 24
     diario_jf: 'diário oficial de Juiz de Fora', transparencia: 'contratos federais (Portal da Transparência)', vagas: 'vagas de emprego',
+    ibama_ctf: 'atividades poluidoras (CTF do IBAMA)', inep_escolas: 'escolas (Censo Escolar)',
   };
   const TOM_SITUACAO: Record<string, 'verde' | 'cinza' | 'vermelho' | 'amarelo'> = { ok: 'verde', nada: 'cinza', pulado: 'cinza', falhou: 'vermelho', bloqueado: 'amarelo' };
   let evidenciaAberta = $state<number | null>(null);

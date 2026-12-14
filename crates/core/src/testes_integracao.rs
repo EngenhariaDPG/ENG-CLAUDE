@@ -3012,8 +3012,9 @@ async fn tabelas_na_area_do_dono() {
     );
     assert_eq!(
         linhas.len(),
-        104,
-        "103 tabelas do Eng (2.41: + crm.local_endereco; 2.44: + crm.contrato_erp; 2.47: + crm.obra_cno; 2.48: + 4 bases) + _sqlx_migrations"
+        108,
+        "107 tabelas do Eng (2.41: + crm.local_endereco; 2.44: + crm.contrato_erp; 2.47: + crm.obra_cno; 2.48: + 4 bases; \
+         2.52: + 4 bases) + _sqlx_migrations"
     );
     b.fim().await;
 }
@@ -5957,31 +5958,58 @@ mod v2 {
         let db = &b.db;
         let rigging = id_servico(db, "Plano de rigging").await;
         let c = CatalogoV2 {
-            servicos: vec![servico(10, "Plano de rigging", Some(rigging)), servico(11, "Laudo de vaso de pressão", None)],
+            servicos: vec![
+                servico(10, "Plano de rigging", Some(rigging)),
+                servico(11, "Laudo de vaso de pressão", None),
+            ],
         };
         let r = erp::receber(db, c.clone()).await.unwrap();
         assert_eq!((r.recebidos, r.mudaram, r.arquivados), (2, 2, 0));
         // o serviço do CRM de onde o do ERP veio virou a cópia (não repete); o outro é cópia nova
         let lista = cat::listar(db, false).await.unwrap();
         let copia = lista.iter().find(|s| s.id == rigging).unwrap();
-        assert_eq!((copia.id_erp, copia.codigo_erp.as_deref(), copia.preco_base), (Some(10), Some("SRV-010"), dec!(1200)));
+        assert_eq!(
+            (copia.id_erp, copia.codigo_erp.as_deref(), copia.preco_base),
+            (Some(10), Some("SRV-010"), dec!(1200))
+        );
         let nova = lista.iter().find(|s| s.id_erp == Some(11)).unwrap();
-        assert_eq!(nova.checklist_padrao.0, vec!["Visita".to_string(), "Relatório".to_string()]);
-        assert!(r.ligacoes.iter().any(|l| l.id_erp == 11 && l.id_eng == nova.id), "{:?}", r.ligacoes);
+        assert_eq!(
+            nova.checklist_padrao.0,
+            vec!["Visita".to_string(), "Relatório".to_string()]
+        );
+        assert!(
+            r.ligacoes
+                .iter()
+                .any(|l| l.id_erp == 11 && l.id_eng == nova.id),
+            "{:?}",
+            r.ligacoes
+        );
         // de novo, igual: nada muda
         assert_eq!(erp::receber(db, c).await.unwrap().mudaram, 0);
         // com a integração ligada, o ERP é o dono: salvar aqui é recusado
         assert!(erp::erp_e_dono(db, true).await.unwrap());
         assert!(erp::conferir_edicao(db, true).await.is_err());
         // o que some do catálogo do ERP fica arquivado (nada é apagado)
-        let r = erp::receber(db, CatalogoV2 { servicos: vec![servico(10, "Plano de rigging", Some(rigging))] })
-            .await
-            .unwrap();
+        let r = erp::receber(
+            db,
+            CatalogoV2 {
+                servicos: vec![servico(10, "Plano de rigging", Some(rigging))],
+            },
+        )
+        .await
+        .unwrap();
         assert_eq!(r.arquivados, 1);
-        assert!(cat::buscar(db, nova.id).await.unwrap().arquivado_em.is_some());
+        assert!(cat::buscar(db, nova.id)
+            .await
+            .unwrap()
+            .arquivado_em
+            .is_some());
         // a cópia não volta para o ERP como serviço do CRM
         let v1 = integ::Integracao::servicos(db).await.unwrap();
-        assert!(v1.iter().all(|s| s.id_eng != rigging), "a cópia não sai pelo v1");
+        assert!(
+            v1.iter().all(|s| s.id_eng != rigging),
+            "a cópia não sai pelo v1"
+        );
         b.fim().await;
     }
 
@@ -5991,22 +6019,48 @@ mod v2 {
         let b = banco!();
         let db = &b.db;
         let pmoc = id_servico(db, "PMOC").await;
-        erp::receber(db, CatalogoV2 { servicos: vec![servico(20, "PMOC", None)] }).await.unwrap();
-        let copia = cat::listar(db, false).await.unwrap().into_iter().find(|s| s.id_erp == Some(20)).unwrap();
+        erp::receber(
+            db,
+            CatalogoV2 {
+                servicos: vec![servico(20, "PMOC", None)],
+            },
+        )
+        .await
+        .unwrap();
+        let copia = cat::listar(db, false)
+            .await
+            .unwrap()
+            .into_iter()
+            .find(|s| s.id_erp == Some(20))
+            .unwrap();
         // o par aparece; nada é juntado sem a confirmação
         let c = erp::conferencia(db, true).await.unwrap();
         assert!(c.erp_e_dono);
         assert_eq!(c.pares.len(), 1);
         assert_eq!((c.pares[0].crm.id, c.pares[0].erp.id), (pmoc, copia.id));
-        assert!(c.sem_par.iter().all(|s| s.id != pmoc), "o do par não fica em sem par");
+        assert!(
+            c.sem_par.iter().all(|s| s.id != pmoc),
+            "o do par não fica em sem par"
+        );
         assert!(cat::buscar(db, pmoc).await.unwrap().arquivado_em.is_none());
         // confirmado: o do CRM fica arquivado com a ligação, e a cópia herda os temas
-        sqlx::query("UPDATE servico_catalogo SET temas=ARRAY['climatizacao'] WHERE id=$1").bind(pmoc).execute(db).await.unwrap();
+        sqlx::query("UPDATE servico_catalogo SET temas=ARRAY['climatizacao'] WHERE id=$1")
+            .bind(pmoc)
+            .execute(db)
+            .await
+            .unwrap();
         let c = erp::juntar(db, true, pmoc, copia.id).await.unwrap();
         assert!(c.pares.is_empty());
         let antigo = cat::buscar(db, pmoc).await.unwrap();
-        assert_eq!((antigo.arquivado_em.is_some(), antigo.substituido_por), (true, Some(copia.id)));
-        assert!(cat::buscar(db, copia.id).await.unwrap().temas.contains(&"climatizacao".to_string()));
+        assert_eq!(
+            (antigo.arquivado_em.is_some(), antigo.substituido_por),
+            (true, Some(copia.id))
+        );
+        assert!(cat::buscar(db, copia.id)
+            .await
+            .unwrap()
+            .temas
+            .contains(&"climatizacao".to_string()));
         // um par que não está na conferência é recusado
         assert!(erp::juntar(db, true, pmoc, copia.id).await.is_err());
         b.fim().await;
@@ -6017,7 +6071,14 @@ mod v2 {
     async fn f5_r03_obrigacao_aponta_para_o_servico_do_erp() {
         let b = banco!();
         let db = &b.db;
-        erp::receber(db, CatalogoV2 { servicos: vec![servico(30, "Inspeção de caldeira", None)] }).await.unwrap();
+        erp::receber(
+            db,
+            CatalogoV2 {
+                servicos: vec![servico(30, "Inspeção de caldeira", None)],
+            },
+        )
+        .await
+        .unwrap();
         let regra = cat::exigencias::salvar(
             db,
             None,
@@ -6034,7 +6095,10 @@ mod v2 {
         assert_eq!(regra.servico_codigo_erp.as_deref(), Some("SRV-030"));
         // o Raio-X vê o tema da obrigação no serviço do ERP, mesmo sem o tema marcado nele
         let lista = erp::com_obrigacoes(db).await.unwrap();
-        let s = lista.iter().find(|s| s.codigo_erp.as_deref() == Some("SRV-030")).unwrap();
+        let s = lista
+            .iter()
+            .find(|s| s.codigo_erp.as_deref() == Some("SRV-030"))
+            .unwrap();
         assert!(s.temas.contains(&"vasos_pressao".to_string()));
         // a ligação antiga (o tema) continua valendo nos outros serviços
         assert!(lista.iter().any(|s| s.id_erp.is_none()));
@@ -6067,10 +6131,17 @@ mod v2 {
             dados: json!({ "id_erp": "7", "numero": "ORC-2026-0007", "cliente_id_eng": e.id,
                 "oportunidade_id_eng": op.id, "status": status, "valor": valor }),
         };
-        entrada::receber(db, vec![aviso("p1", "enviada", "1800.00")]).await.unwrap();
-        entrada::receber(db, vec![aviso("p2", "aceita", "1750.00")]).await.unwrap();
+        entrada::receber(db, vec![aviso("p1", "enviada", "1800.00")])
+            .await
+            .unwrap();
+        entrada::receber(db, vec![aviso("p2", "aceita", "1750.00")])
+            .await
+            .unwrap();
         let o = v2::orcamento(db, op.id).await.unwrap().unwrap();
-        assert_eq!((o.numero.as_str(), o.status.as_str(), o.valor), ("ORC-2026-0007", "aceita", Some(dec!(1750.00))));
+        assert_eq!(
+            (o.numero.as_str(), o.status.as_str(), o.valor),
+            ("ORC-2026-0007", "aceita", Some(dec!(1750.00)))
+        );
         b.fim().await;
     }
 
@@ -6080,7 +6151,11 @@ mod v2 {
         let b = banco!();
         let db = &b.db;
         let e = empresa(db, "Laticínio Exemplo").await;
-        sqlx::query("UPDATE empresa SET cnpj='22333444000181' WHERE id=$1").bind(e.id).execute(db).await.unwrap();
+        sqlx::query("UPDATE empresa SET cnpj='22333444000181' WHERE id=$1")
+            .bind(e.id)
+            .execute(db)
+            .await
+            .unwrap();
         let contrato = |id_erp: i64, origem: OrigemErpV1| ContratoAtivoV2 {
             id_erp,
             numero: format!("CT-2026-{id_erp:04}"),
@@ -6091,18 +6166,43 @@ mod v2 {
             valor_mensal: Some(dec!(900)),
             valor_total: Some(dec!(10800)),
         };
-        let pelo_cnpj = OrigemErpV1 { cliente_cnpj: Some("22.333.444/0001-81".into()), ..Default::default() };
-        let sem_cliente = OrigemErpV1 { cliente_cnpj: Some("11222333000181".into()), ..Default::default() };
-        let r = v2::receber_contratos(db, ContratosV2 { contratos: vec![contrato(1, pelo_cnpj.clone()), contrato(2, sem_cliente)] })
-            .await
-            .unwrap();
+        let pelo_cnpj = OrigemErpV1 {
+            cliente_cnpj: Some("22.333.444/0001-81".into()),
+            ..Default::default()
+        };
+        let sem_cliente = OrigemErpV1 {
+            cliente_cnpj: Some("11222333000181".into()),
+            ..Default::default()
+        };
+        let r = v2::receber_contratos(
+            db,
+            ContratosV2 {
+                contratos: vec![contrato(1, pelo_cnpj.clone()), contrato(2, sem_cliente)],
+            },
+        )
+        .await
+        .unwrap();
         assert_eq!((r.recebidos, r.mudaram), (2, 2));
         let da_empresa = v2::contratos(db, Some(e.id)).await.unwrap();
         assert_eq!(da_empresa.len(), 1);
-        assert_eq!((da_empresa[0].numero.as_str(), da_empresa[0].valor_mensal), ("CT-2026-0001", Some(dec!(900))));
-        assert_eq!(v2::contratos(db, None).await.unwrap().len(), 2, "o sem cliente aqui entra assim mesmo");
+        assert_eq!(
+            (da_empresa[0].numero.as_str(), da_empresa[0].valor_mensal),
+            ("CT-2026-0001", Some(dec!(900)))
+        );
+        assert_eq!(
+            v2::contratos(db, None).await.unwrap().len(),
+            2,
+            "o sem cliente aqui entra assim mesmo"
+        );
         // o contrato que deixa de vir (encerrado no ERP) sai da carteira, arquivado
-        let r = v2::receber_contratos(db, ContratosV2 { contratos: vec![contrato(1, pelo_cnpj)] }).await.unwrap();
+        let r = v2::receber_contratos(
+            db,
+            ContratosV2 {
+                contratos: vec![contrato(1, pelo_cnpj)],
+            },
+        )
+        .await
+        .unwrap();
         assert_eq!((r.mudaram, r.arquivados), (0, 1));
         assert_eq!(v2::contratos(db, None).await.unwrap().len(), 1);
         b.fim().await;
@@ -6114,19 +6214,33 @@ mod v2 {
         let b = banco!();
         let db = &b.db;
         // mesmo com uma cópia guardada de antes, a integração desligada devolve o catálogo ao CRM
-        erp::receber(db, CatalogoV2 { servicos: vec![servico(40, "Laudo de ponte rolante", None)] }).await.unwrap();
+        erp::receber(
+            db,
+            CatalogoV2 {
+                servicos: vec![servico(40, "Laudo de ponte rolante", None)],
+            },
+        )
+        .await
+        .unwrap();
         assert!(!erp::erp_e_dono(db, false).await.unwrap());
         assert!(erp::conferir_edicao(db, false).await.is_ok());
         let s = cat::salvar(
             db,
             None,
-            cat::DadosServico { nome: "Projeto de linha de vida".into(), ..Default::default() },
+            cat::DadosServico {
+                nome: "Projeto de linha de vida".into(),
+                ..Default::default()
+            },
         )
         .await
         .unwrap();
         assert!(s.id_erp.is_none());
         // o serviço novo do CRM sai para o ERP pelo v1, como antes
-        assert!(integ::Integracao::servicos(db).await.unwrap().iter().any(|x| x.id_eng == s.id));
+        assert!(integ::Integracao::servicos(db)
+            .await
+            .unwrap()
+            .iter()
+            .any(|x| x.id_eng == s.id));
         let c = erp::conferencia(db, false).await.unwrap();
         assert!(!c.erp_e_dono);
         b.fim().await;

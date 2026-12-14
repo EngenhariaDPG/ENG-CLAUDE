@@ -10,6 +10,7 @@ import HipoteseVer from './telas/HipoteseVer.svelte';
 import Email from './telas/Email.svelte';
 import Licitacoes from './telas/Licitacoes.svelte';
 import ObrasCno from './telas/ObrasCno.svelte';
+import SetoresCidade from './telas/SetoresCidade.svelte';
 import Personas from './telas/Personas.svelte';
 
 /** Rotas do módulo Prospecção (campanhas, leads, e-mail, vendas, Raio-X). */
@@ -27,6 +28,8 @@ export const rotas: Rota[] = [
   { padrao: '/licitacoes', tela: Licitacoes, menu: { grupo: 'prospectar', rotulo: 'Licitações', icone: 'propostas', tecla: '8', ordem: 65 }, paleta: 'Editais abertos no PNCP' },
   // fase 9 (F9-R04): as obras novas do Cadastro Nacional de Obras, junto das Licitações
   { padrao: '/obras-cno', tela: ObrasCno, menu: { grupo: 'prospectar', rotulo: 'Obras do CNO', icone: 'obra', ordem: 65.5 }, paleta: 'Obras novas no Cadastro Nacional de Obras (CNO)' },
+  // fase 24 (F24-R06): os setores da cidade com mais empregados e mais acidentes (RAIS, Caged e CAT)
+  { padrao: '/setores-cidade', tela: SetoresCidade, menu: { grupo: 'prospectar', rotulo: 'Setores da cidade', icone: 'alerta', ordem: 65.7 }, paleta: 'Setores da cidade com mais empregados e mais acidentes de trabalho' },
   { padrao: '/radar', tela: Radar, menu: { grupo: 'prospectar', rotulo: 'Raio-X de negócios', icone: 'raio', ordem: 66 } },
   { padrao: '/email', tela: Email, menu: { grupo: 'prospectar', rotulo: 'E-mail', icone: 'email', ordem: 170 } },
   // "Resultados" (o antigo Gestão → Vendas): meta, revisão da semana, mercado e motivos de compra

@@ -10,13 +10,24 @@
 //! | Transportadoras de carga (RNTRC, F10-R02) | [`rntrc`] | `dados.antt.gov.br` (CKAN), CSV | 130 MB | mensal |
 //! | Hotéis e pousadas (Cadastur, F10-R03) | [`cadastur`] | `dados.turismo.gov.br` (CKAN), xlsx | 3 MB | trimestral |
 //! | Equipamentos de saúde (CNES, F10-R04) | [`saude_equip`] | DATASUS, zip da base mensal | 740 MB | mensal |
+//! | Atividades poluidoras (CTF do IBAMA, F24-R02) | [`ibama`] | `dadosabertos.ibama.gov.br` (CKAN), CSV | 60 MB | mensal |
+//! | Escolas privadas (Censo Escolar, F24-R03) | [`escolas`] | `download.inep.gov.br`, zip dos microdados | 30 MB | anual |
+//! | Empregos por setor (RAIS e Novo Caged, F24-R06) | [`emprego`] | FTP do Ministério do Trabalho, 7z | 400 MB | anual e mensal |
+//! | Acidentes de trabalho (CAT, F24-R06) | [`cat`] | `dadosabertos.inss.gov.br` (CKAN), zip por mês | 55 MB | mensal |
 //!
 //! Cada importação apaga e regrava a cópia daquela base numa transação: é cache de dado público,
 //! não registro do escritório (sem auditoria nem arquivamento, como a Receita).
 
 pub mod cadastur;
+pub mod cat;
 pub mod comum;
+pub mod emprego;
+pub mod escolas;
+pub mod fase24_repositorio;
+pub mod ftp;
+pub mod ibama;
 pub mod obras;
+pub mod painel;
 pub mod pgfn;
 pub mod registros_repositorio;
 pub mod repositorio;
@@ -55,7 +66,7 @@ pub struct BasePublica {
 }
 
 /// As bases, na ordem da tela.
-const BASES: [(&str, &str, &str, u64); 7] = [
+const BASES: [(&str, &str, &str, u64); 11] = [
     (
         "pgfn",
         "Dívida ativa da União (PGFN)",
@@ -98,6 +109,30 @@ const BASES: [(&str, &str, &str, u64); 7] = [
         "Hospitais e clínicas com ar-condicionado central, gerador, usina de oxigênio, caldeira ou autoclave (PMOC, NR-13, gases). Só as UFs da base da Receita.",
         740_000_000,
     ),
+    (
+        "ibama_ctf",
+        "Atividades poluidoras (CTF do IBAMA)",
+        "Empresas no Cadastro Técnico Federal do IBAMA, com a categoria e a atividade: indústria química, combustível, caldeira, alimentos. Só as UFs da base da Receita.",
+        60_000_000,
+    ),
+    (
+        "inep_escolas",
+        "Escolas privadas (Censo Escolar)",
+        "Escolas privadas em atividade no Censo Escolar do INEP, com matrículas, salas com ar-condicionado (PMOC), gerador, elevador e piscina. Só as UFs da base da Receita.",
+        30_000_000,
+    ),
+    (
+        "emprego",
+        "Empregos por setor (RAIS e Novo Caged)",
+        "Vínculos ativos da RAIS e saldo de 12 meses do Novo Caged, por cidade e setor, para o painel dos setores da cidade. Baixa pelo FTP do Ministério do Trabalho.",
+        400_000_000,
+    ),
+    (
+        "cat",
+        "Acidentes de trabalho (CAT do INSS)",
+        "Acidentes comunicados ao INSS nos últimos 12 meses, por cidade e setor, para o painel dos setores da cidade. Nada da pessoa acidentada é guardado.",
+        55_000_000,
+    ),
 ];
 
 /// Pasta dos downloads das bases (apagados depois de importar).
@@ -138,7 +173,7 @@ pub fn validar(fontes: &[String]) -> Resultado<Vec<String>> {
     Ok(v)
 }
 
-/// Importa as bases pedidas, uma depois da outra. `ufs` limita a PGFN (vazia = o país todo).
+/// Importa as bases pedidas, uma depois da outra. `ufs` limita a PGFN, o CNES e as bases da fase 24 (vazia = o país todo).
 pub async fn importar(
     db: &Db,
     fontes: &[String],
@@ -159,6 +194,10 @@ pub async fn importar(
             "rntrc" => rntrc::importar(db, t).await?,
             "cadastur" => cadastur::importar(db, t).await?,
             "cnes_equip" => saude_equip::importar(db, ufs, t).await?,
+            "ibama_ctf" => ibama::importar(db, ufs, t).await?,
+            "inep_escolas" => escolas::importar(db, ufs, t).await?,
+            "emprego" => emprego::importar(db, ufs, t).await?,
+            "cat" => cat::importar(db, ufs, t).await?,
             _ => continue,
         };
         feitos.push(format!(

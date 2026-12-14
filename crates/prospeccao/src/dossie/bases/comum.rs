@@ -54,6 +54,12 @@ impl Colunas {
             })
     }
 
+    /// A coluna com exatamente este nome (sem aceitar a que só contém o nome: QT_MAT_BAS e não QT_MAT_BAS_FEM).
+    pub fn exata(&self, nome: &str) -> Option<usize> {
+        let c = chave(nome);
+        self.chaves.iter().position(|k| *k == c)
+    }
+
     /// Como `achar`, mas erro claro quando falta: "RNTRC: o arquivo não tem a coluna do CNPJ (tem: …)".
     pub fn exigir(&self, base: &str, oque: &str, candidatos: &[&str]) -> Resultado<usize> {
         self.achar(candidatos).ok_or_else(|| {
@@ -63,6 +69,51 @@ impl Colunas {
             ))
         })
     }
+}
+
+/// As UFs e o código do IBGE de cada uma (os 2 primeiros algarismos do código do município).
+pub const UFS: [(&str, u32); 27] = [
+    ("RO", 11),
+    ("AC", 12),
+    ("AM", 13),
+    ("RR", 14),
+    ("PA", 15),
+    ("AP", 16),
+    ("TO", 17),
+    ("MA", 21),
+    ("PI", 22),
+    ("CE", 23),
+    ("RN", 24),
+    ("PB", 25),
+    ("PE", 26),
+    ("AL", 27),
+    ("SE", 28),
+    ("BA", 29),
+    ("MG", 31),
+    ("ES", 32),
+    ("RJ", 33),
+    ("SP", 35),
+    ("PR", 41),
+    ("SC", 42),
+    ("RS", 43),
+    ("MS", 50),
+    ("MT", 51),
+    ("GO", 52),
+    ("DF", 53),
+];
+
+/// A UF do código do IBGE de um município (6 ou 7 algarismos) ou do código da própria UF (2 algarismos).
+pub fn uf_do_codigo(codigo: u32) -> Option<&'static str> {
+    let mut c = codigo;
+    while c >= 100 {
+        c /= 10;
+    }
+    UFS.iter().find(|(_, n)| *n == c).map(|(u, _)| *u)
+}
+
+/// A UF entra na importação? (lista vazia = o país todo).
+pub fn uf_aceita(ufs: &[String], uf: Option<&str>) -> bool {
+    ufs.is_empty() || uf.is_some_and(|u| ufs.iter().any(|x| x.eq_ignore_ascii_case(u)))
 }
 
 /// O valor de uma célula sem espaços sobrando; vazio vira `None`.
@@ -183,9 +234,14 @@ pub struct Recurso {
     pub data: String,
 }
 
-/// Escolhe na resposta do `package_show` o recurso mais novo de um dos formatos (CSV, XLSX…).
-pub fn mais_novo(pacote: &Value, formatos: &[&str]) -> Option<Recurso> {
-    let lista = pacote.pointer("/result/resources")?.as_array()?;
+/// Os recursos da resposta do `package_show` de um dos formatos (CSV, XLSX…), na ordem do portal.
+pub fn recursos(pacote: &Value, formatos: &[&str]) -> Vec<Recurso> {
+    let Some(lista) = pacote
+        .pointer("/result/resources")
+        .and_then(Value::as_array)
+    else {
+        return vec![];
+    };
     lista
         .iter()
         .filter(|r| {
@@ -207,16 +263,18 @@ pub fn mais_novo(pacote: &Value, formatos: &[&str]) -> Option<Recurso> {
                 data,
             })
         })
+        .collect()
+}
+
+/// Escolhe na resposta do `package_show` o recurso mais novo de um dos formatos (CSV, XLSX…).
+pub fn mais_novo(pacote: &Value, formatos: &[&str]) -> Option<Recurso> {
+    recursos(pacote, formatos)
+        .into_iter()
         .max_by(|a, b| a.data.cmp(&b.data))
 }
 
-/// Pergunta ao portal CKAN qual é o recurso mais novo do conjunto (`portal` sem a barra do fim).
-pub async fn recurso_ckan(
-    base: &str,
-    portal: &str,
-    conjunto: &str,
-    formatos: &[&str],
-) -> Resultado<Recurso> {
+/// A resposta do `package_show` do conjunto num portal CKAN (`portal` sem a barra do fim).
+pub async fn pacote_ckan(base: &str, portal: &str, conjunto: &str) -> Resultado<Value> {
     let url = format!(
         "{}/api/3/action/package_show?id={conjunto}",
         portal.trim_end_matches('/')
@@ -237,10 +295,19 @@ pub async fn recurso_ckan(
             r.status()
         )));
     }
-    let v: Value = r
-        .json()
+    r.json()
         .await
-        .map_err(|e| Erro::Regra(format!("{base}: resposta estranha do portal ({e})")))?;
+        .map_err(|e| Erro::Regra(format!("{base}: resposta estranha do portal ({e})")))
+}
+
+/// Pergunta ao portal CKAN qual é o recurso mais novo do conjunto (`portal` sem a barra do fim).
+pub async fn recurso_ckan(
+    base: &str,
+    portal: &str,
+    conjunto: &str,
+    formatos: &[&str],
+) -> Resultado<Recurso> {
+    let v = pacote_ckan(base, portal, conjunto).await?;
     mais_novo(&v, formatos)
         .ok_or_else(|| Erro::Regra(format!("{base}: o portal não tem arquivo para baixar")))
 }

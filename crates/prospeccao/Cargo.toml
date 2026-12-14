@@ -30,6 +30,8 @@ calamine.workspace = true
 encoding_rs = "0.8"
 getrandom = "0.2"
 zip = { version = "2", default-features = false, features = ["deflate"] }
+# fase 24 (F24-R06): os microdados da RAIS e do Novo Caged vêm em 7z
+sevenz-rust2 = { version = "0.28", default-features = false, features = ["ppmd", "deflate"] }
 regex = { version = "1", default-features = false, features = ["std", "unicode-perl", "unicode-case"] }
 futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-native-roots"] }
@@ -42,6 +44,8 @@ ts-rs.workspace = true
 quick-xml.workspace = true
 
 [dev-dependencies]
+# para montar o 7z falso dos testes da RAIS e do Caged
+sevenz-rust2 = { version = "0.28", default-features = false, features = ["compress"] }
 tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
 
 [lints]

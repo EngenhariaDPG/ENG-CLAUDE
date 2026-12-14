@@ -166,6 +166,9 @@ pub async fn coletar(
     bases::cadastur::coletar(db, alvo, &mut x).await;
     bases::saude_equip::coletar(db, alvo, &mut x).await;
     bases::obras::coletar(db, alvo, &mut x).await;
+    // fase 24 (F24-R02, F24-R03): o CTF do IBAMA e as escolas do Censo Escolar
+    bases::ibama::coletar(db, alvo, &mut x).await;
+    bases::escolas::coletar(db, alvo, &mut x).await;
     // fase 23 (F23-R01, F23-R02, F23-R08): obras federais, diários oficiais e a planta do prédio
     t.texto("Procurando obras federais, diários oficiais e a planta do prédio");
     publicas::coletar(alvo, &mut x).await;

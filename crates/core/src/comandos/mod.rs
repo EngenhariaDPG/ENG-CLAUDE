@@ -71,6 +71,7 @@ pub fn registro() -> &'static Registro<App> {
         r.modulo::<eng_prospeccao::comandos::mercado::MercadoEHipoteses>();
         r.modulo::<eng_prospeccao::comandos::prospeccao::Prospeccao>();
         r.modulo::<eng_prospeccao::comandos::radar::Radar>();
+        r.modulo::<eng_prospeccao::comandos::setores::ComandosSetores>();
         r.modulo::<eng_prospeccao::comandos::sistema::Sistema>();
         r.modulo::<eng_prospeccao::comandos::vendas::Vendas>();
         r.modulo::<eng_prospeccao::comandos::treino::ComandosTreino>();

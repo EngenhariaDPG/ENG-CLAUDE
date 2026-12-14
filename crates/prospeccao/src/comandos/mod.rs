@@ -11,6 +11,7 @@ pub mod mercado;
 pub mod obras_cno;
 pub mod prospeccao;
 pub mod radar;
+pub mod setores;
 pub mod sistema;
 pub mod treino;
 pub mod vendas;
