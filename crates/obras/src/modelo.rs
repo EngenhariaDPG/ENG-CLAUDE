@@ -44,6 +44,75 @@ pub struct Config {
     pub partida: Option<Partida>,
     /// O código de compartilhamento da pasta pública da Receita (o mesmo da base do CNPJ).
     pub token: String,
+    /// As faixas de tamanho pela área (m²), da menor para a maior; a última não tem limite.
+    #[serde(default = "faixas_padrao")]
+    pub faixas: Vec<Faixa>,
+}
+
+/// Uma faixa de tamanho da obra pela área ("Pequena", até 500 m²).
+#[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq)]
+pub struct Faixa {
+    /// O nome ("Pequena", "Média", "Grande").
+    pub nome: String,
+    /// Até quantos m² (vazio = sem limite: a última faixa).
+    #[ts(optional = nullable)]
+    pub ate: Option<f64>,
+}
+
+/// As faixas de quem ainda não mudou: pequena até 500 m², média até 2.000 m², grande acima.
+pub fn faixas_padrao() -> Vec<Faixa> {
+    vec![
+        Faixa {
+            nome: "Pequena".into(),
+            ate: Some(500.0),
+        },
+        Faixa {
+            nome: "Média".into(),
+            ate: Some(2000.0),
+        },
+        Faixa {
+            nome: "Grande".into(),
+            ate: None,
+        },
+    ]
+}
+
+/// Confere as faixas: de 1 a 8, nome de 1 a 30 letras, limites positivos e crescentes, só a última sem limite.
+fn conferir_faixas(faixas: Vec<Faixa>) -> Resultado<Vec<Faixa>> {
+    let mut l: Vec<Faixa> = faixas
+        .into_iter()
+        .map(|f| Faixa {
+            nome: f.nome.trim().to_string(),
+            ate: f.ate,
+        })
+        .collect();
+    if l.is_empty() || l.len() > 8 {
+        return Err(Erro::validacao("faixas", "De 1 a 8 faixas de tamanho"));
+    }
+    if let Some(ultima) = l.last_mut() {
+        ultima.ate = None;
+    }
+    let mut anterior = 0.0;
+    for (i, f) in l.iter().enumerate() {
+        let n = f.nome.chars().count();
+        if !(1..=30).contains(&n) {
+            return Err(Erro::validacao(
+                "faixas",
+                "Cada faixa precisa de um nome (até 30 letras)",
+            ));
+        }
+        match f.ate {
+            Some(a) if a > anterior && a.is_finite() => anterior = a,
+            None if i == l.len() - 1 => {}
+            _ => {
+                return Err(Erro::validacao(
+                    "faixas",
+                    "Os limites das faixas sobem de uma para a outra (em m²)",
+                ))
+            }
+        }
+    }
+    Ok(l)
 }
 
 impl Default for Config {
@@ -54,6 +123,7 @@ impl Default for Config {
             inicio_desde: None,
             partida: None,
             token: "gn672Ad4CF8N6TK".into(),
+            faixas: faixas_padrao(),
         }
     }
 }
@@ -65,11 +135,20 @@ impl Config {
         let mut cidades: Vec<Cidade> = Vec::new();
         for c in self.cidades {
             let (cidade, uf) = (c.cidade.trim().to_string(), c.uf.trim().to_uppercase());
-            if cidade.chars().count() < 2 || uf.len() != 2 || !uf.chars().all(|x| x.is_ascii_alphabetic()) {
-                return Err(Erro::validacao("cidades", "Cidade com o nome e a UF (ex.: Juiz de Fora, MG)"));
+            if cidade.chars().count() < 2
+                || uf.len() != 2
+                || !uf.chars().all(|x| x.is_ascii_alphabetic())
+            {
+                return Err(Erro::validacao(
+                    "cidades",
+                    "Cidade com o nome e a UF (ex.: Juiz de Fora, MG)",
+                ));
             }
             let chave = (eng_cno::ler::normalizar(&cidade), uf.clone());
-            if !cidades.iter().any(|x| (eng_cno::ler::normalizar(&x.cidade), x.uf.clone()) == chave) {
+            if !cidades
+                .iter()
+                .any(|x| (eng_cno::ler::normalizar(&x.cidade), x.uf.clone()) == chave)
+            {
                 cidades.push(Cidade { cidade, uf });
             }
         }
@@ -77,18 +156,25 @@ impl Config {
             return Err(Erro::validacao("cidades", "Até 30 cidades"));
         }
         if self.situacoes.is_empty() {
-            return Err(Erro::validacao("situacoes", "Escolha ao menos uma situação"));
+            return Err(Erro::validacao(
+                "situacoes",
+                "Escolha ao menos uma situação",
+            ));
         }
         if let Some(p) = &self.partida {
             let no_brasil = (-34.0..=6.0).contains(&p.lat) && (-74.0..=-28.0).contains(&p.lon);
             if !no_brasil || p.nome.trim().is_empty() {
-                return Err(Erro::validacao("partida", "O ponto de saída precisa de nome e ficar no Brasil"));
+                return Err(Erro::validacao(
+                    "partida",
+                    "O ponto de saída precisa de nome e ficar no Brasil",
+                ));
             }
         }
         if self.token.trim().is_empty() {
             self.token = Config::default().token;
         }
         self.cidades = cidades;
+        self.faixas = conferir_faixas(self.faixas)?;
         Ok(self)
     }
 }
@@ -154,7 +240,10 @@ impl Marcacao {
             }
         }
         if self.data_visita.is_some_and(|d| d > hoje) {
-            return Err(Erro::validacao("data_visita", "A visita não pode ser no futuro"));
+            return Err(Erro::validacao(
+                "data_visita",
+                "A visita não pode ser no futuro",
+            ));
         }
         if self.data_visita.is_some() {
             self.visitada = true;
@@ -247,6 +336,76 @@ pub enum Filtro {
     Sumidas,
 }
 
+/// A ordem da lista.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, TS, PartialEq, Eq, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum Ordem {
+    /// As que apareceram por último primeiro (o padrão).
+    #[default]
+    Novas,
+    /// A maior área primeiro (as sem área no fim).
+    MaiorArea,
+    /// A menor área primeiro (as sem área no fim).
+    MenorArea,
+    /// O início mais recente primeiro.
+    Inicio,
+    /// Pelo nome da construtora.
+    Construtora,
+    /// As de pessoa jurídica primeiro (depois as mais novas).
+    JuridicaPrimeiro,
+    /// As de pessoa física primeiro (depois as mais novas).
+    FisicaPrimeiro,
+}
+
+/// Quem é o responsável pela obra: pessoa jurídica (o CNO traz o CNPJ) ou física (o CNO não traz o CPF).
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, TS, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Pessoa {
+    /// Construtora, incorporadora, empresa (tem CNPJ).
+    Juridica,
+    /// Dono da obra pessoa física (casa, reforma).
+    Fisica,
+}
+
+impl Pessoa {
+    /// A condição SQL (sobre a coluna `o.cnpj`).
+    pub fn condicao(p: Option<Pessoa>) -> &'static str {
+        match p {
+            Some(Pessoa::Juridica) => " AND o.cnpj IS NOT NULL",
+            Some(Pessoa::Fisica) => " AND o.cnpj IS NULL",
+            None => "",
+        }
+    }
+}
+
+/// O recorte por área: acima de `acima_de` m² e até `ate` m² (vazio = sem limite). Com algum limite, as obras sem a
+/// área no CNO ficam de fora.
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, TS, PartialEq)]
+pub struct RecorteArea {
+    /// Mais que tantos m².
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub acima_de: Option<f64>,
+    /// Até tantos m².
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub ate: Option<f64>,
+}
+
+impl RecorteArea {
+    /// A condição SQL (sobre a coluna `o.area`); os números entram como texto já conferido (são `f64`).
+    pub fn condicao(&self) -> String {
+        let mut c = String::new();
+        if let Some(a) = self.acima_de.filter(|x| x.is_finite()) {
+            c.push_str(&format!(" AND o.area > {a}"));
+        }
+        if let Some(a) = self.ate.filter(|x| x.is_finite()) {
+            c.push_str(&format!(" AND o.area <= {a}"));
+        }
+        c
+    }
+}
+
 /// Uma rota salva: o nome e as obras na ordem da visita.
 #[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq)]
 pub struct Rota {
@@ -267,7 +426,10 @@ impl Rota {
         self.nome = self.nome.trim().to_string();
         let n = self.nome.chars().count();
         if !(2..=80).contains(&n) {
-            return Err(Erro::validacao("nome", "O nome da rota tem de 2 a 80 letras"));
+            return Err(Erro::validacao(
+                "nome",
+                "O nome da rota tem de 2 a 80 letras",
+            ));
         }
         let mut vistas = std::collections::HashSet::new();
         self.obras.retain(|c| vistas.insert(c.clone()));

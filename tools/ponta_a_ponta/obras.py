@@ -150,6 +150,29 @@ def rota(pg):
     pg.screenshot(path=F + 'obras-4-rota.png')
 
 
+def filtros(pg):
+    """6. Tamanho (faixa de m²), pessoa física ou jurídica e a ordem."""
+    pg.locator('[data-tela=obras]').click()
+    lista = pg.locator('[data-lista-obras] tbody tr')
+    pg.locator('[data-tamanho]').select_option(label='Pequena (até 500 m²)')
+    pg.wait_for_timeout(600)
+    conferir(lista.count() == 0, f'a faixa Pequena não devia ter obras (todas têm 1.501 m²): {lista.count()}')
+    pg.locator('[data-tamanho]').select_option(label='Média (500 a 2.000 m²)')
+    pg.wait_for_timeout(600)
+    conferir(lista.count() == 3, f'a faixa Média devia ter as 3 obras: {lista.count()}')
+    conferir('Média' in lista.first.inner_text(), 'a linha não mostra a faixa')
+    pg.locator('[data-pessoa]').select_option(label='Só pessoa física')
+    pg.wait_for_timeout(600)
+    conferir(lista.count() == 1 and 'CASA EXEMPLO' in lista.first.inner_text(), 'o filtro de pessoa física')
+    pg.locator('[data-pessoa]').select_option(label='PJ e PF')
+    pg.locator('[data-ordem]').select_option(label='Pessoa física primeiro')
+    pg.wait_for_timeout(600)
+    conferir('PF' in lista.first.locator('[data-pessoa-obra]').inner_text(), 'a ordem pessoa física primeiro')
+    pg.screenshot(path=F + 'obras-5-filtros.png')
+    pg.locator('[data-tamanho]').select_option(label='Todos os tamanhos')
+    pg.locator('[data-ordem]').select_option(label='Mais novas na base')
+
+
 def main():
     receita, obras = subir()
     try:
@@ -169,6 +192,7 @@ def main():
                 pg.screenshot(path=F + 'falhou.png', full_page=True)
                 raise
             print('rota'); rota(pg)
+            print('filtros'); filtros(pg)
             pg.set_viewport_size({'width': 1920, 'height': 1080})
             for t in ['obras', 'mapa', 'rotas', 'config']:
                 pg.locator(f'[data-tela={t}]').click()

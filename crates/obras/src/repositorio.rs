@@ -6,7 +6,7 @@
 //!
 //! Uma conexão só, atrás de um `Mutex` (o programa tem uma janela e um usuário).
 
-use crate::modelo::{Config, Filtro, Interesse, Marcacao, Obra, Rota};
+use crate::modelo::{Config, Filtro, Interesse, Marcacao, Obra, Ordem, Rota};
 use chrono::NaiveDateTime;
 use eng_cno::{ObraCno, Situacao};
 use eng_plataforma::erro::{Erro, Resultado};
@@ -70,14 +70,20 @@ fn obra_da_linha(r: &Row<'_>) -> rusqlite::Result<Obra> {
         data_inicio: r.get(3)?,
         cnpj: r.get(4)?,
         empresa: r.get(5)?,
-        qualificacao: qualificacao.map(|q| eng_cno::qualificacao(&q).to_string()).unwrap_or_default(),
+        qualificacao: qualificacao
+            .map(|q| eng_cno::qualificacao(&q).to_string())
+            .unwrap_or_default(),
         municipio: r.get(7)?,
         uf: r.get(8)?,
         cep: r.get(9)?,
         endereco: r.get(10)?,
         area: r.get(11)?,
         unidade: r.get(12)?,
-        cnaes: cnaes.split(',').filter(|c| !c.is_empty()).map(str::to_string).collect(),
+        cnaes: cnaes
+            .split(',')
+            .filter(|c| !c.is_empty())
+            .map(str::to_string)
+            .collect(),
         lat: r.get(14)?,
         lon: r.get(15)?,
         aproximado: r.get(16)?,
@@ -106,6 +112,19 @@ fn condicao(f: Filtro) -> &'static str {
     }
 }
 
+/// O `ORDER BY` de cada ordem da lista (o número do CNO desempata).
+fn ordenacao(o: Ordem) -> &'static str {
+    match o {
+        Ordem::Novas => "o.primeira_vez DESC, o.data_inicio DESC, o.cno",
+        Ordem::MaiorArea => "o.area IS NULL, o.area DESC, o.cno",
+        Ordem::MenorArea => "o.area IS NULL, o.area ASC, o.cno",
+        Ordem::Inicio => "o.data_inicio IS NULL, o.data_inicio DESC, o.cno",
+        Ordem::Construtora => "o.empresa IS NULL, sem_acento(o.empresa), o.cno",
+        Ordem::JuridicaPrimeiro => "o.cnpj IS NULL, o.primeira_vez DESC, o.cno",
+        Ordem::FisicaPrimeiro => "o.cnpj IS NOT NULL, o.primeira_vez DESC, o.cno",
+    }
+}
+
 /// O que um ponto achado no mapa grava.
 pub struct PontoAchado {
     /// O número do CNO.
@@ -128,20 +147,29 @@ impl Banco {
     pub fn abrir(arquivo: &Path) -> Resultado<Banco> {
         let con = Connection::open(arquivo).map_err(erro)?;
         con.execute_batch(ESQUEMA).map_err(erro)?;
-        Ok(Banco { con: Mutex::new(con) })
+        Ok(Banco {
+            con: Mutex::new(con),
+        })
     }
 
     /// Roda `f` com a conexão.
     fn com<T>(&self, f: impl FnOnce(&mut Connection) -> rusqlite::Result<T>) -> Resultado<T> {
-        let mut g = self.con.lock().map_err(|_| Erro::Regra("Banco do JF Obras travado".into()))?;
+        let mut g = self
+            .con
+            .lock()
+            .map_err(|_| Erro::Regra("Banco do JF Obras travado".into()))?;
         f(&mut g).map_err(erro)
     }
 
     /// Um parâmetro guardado.
     pub fn parametro(&self, chave: &str) -> Resultado<Option<String>> {
         self.com(|c| {
-            c.query_row("SELECT valor FROM parametro WHERE chave = ?1", [chave], |r| r.get(0))
-                .optional()
+            c.query_row(
+                "SELECT valor FROM parametro WHERE chave = ?1",
+                [chave],
+                |r| r.get(0),
+            )
+            .optional()
         })
     }
 
@@ -188,7 +216,11 @@ impl Banco {
             }
             tx.execute("UPDATE obra SET sumiu = 1 WHERE vista_em < ?1", [agora])?;
             // na primeira carga nada é "novo"; depois, é novo o que apareceu agora
-            let desde = if ja_tinha == 0 { "9999".to_string() } else { agora.to_string() };
+            let desde = if ja_tinha == 0 {
+                "9999".to_string()
+            } else {
+                agora.to_string()
+            };
             tx.execute(
                 "INSERT INTO parametro (chave, valor) VALUES ('novas_desde', ?1) \
                  ON CONFLICT(chave) DO UPDATE SET valor = ?1",
@@ -201,7 +233,17 @@ impl Banco {
     }
 
     /// As obras ainda sem o endereço procurado no mapa (as que têm cidade ou CEP).
-    pub fn sem_ponto(&self) -> Resultado<Vec<(String, Option<String>, Option<String>, Option<String>, Option<String>)>> {
+    pub fn sem_ponto(
+        &self,
+    ) -> Resultado<
+        Vec<(
+            String,
+            Option<String>,
+            Option<String>,
+            Option<String>,
+            Option<String>,
+        )>,
+    > {
         self.com(|c| {
             let mut st = c.prepare(
                 "SELECT cno, endereco, municipio, uf, cep FROM obra WHERE procurado = 0 AND sumiu = 0 ORDER BY primeira_vez DESC, cno",
@@ -240,16 +282,25 @@ impl Banco {
     }
 
     /// As obras do filtro, com a busca (nome, construtora, CNPJ, endereço, número do CNO), as mais novas primeiro.
-    pub fn listar(&self, filtro: Filtro, busca: &str) -> Resultado<Vec<Obra>> {
+    /// `extra` são as condições do recorte (área, pessoa), montadas só de valores conferidos (`RecorteArea`, `Pessoa`).
+    pub fn listar(
+        &self,
+        filtro: Filtro,
+        busca: &str,
+        extra: &str,
+        ordem: Ordem,
+    ) -> Resultado<Vec<Obra>> {
         let termo = format!("%{}%", eng_cno::ler::normalizar(busca));
         let digitos: String = busca.chars().filter(char::is_ascii_digit).collect();
         let sql = format!(
             "SELECT {COLUNAS} FROM obra o LEFT JOIN marcacao m ON m.cno = o.cno WHERE {} AND \
              (?1 = '%%' OR sem_acento(COALESCE(o.nome, '') || ' ' || COALESCE(o.empresa, '') || ' ' || \
               COALESCE(o.endereco, '') || ' ' || COALESCE(o.municipio, '')) LIKE ?1 \
-              OR (?2 <> '' AND (o.cno LIKE '%' || ?2 || '%' OR COALESCE(o.cnpj, '') LIKE '%' || ?2 || '%'))) \
-             ORDER BY o.primeira_vez DESC, o.data_inicio DESC, o.cno LIMIT 5000",
-            condicao(filtro)
+              OR (?2 <> '' AND (o.cno LIKE '%' || ?2 || '%' OR COALESCE(o.cnpj, '') LIKE '%' || ?2 || '%'))){} \
+             ORDER BY {} LIMIT 5000",
+            condicao(filtro),
+            extra,
+            ordenacao(ordem)
         );
         self.com(|c| {
             registrar_sem_acento(c)?;
@@ -263,7 +314,9 @@ impl Banco {
 
     /// As obras pedidas, na ordem pedida (a que não existe fica de fora).
     pub fn obras(&self, cnos: &[String]) -> Resultado<Vec<Obra>> {
-        let sql = format!("SELECT {COLUNAS} FROM obra o LEFT JOIN marcacao m ON m.cno = o.cno WHERE o.cno = ?1");
+        let sql = format!(
+            "SELECT {COLUNAS} FROM obra o LEFT JOIN marcacao m ON m.cno = o.cno WHERE o.cno = ?1"
+        );
         self.com(|c| {
             let mut st = c.prepare(&sql)?;
             let mut l = Vec::new();
@@ -277,7 +330,7 @@ impl Banco {
     }
 
     /// Quantas obras em cada filtro (para as abas).
-    pub fn contagens(&self) -> Resultado<Vec<(Filtro, i64)>> {
+    pub fn contagens(&self, extra: &str) -> Resultado<Vec<(Filtro, i64)>> {
         let filtros = [
             Filtro::Todas,
             Filtro::Novas,
@@ -287,7 +340,12 @@ impl Banco {
             Filtro::Descartadas,
             Filtro::Sumidas,
         ];
-        self.com(|c| filtros.into_iter().map(|f| Ok((f, contar(c, f)?))).collect())
+        self.com(|c| {
+            filtros
+                .into_iter()
+                .map(|f| Ok((f, contar(c, f, extra)?)))
+                .collect()
+        })
     }
 
     /// Quantas obras (sem as sumidas), quantas no centro da cidade e quantas ainda sem o endereço procurado.
@@ -336,7 +394,9 @@ impl Banco {
     /// As rotas salvas, a mais nova primeiro.
     pub fn rotas(&self) -> Resultado<Vec<Rota>> {
         self.com(|c| {
-            let mut st = c.prepare("SELECT id, nome, obras, criada_em FROM rota ORDER BY criada_em DESC, id DESC")?;
+            let mut st = c.prepare(
+                "SELECT id, nome, obras, criada_em FROM rota ORDER BY criada_em DESC, id DESC",
+            )?;
             let l = st
                 .query_map([], rota_da_linha)?
                 .collect::<rusqlite::Result<Vec<_>>>()?;
@@ -347,8 +407,12 @@ impl Banco {
     /// Uma rota.
     pub fn rota(&self, id: i64) -> Resultado<Rota> {
         self.com(|c| {
-            c.query_row("SELECT id, nome, obras, criada_em FROM rota WHERE id = ?1", [id], rota_da_linha)
-                .optional()
+            c.query_row(
+                "SELECT id, nome, obras, criada_em FROM rota WHERE id = ?1",
+                [id],
+                rota_da_linha,
+            )
+            .optional()
         })?
         .ok_or_else(|| Erro::NaoEncontrado("rota".into()))
     }
@@ -367,7 +431,10 @@ impl Banco {
                 )?;
                 Ok(c.last_insert_rowid())
             } else {
-                c.execute("UPDATE rota SET nome = ?2, obras = ?3 WHERE id = ?1", params![r.id, r.nome, obras])?;
+                c.execute(
+                    "UPDATE rota SET nome = ?2, obras = ?3 WHERE id = ?1",
+                    params![r.id, r.nome, obras],
+                )?;
                 Ok(r.id)
             }
         })
@@ -391,7 +458,9 @@ fn gravar_uma(
     agora: NaiveDateTime,
 ) -> rusqlite::Result<usize> {
     let endereco_antes: Option<Option<String>> = tx
-        .query_row("SELECT endereco FROM obra WHERE cno = ?1", [&o.cno], |r| r.get(0))
+        .query_row("SELECT endereco FROM obra WHERE cno = ?1", [&o.cno], |r| {
+            r.get(0)
+        })
         .optional()?;
     let cnaes = cnaes.map(|l| l.join(",")).unwrap_or_default();
     let dados = params![
@@ -450,12 +519,13 @@ fn rota_da_linha(r: &Row<'_>) -> rusqlite::Result<Rota> {
 }
 
 /// Quantas obras no filtro.
-fn contar(c: &Connection, f: Filtro) -> rusqlite::Result<i64> {
+fn contar(c: &Connection, f: Filtro, extra: &str) -> rusqlite::Result<i64> {
     let sql = format!(
         "SELECT COUNT(*) FROM (SELECT o.*, \
          (o.primeira_vez >= COALESCE((SELECT valor FROM parametro WHERE chave = 'novas_desde'), '9999')) AS nova \
-         FROM obra o) o LEFT JOIN marcacao m ON m.cno = o.cno WHERE {}",
-        condicao(f)
+         FROM obra o) o LEFT JOIN marcacao m ON m.cno = o.cno WHERE {}{}",
+        condicao(f),
+        extra
     );
     c.query_row(&sql, [], |r| r.get(0))
 }
@@ -465,7 +535,12 @@ fn registrar_sem_acento(c: &Connection) -> rusqlite::Result<()> {
     c.create_scalar_function(
         "sem_acento",
         1,
-        rusqlite::functions::FunctionFlags::SQLITE_UTF8 | rusqlite::functions::FunctionFlags::SQLITE_DETERMINISTIC,
-        |ctx| Ok(eng_cno::ler::normalizar(&ctx.get::<String>(0)?)),
+        rusqlite::functions::FunctionFlags::SQLITE_UTF8
+            | rusqlite::functions::FunctionFlags::SQLITE_DETERMINISTIC,
+        |ctx| {
+            Ok(eng_cno::ler::normalizar(
+                &ctx.get::<Option<String>>(0)?.unwrap_or_default(),
+            ))
+        },
     )
 }

@@ -6,6 +6,9 @@
 - `crates/obras` (eng-obras): SQLite na pasta "JF Obras - dados" ao lado do programa; a base pelo `eng-cno`; o mapa
   pelo `eng-geo`; rotas (vizinho mais próximo + 2-opt) e trechos do Google Maps; visita, interesse e descarte.
 - `apps/obras` (Tauri) e as telas em `app/src/obras` (`pnpm build:obras`); `scripts/build-obras-windows.sh`.
+- Filtros (17/12): faixas de m² na configuração (`Config.faixas`), recorte livre por m², pessoa física/jurídica (o
+  CNPJ do CNO) e as ordens (`Ordem`). Validade (17/12): 90 dias desde a build (`apps/obras/build.rs`,
+  `JF_OBRAS_DIAS`; `crates/obras/src/validade.rs`); vencida, fecha sem mensagem e sem mexer nos dados.
 - Conferência: `cargo test -p eng-obras`; `tools/ponta_a_ponta/obras.py` (servidor de teste `eng-obras-servir`,
   `--features servir`). No Wine o programa abre e cria o banco; a janela só se confere no Windows (WebView2).
 

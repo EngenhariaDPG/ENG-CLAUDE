@@ -41,6 +41,10 @@
       tratarErro(e);
     }
   }
+  // as faixas de tamanho da configuração (a lista e o mapa usam)
+  $effect(() => {
+    chamar('config_ler').then((c) => (app.faixas = c.faixas)).catch(tratarErro);
+  });
   // de segundo em segundo enquanto atualiza; de 15 em 15 parado
   $effect(() => {
     lerEstado();

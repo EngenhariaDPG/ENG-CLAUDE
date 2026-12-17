@@ -9,7 +9,8 @@
   import { chamar, tratarErro } from '../api';
   import type { Filtro, ListaObras, Obra } from '../gerado/api';
   import { app } from '../estado.svelte';
-  import { ABAS, COR, NOME_ESTADO, NOME_SITUACAO, alternar, area, estadoDa } from '../obras';
+  import FiltroArea from '../FiltroArea.svelte';
+  import { ABAS, COR, NOME_ESTADO, NOME_SITUACAO, alternar, area, estadoDa, faixaDa, pessoaDa, recorteDo } from '../obras';
 
   let { onabrir }: { onabrir: (o: Obra) => void } = $props();
 
@@ -19,7 +20,7 @@
 
   async function carregar() {
     try {
-      lista = await chamar('obras_listar', { filtro: aba as Filtro, busca: busca || null });
+      lista = await chamar('obras_listar', { filtro: aba as Filtro, busca: busca || null, area: recorteDo(app.tamanho, app.faixas), pessoa: app.pessoa, ordem: app.ordem });
     } catch (e) {
       tratarErro(e);
     }
@@ -28,6 +29,10 @@
   $effect(() => {
     void aba;
     void app.versao;
+    void app.tamanho;
+    void app.ordem;
+    void app.pessoa;
+    void app.faixas;
     carregar();
   });
 
@@ -45,6 +50,7 @@
 <MoldeLista titulo="Obras" bind:busca bind:aba {abas} onbuscar={carregar}
   explicacao="As obras do Cadastro Nacional de Obras nas suas cidades. Marque as que vai visitar e monte a rota."
   dicaBusca="Buscar obra, construtora, endereço ou CNPJ">
+  {#snippet filtros()}<FiltroArea comOrdem />{/snippet}
   {#snippet acao()}
     <button class="btn btn-primario" disabled={!app.selecionadas.length} onclick={() => (app.tela = 'rotas')} data-montar-rota>
       Montar a rota{app.selecionadas.length ? ` (${app.selecionadas.length})` : ''}
@@ -75,14 +81,14 @@
               </td>
               <td class="t-legenda">
                 <div class="font-medium text-texto">{o.nome ?? 'Obra sem nome'}</div>
-                <div class="text-texto-2">{o.empresa ?? 'Pessoa física'}</div>
+                <div class="text-texto-2"><span class="mr-1 rounded-[2px] border border-borda px-1 font-mono" title={pessoaDa(o) === 'PJ' ? 'Pessoa jurídica' : 'Pessoa física'} data-pessoa-obra>{pessoaDa(o)}</span>{o.empresa ?? 'Pessoa física'}</div>
               </td>
               <td class="t-legenda">
                 <div>{o.endereco ?? '—'}</div>
                 <div class="text-texto-2">{o.municipio ?? ''}{o.uf ? `/${o.uf}` : ''}{o.aproximado ? ' · no mapa, o centro da cidade' : ''}</div>
               </td>
               <td class="t-legenda whitespace-nowrap">{data(o.data_inicio)}</td>
-              <td class="num t-legenda whitespace-nowrap">{area(o)}</td>
+              <td class="num t-legenda whitespace-nowrap">{area(o)}<div class="text-texto-2">{faixaDa(o.area, app.faixas) ?? ''}</div></td>
               <td class="t-legenda whitespace-nowrap">
                 <span class="inline-flex items-center gap-1.5"><span class="inline-block h-2 w-2 rounded-full" style:background={COR[est]}></span>{NOME_ESTADO[est]}</span>
                 <div class="text-texto-2">{NOME_SITUACAO[o.situacao]}{o.marcacao.data_visita ? ` · visita ${data(o.marcacao.data_visita)}` : ''}</div>

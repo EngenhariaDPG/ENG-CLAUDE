@@ -2,7 +2,9 @@
 //! da tela (`app/src/obras/gerado/api.ts`) saem daqui.
 
 use crate::atualizar;
-use crate::modelo::{Config, EstadoBase, Filtro, Marcacao, Obra, Rota, RotaPronta};
+use crate::modelo::{
+    Config, EstadoBase, Filtro, Marcacao, Obra, Ordem, Pessoa, RecorteArea, Rota, RotaPronta,
+};
 use crate::repositorio::Banco;
 use crate::rotas;
 use eng_plataforma::comando::{Comando, Feito, Modulo, Registro};
@@ -80,7 +82,10 @@ impl Comando<Dados> for ObrasEstado {
     async fn executar(self, d: &Dados) -> Resultado<EstadoBase> {
         let (obras, aproximadas, por_procurar) = d.banco.totais()?;
         Ok(EstadoBase {
-            atualizado_em: d.banco.parametro("atualizado_em")?.and_then(|t| t.parse().ok()),
+            atualizado_em: d
+                .banco
+                .parametro("atualizado_em")?
+                .and_then(|t| t.parse().ok()),
             obras,
             aproximadas,
             por_procurar,
@@ -132,11 +137,25 @@ impl Comando<Dados> for ObrasAtualizar {
     const NOME: &'static str = "obras_atualizar";
     type Saida = Feito;
     async fn executar(self, d: &Dados) -> Resultado<Feito> {
-        let (banco, pasta, so) = (d.banco.clone(), d.pasta_cno.clone(), self.so_pontos.unwrap_or(false));
-        let titulo = if so { "Achando as obras no mapa" } else { "Atualizando as obras do CNO" };
-        d.trabalho.rodar(titulo, "A atualização já está rodando", move |t| async move {
-            atualizar::atualizar(banco, pasta, so, t).await.map_err(|e| e.to_string())
-        })?;
+        let (banco, pasta, so) = (
+            d.banco.clone(),
+            d.pasta_cno.clone(),
+            self.so_pontos.unwrap_or(false),
+        );
+        let titulo = if so {
+            "Achando as obras no mapa"
+        } else {
+            "Atualizando as obras do CNO"
+        };
+        d.trabalho.rodar(
+            titulo,
+            "A atualização já está rodando",
+            move |t| async move {
+                atualizar::atualizar(banco, pasta, so, t)
+                    .await
+                    .map_err(|e| e.to_string())
+            },
+        )?;
         Ok(Feito { ok: true })
     }
 }
@@ -183,16 +202,41 @@ pub struct ObrasListar {
     #[serde(default)]
     #[ts(optional = nullable)]
     pub busca: Option<String>,
+    /// O recorte por área (m²): a faixa de tamanho ou os limites escolhidos.
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub area: Option<RecorteArea>,
+    /// Só pessoa jurídica ou só pessoa física (vazio = as duas).
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub pessoa: Option<Pessoa>,
+    /// A ordem (padrão: as novas primeiro).
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub ordem: Option<Ordem>,
 }
 
 impl Comando<Dados> for ObrasListar {
     const NOME: &'static str = "obras_listar";
     type Saida = ListaObras;
     async fn executar(self, d: &Dados) -> Resultado<ListaObras> {
-        let obras = d
+        let extra = format!(
+            "{}{}",
+            self.area.unwrap_or_default().condicao(),
+            Pessoa::condicao(self.pessoa)
+        );
+        let obras = d.banco.listar(
+            self.filtro.unwrap_or_default(),
+            self.busca.as_deref().unwrap_or(""),
+            &extra,
+            self.ordem.unwrap_or_default(),
+        )?;
+        let contagens = d
             .banco
-            .listar(self.filtro.unwrap_or_default(), self.busca.as_deref().unwrap_or(""))?;
-        let contagens = d.banco.contagens()?.into_iter().map(|(filtro, n)| Contagem { filtro, n }).collect();
+            .contagens(&extra)?
+            .into_iter()
+            .map(|(filtro, n)| Contagem { filtro, n })
+            .collect();
         Ok(ListaObras { obras, contagens })
     }
 }
@@ -271,7 +315,11 @@ fn pronta(d: &Dados, rota: Rota) -> Resultado<RotaPronta> {
     let pontos: Vec<rotas::Ponto> = paradas.iter().filter_map(ponto).collect();
     Ok(RotaPronta {
         km_linha_reta: (rotas::comprimento(partida, &pontos) * 10.0).round() / 10.0,
-        trechos: if pontos.is_empty() { vec![] } else { rotas::trechos(partida, &pontos) },
+        trechos: if pontos.is_empty() {
+            vec![]
+        } else {
+            rotas::trechos(partida, &pontos)
+        },
         paradas,
         rota,
     })
@@ -295,11 +343,15 @@ impl Comando<Dados> for RotaSalvar {
         let mut rota = self.rota.conferir()?;
         let obras = d.banco.obras(&rota.obras)?;
         if obras.len() != rota.obras.len() {
-            return Err(Erro::validacao("obras", "Alguma obra da rota não existe mais na base"));
+            return Err(Erro::validacao(
+                "obras",
+                "Alguma obra da rota não existe mais na base",
+            ));
         }
         if self.ordenar.unwrap_or(false) {
             let partida = d.banco.config()?.partida.map(|p| (p.lat, p.lon));
-            let (com, sem): (Vec<&Obra>, Vec<&Obra>) = obras.iter().partition(|o| ponto(o).is_some());
+            let (com, sem): (Vec<&Obra>, Vec<&Obra>) =
+                obras.iter().partition(|o| ponto(o).is_some());
             let pontos: Vec<rotas::Ponto> = com.iter().filter_map(|o| ponto(o)).collect();
             // as obras sem ponto vão para o fim, na ordem em que vieram
             rota.obras = rotas::ordenar(partida, &pontos)

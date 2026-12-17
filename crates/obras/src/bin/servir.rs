@@ -20,7 +20,11 @@ struct Servidor {
 }
 
 /// Um comando da tela.
-async fn comando(State(s): State<Arc<Servidor>>, Path(cmd): Path<String>, Json(args): Json<serde_json::Value>) -> Response {
+async fn comando(
+    State(s): State<Arc<Servidor>>,
+    Path(cmd): Path<String>,
+    Json(args): Json<serde_json::Value>,
+) -> Response {
     let Some(f) = registro().chamar(&s.dados, &cmd, args) else {
         let e = ErroApi::from(Erro::Regra(format!("Comando desconhecido: {cmd}")));
         return (StatusCode::BAD_REQUEST, Json(e)).into_response();
@@ -33,7 +37,9 @@ async fn comando(State(s): State<Arc<Servidor>>, Path(cmd): Path<String>, Json(a
 
 /// Um arquivo das telas (a raiz é o `obras.html`).
 async fn arquivo(State(s): State<Arc<Servidor>>, caminho: Option<Path<String>>) -> Response {
-    let nome = caminho.map(|Path(c)| c).unwrap_or_else(|| "obras.html".into());
+    let nome = caminho
+        .map(|Path(c)| c)
+        .unwrap_or_else(|| "obras.html".into());
     if nome.contains("..") {
         return StatusCode::NOT_FOUND.into_response();
     }
@@ -57,7 +63,11 @@ async fn arquivo(State(s): State<Arc<Servidor>>, caminho: Option<Path<String>>) 
 async fn main() {
     let a: Vec<String> = std::env::args().collect();
     let porta = a.get(1).and_then(|p| p.parse().ok()).unwrap_or(8797u16);
-    let pasta = PathBuf::from(a.get(2).cloned().unwrap_or_else(|| "/tmp/eng-obras-dados".into()));
+    let pasta = PathBuf::from(
+        a.get(2)
+            .cloned()
+            .unwrap_or_else(|| "/tmp/eng-obras-dados".into()),
+    );
     let telas = PathBuf::from(a.get(3).cloned().unwrap_or_else(|| "app/dist-obras".into()));
     let s = Arc::new(Servidor {
         dados: Dados::abrir(&pasta).expect("pasta de dados"),
@@ -68,7 +78,9 @@ async fn main() {
         .route("/", get(arquivo))
         .route("/{*caminho}", get(arquivo))
         .with_state(s);
-    let l = tokio::net::TcpListener::bind(("127.0.0.1", porta)).await.expect("porta");
+    let l = tokio::net::TcpListener::bind(("127.0.0.1", porta))
+        .await
+        .expect("porta");
     println!("JF Obras em http://127.0.0.1:{porta}/");
     axum::serve(l, app).await.expect("servidor");
 }

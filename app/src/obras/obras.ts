@@ -1,6 +1,6 @@
 // As regras de tela do JF Obras, fora dos componentes para terem teste: o estado de cada obra (a cor no mapa e a
 // etiqueta na lista), o texto da situação e a seleção das obras para a rota.
-import type { Filtro, Obra, SituacaoCno } from './gerado/api';
+import type { Faixa, Filtro, Obra, Ordem, RecorteArea, SituacaoCno } from './gerado/api';
 
 /** O estado da obra para o Denys, na ordem de prioridade: descartada, interesse, visitada, nova, a visitar. */
 export type EstadoObra = 'descartada' | 'interesse' | 'visitada' | 'nova' | 'a_visitar';
@@ -80,4 +80,51 @@ export function linkDaObra(o: Obra): string {
   }
   const q = [o.endereco, o.municipio, o.uf].filter(Boolean).join(', ');
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+}
+
+/** As ordens da lista, na ordem do seletor. */
+export const ORDENS: { id: Ordem; rotulo: string }[] = [
+  { id: 'novas', rotulo: 'Mais novas na base' },
+  { id: 'maior_area', rotulo: 'Maior área (m²)' },
+  { id: 'menor_area', rotulo: 'Menor área (m²)' },
+  { id: 'inicio', rotulo: 'Início mais recente' },
+  { id: 'construtora', rotulo: 'Construtora (A a Z)' },
+  { id: 'juridica_primeiro', rotulo: 'Pessoa jurídica primeiro' },
+  { id: 'fisica_primeiro', rotulo: 'Pessoa física primeiro' },
+];
+
+/** Quem responde pela obra: jurídica quando o CNO traz o CNPJ, física quando não traz. */
+export function pessoaDa(o: Obra): 'PJ' | 'PF' {
+  return o.cnpj ? 'PJ' : 'PF';
+}
+
+/** Um número de m² como a tela escreve ("2.000"). */
+const m2 = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 0 });
+
+/** A faixa de tamanho da área (a primeira cujo limite cobre a área); `null` sem área. */
+export function faixaDa(area: number | null | undefined, faixas: Faixa[]): string | null {
+  if (area == null || !faixas.length) return null;
+  return (faixas.find((f) => f.ate == null || area <= f.ate) ?? faixas[faixas.length - 1]).nome;
+}
+
+/** O recorte de área de uma faixa: acima do limite da anterior, até o limite dela. */
+export function recorteDaFaixa(faixas: Faixa[], i: number): RecorteArea {
+  return { acima_de: i > 0 ? (faixas[i - 1].ate ?? null) : null, ate: faixas[i]?.ate ?? null };
+}
+
+/** A faixa como o seletor escreve ("Média (500 a 2.000 m²)"). */
+export function rotuloDaFaixa(faixas: Faixa[], i: number): string {
+  const { acima_de, ate } = recorteDaFaixa(faixas, i);
+  const limites = acima_de == null ? `até ${m2(ate ?? 0)} m²` : ate == null ? `acima de ${m2(acima_de)} m²` : `${m2(acima_de)} a ${m2(ate)} m²`;
+  return `${faixas[i].nome} (${limites})`;
+}
+
+/** O tamanho escolhido nos filtros: todos, uma faixa (pelo número) ou os limites digitados. */
+export type Tamanho = { modo: 'todos' } | { modo: 'faixa'; faixa: number } | { modo: 'livre'; acima_de: number | null; ate: number | null };
+
+/** O recorte que vai para o servidor (vazio = todos os tamanhos). */
+export function recorteDo(t: Tamanho, faixas: Faixa[]): RecorteArea | null {
+  if (t.modo === 'faixa') return recorteDaFaixa(faixas, t.faixa);
+  if (t.modo === 'livre' && (t.acima_de != null || t.ate != null)) return { acima_de: t.acima_de, ate: t.ate };
+  return null;
 }

@@ -31,7 +31,11 @@ partida?: Partida | null,
 /**
  * O código de compartilhamento da pasta pública da Receita (o mesmo da base do CNPJ).
  */
-token: string, };
+token: string, 
+/**
+ * As faixas de tamanho pela área (m²), da menor para a maior; a última não tem limite.
+ */
+faixas: Array<Faixa>, };
 
 export type ConfigLer = Record<symbol, never>;
 
@@ -76,6 +80,16 @@ tarefa: Progresso,
  * Onde ficam os dados (a pasta ao lado do programa).
  */
 pasta: string, };
+
+export type Faixa = { 
+/**
+ * O nome ("Pequena", "Média", "Grande").
+ */
+nome: string, 
+/**
+ * Até quantos m² (vazio = sem limite: a última faixa).
+ */
+ate?: number | null, };
 
 export type Feito = { 
 /**
@@ -241,9 +255,23 @@ filtro?: Filtro | null,
 /**
  * A busca (nome, construtora, CNPJ, endereço, número do CNO).
  */
-busca?: string | null, };
+busca?: string | null, 
+/**
+ * O recorte por área (m²): a faixa de tamanho ou os limites escolhidos.
+ */
+area?: RecorteArea | null, 
+/**
+ * Só pessoa jurídica ou só pessoa física (vazio = as duas).
+ */
+pessoa?: Pessoa | null, 
+/**
+ * A ordem (padrão: as novas primeiro).
+ */
+ordem?: Ordem | null, };
 
 export type ObrasParar = Record<symbol, never>;
+
+export type Ordem = "novas" | "maior_area" | "menor_area" | "inicio" | "construtora" | "juridica_primeiro" | "fisica_primeiro";
 
 export type Partida = { 
 /**
@@ -258,6 +286,8 @@ lat: number,
  * Longitude.
  */
 lon: number, };
+
+export type Pessoa = "juridica" | "fisica";
 
 export type Progresso = { 
 /**
@@ -300,6 +330,16 @@ concluido_em: string | null,
  * resumo final ("1.234.567 estabelecimentos importados")
  */
 resultado: string | null, };
+
+export type RecorteArea = { 
+/**
+ * Mais que tantos m².
+ */
+acima_de?: number | null, 
+/**
+ * Até tantos m².
+ */
+ate?: number | null, };
 
 export type Rota = { 
 /**

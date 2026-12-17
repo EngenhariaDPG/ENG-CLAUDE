@@ -11,6 +11,7 @@
 //! | [`atualizar`] | Baixa o `cno.zip`, lê as cidades escolhidas e põe as obras no mapa |
 //! | [`rotas`] | A ordem da visita e os endereços do Google Maps |
 //! | [`comandos`] | O que a tela chama (o `Registro` tipado do Eng) |
+//! | [`validade`] | O prazo da cópia (90 dias desde a compilação): vencida, o programa fecha sem mensagem |
 //!
 //! O download e a leitura do CNO são os do crate `eng-cno` (os mesmos do Eng CRM e do Eng ERP); o centro da cidade e
 //! a busca do endereço no OpenStreetMap são os do `eng-geo`.
@@ -20,6 +21,7 @@ pub mod comandos;
 pub mod modelo;
 pub mod repositorio;
 pub mod rotas;
+pub mod validade;
 
 #[cfg(test)]
 mod testes;

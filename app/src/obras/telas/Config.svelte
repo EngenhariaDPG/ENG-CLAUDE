@@ -3,7 +3,7 @@
   // onde as rotas saem (escolhido com um clique no mapa). Mostra onde ficam os dados do programa.
   import { toast } from '$lib/toast.svelte';
   import { chamar, tratarErro } from '../api';
-  import type { Config, SituacaoCno } from '../gerado/api';
+  import type { Config, Faixa, SituacaoCno } from '../gerado/api';
   import { app } from '../estado.svelte';
   import MapaObras from '../MapaObras.svelte';
   import { NOME_SITUACAO } from '../obras';
@@ -27,6 +27,13 @@
     cidade = '';
   }
 
+  /** Uma faixa nova antes da última, com o dobro do limite da anterior (o Denys ajusta). */
+  function adicionarFaixa(l: Faixa[]): Faixa[] {
+    const anterior = l.length > 1 ? (l[l.length - 2].ate ?? 0) : 0;
+    const nova: Faixa = { nome: `Faixa ${l.length + 1}`, ate: anterior ? anterior * 2 : 1000 };
+    return [...l.slice(0, -1), nova, l[l.length - 1]];
+  }
+
   function situacao(s: SituacaoCno, marcada: boolean) {
     if (!cfg) return;
     cfg.situacoes = marcada ? [...cfg.situacoes, s] : cfg.situacoes.filter((x) => x !== s);
@@ -37,6 +44,8 @@
     salvando = true;
     try {
       cfg = await chamar('config_salvar', { config: { ...cfg, inicio_desde: cfg.inicio_desde || null } });
+      app.faixas = cfg.faixas;
+      app.tamanho = { modo: 'todos' };
       toast.ok('Configurações salvas. Clique em "Atualizar a base" para trazer as obras.');
     } catch (e) {
       tratarErro(e);
@@ -80,6 +89,29 @@
       </div>
       <label class="block t-legenda"><span class="rotulo">Só as que começaram desde (vazio = todas)</span>
         <input class="input w-44" type="date" bind:value={cfg.inicio_desde} data-inicio-desde /></label>
+    </section>
+    <section class="card space-y-3 p-4" data-faixas>
+      <h2 class="t-cartao font-semibold">Faixas de tamanho (m²)</h2>
+      <p class="t-legenda text-texto-2">Separam as obras pela área do CNO, no filtro "Tamanho" da lista e do mapa. A última faixa não tem limite.</p>
+      {#each cfg.faixas as f, i (i)}
+        <div class="flex flex-wrap items-center gap-2">
+          <input class="input w-48" maxlength="30" bind:value={f.nome} aria-label="Nome da faixa {i + 1}" data-faixa-nome />
+          {#if i < cfg.faixas.length - 1}
+            <span class="t-legenda text-texto-2">até</span>
+            <input class="input w-28" type="number" min="1" step="1" aria-label="Até quantos m² (faixa {i + 1})"
+              value={f.ate ?? ''} onchange={(e) => (f.ate = e.currentTarget.value === '' ? null : Number(e.currentTarget.value))} data-faixa-ate />
+            <span class="t-legenda text-texto-2">m²</span>
+          {:else}
+            <span class="t-legenda text-texto-2">acima de {cfg.faixas[i - 1]?.ate?.toLocaleString('pt-BR') ?? '0'} m²</span>
+          {/if}
+          {#if cfg.faixas.length > 1}
+            <button class="btn btn-sm btn-fantasma" aria-label="Tirar a faixa {f.nome}" onclick={() => cfg && (cfg.faixas = cfg.faixas.filter((_, k) => k !== i))}>Tirar</button>
+          {/if}
+        </div>
+      {/each}
+      {#if cfg.faixas.length < 8}
+        <button class="btn btn-sm" onclick={() => cfg && (cfg.faixas = adicionarFaixa(cfg.faixas))} data-adicionar-faixa>Adicionar faixa</button>
+      {/if}
     </section>
     <section class="card space-y-3 p-4">
       <h2 class="t-cartao font-semibold">Ponto de saída das rotas</h2>

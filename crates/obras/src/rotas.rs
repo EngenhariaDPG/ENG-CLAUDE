@@ -77,7 +77,8 @@ fn vizinho_mais_proximo(partida: Option<Ponto>, pontos: &[Ponto]) -> Vec<usize> 
 /// O 2-opt: inverte um pedaço do caminho sempre que isso encurta; para quando nenhuma inversão ajuda (ou depois
 /// de 50 voltas, por segurança).
 fn melhorar(partida: Option<Ponto>, pontos: &[Ponto], ordem: &mut [usize]) {
-    let caminho = |o: &[usize]| comprimento(partida, &o.iter().map(|&i| pontos[i]).collect::<Vec<_>>());
+    let caminho =
+        |o: &[usize]| comprimento(partida, &o.iter().map(|&i| pontos[i]).collect::<Vec<_>>());
     // sem ponto de saída, a primeira obra é o começo e fica onde está
     let inicio = usize::from(partida.is_none());
     let mut melhor = caminho(ordem);
@@ -164,11 +165,17 @@ mod testes {
     fn o_2opt_nao_piora_o_vizinho_mais_proximo() {
         // um quadrado com pontos no meio: o vizinho mais próximo cruza; o 2-opt nunca deixa mais longo
         let p: Vec<Ponto> = (0..12)
-            .map(|i| (-21.70 - 0.01 * ((i * 7) % 12) as f64, -43.30 - 0.013 * ((i * 5) % 12) as f64))
+            .map(|i| {
+                (
+                    -21.70 - 0.01 * ((i * 7) % 12) as f64,
+                    -43.30 - 0.013 * ((i * 5) % 12) as f64,
+                )
+            })
             .collect();
         let nn = vizinho_mais_proximo(Some(CENTRO), &p);
         let bom = ordenar(Some(CENTRO), &p);
-        let c = |o: &[usize]| comprimento(Some(CENTRO), &o.iter().map(|&i| p[i]).collect::<Vec<_>>());
+        let c =
+            |o: &[usize]| comprimento(Some(CENTRO), &o.iter().map(|&i| p[i]).collect::<Vec<_>>());
         assert!(c(&bom) <= c(&nn) + 1e-9);
         let mut todos = bom.clone();
         todos.sort();
@@ -177,7 +184,9 @@ mod testes {
 
     #[test]
     fn trechos_do_google_maps() {
-        let p: Vec<Ponto> = (0..12).map(|i| (-21.70 - 0.01 * i as f64, -43.35)).collect();
+        let p: Vec<Ponto> = (0..12)
+            .map(|i| (-21.70 - 0.01 * i as f64, -43.35))
+            .collect();
         let t = trechos(Some(CENTRO), &p);
         assert_eq!(t.len(), 2);
         assert_eq!(t[0].rotulo, "Obras 1 a 10");

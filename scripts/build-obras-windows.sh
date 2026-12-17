@@ -10,6 +10,8 @@ ALVO=x86_64-pc-windows-gnu
 ALVO_DIR=${CARGO_TARGET_DIR:-target}
 
 (cd app && pnpm install --frozen-lockfile && pnpm build:obras)
+# a validade (90 dias, ou JF_OBRAS_DIAS) conta a partir desta build (apps/obras/build.rs)
+export JF_OBRAS_BUILD=${JF_OBRAS_BUILD:-$(date +%s)}
 cargo build --release --target "$ALVO" -p eng-obras-app --features custom-protocol
 
 R="$ALVO_DIR/$ALVO/release"

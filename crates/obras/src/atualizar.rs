@@ -16,12 +16,19 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
 /// Atualiza: baixa, lê, guarda e procura os pontos. `so_pontos` pula o download (só continua o mapa).
-pub async fn atualizar(banco: Arc<Banco>, pasta_cno: PathBuf, so_pontos: bool, t: Trabalho) -> Resultado<String> {
+pub async fn atualizar(
+    banco: Arc<Banco>,
+    pasta_cno: PathBuf,
+    so_pontos: bool,
+    t: Trabalho,
+) -> Resultado<String> {
     let mut resumo = String::new();
     if !so_pontos {
         let cfg = banco.config()?;
         if cfg.cidades.is_empty() {
-            return Err(Erro::Regra("Escolha as cidades (Configurações) antes de atualizar".into()));
+            return Err(Erro::Regra(
+                "Escolha as cidades (Configurações) antes de atualizar".into(),
+            ));
         }
         let zip = baixar(&cfg, &pasta_cno, &t).await?;
         t.etapa("Lendo as obras das cidades escolhidas", 0, "linhas");
@@ -31,8 +38,15 @@ pub async fn atualizar(banco: Arc<Banco>, pasta_cno: PathBuf, so_pontos: bool, t
             .map_err(|e| Erro::Regra(format!("Leitura do CNO: {e}")))??;
         t.etapa("Guardando as obras", obras.len() as u64, "obras");
         let (total, novas) = banco.gravar_obras(&obras, &cnaes, agora())?;
-        banco.guardar_parametro("atualizado_em", &agora().format("%Y-%m-%dT%H:%M:%S").to_string())?;
-        resumo = if novas == 0 { format!("{total} obras. ") } else { format!("{total} obras ({novas} novas). ") };
+        banco.guardar_parametro(
+            "atualizado_em",
+            &agora().format("%Y-%m-%dT%H:%M:%S").to_string(),
+        )?;
+        resumo = if novas == 0 {
+            format!("{total} obras. ")
+        } else {
+            format!("{total} obras ({novas} novas). ")
+        };
     }
     centro_da_cidade(&banco)?;
     let achadas = procurar_enderecos(&banco, &t).await;
@@ -41,7 +55,11 @@ pub async fn atualizar(banco: Arc<Banco>, pasta_cno: PathBuf, so_pontos: bool, t
 
 /// Baixa o `cno.zip` (ou reaproveita a cópia do computador, que o Eng CRM e o Eng ERP também usam).
 async fn baixar(cfg: &Config, pasta: &std::path::Path, t: &Trabalho) -> Resultado<PathBuf> {
-    t.etapa("Baixando o cno.zip da Receita (cerca de 300 MB)", 0, "bytes");
+    t.etapa(
+        "Baixando o cno.zip da Receita (cerca de 300 MB)",
+        0,
+        "bytes",
+    );
     let total_visto = Arc::new(AtomicU64::new(0));
     let (t1, t2, tv) = (t.clone(), t.clone(), total_visto.clone());
     let progresso = move |feito: u64, total: u64| {
@@ -82,7 +100,9 @@ pub(crate) fn ler(
             };
             cidades.contains(&(m, uf))
                 && situacoes.contains(&l.situacao())
-                && cfg.inicio_desde.is_none_or(|d| l.data_inicio().is_some_and(|i| i >= d))
+                && cfg
+                    .inicio_desde
+                    .is_none_or(|d| l.data_inicio().is_some_and(|i| i >= d))
         },
         |o| {
             obras.push(o);
@@ -119,7 +139,9 @@ pub(crate) fn centro_da_cidade(banco: &Banco) -> Resultado<()> {
 pub fn logradouro(endereco: &str) -> String {
     let partes: Vec<&str> = endereco.split(',').map(str::trim).collect();
     match partes.as_slice() {
-        [rua, numero, ..] if numero.chars().next().is_some_and(|c| c.is_ascii_digit()) => format!("{rua} {numero}"),
+        [rua, numero, ..] if numero.chars().next().is_some_and(|c| c.is_ascii_digit()) => {
+            format!("{rua} {numero}")
+        }
         [rua, ..] => rua.to_string(),
         [] => String::new(),
     }
@@ -137,7 +159,11 @@ async fn procurar_enderecos(banco: &Banco, t: &Trabalho) -> String {
     let Ok(http) = eng_geo::cliente_http("JF Obras") else {
         return String::new();
     };
-    t.etapa("Achando as obras no mapa pelo endereço", faltam.len() as u64, "obras");
+    t.etapa(
+        "Achando as obras no mapa pelo endereço",
+        faltam.len() as u64,
+        "obras",
+    );
     let (mut achadas, mut feitas) = (0, 0u64);
     for (cno, endereco, municipio, uf, cep) in &faltam {
         if t.cancelado() {
@@ -173,7 +199,9 @@ async fn procurar_enderecos(banco: &Banco, t: &Trabalho) -> String {
         t.avancar(feitas);
         tokio::time::sleep(eng_geo::PAUSA).await;
     }
-    format!("{achadas} de {feitas} obras achadas pelo endereço (as outras ficam no centro da cidade).")
+    format!(
+        "{achadas} de {feitas} obras achadas pelo endereço (as outras ficam no centro da cidade)."
+    )
 }
 
 #[cfg(test)]
@@ -182,8 +210,14 @@ mod testes {
 
     #[test]
     fn logradouro_com_numero() {
-        assert_eq!(logradouro("RUA HALFELD, 100, SALA 2, CENTRO"), "RUA HALFELD 100");
-        assert_eq!(logradouro("AVENIDA RIO BRANCO, S/N, CENTRO"), "AVENIDA RIO BRANCO");
+        assert_eq!(
+            logradouro("RUA HALFELD, 100, SALA 2, CENTRO"),
+            "RUA HALFELD 100"
+        );
+        assert_eq!(
+            logradouro("AVENIDA RIO BRANCO, S/N, CENTRO"),
+            "AVENIDA RIO BRANCO"
+        );
         assert_eq!(logradouro("ESTRADA X"), "ESTRADA X");
     }
 }

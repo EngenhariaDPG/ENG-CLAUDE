@@ -9,6 +9,14 @@ COMO USAR
 5. Em Obras, marque as obras que vai visitar e clique em "Montar a rota". Na tela Rotas, "Abrir no Google Maps"
    leva a rota para o navegador (ou para o celular, pelo mesmo link).
 
+FILTROS
+- Tamanho: as faixas de m² (Pequena, Média, Grande, com os limites que você definir em Configurações) ou os m² que
+  digitar (acima de / até). Pessoa jurídica (a obra tem CNPJ no CNO) ou física (sem CNPJ).
+- Ordem: as mais novas, a maior ou a menor área, o início, a construtora, ou PJ / PF primeiro.
+
+VALIDADE
+- Esta cópia funciona por 90 dias a partir da data em que foi gerada.
+
 OS DADOS
 - Ficam na pasta "JF Obras - dados", ao lado do programa: as obras, as visitas, as anotações e as rotas.
 - Para levar para outro computador, copie a pasta inteira (o programa e a pasta de dados).

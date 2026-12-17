@@ -6,7 +6,8 @@
   import type { Config, Filtro, Obra } from '../gerado/api';
   import { app } from '../estado.svelte';
   import MapaObras from '../MapaObras.svelte';
-  import { ABAS, COR, NOME_ESTADO, alternar } from '../obras';
+  import FiltroArea from '../FiltroArea.svelte';
+  import { ABAS, COR, NOME_ESTADO, alternar, recorteDo } from '../obras';
 
   let { onabrir }: { onabrir: (o: Obra) => void } = $props();
 
@@ -17,7 +18,7 @@
 
   async function carregar() {
     try {
-      [obras, cfg] = await Promise.all([chamar('obras_listar', { filtro }).then((l) => l.obras), chamar('config_ler')]);
+      [obras, cfg] = await Promise.all([chamar('obras_listar', { filtro, area: recorteDo(app.tamanho, app.faixas), pessoa: app.pessoa }).then((l) => l.obras), chamar('config_ler')]);
     } catch (e) {
       tratarErro(e);
     }
@@ -25,6 +26,9 @@
   $effect(() => {
     void filtro;
     void app.versao;
+    void app.tamanho;
+    void app.faixas;
+    void app.pessoa;
     carregar();
   });
   // a obra pedida pela ficha ("Ver no mapa"), assim que o mapa existe
@@ -59,6 +63,7 @@
     <select class="input w-56" bind:value={filtro} aria-label="Quais obras" data-filtro-mapa>
       {#each ABAS as a (a.id)}<option value={a.id}>{a.rotulo}</option>{/each}
     </select>
+    <FiltroArea />
     <div class="flex flex-wrap gap-3 t-legenda text-texto-2">
       {#each ['a_visitar', 'visitada', 'interesse', 'descartada'] as const as e (e)}
         <span class="inline-flex items-center gap-1.5"><span class="inline-block h-2.5 w-2.5 rounded-full" style:background={COR[e]}></span>{NOME_ESTADO[e]}</span>
