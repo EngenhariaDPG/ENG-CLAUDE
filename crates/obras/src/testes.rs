@@ -1,4 +1,4 @@
-//! Testes do Eng Obras com o `cno.zip` de exemplo (dados fictícios) e um banco SQLite numa pasta temporária: a
+//! Testes do JF Obras com o `cno.zip` de exemplo (dados fictícios) e um banco SQLite numa pasta temporária: a
 //! leitura das cidades escolhidas, as obras novas e as que sumiram, o centro da cidade, as marcações e as rotas.
 
 use crate::atualizar;

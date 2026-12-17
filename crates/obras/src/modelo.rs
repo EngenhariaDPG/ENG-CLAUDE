@@ -1,4 +1,4 @@
-//! O que o Eng Obras guarda e mostra: a configuração (cidades, situações, ponto de saída), a obra com as
+//! O que o JF Obras guarda e mostra: a configuração (cidades, situações, ponto de saída), a obra com as
 //! marcações do Denys (visita, interesse, descarte) e as rotas. Os tipos vão para a tela pelo ts-rs
 //! (`app/src/obras/gerado/api.ts`).
 

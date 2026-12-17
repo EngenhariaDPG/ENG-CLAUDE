@@ -1,4 +1,4 @@
-// O estado comum às telas do Eng Obras: a tela aberta, a seleção das obras para a rota e o andamento da base.
+// O estado comum às telas do JF Obras: a tela aberta, a seleção das obras para a rota e o andamento da base.
 import type { EstadoBase, Obra } from './gerado/api';
 
 /** As telas do programa. */

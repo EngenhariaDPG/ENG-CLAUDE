@@ -1,6 +1,6 @@
 //! # eng-obras
 //!
-//! O **Eng Obras**: as obras novas do Cadastro Nacional de Obras (CNO) da Receita num programa avulso, sem
+//! O **JF Obras**: as obras novas do Cadastro Nacional de Obras (CNO) da Receita num programa avulso, sem
 //! instalador e sem banco de dados para instalar. Veio do "Obras do CNO" do Eng CRM (fase 9), sem a pesquisa na
 //! internet e sem o funil: só a base, o mapa, as rotas e as visitas.
 //!

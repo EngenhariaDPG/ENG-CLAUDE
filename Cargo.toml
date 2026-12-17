@@ -4,7 +4,7 @@ members = [
     "crates/geo",
     "crates/fontes",
     "crates/cno",
-    # o Eng Obras (programa avulso com as obras do CNO, 17/12)
+    # o JF Obras (programa avulso com as obras do CNO, 17/12)
     "crates/obras",
     "apps/obras",
     "crates/protocolo",

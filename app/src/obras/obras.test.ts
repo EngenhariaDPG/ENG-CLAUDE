@@ -7,7 +7,7 @@ const obra = (o: Partial<Obra> = {}): Obra => ({
   marcacao: { visitada: false }, ...o,
 });
 
-describe('Eng Obras: regras da tela', () => {
+describe('JF Obras: regras da tela', () => {
   it('o estado segue a prioridade: descartada, interesse, visitada, nova', () => {
     expect(estadoDa(obra({ nova: true, marcacao: { visitada: true, interesse: 'descartada' } }))).toBe('descartada');
     expect(estadoDa(obra({ marcacao: { visitada: true, interesse: 'interesse' } }))).toBe('interesse');

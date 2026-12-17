@@ -2,7 +2,7 @@ ENG OBRAS - as obras do Cadastro Nacional de Obras (CNO), o mapa, as rotas e as 
 
 COMO USAR
 1. Descompacte esta pasta onde quiser (Documentos, pen drive). Não precisa instalar.
-2. Abra o EngObras.exe.
+2. Abra o JFObras.exe.
 3. Em Configurações, escolha as cidades, as situações das obras e o ponto de saída das rotas. Salve.
 4. Clique em "Atualizar a base". Na primeira vez, o programa baixa o arquivo do CNO da Receita (cerca de 300 MB).
    Depois, ele só baixa de novo quando a Receita muda o arquivo.
@@ -10,7 +10,7 @@ COMO USAR
    leva a rota para o navegador (ou para o celular, pelo mesmo link).
 
 OS DADOS
-- Ficam na pasta "Eng Obras - dados", ao lado do programa: as obras, as visitas, as anotações e as rotas.
+- Ficam na pasta "JF Obras - dados", ao lado do programa: as obras, as visitas, as anotações e as rotas.
 - Para levar para outro computador, copie a pasta inteira (o programa e a pasta de dados).
 - O arquivo do CNO fica em %LOCALAPPDATA%\Eng Receita\cno (o mesmo do Eng CRM e do Eng ERP, baixado uma vez só).
 

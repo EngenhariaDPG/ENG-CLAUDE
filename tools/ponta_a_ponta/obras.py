@@ -1,4 +1,4 @@
-# Ponta a ponta do Eng Obras (o programa avulso das obras do CNO), no navegador, com o servidor de teste
+# Ponta a ponta do JF Obras (o programa avulso das obras do CNO), no navegador, com o servidor de teste
 # `eng-obras-servir` (o mesmo registro de comandos do .exe) e uma "Receita" de teste com o cno.zip de exemplo
 # (dados fictícios). Confere o caminho de uso inteiro:
 #   1. Configurações: a cidade, as situações e o ponto de saída;
@@ -37,7 +37,7 @@ def api(pg, cmd, args=None):
 
 
 def subir():
-    """A Receita de teste e o Eng Obras com uma pasta de dados zerada."""
+    """A Receita de teste e o JF Obras com uma pasta de dados zerada."""
     shutil.rmtree(F, ignore_errors=True)
     os.makedirs(F + 'receita')
     subprocess.run([T + 'eng-cno-exemplo', F + 'receita/cno.zip'], check=True)
@@ -181,7 +181,7 @@ def main():
         receita.terminate()
     if erros:
         print('FALHOU:', len(erros)); sys.exit(1)
-    print('Eng Obras: tudo certo')
+    print('JF Obras: tudo certo')
 
 
 if __name__ == '__main__':

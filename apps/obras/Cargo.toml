@@ -3,10 +3,10 @@ name = "eng-obras-app"
 version = "1.0.0"
 edition.workspace = true
 license.workspace = true
-description = "Eng Obras — as obras do CNO, o mapa, as rotas e as visitas, num programa avulso sem instalador"
+description = "JF Obras — as obras do CNO, o mapa, as rotas e as visitas, num programa avulso sem instalador"
 
 [[bin]]
-name = "EngObras"
+name = "JFObras"
 path = "src/main.rs"
 
 [build-dependencies]

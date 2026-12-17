@@ -1,4 +1,4 @@
-// As regras de tela do Eng Obras, fora dos componentes para terem teste: o estado de cada obra (a cor no mapa e a
+// As regras de tela do JF Obras, fora dos componentes para terem teste: o estado de cada obra (a cor no mapa e a
 // etiqueta na lista), o texto da situação e a seleção das obras para a rota.
 import type { Filtro, Obra, SituacaoCno } from './gerado/api';
 

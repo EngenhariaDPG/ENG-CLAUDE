@@ -1,5 +1,5 @@
 <script lang="ts">
-  // O mapa do Eng Obras (Leaflet, fundo do OpenStreetMap; precisa de internet para o fundo). Um círculo por obra, na
+  // O mapa do JF Obras (Leaflet, fundo do OpenStreetMap; precisa de internet para o fundo). Um círculo por obra, na
   // cor do estado (a visitar, visitada, com interesse, descartada); tracejado = centro da cidade (o endereço não foi
   // achado). A obra escolhida para a rota tem a borda branca grossa. Com `rota`, desenha o caminho com o número de
   // cada parada; com `escolherPonto`, um clique no mapa devolve o ponto (acertar a obra ou o ponto de saída).

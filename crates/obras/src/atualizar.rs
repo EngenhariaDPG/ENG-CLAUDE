@@ -134,7 +134,7 @@ async fn procurar_enderecos(banco: &Banco, t: &Trabalho) -> String {
     if faltam.is_empty() {
         return "Todas as obras já estão no mapa.".into();
     }
-    let Ok(http) = eng_geo::cliente_http("Eng Obras") else {
+    let Ok(http) = eng_geo::cliente_http("JF Obras") else {
         return String::new();
     };
     t.etapa("Achando as obras no mapa pelo endereço", faltam.len() as u64, "obras");

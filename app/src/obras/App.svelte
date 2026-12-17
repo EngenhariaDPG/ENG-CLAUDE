@@ -1,5 +1,5 @@
 <script lang="ts">
-  // A janela do Eng Obras: o topo com as quatro telas (Obras, Mapa, Rotas, Configurações), a situação da base e
+  // A janela do JF Obras: o topo com as quatro telas (Obras, Mapa, Rotas, Configurações), a situação da base e
   // "Atualizar a base"; a barra de andamento enquanto a atualização roda (baixar o cno.zip, ler as cidades, achar as
   // obras no mapa). A ficha da obra abre por cima de qualquer tela.
   import BarraProgresso from '$lib/ui/BarraProgresso.svelte';
@@ -68,7 +68,7 @@
 <div class="flex min-h-screen flex-col bg-fundo text-texto">
   <header class="flex h-12 shrink-0 items-center gap-1 border-b border-borda bg-superficie px-4">
     <img src="/icone-obras.png" alt="" width="20" height="20" class="mr-1" />
-    <span class="mr-4 font-semibold t-texto">Eng Obras</span>
+    <span class="mr-4 font-semibold t-texto">JF Obras</span>
     <nav class="flex gap-1" aria-label="Telas">
       {#each TELAS as t (t.id)}
         <button class="rounded-[2px] px-3 py-1.5 t-texto {app.tela === t.id ? 'bg-superficie-2 text-texto' : 'text-texto-2 hover:text-texto'}"

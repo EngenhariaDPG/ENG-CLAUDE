@@ -1,4 +1,4 @@
-// Entrada das telas do Eng Obras (`obras.html`, construído em `dist-obras` com `pnpm build:obras`): o programa
+// Entrada das telas do JF Obras (`obras.html`, construído em `dist-obras` com `pnpm build:obras`): o programa
 // avulso das obras do CNO. Usa o mesmo visual e os mesmos componentes do Eng ($lib/ui).
 import '@fontsource/ibm-plex-sans/latin-400.css';
 import '@fontsource/ibm-plex-sans/latin-500.css';

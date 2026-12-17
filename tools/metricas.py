@@ -221,7 +221,7 @@ def medir_front():
     # `erp/` é a árvore das telas do Eng ERP (ADR 0040): outro produto, com o seu App e as suas telas;
     # `complementos/` são as telas dos complementos do ERP, construídas à parte (ADR 0041);
     # `campo/` é o Eng Campo, o aplicativo do celular (fase 8 do acabamento), com o seu App;
-    # `obras/` é o Eng Obras, o programa avulso das obras do CNO (17/12), com o seu App
+    # `obras/` é o JF Obras, o programa avulso das obras do CNO (17/12), com o seu App
     comuns = ("modulos/", "lib/ui/", "lib/kit/", "lib/prumo/", "erp/", "complementos/", "campo/", "obras/")
     fora, rodapes = [], []
     for raiz, _, arquivos in os.walk(src):

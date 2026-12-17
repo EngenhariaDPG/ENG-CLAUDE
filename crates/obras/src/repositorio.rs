@@ -1,4 +1,4 @@
-//! O SQL do Eng Obras: um arquivo SQLite (`eng-obras.db`) na pasta de dados, ao lado do programa. Quatro tabelas:
+//! O SQL do JF Obras: um arquivo SQLite (`eng-obras.db`) na pasta de dados, ao lado do programa. Quatro tabelas:
 //! - `obra`: as obras das cidades escolhidas, como vieram do CNO, com o ponto no mapa e quando apareceram;
 //! - `marcacao`: o que o Denys marcou (visita, anotação, interesse, descarte). Fica mesmo se a obra sumir da base;
 //! - `rota`: as rotas salvas (as obras na ordem, em JSON);
@@ -42,7 +42,7 @@ const COLUNAS: &str = "o.cno, o.nome, o.situacao, o.data_inicio, o.cnpj, o.empre
 
 /// O erro do SQLite como a tela lê.
 fn erro(e: rusqlite::Error) -> Erro {
-    Erro::Regra(format!("Banco do Eng Obras: {e}"))
+    Erro::Regra(format!("Banco do JF Obras: {e}"))
 }
 
 /// A situação como o banco guarda ("ativa", "paralisada"…).
@@ -133,7 +133,7 @@ impl Banco {
 
     /// Roda `f` com a conexão.
     fn com<T>(&self, f: impl FnOnce(&mut Connection) -> rusqlite::Result<T>) -> Resultado<T> {
-        let mut g = self.con.lock().map_err(|_| Erro::Regra("Banco do Eng Obras travado".into()))?;
+        let mut g = self.con.lock().map_err(|_| Erro::Regra("Banco do JF Obras travado".into()))?;
         f(&mut g).map_err(erro)
     }
 

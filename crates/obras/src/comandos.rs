@@ -39,7 +39,7 @@ impl Dados {
     }
 }
 
-/// Os comandos do Eng Obras.
+/// Os comandos do JF Obras.
 pub struct ComandosObras;
 
 impl Modulo<Dados> for ComandosObras {

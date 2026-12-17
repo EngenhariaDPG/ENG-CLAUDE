@@ -1,4 +1,4 @@
-//! O Eng Obras no navegador, para o ponta a ponta (`tools/ponta_a_ponta/obras.py`): serve as telas de
+//! O JF Obras no navegador, para o ponta a ponta (`tools/ponta_a_ponta/obras.py`): serve as telas de
 //! `app/dist-obras` e responde `POST /api/<comando>` com o mesmo registro do programa. Não vai no `.exe`.
 //!
 //! Uso: `cargo run -p eng-obras --features servir --bin eng-obras-servir -- <porta> <pasta de dados> <dist-obras>`
@@ -69,6 +69,6 @@ async fn main() {
         .route("/{*caminho}", get(arquivo))
         .with_state(s);
     let l = tokio::net::TcpListener::bind(("127.0.0.1", porta)).await.expect("porta");
-    println!("Eng Obras em http://127.0.0.1:{porta}/");
+    println!("JF Obras em http://127.0.0.1:{porta}/");
     axum::serve(l, app).await.expect("servidor");
 }
