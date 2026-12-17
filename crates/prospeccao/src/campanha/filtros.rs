@@ -88,7 +88,54 @@ pub struct Filtros {
     /// dispensa o setor (o condomínio tem CNAE variado, e a natureza jurídica é que diz o que ele é).
     #[serde(default)]
     pub so_condominios: bool,
+    /// [F25-R02] Capital social máximo.
+    #[serde(default)]
+    #[ts(type = "string | null")]
+    pub capital_max: Option<Decimal>,
+    /// [F25-R02] Mínimo de estabelecimentos da empresa na base (a matriz e as filiais das UFs importadas).
+    #[serde(default)]
+    pub estabelecimentos_min: Option<i32>,
+    /// [F25-R02] Máximo de estabelecimentos.
+    #[serde(default)]
+    pub estabelecimentos_max: Option<i32>,
+    /// [F25-R02] Naturezas jurídicas ([`NATUREZAS`]: "limitada", "sa", "individual"…); vazio = todas.
+    #[serde(default)]
+    pub naturezas: Vec<String>,
+    /// [F25-R02] Bairros, separados por vírgula (qualquer um serve; sem acento e sem maiúsculas).
+    #[serde(default)]
+    pub bairros: Option<String>,
+    /// [F25-R02] O começo do CEP (de 1 a 8 algarismos).
+    #[serde(default)]
+    pub cep_prefixo: Option<String>,
 }
+
+/// [F25-R02] Os grupos de natureza jurídica do filtro: o nome e as faixas de código da Receita (sem o traço).
+pub const NATUREZAS: [(&str, &str, &[(i32, i32)]); 8] = [
+    (
+        "limitada",
+        "Sociedade limitada",
+        &[(2062, 2062), (2240, 2240)],
+    ),
+    ("sa", "Sociedade anônima", &[(2046, 2054)]),
+    (
+        "individual",
+        "Empresário individual e EIRELI",
+        &[(2135, 2135), (2305, 2313)],
+    ),
+    ("cooperativa", "Cooperativa", &[(2143, 2143), (2151, 2151)]),
+    (
+        "associacao",
+        "Associação e fundação",
+        &[(3069, 3069), (3999, 3999), (3220, 3220)],
+    ),
+    ("condominio", "Condomínio edilício", &[(3085, 3085)]),
+    (
+        "publica",
+        "Órgão e empresa pública",
+        &[(1000, 1999), (2011, 2038)],
+    ),
+    ("simples", "Sociedade simples", &[(2232, 2232)]),
+];
 
 /// [F23-R07] A natureza jurídica "condomínio edilício" (308-5) como a Receita grava, sem o traço.
 pub const CONDOMINIO_EDILICIO: i32 = 3085;
@@ -118,13 +165,32 @@ impl Default for Filtros {
             bases: Vec::new(),
             manter_punidas: false,
             so_condominios: false,
+            capital_max: None,
+            estabelecimentos_min: None,
+            estabelecimentos_max: None,
+            naturezas: Vec::new(),
+            bairros: None,
+            cep_prefixo: None,
         }
     }
 }
 
 impl Filtros {
     /// UFs válidas, sem repetidos, portes e contato válidos; exige setor (ou CNAE/palavra).
-    pub fn normalizar(mut self) -> Resultado<Filtros> {
+    pub fn normalizar(self) -> Resultado<Filtros> {
+        let f = self.conferir_campos()?;
+        if f.setores.is_empty() && f.cnaes.is_empty() && f.palavras.is_none() && !f.so_condominios {
+            return Err(Erro::validacao(
+                "setores",
+                "Escolha ao menos um setor cadastrado (Campanhas → Setores)",
+            ));
+        }
+        Ok(f)
+    }
+
+    /// Confere os campos (UFs, portes, contato, bases e os filtros da fase 25), sem exigir o setor: a lista da base
+    /// da Receita (F25-R03) aceita só as UFs.
+    pub fn conferir_campos(mut self) -> Resultado<Filtros> {
         self.ufs = receita::validar_ufs(&self.ufs)?;
         self.cnaes.sort_unstable();
         self.cnaes.dedup();
@@ -154,25 +220,76 @@ impl Filtros {
         }
         self.bases.sort_unstable();
         self.bases.dedup();
+        self = self.conferir_fase25()?;
         self.setores.sort_unstable();
         self.setores.dedup();
-        if self.setores.is_empty()
-            && self.cnaes.is_empty()
-            && self.palavras.is_none()
-            && !self.so_condominios
+        Ok(self)
+    }
+
+    /// [F25-R02] Confere os filtros novos: capital e estabelecimentos com o máximo maior que o mínimo, naturezas
+    /// conhecidas, bairros limpos e o CEP só com algarismos.
+    fn conferir_fase25(mut self) -> Resultado<Filtros> {
+        if let (Some(min), Some(max)) = (self.capital_min, self.capital_max) {
+            if max < min {
+                return Err(Erro::validacao(
+                    "capital_max",
+                    "O capital máximo é menor que o mínimo",
+                ));
+            }
+        }
+        if let (Some(min), Some(max)) = (self.estabelecimentos_min, self.estabelecimentos_max) {
+            if max < min {
+                return Err(Erro::validacao(
+                    "estabelecimentos_max",
+                    "O máximo de estabelecimentos é menor que o mínimo",
+                ));
+            }
+        }
+        if let Some(n) = self
+            .naturezas
+            .iter()
+            .find(|n| !NATUREZAS.iter().any(|(c, _, _)| c == n))
         {
             return Err(Erro::validacao(
-                "setores",
-                "Escolha ao menos um setor cadastrado (Campanhas → Setores)",
+                "naturezas",
+                format!("Natureza jurídica desconhecida: {n}"),
             ));
         }
+        self.naturezas.sort_unstable();
+        self.naturezas.dedup();
+        self.bairros = db::opcional(&self.bairros);
+        let cep: String = self
+            .cep_prefixo
+            .as_deref()
+            .unwrap_or("")
+            .chars()
+            .filter(char::is_ascii_digit)
+            .collect();
+        if cep.len() > 8 {
+            return Err(Erro::validacao("cep_prefixo", "O CEP tem 8 algarismos"));
+        }
+        self.cep_prefixo = (!cep.is_empty()).then_some(cep);
         Ok(self)
     }
 
     /// Valida e lê os setores do cadastro. `exigir_setor`: campanhas e segmentos novos
     /// precisam de setor cadastrado (CNAEs soltos só nos filtros antigos).
     pub async fn preparar(self, db: &Db, exigir_setor: bool) -> Resultado<Filtros> {
-        let mut f = self.normalizar()?;
+        self.normalizar()?.ler_setores(db, exigir_setor).await
+    }
+
+    /// [F25-R03] Para a lista da base da Receita: confere os campos e lê os setores, sem exigir setor.
+    pub async fn preparar_lista(self, db: &Db) -> Resultado<Filtros> {
+        let f = self.conferir_campos()?;
+        if f.ufs.is_empty() {
+            return Err(Erro::validacao("ufs", "Escolha ao menos uma UF"));
+        }
+        f.ler_setores(db, false).await
+    }
+
+    /// Lê os setores do cadastro (os CNAEs e as palavras de cada um).
+    async fn ler_setores(self, db: &Db, exigir_setor: bool) -> Resultado<Filtros> {
+        let mut f = self;
         if f.setores.is_empty() {
             if exigir_setor && !f.so_condominios {
                 return Err(Erro::validacao(

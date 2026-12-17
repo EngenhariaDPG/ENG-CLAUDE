@@ -8,6 +8,7 @@ import Parceiros from './crm/telas/Parceiros.svelte';
 import Licitacoes from './prospeccao/telas/Licitacoes.svelte';
 import ObrasCno from './prospeccao/telas/ObrasCno.svelte';
 import SetoresCidade from './prospeccao/telas/SetoresCidade.svelte';
+import BaseReceita from './prospeccao/telas/BaseReceita.svelte';
 import Empresas from './base/telas/Empresas.svelte';
 import Agenda from './base/telas/Agenda.svelte';
 import Cadastros from './base/telas/Cadastros.svelte';
@@ -57,6 +58,7 @@ const CASOS: [string, unknown, Record<string, unknown>][] = [
   ['/licitacoes', Licitacoes, {}],
   ['/obras-cno', ObrasCno, {}],
   ['/setores-cidade', SetoresCidade, {}],
+  ['/base-receita', BaseReceita, {}],
   ['/config', Configuracoes, {}],
   ['/config?secao=ia', Configuracoes, {}],
 ];
@@ -83,7 +85,7 @@ describe('roteador por tabela', () => {
 
   it('o menu sai da tabela, na ordem, com as teclas (2.42: a Agenda guarda o Alt+2 como aba)', () => {
     expect(menu().map((m) => m.caminho)).toEqual([
-      '/', '/empresas', '/entradas', '/funil', '/campanhas', '/licitacoes', '/obras-cno', '/setores-cidade', '/radar', '/propostas', '/carteira', '/parceiros', '/vendas', '/email',
+      '/', '/empresas', '/entradas', '/funil', '/campanhas', '/licitacoes', '/obras-cno', '/setores-cidade', '/base-receita', '/radar', '/propostas', '/carteira', '/parceiros', '/vendas', '/email',
     ]);
     const teclas = Object.fromEntries(menu().filter((m) => m.tecla).map((m) => [m.tecla, m.caminho]));
     expect(teclas).toEqual({
@@ -98,7 +100,7 @@ describe('roteador por tabela', () => {
       ['hoje', ['/']],
       ['vender', ['/entradas', '/funil', '/propostas', '/carteira']],
       ['clientes', ['/empresas', '/parceiros']],
-      ['prospectar', ['/campanhas', '/licitacoes', '/obras-cno', '/setores-cidade', '/radar', '/email']],
+      ['prospectar', ['/campanhas', '/licitacoes', '/obras-cno', '/setores-cidade', '/base-receita', '/radar', '/email']],
       ['resultados', ['/vendas']],
     ]);
     // grupo sem tela do programa some

@@ -281,6 +281,16 @@ arquivos: Array<ArquivoBackup>,
  */
 config: ConfigBackup, };
 
+export type BaseExportada = { 
+/**
+ * O caminho completo do arquivo.
+ */
+arquivo: string, 
+/**
+ * As empresas no arquivo.
+ */
+linhas: number, };
+
 export type BasePublica = { 
 /**
  * Código ("pgfn", "sif", "semad").
@@ -537,6 +547,31 @@ export type CampanhaAtualizarLeads = {
  */
 id: number, };
 
+export type CampanhaBaseExportar = { 
+/**
+ * Os filtros.
+ */
+filtros: Filtros, 
+/**
+ * A ordem (a mesma da lista).
+ */
+ordem?: string | null, };
+
+export type CampanhaBaseListar = { 
+/**
+ * Os filtros (os mesmos da campanha nova; o setor não é obrigatório, as UFs são).
+ */
+filtros: Filtros, 
+/**
+ * "prioridade" (padrão), "capital_maior", "capital_menor", "mais_antiga", "mais_nova", "estabelecimentos" ou
+ * "nome".
+ */
+ordem?: string | null, 
+/**
+ * A página (a primeira é 1).
+ */
+pagina?: number | null, };
+
 export type CampanhaCadenciaSalvar = { 
 /**
  * id da campanha
@@ -610,6 +645,14 @@ id: number,
  * quais leads (a seleção vai em `ids`)
  */
 filtro?: FiltroLead | null, };
+
+export type CampanhaFaixasCapital = Record<symbol, never>;
+
+export type CampanhaFaixasCapitalSalvar = { 
+/**
+ * As faixas, da menor para a maior (a última fica sem limite).
+ */
+faixas: Array<Faixa>, };
 
 export type CampanhaLeads = { 
 /**
@@ -1254,7 +1297,7 @@ meses: number,
 /**
  * [F25-R01] As faixas de tamanho pela área (m²), da menor para a maior; a última não tem limite.
  */
-faixas: Array<FaixaArea>, };
+faixas: Array<Faixa>, };
 
 export type ConfigPrimeiraAbertura = { 
 /**
@@ -3202,6 +3245,76 @@ cnae: string | null,
  */
 prioridade: number, };
 
+export type EmpresaDaBase = { 
+/**
+ * O CNPJ (só algarismos).
+ */
+cnpj: string, 
+/**
+ * A razão social.
+ */
+razao_social: string, 
+/**
+ * O nome fantasia.
+ */
+nome_fantasia?: string | null, 
+/**
+ * O município.
+ */
+cidade?: string | null, 
+/**
+ * A UF.
+ */
+uf: string, 
+/**
+ * O bairro.
+ */
+bairro?: string | null, 
+/**
+ * A atividade principal.
+ */
+cnae?: string | null, 
+/**
+ * O porte ("01" ME, "03" EPP, "05" demais).
+ */
+porte?: string | null, 
+/**
+ * O capital social.
+ */
+capital?: number | null, 
+/**
+ * A natureza jurídica (código da Receita, sem o traço).
+ */
+natureza_juridica?: number | null, 
+/**
+ * A data de abertura.
+ */
+abertura?: string | null, 
+/**
+ * Os estabelecimentos da empresa na base (matriz e filiais).
+ */
+estabelecimentos: number, 
+/**
+ * É a matriz.
+ */
+matriz: boolean, 
+/**
+ * Telefone 1.
+ */
+telefone1?: string | null, 
+/**
+ * Telefone 2.
+ */
+telefone2?: string | null, 
+/**
+ * E-mail.
+ */
+email?: string | null, 
+/**
+ * A prioridade (0 a 100, só com os dados da Receita).
+ */
+prioridade: number, };
+
 export type EmpresaEditar = { 
 /**
  * id do registro
@@ -3947,13 +4060,13 @@ id?: number | null,
  */
 dados: DadosExigencia, };
 
-export type FaixaArea = { 
+export type Faixa = { 
 /**
- * O nome ("Pequena", "Média", "Grande").
+ * O nome ("Pequena", "Até R$ 100 mil").
  */
 nome: string, 
 /**
- * Até quantos m² (vazio = sem limite: a última faixa).
+ * Até quanto (vazio = sem limite: a última faixa).
  */
 ate?: number | null, };
 
@@ -4483,7 +4596,31 @@ manter_punidas: boolean,
  * [F23-R07] Só os condomínios edilícios (natureza jurídica 308-5 na Receita). Sozinho já define o público:
  * dispensa o setor (o condomínio tem CNAE variado, e a natureza jurídica é que diz o que ele é).
  */
-so_condominios: boolean, };
+so_condominios: boolean, 
+/**
+ * [F25-R02] Capital social máximo.
+ */
+capital_max: string | null, 
+/**
+ * [F25-R02] Mínimo de estabelecimentos da empresa na base (a matriz e as filiais das UFs importadas).
+ */
+estabelecimentos_min: number | null, 
+/**
+ * [F25-R02] Máximo de estabelecimentos.
+ */
+estabelecimentos_max: number | null, 
+/**
+ * [F25-R02] Naturezas jurídicas ([`NATUREZAS`]: "limitada", "sa", "individual"…); vazio = todas.
+ */
+naturezas: Array<string>, 
+/**
+ * [F25-R02] Bairros, separados por vírgula (qualquer um serve; sem acento e sem maiúsculas).
+ */
+bairros: string | null, 
+/**
+ * [F25-R02] O começo do CEP (de 1 a 8 algarismos).
+ */
+cep_prefixo: string | null, };
 
 export type FonteContato = { 
 /**
@@ -5788,6 +5925,24 @@ telefones: Array<string>,
  * busca do endereço no Google Maps
  */
 mapa: string | null, };
+
+export type ListaDaBase = { 
+/**
+ * Quantas empresas os filtros acham.
+ */
+total: number, 
+/**
+ * A página (a primeira é 1).
+ */
+pagina: number, 
+/**
+ * Empresas por página.
+ */
+por_pagina: number, 
+/**
+ * As empresas da página.
+ */
+empresas: Array<EmpresaDaBase>, };
 
 export type ListaExportada = { 
 /**
@@ -10606,6 +10761,8 @@ export interface Comandos {
   busca_global: { entrada: BuscaGlobal; saida: Array<ResultadoBusca> };
   campanha_arquivar: { entrada: CampanhaArquivar; saida: Feito };
   campanha_atualizar_leads: { entrada: CampanhaAtualizarLeads; saida: LeadsNovos };
+  campanha_base_exportar: { entrada: CampanhaBaseExportar; saida: BaseExportada };
+  campanha_base_listar: { entrada: CampanhaBaseListar; saida: ListaDaBase };
   campanha_cadencia_salvar: { entrada: CampanhaCadenciaSalvar; saida: Campanha };
   campanha_campos_modelo: { entrada: CampanhaCamposModelo; saida: Array<CampoDeTexto> };
   campanha_contar: { entrada: CampanhaContar; saida: ContagemCampanha };
@@ -10613,6 +10770,8 @@ export interface Comandos {
   campanha_editar: { entrada: CampanhaEditar; saida: Campanha };
   campanha_erros: { entrada: CampanhaErros; saida: Array<GrupoDeErro> };
   campanha_exportar: { entrada: CampanhaExportar; saida: ListaExportada };
+  campanha_faixas_capital: { entrada: CampanhaFaixasCapital; saida: Array<Faixa> };
+  campanha_faixas_capital_salvar: { entrada: CampanhaFaixasCapitalSalvar; saida: Array<Faixa> };
   campanha_leads: { entrada: CampanhaLeads; saida: PaginaLeads };
   campanha_listar: { entrada: CampanhaListar; saida: Array<Campanha> };
   campanha_lote: { entrada: CampanhaLote; saida: ResultadoDoLote };

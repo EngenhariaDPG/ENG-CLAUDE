@@ -20,6 +20,7 @@ pub mod cadencia;
 pub mod conversao;
 pub mod filtros;
 pub mod leads;
+pub mod lista_base;
 pub mod lote;
 pub mod modelo;
 pub mod repositorio;

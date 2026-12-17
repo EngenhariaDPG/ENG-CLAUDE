@@ -21,7 +21,7 @@
   import FormModal from '$lib/kit/FormModal.svelte';
   import { Formulario } from '$lib/kit/formulario.svelte';
   import { faixaDe, novaFaixa, numeroDigitado, recorteDa, rotuloDaFaixa, type Escolha } from '$lib/faixas';
-  import type { FaixaArea } from '$lib/tipos';
+  import type { Faixa } from '$lib/tipos';
 
   /** As ordens da lista (o padrão, o início mais novo, é o de antes da fase 25). */
   const ORDENS: [string, string][] = [
@@ -117,7 +117,7 @@
 
   // ---- as escolhas: uma cidade por linha ("Juiz de Fora/MG"), as situações e os meses
   let abrirConfig = $state(false);
-  let cfg = $state({ cidades: '', situacoes: [] as SituacaoCno[], meses: 24, faixas: [] as FaixaArea[] });
+  let cfg = $state({ cidades: '', situacoes: [] as SituacaoCno[], meses: 24, faixas: [] as Faixa[] });
   function editarConfig() {
     if (!p) return;
     cfg = {
@@ -305,7 +305,7 @@
         {#if cfg.faixas.length > 1}<button type="button" class="btn btn-sm btn-fantasma" onclick={() => (cfg.faixas = cfg.faixas.filter((_, k) => k !== i))}>Tirar</button>{/if}
       </div>
     {/each}
-    {#if cfg.faixas.length < 8}<button type="button" class="btn btn-sm" onclick={() => (cfg.faixas = novaFaixa(cfg.faixas, 1000) as FaixaArea[])}>Adicionar faixa</button>{/if}
+    {#if cfg.faixas.length < 8}<button type="button" class="btn btn-sm" onclick={() => (cfg.faixas = novaFaixa(cfg.faixas, 1000) as Faixa[])}>Adicionar faixa</button>{/if}
     {#if formConfig.de('faixas', 'x')}<p class="t-legenda text-perigo">{formConfig.de('faixas', 'Confira as faixas: os limites sobem de uma para a outra')}</p>{/if}
   </div>
 </FormModal>

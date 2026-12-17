@@ -269,23 +269,21 @@ async fn area_e_ordem() {
     );
     let pf_primeiro = chamar(&d, "obras_listar", json!({"ordem": "fisica_primeiro"})).await;
     assert_eq!(cnos(&pf_primeiro)[0], "SEM AREA");
-    // as faixas da configuração: a padrão, e a recusa de limites fora de ordem
+}
+
+/// As faixas de área da configuração: a padrão (três) e a recusa de limites fora de ordem.
+#[tokio::test]
+async fn faixas_da_config() {
+    let pasta = tempfile::tempdir().unwrap();
+    let d = Dados::abrir(&pasta.path().join("dados")).unwrap();
     let cfg = chamar(&d, "config_ler", json!({})).await;
     assert_eq!(cfg["faixas"].as_array().unwrap().len(), 3);
     let mut errada = config();
+    use eng_plataforma::faixas::faixa;
     errada.faixas = vec![
-        crate::modelo::Faixa {
-            nome: "A".into(),
-            ate: Some(900.0),
-        },
-        crate::modelo::Faixa {
-            nome: "B".into(),
-            ate: Some(100.0),
-        },
-        crate::modelo::Faixa {
-            nome: "C".into(),
-            ate: None,
-        },
+        faixa("A", Some(900.0)),
+        faixa("B", Some(100.0)),
+        faixa("C", None),
     ];
     assert!(registro()
         .chamar(&d, "config_salvar", json!({"config": errada}))

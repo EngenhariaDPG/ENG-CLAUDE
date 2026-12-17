@@ -1,11 +1,14 @@
 <script lang="ts">
+  import PerfilEmpresas from '../PerfilEmpresas.svelte';
+  import { perfilDosFiltros, perfilParaFiltros, perfilVazio, type Perfil } from '../perfil';
+  import { filtrosDaBase } from '../filtrosDaBase.svelte';
   import FormModal from '$lib/kit/FormModal.svelte';
   import { Formulario } from '$lib/kit/formulario.svelte';
   import { onMount } from 'svelte';
   import { chamar, tratarErro } from '$lib/api';
   import { ir, rota } from '$lib/rota.svelte';
   import { toast } from '$lib/toast.svelte';
-  import type { Campanha, Canal, ConfigVendas, ContagemCampanha, Filtros, Hipotese, ItemMercado, Segmento, Servico, StatusIa, StatusReceita, TomCampanha } from '$lib/tipos';
+  import type { Campanha, Canal, ConfigVendas, ContagemCampanha, Faixa, Filtros, Hipotese, ItemMercado, Segmento, Servico, StatusIa, StatusReceita, TomCampanha } from '$lib/tipos';
   import { CANAIS, PORTES, TONS_CAMPANHA, UFS, data as fmtData, entradas, hojeISO, inteiro, somarDias } from '$lib/formato';
   import Campo from '$lib/ui/Campo.svelte';
   import Icone from '$lib/ui/Icone.svelte';
@@ -36,11 +39,11 @@
     }
   }
   let municipios = $state<Item[]>([]);
+  // [F25-R02] o perfil das empresas (contato, idade, capital, estabelecimentos, natureza, bairro, CEP)
+  let perfil = $state<Perfil>(perfilVazio());
+  let faixasCapital = $state<Faixa[]>([]);
   let f = $state({
     portes: [] as string[],
-    idade_min_anos: '' as string | number,
-    capital_min: '',
-    contato: '',
     so_matriz: false,
     excluir_individual: true,
     excluir_clientes: true,
@@ -117,6 +120,9 @@
   onMount(async () => {
     await carregarBase();
     chamar('servico_listar').then((s) => (servicos = s)).catch(() => {});
+    chamar('campanha_faixas_capital').then((l) => (faixasCapital = l)).catch(() => {});
+    // [F25-R03] "Criar campanha com estes filtros" na lista da base: os filtros vêm prontos
+    if (rota.consulta.get('da_base') === '1' && filtrosDaBase.filtros) aplicarFiltrosDaBase(filtrosDaBase.filtros);
     chamar('sistema_preferencias')
       .then((p) => {
         notaPadrao = p.campanhas.nota_minima;
@@ -144,6 +150,23 @@
     if (h) await carregarHipotese(Number(h));
   });
 
+  /** Os filtros da lista da base (F25-R03) na campanha nova. */
+  function aplicarFiltrosDaBase(fl: Filtros) {
+    ufs = [...fl.ufs];
+    setoresIds = [...fl.setores];
+    f.portes = [...fl.portes];
+    perfil = perfilDosFiltros(fl);
+    f.so_matriz = fl.so_matriz;
+    f.excluir_individual = fl.excluir_individual;
+    f.so_condominios = fl.so_condominios;
+    f.bases = [...fl.bases];
+    if (fl.municipios.length)
+      chamar('receita_nomes', { cnaes: [], municipios: fl.municipios })
+        .then((n) => (municipios = n.municipios.map((m) => ({ codigo: m.codigo, nome: `${m.nome}/${m.uf ?? ''}` }))))
+        .catch(() => {});
+    filtrosDaBase.filtros = null;
+  }
+
   async function carregarSegmento(id: number) {
     try {
       const sg = await chamar('segmento_ver', { id });
@@ -156,9 +179,7 @@
         'receita_nomes', { cnaes: [], municipios: fl.municipios });
       municipios = n.municipios.map((m) => ({ codigo: m.codigo, nome: `${m.nome}/${m.uf ?? ''}` }));
       f.portes = [...fl.portes];
-      f.idade_min_anos = fl.idade_min_anos ?? '';
-      f.capital_min = fl.capital_min ?? '';
-      f.contato = fl.contato ?? '';
+      perfil = perfilDosFiltros(fl);
       f.so_matriz = fl.so_matriz;
       f.excluir_individual = fl.excluir_individual;
       f.so_condominios = fl.so_condominios;
@@ -210,10 +231,7 @@
       incluir_secundarios: false,
       palavras: null,
       portes: f.portes,
-      idade_min_anos: Number(f.idade_min_anos) || null,
-      idade_max_anos: null,
-      capital_min: f.capital_min ? String(Number(f.capital_min.replace(/\./g, '').replace(',', '.')) || '') || null : null,
-      contato: f.contato || null,
+      ...perfilParaFiltros(perfil),
       so_matriz: f.so_matriz,
       excluir_individual: f.excluir_individual,
       excluir_clientes: f.excluir_clientes,
@@ -447,19 +465,7 @@
             {/each}
             <span class="t-legenda text-texto-3">(nenhum marcado = todos)</span>
           </div>
-          <div class="grade-form">
-            <Campo rotulo="Contato na Receita">
-              <select class="input" bind:value={f.contato}>
-                <option value="">Não exigir</option>
-                <option value="qualquer">Telefone ou e-mail</option>
-                <option value="telefone">Com telefone</option>
-                <option value="celular">Com celular (WhatsApp provável)</option>
-                <option value="email">Com e-mail</option>
-              </select>
-            </Campo>
-            <Campo rotulo="Abertas há pelo menos (anos)"><input class="input" type="number" min="0" bind:value={f.idade_min_anos} placeholder="0" /></Campo>
-            <Campo rotulo="Capital social mínimo (R$)"><input class="input" bind:value={f.capital_min} placeholder="ex.: 50.000" /></Campo>
-          </div>
+          <PerfilEmpresas bind:perfil faixas={faixasCapital} />
           <div class="mt-2 grid gap-1.5 t-texto sm:grid-cols-2">
             <label class="flex items-center gap-2"><input type="checkbox" bind:checked={f.excluir_individual} /> Tirar MEI/empresário individual</label>
             <label class="flex items-center gap-2"><input type="checkbox" bind:checked={f.so_matriz} /> Só matrizes (sem filiais)</label>

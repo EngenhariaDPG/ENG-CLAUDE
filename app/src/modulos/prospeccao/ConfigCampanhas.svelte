@@ -4,6 +4,7 @@
   import type { ConfigCampanhas, Preferencias } from '$lib/tipos';
   import Campo from '$lib/ui/Campo.svelte';
   import Carregando from '$lib/ui/Carregando.svelte';
+  import FaixasCapital from './FaixasCapital.svelte';
 
   let cfg = $state<ConfigCampanhas | null>(null);
   let avancado = $state(false);
@@ -96,3 +97,6 @@
     </form>
   {/if}
 </section>
+
+<!-- fase 25 (F25-R02): as faixas de capital social do filtro da campanha e da Base da Receita -->
+<div class="mt-4"><FaixasCapital /></div>

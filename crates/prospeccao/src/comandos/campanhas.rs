@@ -39,6 +39,11 @@ impl<C: Contexto> Modulo<C> for Campanhas {
         r.registrar::<LeadValidar>(nome);
         r.registrar::<LeadEditarPesquisa>(nome);
         r.registrar::<CampanhaErros>(nome);
+        // fase 25: a lista da base da Receita e as faixas de capital social
+        r.registrar::<CampanhaBaseListar>(nome);
+        r.registrar::<CampanhaBaseExportar>(nome);
+        r.registrar::<CampanhaFaixasCapital>(nome);
+        r.registrar::<CampanhaFaixasCapitalSalvar>(nome);
     }
 }
 
@@ -409,4 +414,133 @@ impl<C: Contexto> Comando<C> for LeadEditarPesquisa {
         validacao::validar(&db, &cfg, l.id, Default::default()).await?;
         campanha::lead_buscar(&db, l.id).await
     }
+}
+
+/// [F25-R03] Uma página da lista da base da Receita com os filtros da campanha.
+#[derive(Debug, Deserialize, TS)]
+pub struct CampanhaBaseListar {
+    /// Os filtros (os mesmos da campanha nova; o setor não é obrigatório, as UFs são).
+    pub filtros: crate::campanha::Filtros,
+    /// "prioridade" (padrão), "capital_maior", "capital_menor", "mais_antiga", "mais_nova", "estabelecimentos" ou
+    /// "nome".
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub ordem: Option<String>,
+    /// A página (a primeira é 1).
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub pagina: Option<i64>,
+}
+
+impl<C: Contexto> Comando<C> for CampanhaBaseListar {
+    const NOME: &'static str = "campanha_base_listar";
+    type Saida = campanha::lista_base::ListaDaBase;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        campanha::lista_base::listar(
+            &app.db().await?,
+            self.filtros,
+            self.ordem.as_deref(),
+            self.pagina.unwrap_or(1),
+        )
+        .await
+    }
+}
+
+/// Onde ficou a lista da base exportada.
+#[derive(Debug, serde::Serialize, TS)]
+pub struct BaseExportada {
+    /// O caminho completo do arquivo.
+    pub arquivo: String,
+    /// As empresas no arquivo.
+    pub linhas: usize,
+}
+
+/// [F25-R03] Exporta a lista inteira da base (até 50.000 empresas) em CSV, na pasta "Exportações" do Eng.
+#[derive(Debug, Deserialize, TS)]
+pub struct CampanhaBaseExportar {
+    /// Os filtros.
+    pub filtros: crate::campanha::Filtros,
+    /// A ordem (a mesma da lista).
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub ordem: Option<String>,
+}
+
+impl<C: Contexto> Comando<C> for CampanhaBaseExportar {
+    const NOME: &'static str = "campanha_base_exportar";
+    type Saida = BaseExportada;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        let (bytes, linhas) = campanha::lista_base::exportar_csv(
+            &app.db().await?,
+            self.filtros,
+            self.ordem.as_deref(),
+        )
+        .await?;
+        let pasta = app.config().await.pasta_arquivos().join("Exportações");
+        std::fs::create_dir_all(&pasta)?;
+        let arquivo = pasta.join(format!(
+            "base-da-receita-{}.csv",
+            chrono::Local::now().format("%Y%m%d-%H%M%S")
+        ));
+        std::fs::write(&arquivo, bytes)?;
+        Ok(BaseExportada {
+            arquivo: arquivo.display().to_string(),
+            linhas,
+        })
+    }
+}
+
+/// [F25-R02] As faixas de capital social.
+#[derive(Debug, Deserialize, TS)]
+pub struct CampanhaFaixasCapital {}
+
+impl<C: Contexto> Comando<C> for CampanhaFaixasCapital {
+    const NOME: &'static str = "campanha_faixas_capital";
+    type Saida = Vec<eng_plataforma::faixas::Faixa>;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        faixas_capital(&app.db().await?).await
+    }
+}
+
+/// [F25-R02] Guarda as faixas de capital social.
+#[derive(Debug, Deserialize, TS)]
+pub struct CampanhaFaixasCapitalSalvar {
+    /// As faixas, da menor para a maior (a última fica sem limite).
+    pub faixas: Vec<eng_plataforma::faixas::Faixa>,
+}
+
+impl<C: Contexto> Comando<C> for CampanhaFaixasCapitalSalvar {
+    const NOME: &'static str = "campanha_faixas_capital_salvar";
+    type Saida = Vec<eng_plataforma::faixas::Faixa>;
+    async fn executar(self, app: &C) -> Resultado<Self::Saida> {
+        salvar_faixas_capital(&app.db().await?, self.faixas).await
+    }
+}
+
+// As faixas de capital moram aqui, na camada de entrada, e não no módulo das campanhas: assim a campanha
+// não passa a depender dos parâmetros do banco (a catraca das ligações do núcleo, ADR 0022).
+
+/// Onde ficam as faixas de capital social (parâmetros do banco).
+const CHAVE_FAIXAS_CAPITAL: &str = "faixas_capital";
+
+/// [F25-R02] As faixas de capital social guardadas (as padrão na primeira vez).
+pub async fn faixas_capital(
+    db: &eng_sistema::db::Db,
+) -> Resultado<Vec<eng_plataforma::faixas::Faixa>> {
+    Ok(eng_sistema::parametros::ler(db, CHAVE_FAIXAS_CAPITAL)
+        .await?
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or_else(campanha::lista_base::faixas_capital_padrao))
+}
+
+/// [F25-R02] Confere e guarda as faixas de capital social.
+pub async fn salvar_faixas_capital(
+    db: &eng_sistema::db::Db,
+    l: Vec<eng_plataforma::faixas::Faixa>,
+) -> Resultado<Vec<eng_plataforma::faixas::Faixa>> {
+    let l = eng_plataforma::faixas::conferir("faixas", "R$", l)?;
+    let t =
+        serde_json::to_string(&l).map_err(|e| eng_plataforma::erro::Erro::Regra(e.to_string()))?;
+    eng_sistema::parametros::gravar(db, CHAVE_FAIXAS_CAPITAL, &t).await?;
+    Ok(l)
 }

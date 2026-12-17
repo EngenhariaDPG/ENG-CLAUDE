@@ -49,70 +49,16 @@ pub struct Config {
     pub faixas: Vec<Faixa>,
 }
 
-/// Uma faixa de tamanho da obra pela área ("Pequena", até 500 m²).
-#[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq)]
-pub struct Faixa {
-    /// O nome ("Pequena", "Média", "Grande").
-    pub nome: String,
-    /// Até quantos m² (vazio = sem limite: a última faixa).
-    #[ts(optional = nullable)]
-    pub ate: Option<f64>,
-}
+pub use eng_plataforma::faixas::Faixa;
 
 /// As faixas de quem ainda não mudou: pequena até 500 m², média até 2.000 m², grande acima.
 pub fn faixas_padrao() -> Vec<Faixa> {
+    use eng_plataforma::faixas::faixa;
     vec![
-        Faixa {
-            nome: "Pequena".into(),
-            ate: Some(500.0),
-        },
-        Faixa {
-            nome: "Média".into(),
-            ate: Some(2000.0),
-        },
-        Faixa {
-            nome: "Grande".into(),
-            ate: None,
-        },
+        faixa("Pequena", Some(500.0)),
+        faixa("Média", Some(2000.0)),
+        faixa("Grande", None),
     ]
-}
-
-/// Confere as faixas: de 1 a 8, nome de 1 a 30 letras, limites positivos e crescentes, só a última sem limite.
-fn conferir_faixas(faixas: Vec<Faixa>) -> Resultado<Vec<Faixa>> {
-    let mut l: Vec<Faixa> = faixas
-        .into_iter()
-        .map(|f| Faixa {
-            nome: f.nome.trim().to_string(),
-            ate: f.ate,
-        })
-        .collect();
-    if l.is_empty() || l.len() > 8 {
-        return Err(Erro::validacao("faixas", "De 1 a 8 faixas de tamanho"));
-    }
-    if let Some(ultima) = l.last_mut() {
-        ultima.ate = None;
-    }
-    let mut anterior = 0.0;
-    for (i, f) in l.iter().enumerate() {
-        let n = f.nome.chars().count();
-        if !(1..=30).contains(&n) {
-            return Err(Erro::validacao(
-                "faixas",
-                "Cada faixa precisa de um nome (até 30 letras)",
-            ));
-        }
-        match f.ate {
-            Some(a) if a > anterior && a.is_finite() => anterior = a,
-            None if i == l.len() - 1 => {}
-            _ => {
-                return Err(Erro::validacao(
-                    "faixas",
-                    "Os limites das faixas sobem de uma para a outra (em m²)",
-                ))
-            }
-        }
-    }
-    Ok(l)
 }
 
 impl Default for Config {
@@ -174,7 +120,7 @@ impl Config {
             self.token = Config::default().token;
         }
         self.cidades = cidades;
-        self.faixas = conferir_faixas(self.faixas)?;
+        self.faixas = eng_plataforma::faixas::conferir("faixas", "m²", self.faixas)?;
         Ok(self)
     }
 }

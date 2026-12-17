@@ -29,6 +29,7 @@ pub mod dinheiro;
 pub mod erro;
 pub mod estado;
 pub mod evento;
+pub mod faixas;
 pub mod repositorio;
 pub mod tarefa;
 pub mod tempo;

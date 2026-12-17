@@ -83,11 +83,11 @@ pasta: string, };
 
 export type Faixa = { 
 /**
- * O nome ("Pequena", "Média", "Grande").
+ * O nome ("Pequena", "Até R$ 100 mil").
  */
 nome: string, 
 /**
- * Até quantos m² (vazio = sem limite: a última faixa).
+ * Até quanto (vazio = sem limite: a última faixa).
  */
 ate?: number | null, };
 

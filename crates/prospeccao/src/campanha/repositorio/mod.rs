@@ -146,6 +146,7 @@ fn onde(q: &mut QueryBuilder<'_, Postgres>, f: &Filtros, campanha_id: i64) {
 /// Porte, idade, capital, contato, matriz, MEI e as exclusões (clientes, outras campanhas e
 /// "não contatar").
 fn onde_empresa(q: &mut QueryBuilder<'_, Postgres>, f: &Filtros, campanha_id: i64) {
+    onde_fase25(q, f);
     if !f.portes.is_empty() {
         q.push(" AND m.porte IN (");
         let mut s = q.separated(", ");
@@ -196,6 +197,68 @@ fn onde_empresa(q: &mut QueryBuilder<'_, Postgres>, f: &Filtros, campanha_id: i6
     }
     q.push(" AND NOT EXISTS (SELECT 1 FROM nao_contatar n WHERE n.cnpj=e.cnpj)");
     onde_bases(q, f);
+}
+
+/// [F25-R02] Capital máximo, estabelecimentos da empresa, naturezas jurídicas, bairros e o começo do CEP.
+fn onde_fase25(q: &mut QueryBuilder<'_, Postgres>, f: &Filtros) {
+    if let Some(c) = f.capital_max {
+        q.push(" AND COALESCE(m.capital_social, 0) <= ")
+            .push_bind(c);
+    }
+    let contar =
+        " (SELECT count(*) FROM receita_estabelecimento x WHERE x.cnpj_basico = e.cnpj_basico)";
+    if let Some(n) = f.estabelecimentos_min.filter(|n| *n > 1) {
+        q.push(" AND")
+            .push(contar)
+            .push(" >= ")
+            .push_bind(i64::from(n));
+    }
+    if let Some(n) = f.estabelecimentos_max.filter(|n| *n > 0) {
+        q.push(" AND")
+            .push(contar)
+            .push(" <= ")
+            .push_bind(i64::from(n));
+    }
+    let faixas: Vec<(i32, i32)> = crate::campanha::filtros::NATUREZAS
+        .iter()
+        .filter(|(c, _, _)| f.naturezas.iter().any(|n| n == c))
+        .flat_map(|(_, _, f)| f.iter().copied())
+        .collect();
+    if !faixas.is_empty() {
+        q.push(" AND (");
+        for (i, (de, ate)) in faixas.iter().enumerate() {
+            if i > 0 {
+                q.push(" OR ");
+            }
+            q.push("m.natureza_juridica BETWEEN ")
+                .push_bind(*de)
+                .push(" AND ")
+                .push_bind(*ate);
+        }
+        q.push(")");
+    }
+    if let Some(b) = &f.bairros {
+        let lista: Vec<&str> = b
+            .split(',')
+            .map(str::trim)
+            .filter(|x| x.len() >= 2)
+            .take(10)
+            .collect();
+        if !lista.is_empty() {
+            q.push(" AND (");
+            for (i, bairro) in lista.iter().enumerate() {
+                if i > 0 {
+                    q.push(" OR ");
+                }
+                q.push("eng_norm(e.bairro) LIKE ")
+                    .push_bind(db::padrao_like(bairro));
+            }
+            q.push(")");
+        }
+    }
+    if let Some(cep) = &f.cep_prefixo {
+        q.push(" AND e.cep LIKE ").push_bind(format!("{cep}%"));
+    }
 }
 
 /// [F10-R05] "Está na base" (em qualquer uma das escolhidas, pela raiz do CNPJ) e as empresas punidas fora.
@@ -267,6 +330,32 @@ impl PublicoDaReceita {
         q.push(" LEFT JOIN receita_municipio mu ON mu.codigo=e.municipio LEFT JOIN receita_cnae c ON c.codigo=e.cnae_principal ");
         onde(&mut q, f, 0);
         q.push(" ORDER BY p DESC LIMIT 8");
+        Ok(q.build_query_as().fetch_all(db).await?)
+    }
+
+    /// [F25-R03] Uma página da lista da base (`ordem` é um texto fixo de `lista_base::ordenacao`).
+    pub async fn pagina(
+        db: &Db,
+        f: &Filtros,
+        ordem: &'static str,
+        limite: i64,
+        deslocamento: i64,
+    ) -> Resultado<Vec<crate::campanha::lista_base::EmpresaDaBase>> {
+        let mut q = QueryBuilder::new(format!(
+            "SELECT e.cnpj, COALESCE(m.razao_social, '') AS razao_social, e.nome_fantasia, mu.nome AS cidade, e.uf, \
+             e.bairro, c.descricao AS cnae, m.porte, m.capital_social::float8 AS capital, m.natureza_juridica, \
+             e.data_inicio AS abertura, \
+             (SELECT count(*) FROM receita_estabelecimento x WHERE x.cnpj_basico = e.cnpj_basico) AS estabelecimentos, \
+             e.matriz, e.telefone1, e.telefone2, e.email, {} AS prioridade",
+            sql_prioridade()
+        ));
+        q.push(FROM_BASE);
+        q.push(" LEFT JOIN receita_municipio mu ON mu.codigo=e.municipio LEFT JOIN receita_cnae c ON c.codigo=e.cnae_principal ");
+        onde(&mut q, f, 0);
+        q.push(format!(" ORDER BY {ordem} LIMIT "))
+            .push_bind(limite)
+            .push(" OFFSET ")
+            .push_bind(deslocamento);
         Ok(q.build_query_as().fetch_all(db).await?)
     }
 }
