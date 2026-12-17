@@ -8,7 +8,7 @@ O plano para leitura está no documento "Eng — plano do acabamento". O que val
 | Arquivo | Conteúdo |
 | --- | --- |
 | `LEIA-ME.md` | As regras de escrita, o glossário e o ciclo de uma fase. |
-| `fase-3.md` a `fase-24.md` | Os requisitos de cada fase. |
+| `fase-3.md` a `fase-25.md` | Os requisitos de cada fase. |
 | `tools/rastreio.py` | A conferência automática. |
 
 ## 2. Regras de escrita
