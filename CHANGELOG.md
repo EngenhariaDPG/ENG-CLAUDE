@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.52.0 — 2026-12-17
+
+**Fase 24: fontes novas no Raio-X, segunda entrega** (`docs/acabamento/fase-24.md`, F24-R01 a F24-R07, com o Eng ERP
+1.25.0). O resto da lista de fontes gratuitas do Denys (12/12).
+
+- **Contratos federais (Portal da Transparência):** os contratos da empresa com o governo federal, com o órgão, o
+  valor e o link (F24-R01). Precisa da chave gratuita do portal, em Configurações › Validação de contatos.
+- **Atividades poluidoras (CTF do IBAMA):** a categoria e a atividade da empresa no Cadastro Técnico Federal (F24-R02).
+- **Escolas privadas (Censo Escolar do INEP):** a escola da empresa ou da mantenedora, com matrículas, salas com
+  ar-condicionado, gerador, elevador e piscina (F24-R03).
+- **Vagas que citam equipamento:** caldeira, ponte rolante, munck e outros, pela busca que o CRM já usa (F24-R04).
+- **O site pela cópia do Common Crawl** quando o site da empresa não responde (F24-R05).
+- **Tela Setores da cidade** (Prospectar): os setores com mais empregados (RAIS), o saldo de 12 meses (Novo Caged) e
+  os acidentes de trabalho (CAT do INSS), com a taxa por mil empregados (F24-R06).
+- **O Diário Oficial de Juiz de Fora:** os atos que citam o CNPJ ou a razão social (F24-R07).
+- Quatro bases novas em Configurações › Bases públicas: CTF do IBAMA, Censo Escolar, Empregos por setor e Acidentes de
+  trabalho. Guardam só as UFs da base da Receita; das CAT, nada da pessoa acidentada.
+- **Correção:** a dica da busca de Entradas cortava no fim em telas de 1366 px; ficou mais curta.
+
 ## 2.51.0 — 2026-12-13
 
 **Fase 23: fontes novas no Raio-X, primeira entrega** (`docs/acabamento/fase-23.md`, com o Eng ERP 1.24.0). Pedido do

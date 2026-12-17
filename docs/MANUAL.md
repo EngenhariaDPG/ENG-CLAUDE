@@ -218,6 +218,25 @@ deixa só as empresas de uma ou mais dessas bases; as empresas punidas ficam de 
 Na campanha nova, *Só condomínios edilícios* acha os condomínios da base da Receita (natureza jurídica 308-5).
 Essa opção dispensa o setor.
 
+**Mais fontes do Raio-X** (2.52, fase 24):
+
+- *Contratos federais (Portal da Transparência)*: os contratos da empresa com o governo federal. Precisa da chave
+  gratuita do portal: cadastre o e-mail no site do portal e cole a chave em Configurações › Validação de contatos
+  (*Testar* confere a chave).
+- *Diário Oficial de Juiz de Fora*: os atos da prefeitura que citam o CNPJ ou a razão social.
+- *Vagas que citam equipamento*: vagas da empresa que falam de caldeira, ponte rolante, munck, câmara fria e outros,
+  ligadas ao tema do catálogo. Usa a busca que o CRM já tem.
+- *Site pelo Common Crawl*: quando o site da empresa não responde, o Raio-X lê a cópia mais nova do arquivo público.
+- Duas bases novas em Configurações › Bases públicas, consultadas pelo Raio-X: *Atividades poluidoras (CTF do IBAMA)*
+  e *Escolas privadas (Censo Escolar)*, com matrículas, salas com ar-condicionado, gerador, elevador e piscina.
+
+**Setores da cidade** (Prospectar, 2.52). Os setores (classes do CNAE) da cidade com mais empregados (RAIS), o saldo
+de empregos de 12 meses (Novo Caged) e os acidentes de trabalho comunicados ao INSS (CAT). As abas trocam a ordem:
+*Mais empregados*, *Mais acidentes*, *Mais acidentes por empregado* (a partir de 50 empregados) e *Contratando mais*.
+A cidade padrão é a do escritório. Antes, importe *Empregos por setor (RAIS e Novo Caged)* e *Acidentes de trabalho
+(CAT do INSS)* em Configurações › Bases públicas (a RAIS e o Caged somam cerca de 400 MB e vêm do FTP do Ministério do
+Trabalho).
+
 **Qualificação** (na oportunidade). A ficha de cada oportunidade: por que precisa agora, detalhe (qual NR, qual
 fiscalização), até quando, quem decide (e se você já falou com ele), verba, concorrentes, tamanho, a data e o resumo da
 visita técnica. A nota (0 a 100) soma 25 para cada um destes: motivo, prazo, falou com quem decide, verba aprovada — e a

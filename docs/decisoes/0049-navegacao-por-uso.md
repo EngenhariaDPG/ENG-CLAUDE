@@ -286,6 +286,17 @@ seguir o que está estabelecido na etapa". Decisão:
    (Querido Diário) e a planta do prédio (OpenStreetMap). O Raio-X do lead e a ficha da obra usam o mesmo código.
 2. **Campanha de condomínios:** "Só condomínios edilícios" dispensa o setor. O resto da lista ficou na fase 24.
 
+## O que entrou no CRM 2.52 e no ERP 1.25 (fase 24, segunda entrega, 17/12)
+
+1. **Mais fontes no Raio-X do lead:** Portal da Transparência (com a chave gratuita), CTF do IBAMA, Censo Escolar,
+   vagas que citam equipamento (pela busca que já existe, sem raspar sites que proíbem) e o Common Crawl quando o
+   site não responde. O Diário Oficial de Juiz de Fora entra no lead e na obra (`eng-fontes`, `diario_jf.rs`).
+2. **Bases locais grandes ficam em lote:** o CTF, o Censo Escolar, a RAIS, o Novo Caged e as CAT são importados em
+   Configurações › Bases públicas, só das UFs da Receita. A RAIS e o Caged vêm do FTP do Ministério do Trabalho em 7z
+   e são lidos sem descompactar no disco; das CAT não se guarda nada da pessoa.
+3. **Setores da cidade** é uma tela de Prospectar, no molde de lista: as abas trocam a ordem (empregados, acidentes,
+   acidentes por mil empregados, contratando mais).
+
 ## Fases seguintes
 
-Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5), CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6), CRM 2.46 + ERP 1.8 + Financeiro 1.6 (fase 7) ERP 1.9 e 1.10 + Eng Campo 1.0 e 1.1 (fase 8) CRM 2.47 + ERP 1.11 + Eng Campo 1.2 (fase 9) CRM 2.48 + ERP 1.12 (fase 10) ERP 1.13 + Eng Campo 1.3 (fase 11) ERP 1.14 (fase 12) ERP 1.15 + Eng Campo 1.4 (fase 13) ERP 1.16 + Eng Campo 1.5 (fase 14), ERP 1.17 + Eng Campo 1.6 (fase 15) , ERP 1.18 + Eng Campo 1.7 (fase 16) , ERP 1.19 + Eng Campo 1.8 (fase 18) ERP 1.20 + Eng Campo 1.9 + CRM 2.49 (fase 19), ERP 1.21 + Eng Campo 1.10 (fase 20) CRM 2.50 + ERP 1.22 (fase 21) ERP 1.23 (fase 22) e CRM 2.51 + ERP 1.24 (fase 23). O que vier depois entra como fase nova em `docs/acabamento/`.
+Feitas: ERP 1.4 (fase 2), ERP 1.5 + Financeiro 1.4 (fase 3), Eng CRM 2.43 (fase 4), ERP 1.6 + CRM 2.44 (fase 5), CRM 2.45 + ERP 1.7 + Financeiro 1.5 (fase 6), CRM 2.46 + ERP 1.8 + Financeiro 1.6 (fase 7) ERP 1.9 e 1.10 + Eng Campo 1.0 e 1.1 (fase 8) CRM 2.47 + ERP 1.11 + Eng Campo 1.2 (fase 9) CRM 2.48 + ERP 1.12 (fase 10) ERP 1.13 + Eng Campo 1.3 (fase 11) ERP 1.14 (fase 12) ERP 1.15 + Eng Campo 1.4 (fase 13) ERP 1.16 + Eng Campo 1.5 (fase 14), ERP 1.17 + Eng Campo 1.6 (fase 15) , ERP 1.18 + Eng Campo 1.7 (fase 16) , ERP 1.19 + Eng Campo 1.8 (fase 18) ERP 1.20 + Eng Campo 1.9 + CRM 2.49 (fase 19), ERP 1.21 + Eng Campo 1.10 (fase 20) CRM 2.50 + ERP 1.22 (fase 21) ERP 1.23 (fase 22), CRM 2.51 + ERP 1.24 (fase 23) e CRM 2.52 + ERP 1.25 (fase 24). O que vier depois entra como fase nova em `docs/acabamento/`.

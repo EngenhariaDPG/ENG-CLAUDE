@@ -93,6 +93,8 @@ obra da construtora que alugou. O ERP marca as inspeções e o celular faz o res
    Google pedem chave. O botão **Testar** confere a chave.
 9. Desde a 1.24, **Atualizar dados** também traz o prédio no ponto (área do contorno e andares, do OpenStreetMap),
    as obras federais em execução na cidade (Obrasgov.br) e os diários oficiais que citam o CNO da obra.
+10. Desde a 1.25, na obra de Juiz de Fora, **Atualizar dados** também procura o CNO no Diário Oficial do município
+    (Atos do Governo): a data, o tipo do ato, o trecho e o link.
 
 ### O botão Áreas do topo (1.22 e Eng CRM 2.50)
 

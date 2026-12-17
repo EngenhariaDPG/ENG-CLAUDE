@@ -1,5 +1,12 @@
 # Changelog do Eng ERP
 
+## 1.25.0 — 2026-12-17 (com o Eng CRM 2.52.0)
+
+Fase 24 do acabamento, segunda entrega (F24-R07 na ficha da obra).
+
+- **Atualizar dados** da obra de Juiz de Fora também procura o número do CNO no Diário Oficial do município (Atos do
+  Governo), com a data, o tipo do ato, o trecho e o link. O Raio-X da obra cita esses atos nas evidências.
+
 ## 1.24.0 — 2026-12-13 (com o Eng CRM 2.51.0)
 
 Fase 23 do acabamento, primeira entrega (F23-R01, F23-R02 e F23-R08 na ficha da obra).

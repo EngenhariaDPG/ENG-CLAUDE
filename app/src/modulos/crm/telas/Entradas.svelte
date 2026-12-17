@@ -105,7 +105,7 @@
 
 <MoldeLista titulo="Entradas" semFicha
   explicacao="Quem procurou o escritório (site, WhatsApp, telefone, indicação). Responda em até 2 horas e transforme em oportunidade."
-  bind:busca={texto} dicaBusca="Buscar por nome, telefone, e-mail ou mensagem" onbuscar={refiltrar} {abas} bind:aba={situacao}>
+  bind:busca={texto} dicaBusca="Buscar nome, telefone, e-mail ou mensagem" onbuscar={refiltrar} {abas} bind:aba={situacao}>
   {#snippet numeros()}
     {#if painel}
       {@const tot = painel.canais.reduce((a, c) => ({ e: a.e + c.entradas, r: a.r + c.rapidas, o: a.o + c.oportunidades }), { e: 0, r: 0, o: 0 })}
