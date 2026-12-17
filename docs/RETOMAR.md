@@ -1,5 +1,14 @@
 # Onde parou (17/12/2026, fase 24 entregue: CRM 2.52.0 e ERP 1.25.0)
 
+## Eng Obras 1.0.0 — programa avulso das obras do CNO (17/12, pedido do Denys)
+- Fora das fases do acabamento: um `.exe` sem instalador (zip com o `EngObras.exe`, a `WebView2Loader.dll` e o
+  LEIA-ME), publicado no ramo `instaladores` como `EngObras.zip`.
+- `crates/obras` (eng-obras): SQLite na pasta "Eng Obras - dados" ao lado do programa; a base pelo `eng-cno`; o mapa
+  pelo `eng-geo`; rotas (vizinho mais próximo + 2-opt) e trechos do Google Maps; visita, interesse e descarte.
+- `apps/obras` (Tauri) e as telas em `app/src/obras` (`pnpm build:obras`); `scripts/build-obras-windows.sh`.
+- Conferência: `cargo test -p eng-obras`; `tools/ponta_a_ponta/obras.py` (servidor de teste `eng-obras-servir`,
+  `--features servir`). No Wine o programa abre e cria o banco; a janela só se confere no Windows (WebView2).
+
 ## Fase 24 — fontes novas no Raio-X, segunda entrega (17/12)
 - Requisitos: `docs/acabamento/fase-24.md` (F24-R01 a F24-R07, todos aceitos).
 - `eng-fontes`: `diario_jf.rs` (Atos do Governo de Juiz de Fora), `transparencia.rs` (precisa da chave do Denys,

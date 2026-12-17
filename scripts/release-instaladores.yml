@@ -17,5 +17,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete instaladores --yes --cleanup-tag || true
-          gh release create instaladores EngCRM-setup.exe EngERP-setup.exe EngERPFinanceiro-setup.exe $(ls EngCampo.apk 2>/dev/null) \
+          gh release create instaladores EngCRM-setup.exe EngERP-setup.exe EngERPFinanceiro-setup.exe $(ls EngCampo.apk EngObras.zip 2>/dev/null) \
             --title "Instaladores mais recentes" --notes-file VERSOES.md --target "$GITHUB_SHA" --latest
