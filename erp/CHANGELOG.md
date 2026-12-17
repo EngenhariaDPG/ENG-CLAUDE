@@ -6,6 +6,8 @@ Fase 24 do acabamento, segunda entrega (F24-R07 na ficha da obra).
 
 - **Atualizar dados** da obra de Juiz de Fora também procura o número do CNO no Diário Oficial do município (Atos do
   Governo), com a data, o tipo do ato, o trecho e o link. O Raio-X da obra cita esses atos nas evidências.
+- **Correção:** as dicas das buscas de Obras e da Ajuda e o campo Seção do modelo de inspeção cortavam o texto em
+  1366 px; ficaram mais curtas (o campo Seção, mais largo).
 
 ## 1.24.0 — 2026-12-13 (com o Eng CRM 2.51.0)
 

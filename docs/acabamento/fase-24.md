@@ -1,6 +1,6 @@
 # Fase 24 — fontes novas, segunda entrega: bases por setor, vagas e setores
 
-**Situação da fase:** em andamento
+**Situação da fase:** feita (17/12/2026)
 **Início:** 2d99987
 **Versões:** Eng CRM 2.52.0 e Eng ERP 1.25.0
 

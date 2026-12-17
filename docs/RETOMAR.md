@@ -1,4 +1,19 @@
-# Onde parou (13/12/2026, fase 23 entregue: CRM 2.51.0 e ERP 1.24.0; fase 24 em espera)
+# Onde parou (17/12/2026, fase 24 entregue: CRM 2.52.0 e ERP 1.25.0)
+
+## Fase 24 — fontes novas no Raio-X, segunda entrega (17/12)
+- Requisitos: `docs/acabamento/fase-24.md` (F24-R01 a F24-R07, todos aceitos).
+- `eng-fontes`: `diario_jf.rs` (Atos do Governo de Juiz de Fora), `transparencia.rs` (precisa da chave do Denys,
+  `[validacao] transparencia_chave`), `commoncrawl.rs`. CRM: `dossie/publicas.rs`, `dossie/vagas.rs`, o Common Crawl em
+  `pesquisa/pesquisador.rs`. ERP: o diário de JF em `lugar/vizinhanca.rs`.
+- Bases novas (migração 0031) em `crates/prospeccao/src/dossie/bases/`: `ibama.rs`, `escolas.rs`, `emprego.rs` (RAIS e
+  Caged pelo FTP: `ftp.rs`, 7z pelo `sevenz-rust2`), `cat.rs`, o SQL em `fase24_repositorio.rs` e o painel em `painel.rs`
+  (tela `SetoresCidade.svelte`, comando `bases_setores`).
+- Conferência: `fase24.py` (portais e FTP de teste; precisa do `pyftpdlib` e do `7z`), `crates/core/tests/bases_fase24.rs`,
+  `cargo test -p eng-prospeccao f24_r06_cat_de_verdade -- --ignored` (as CAT de verdade).
+- Em 14 a 17/12 o espaço de trabalho foi refeito: sumiram o `target`, a pasta `/tmp/claude-0/e2e8` e as duas chaves de
+  fora do repositório. As configs do e2e8 foram refeitas à mão (`embutido = false` e `[conexao]`). Sem a chave dos
+  complementos, o instalador do ERP sai sem o pacote do Financeiro (o 1.6.0 publicado segue igual).
+
 
 ## Fase 23 — fontes novas no Raio-X, primeira entrega (13/12)
 - Requisitos: `docs/acabamento/fase-23.md` (F23-R01, R02, R07, R08; R03 já existia; o resto passou para a fase 24).

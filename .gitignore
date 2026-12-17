@@ -1,11 +1,13 @@
 /target
 /dist-windows
 /dist-windows-erp
+/dist-obras
 /dist-android
 /app/node_modules
 /app/dist
 /app/dist-erp
 /app/dist-campo
+/app/dist-obras
 /app/src-tauri/gen
 /Eng
 target-windows/

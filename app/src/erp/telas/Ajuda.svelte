@@ -40,7 +40,7 @@
 <div class="w-full px-6 py-5">
   <div class="mb-4 flex flex-wrap items-center gap-3">
     <h1 class="t-pagina font-semibold">Ajuda</h1>
-    <input class="input w-96" type="search" bind:value={busca} placeholder="Procurar no manual (ex.: reajuste, nota, backup)" aria-label="Procurar no manual" />
+    <input class="input w-96" type="search" bind:value={busca} placeholder="Procurar no manual (ex.: reajuste, backup)" aria-label="Procurar no manual" />
     <button class="btn ml-auto" onclick={imprimir}>Imprimir ou salvar em PDF</button>
     <button class="btn" onclick={versaoNova}>Ver se há versão nova</button>
     <button class="btn" onclick={alternarPrumo}>Perguntar ao Prumo (Ctrl+J)</button>

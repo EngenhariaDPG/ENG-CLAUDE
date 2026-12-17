@@ -4,6 +4,9 @@ members = [
     "crates/geo",
     "crates/fontes",
     "crates/cno",
+    # o Eng Obras (programa avulso com as obras do CNO, 17/12)
+    "crates/obras",
+    "apps/obras",
     "crates/protocolo",
     "crates/plataforma",
     "crates/sistema",
@@ -39,7 +42,7 @@ members = [
 ]
 
 [workspace.package]
-version = "2.51.0"
+version = "2.52.0"
 edition = "2021"
 license = "Proprietary"
 authors = ["Eng. Denys Pinto Gonçalves"]

@@ -1,0 +1,84 @@
+//! Eng Obras — o programa avulso das obras do CNO (`EngObras.exe`): abre direto, sem instalador. A janela mostra as
+//! telas de `app/dist-obras` (embutidas no executável) e os comandos rodam aqui mesmo, no `eng-obras`, sobre um
+//! arquivo SQLite. Os dados ficam na pasta "Eng Obras - dados", ao lado do programa (copiar a pasta junto leva tudo
+//! para outro computador). Se a pasta do programa não deixa gravar, os dados vão para `%LOCALAPPDATA%\Eng Obras`.
+
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+use eng_obras::comandos::{registro, Dados};
+use eng_plataforma::erro::{Erro, ErroApi};
+use std::path::PathBuf;
+use std::sync::Arc;
+use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri_plugin_opener::OpenerExt;
+
+/// A pasta de dados: `ENG_OBRAS_DADOS`, a pasta ao lado do programa ou, sem permissão de gravar, a do usuário.
+fn pasta_de_dados() -> PathBuf {
+    if let Some(p) = std::env::var_os("ENG_OBRAS_DADOS") {
+        return PathBuf::from(p);
+    }
+    let ao_lado = std::env::current_exe()
+        .ok()
+        .and_then(|e| e.parent().map(|p| p.join("Eng Obras - dados")));
+    if let Some(p) = ao_lado {
+        let teste = p.join(".gravavel");
+        if std::fs::create_dir_all(&p).is_ok() && std::fs::write(&teste, b"ok").is_ok() {
+            let _ = std::fs::remove_file(teste);
+            return p;
+        }
+    }
+    std::env::var_os("LOCALAPPDATA")
+        .map(PathBuf::from)
+        .unwrap_or_else(std::env::temp_dir)
+        .join("Eng Obras")
+}
+
+/// O comando das telas: `chamar(cmd, args)` vai para o registro do `eng-obras` (o mesmo nome do Eng).
+#[tauri::command]
+async fn chamar(
+    dados: tauri::State<'_, Arc<Dados>>,
+    cmd: String,
+    args: serde_json::Value,
+) -> Result<serde_json::Value, ErroApi> {
+    let d = dados.inner().clone();
+    let futuro = registro()
+        .chamar(&d, &cmd, args)
+        .ok_or_else(|| ErroApi::from(Erro::Regra(format!("Comando desconhecido: {cmd}"))))?;
+    futuro.await.map_err(ErroApi::from)
+}
+
+/// Abre um endereço (o Google Maps da rota) no navegador do computador.
+#[tauri::command]
+fn abrir_link(app: tauri::AppHandle, url: String) -> Result<(), ErroApi> {
+    if !url.starts_with("https://") {
+        return Err(ErroApi::from(Erro::Regra("Só endereços https".into())));
+    }
+    app.opener()
+        .open_url(url, None::<&str>)
+        .map_err(|e| ErroApi::from(Erro::Regra(format!("Não consegui abrir o navegador: {e}"))))
+}
+
+fn main() {
+    let dados = match Dados::abrir(&pasta_de_dados()) {
+        Ok(d) => Arc::new(d),
+        Err(e) => panic!("Eng Obras: não consegui abrir a pasta de dados: {e}"),
+    };
+    tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
+        .manage(dados)
+        .invoke_handler(tauri::generate_handler![chamar, abrir_link])
+        .setup(|app| {
+            WebviewWindowBuilder::new(app, "main", WebviewUrl::App("obras.html".into()))
+                .title("Eng Obras")
+                .inner_size(1366.0, 860.0)
+                .min_inner_size(1024.0, 640.0)
+                .center()
+                .maximized(true)
+                .background_color(tauri::window::Color(0x1b, 0x1f, 0x24, 0xff))
+                .build()?;
+            let _ = app.get_webview_window("main");
+            Ok(())
+        })
+        .run(tauri::generate_context!())
+        .unwrap_or_else(|e| panic!("erro ao iniciar o Eng Obras: {e}"));
+}

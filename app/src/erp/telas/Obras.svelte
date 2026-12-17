@@ -28,7 +28,7 @@
 </script>
 
 <MoldeLista titulo="Obras" explicacao="As obras das construtoras onde ficam os equipamentos das locadoras. A linha abre a obra com os equipamentos dela."
-  bind:busca dicaBusca="Buscar por obra, construtora, endereço ou cidade" onbuscar={carregar}>
+  bind:busca dicaBusca="Buscar obra, construtora, endereço ou cidade" onbuscar={carregar}>
   {#snippet filtros()}
     <label class="flex items-center gap-2 t-legenda text-texto-2"><input type="checkbox" bind:checked={arquivadas} onchange={carregar} /> Ver arquivadas</label>
   {/snippet}

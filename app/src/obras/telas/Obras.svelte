@@ -1,0 +1,96 @@
+<script lang="ts">
+  // A lista das obras (no molde de lista do Eng): as abas são os filtros (todas, novas, a visitar, visitadas, com
+  // interesse, descartadas, saíram da base), a busca acha nome, construtora, endereço, CNPJ e número do CNO. A caixa
+  // de cada linha escolhe a obra para a rota; clicar na linha abre a ficha.
+  import MoldeLista from '$lib/ui/lista/MoldeLista.svelte';
+  import Vazio from '$lib/ui/Vazio.svelte';
+  import Carregando from '$lib/ui/Carregando.svelte';
+  import { data } from '$lib/formato';
+  import { chamar, tratarErro } from '../api';
+  import type { Filtro, ListaObras, Obra } from '../gerado/api';
+  import { app } from '../estado.svelte';
+  import { ABAS, COR, NOME_ESTADO, NOME_SITUACAO, alternar, area, estadoDa } from '../obras';
+
+  let { onabrir }: { onabrir: (o: Obra) => void } = $props();
+
+  let lista = $state<ListaObras | null>(null);
+  let aba = $state<string>('todas');
+  let busca = $state('');
+
+  async function carregar() {
+    try {
+      lista = await chamar('obras_listar', { filtro: aba as Filtro, busca: busca || null });
+    } catch (e) {
+      tratarErro(e);
+    }
+  }
+  // recarrega quando a aba muda ou quando as obras mudam (atualização, marcação)
+  $effect(() => {
+    void aba;
+    void app.versao;
+    carregar();
+  });
+
+  const abas = $derived(ABAS.map((a) => ({ ...a, contagem: Number(lista?.contagens.find((c) => c.filtro === a.id)?.n ?? 0) })));
+  const todasEscolhidas = $derived(!!lista?.obras.length && lista.obras.every((o) => app.selecionadas.includes(o.cno)));
+
+  function escolherTodas() {
+    const cnos = lista?.obras.map((o) => o.cno) ?? [];
+    app.selecionadas = todasEscolhidas
+      ? app.selecionadas.filter((c) => !cnos.includes(c))
+      : [...app.selecionadas, ...cnos.filter((c) => !app.selecionadas.includes(c))].slice(0, 60);
+  }
+</script>
+
+<MoldeLista titulo="Obras" bind:busca bind:aba {abas} onbuscar={carregar}
+  explicacao="As obras do Cadastro Nacional de Obras nas suas cidades. Marque as que vai visitar e monte a rota."
+  dicaBusca="Buscar obra, construtora, endereço ou CNPJ">
+  {#snippet acao()}
+    <button class="btn btn-primario" disabled={!app.selecionadas.length} onclick={() => (app.tela = 'rotas')} data-montar-rota>
+      Montar a rota{app.selecionadas.length ? ` (${app.selecionadas.length})` : ''}
+    </button>
+  {/snippet}
+  {#snippet resumo()}{lista ? `${lista.obras.length.toLocaleString('pt-BR')} obra(s)` : ''}{/snippet}
+  {#if !lista}
+    <Carregando />
+  {:else if !lista.obras.length}
+    <Vazio titulo="Nenhuma obra aqui"
+      texto={app.base?.obras ? 'Mude a busca ou a aba.' : 'Escolha as cidades em Configurações e clique em Atualizar a base.'} />
+  {:else}
+    <div class="overflow-x-auto">
+      <table class="tabela" data-lista-obras>
+        <thead>
+          <tr>
+            <th class="w-8"><input type="checkbox" aria-label="Escolher todas" checked={todasEscolhidas} onchange={escolherTodas} /></th>
+            <th>Obra</th><th>Endereço</th><th>Início</th><th class="num">Área</th><th>Situação</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each lista.obras as o (o.cno)}
+            {@const est = estadoDa(o)}
+            <tr class="cursor-pointer" onclick={() => onabrir(o)} data-obra={o.cno}>
+              <td onclick={(e) => e.stopPropagation()}>
+                <input type="checkbox" aria-label="Pôr na rota" checked={app.selecionadas.includes(o.cno)}
+                  onchange={() => (app.selecionadas = alternar(app.selecionadas, o.cno))} data-escolher />
+              </td>
+              <td class="t-legenda">
+                <div class="font-medium text-texto">{o.nome ?? 'Obra sem nome'}</div>
+                <div class="text-texto-2">{o.empresa ?? 'Pessoa física'}</div>
+              </td>
+              <td class="t-legenda">
+                <div>{o.endereco ?? '—'}</div>
+                <div class="text-texto-2">{o.municipio ?? ''}{o.uf ? `/${o.uf}` : ''}{o.aproximado ? ' · no mapa, o centro da cidade' : ''}</div>
+              </td>
+              <td class="t-legenda whitespace-nowrap">{data(o.data_inicio)}</td>
+              <td class="num t-legenda whitespace-nowrap">{area(o)}</td>
+              <td class="t-legenda whitespace-nowrap">
+                <span class="inline-flex items-center gap-1.5"><span class="inline-block h-2 w-2 rounded-full" style:background={COR[est]}></span>{NOME_ESTADO[est]}</span>
+                <div class="text-texto-2">{NOME_SITUACAO[o.situacao]}{o.marcacao.data_visita ? ` · visita ${data(o.marcacao.data_visita)}` : ''}</div>
+              </td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
+  {/if}
+</MoldeLista>

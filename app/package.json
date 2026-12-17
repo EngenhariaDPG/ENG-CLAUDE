@@ -1,7 +1,7 @@
 {
   "name": "eng-frontend",
   "private": true,
-  "version": "2.51.0",
+  "version": "2.52.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,7 +10,8 @@
     "test": "vitest run",
     "build:erp": "vite build --mode erp",
     "build:financeiro": "vite build --mode financeiro",
-    "build:campo": "vite build --mode campo"
+    "build:campo": "vite build --mode campo",
+    "build:obras": "vite build --mode obras"
   },
   "devDependencies": {
     "@choochmeque/tauri-plugin-sharekit-api": "0.4.0-rc.8",

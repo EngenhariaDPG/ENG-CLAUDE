@@ -147,6 +147,7 @@ mod testes {
         }
     }
 
+    /// [F24-R04] a vaga da empresa que cita equipamento vira evidência ligada ao tema; a de outra empresa, não.
     #[test]
     fn f24_r04_vaga_com_equipamento_da_empresa() {
         let nome = "Laticínios Exemplo";
@@ -181,6 +182,7 @@ mod testes {
         assert_eq!(l[0].forca, "media");
     }
 
+    /// [F24-R04] cada termo de equipamento aponta para um tema que existe no catálogo.
     #[test]
     fn f24_r04_temas_existem_no_catalogo() {
         for (_, tema) in TERMOS {
