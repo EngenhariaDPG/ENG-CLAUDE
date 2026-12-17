@@ -28,6 +28,13 @@
   `JF_OBRAS_DIAS`; `crates/obras/src/validade.rs`); vencida, fecha sem mensagem e sem mexer nos dados.
 - Conferência: `cargo test -p eng-obras`; `tools/ponta_a_ponta/obras.py` (servidor de teste `eng-obras-servir`,
   `--features servir`). No Wine o programa abre e cria o banco; a janela só se confere no Windows (WebView2).
+- Android (17/12, pedido do Denys): `JFObras.apk` (1.0.0, arm64), publicado junto no ramo `instaladores`. O
+  `apps/obras` virou biblioteca (`lib.rs`, `run` com `mobile_entry_point`) + `main.rs`. No Android os dados ficam na
+  pasta do aplicativo (`app_data_dir`; o `cno.zip` em `cno`, por `ENG_CNO_DIR`), os certificados vêm do
+  `webpki-roots` e o Google Maps abre pelo `opener`. Projeto Android versionado em `apps/obras/gen/android`
+  (assinatura por `ENG_OBRAS_ASSINATURA`; a chave está em `/tmp/claude-0/segredos/jf-obras.{jks,properties}` e foi
+  mandada ao Denys para guardar). Build: `scripts/build-obras-android.sh` (SDK em `/home/claude/android`). Telas no
+  celular: as abas embaixo e as obras em cartões (`obras.py`, passo 6). Validade de 90 dias, como no Windows.
 
 ## Fase 24 — fontes novas no Raio-X, segunda entrega (17/12)
 - Requisitos: `docs/acabamento/fase-24.md` (F24-R01 a F24-R07, todos aceitos).

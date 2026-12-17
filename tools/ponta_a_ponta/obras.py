@@ -6,8 +6,9 @@
 #      não responde: a busca do endereço vira aviso e as obras ficam "aproximadas");
 #   3. Obras: a lista com as abas; a ficha marca a visita com anotação e descarta outra com o motivo;
 #   4. Mapa: as obras no mapa; "Acertar o ponto" grava o lugar com um clique;
-#   5. Rotas: escolhe duas obras, salva pela distância e confere o link do Google Maps.
-# Tira um print de cada tela a 1366 e a 1920 px.
+#   5. Rotas: escolhe duas obras, salva pela distância e confere o link do Google Maps;
+#   6. Celular (o JF Obras para Android): as telas a 390 px, sem passar da largura, e a ficha pelo cartão.
+# Tira um print de cada tela a 1366, a 1920 e a 390 px.
 #
 # Como rodar:
 #   (cd app && pnpm build:obras) && cargo build -p eng-cno --bin eng-cno-exemplo \
@@ -173,6 +174,24 @@ def filtros(pg):
     pg.locator('[data-ordem]').select_option(label='Mais novas na base')
 
 
+def celular(pg):
+    """6. O tamanho de celular (o JF Obras para Android): as telas pelas abas de baixo, as obras em cartões, a ficha
+    por cima e nada passando da largura da tela."""
+    pg.set_viewport_size({'width': 390, 'height': 844})
+    for t in ['obras', 'mapa', 'rotas', 'config']:
+        pg.locator(f'[data-tela={t}]').click()
+        pg.wait_for_timeout(700)
+        largura = pg.evaluate('document.documentElement.scrollWidth')
+        conferir(largura <= 392, f'[celular] a tela {t} passa da largura: {largura}px')
+        pg.screenshot(path=F + f'obras-celular-{t}.png', full_page=True)
+    pg.locator('[data-tela=obras]').click()
+    pg.locator('[data-cartao-obra]').first.click()
+    pg.locator('[data-ficha-obra]').wait_for()
+    pg.wait_for_timeout(400)
+    pg.screenshot(path=F + 'obras-celular-ficha.png')
+    pg.keyboard.press('Escape')
+
+
 def main():
     receita, obras = subir()
     try:
@@ -198,6 +217,7 @@ def main():
                 pg.locator(f'[data-tela={t}]').click()
                 pg.wait_for_timeout(700)
                 pg.screenshot(path=F + f'obras-1920-{t}.png')
+            print('celular'); celular(pg)
             conferir(not msgs, f'erros de página: {msgs}')
             b.close()
     finally:

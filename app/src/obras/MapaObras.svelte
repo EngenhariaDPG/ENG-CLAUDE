@@ -141,7 +141,8 @@
   }
 </script>
 
-<div bind:this={caixa} class="w-full rounded-[2px] border border-borda {escolherPonto ? 'cursor-crosshair' : ''}" style:height={altura} data-mapa-obras></div>
+<!-- `isolate`: as camadas do Leaflet (z-index 400 a 1000) ficam por baixo das abas do celular e da ficha -->
+<div bind:this={caixa} class="isolate w-full rounded-[2px] border border-borda {escolherPonto ? 'cursor-crosshair' : ''}" style:height={altura} data-mapa-obras></div>
 
 <style>
   :global(.numero-parada) {

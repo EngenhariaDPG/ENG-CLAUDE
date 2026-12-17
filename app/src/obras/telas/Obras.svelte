@@ -63,7 +63,28 @@
     <Vazio titulo="Nenhuma obra aqui"
       texto={app.base?.obras ? 'Mude a busca ou a aba.' : 'Escolha as cidades em Configurações e clique em Atualizar a base.'} />
   {:else}
-    <div class="overflow-x-auto">
+    <!-- no celular, um cartão por obra (a tabela não cabe na largura) -->
+    <div class="space-y-2 sm:hidden" data-lista-celular>
+      {#each lista.obras as o (o.cno)}
+        {@const est = estadoDa(o)}
+        <div class="card flex cursor-pointer gap-3 p-3" onclick={() => onabrir(o)} onkeydown={(e) => e.key === 'Enter' && onabrir(o)} role="button" tabindex="0" data-cartao-obra={o.cno}>
+          <input type="checkbox" class="mt-1 h-5 w-5 shrink-0" aria-label="Pôr na rota" checked={app.selecionadas.includes(o.cno)}
+            onclick={(e) => e.stopPropagation()} onchange={() => (app.selecionadas = alternar(app.selecionadas, o.cno))} />
+          <div class="min-w-0 flex-1 t-legenda">
+            <div class="font-medium text-texto">{o.nome ?? 'Obra sem nome'}</div>
+            <div class="text-texto-2"><span class="mr-1 rounded-[2px] border border-borda px-1 font-mono">{pessoaDa(o)}</span>{o.empresa ?? 'Pessoa física'}</div>
+            <div class="mt-1">{o.endereco ?? '—'}</div>
+            <div class="text-texto-2">{o.municipio ?? ''}{o.uf ? `/${o.uf}` : ''}{o.aproximado ? ' · no mapa, o centro da cidade' : ''}</div>
+            <div class="mt-1 flex flex-wrap items-center gap-x-3 text-texto-2">
+              <span class="inline-flex items-center gap-1.5 text-texto"><span class="inline-block h-2 w-2 rounded-full" style:background={COR[est]}></span>{NOME_ESTADO[est]}</span>
+              <span>{area(o)}{faixaDa(o.area, app.faixas) ? ` · ${faixaDa(o.area, app.faixas)}` : ''}</span>
+              <span>início {data(o.data_inicio)}</span>
+            </div>
+          </div>
+        </div>
+      {/each}
+    </div>
+    <div class="hidden overflow-x-auto sm:block">
       <table class="tabela" data-lista-obras>
         <thead>
           <tr>
