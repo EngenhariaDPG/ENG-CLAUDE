@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.53.0 — 2026-12-17
+
+**Fase 25: filtros e faixas na base da Receita e nas obras do CNO** (`docs/acabamento/fase-25.md`, F25-R01 a
+F25-R03). Pedido do Denys: os filtros do JF Obras no CRM e a mesma lógica para a base de CNPJ.
+
+- **Obras do CNO:** o tamanho pelas faixas de m² (configuráveis em *O que guardar*) ou pelos m² digitados, a pessoa
+  responsável (jurídica ou física) e a ordem (mais novas, maior ou menor área, responsável, PJ ou PF primeiro) (F25-R01).
+- **Campanha nova:** capital social mínimo e máximo, com as faixas de capital (Configurações › Campanhas e busca);
+  número de estabelecimentos; natureza jurídica (limitada, S.A., individual, cooperativa, associação, condomínio,
+  pública, sociedade simples); bairros; começo do CEP (F25-R02). As campanhas antigas abrem com o mesmo público.
+- **Tela Base da Receita** (Prospectar): as empresas da base local com os mesmos filtros, 100 por página, com porte,
+  capital e faixa, idade, estabelecimentos e contato; sete ordens; *Exportar CSV* (até 50.000 linhas, na pasta
+  Exportações); *Criar campanha com estes filtros* abre a campanha nova já preenchida (F25-R03).
+
 ## 2.52.0 — 2026-12-17
 
 **Fase 24: fontes novas no Raio-X, segunda entrega** (`docs/acabamento/fase-24.md`, F24-R01 a F24-R07, com o Eng ERP

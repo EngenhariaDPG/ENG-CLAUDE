@@ -26,8 +26,8 @@
   </Campo>
   <Campo rotulo="Abertas há (anos)" dica="de / até; vazio = qualquer idade">
     <div class="flex items-center gap-1.5">
-      <input class="input w-20" type="number" min="0" bind:value={perfil.idade_min} placeholder="de" aria-label="Abertas há pelo menos (anos)" data-idade-min />
-      <input class="input w-20" type="number" min="0" bind:value={perfil.idade_max} placeholder="até" aria-label="Abertas há no máximo (anos)" data-idade-max />
+      <input class="input w-20" inputmode="numeric" bind:value={perfil.idade_min} placeholder="de" aria-label="Abertas há pelo menos (anos)" data-idade-min />
+      <input class="input w-20" inputmode="numeric" bind:value={perfil.idade_max} placeholder="até" aria-label="Abertas há no máximo (anos)" data-idade-max />
     </div>
   </Campo>
   <Campo rotulo="Capital social (R$)" dica="a faixa preenche o mínimo e o máximo">
@@ -43,8 +43,8 @@
   </Campo>
   <Campo rotulo="Estabelecimentos da empresa" dica="matriz e filiais na base; de / até">
     <div class="flex items-center gap-1.5">
-      <input class="input w-20" type="number" min="1" bind:value={perfil.estab_min} placeholder="de" aria-label="Estabelecimentos, pelo menos" data-estab-min />
-      <input class="input w-20" type="number" min="1" bind:value={perfil.estab_max} placeholder="até" aria-label="Estabelecimentos, no máximo" data-estab-max />
+      <input class="input w-20" inputmode="numeric" bind:value={perfil.estab_min} placeholder="de" aria-label="Estabelecimentos, pelo menos" data-estab-min />
+      <input class="input w-20" inputmode="numeric" bind:value={perfil.estab_max} placeholder="até" aria-label="Estabelecimentos, no máximo" data-estab-max />
     </div>
   </Campo>
   <Campo rotulo="Bairros" dica="separados por vírgula; qualquer um serve">

@@ -35,15 +35,18 @@ export function perfilVazio(): Perfil {
   return { contato: '', idade_min: '', idade_max: '', capital_min: '', capital_max: '', estab_min: '', estab_max: '', naturezas: [], bairros: '', cep: '' };
 }
 
+/** O campo como texto: um campo numérico do navegador pode entregar número ou null no lugar do texto. */
+const texto = (v: unknown) => (v == null ? '' : String(v));
+
 /** Um número inteiro digitado (vazio = sem filtro). */
 const inteiroOuNada = (t: string) => {
-  const n = numeroDigitado(t);
+  const n = numeroDigitado(texto(t));
   return n == null ? null : Math.round(n);
 };
 
 /** Um valor em R$ digitado ("50.000" ou "50000,00") como o servidor lê (texto com ponto decimal); vazio = sem filtro. */
 const dinheiro = (t: string) => {
-  const n = numeroDigitado(t);
+  const n = numeroDigitado(texto(t));
   return n == null ? null : String(n);
 };
 
@@ -58,8 +61,8 @@ export function perfilParaFiltros(p: Perfil): Pick<Filtros, 'contato' | 'idade_m
     estabelecimentos_min: inteiroOuNada(p.estab_min),
     estabelecimentos_max: inteiroOuNada(p.estab_max),
     naturezas: p.naturezas,
-    bairros: p.bairros.trim() || null,
-    cep_prefixo: p.cep.replace(/\D/g, '') || null,
+    bairros: texto(p.bairros).trim() || null,
+    cep_prefixo: texto(p.cep).replace(/\D/g, '') || null,
   };
 }
 
@@ -70,8 +73,9 @@ export function perfilDosFiltros(f: Partial<Filtros>): Perfil {
     contato: f.contato ?? '',
     idade_min: t(f.idade_min_anos),
     idade_max: t(f.idade_max_anos),
-    capital_min: t(f.capital_min),
-    capital_max: t(f.capital_max),
+    // o servidor usa ponto decimal; o campo, vírgula (o ponto ali é o do milhar)
+    capital_min: t(f.capital_min).replace('.', ','),
+    capital_max: t(f.capital_max).replace('.', ','),
     estab_min: t(f.estabelecimentos_min),
     estab_max: t(f.estabelecimentos_max),
     naturezas: [...(f.naturezas ?? [])],

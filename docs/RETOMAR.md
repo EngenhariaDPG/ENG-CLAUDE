@@ -1,4 +1,21 @@
-# Onde parou (17/12/2026, fase 24 entregue: CRM 2.52.0 e ERP 1.25.0)
+# Onde parou (17/12/2026, fase 25 entregue: CRM 2.53.0)
+
+## Fase 25 — filtros e faixas na base da Receita e nas obras do CNO (17/12)
+- Requisitos: `docs/acabamento/fase-25.md` (F25-R01 a F25-R03, todos aceitos). Pedido do Denys: levar ao CRM os
+  filtros do JF Obras e a mesma ideia para a base de CNPJ. O CRM não tem validade de uso.
+- Faixas configuráveis em `eng_plataforma::faixas` (`Faixa`, `conferir`), usadas pelo CRM (m² e capital) e pelo JF
+  Obras. No front, `app/src/lib/faixas.ts`.
+- Obras do CNO (F25-R01): `obras_cno/faixas.rs` (ordens e pessoa), `ConfigObrasCno.faixas`, filtros na tela.
+- Campanha (F25-R02): `Filtros` ganhou capital máximo, estabelecimentos, naturezas (`NATUREZAS`), bairros e CEP
+  (`onde_fase25` no repositório). As faixas de capital ficam nos parâmetros (`faixas_capital`), pelos comandos em
+  `comandos/campanhas.rs` (fora do módulo, para não criar ligação nova no núcleo). Front: `perfil.ts`,
+  `PerfilEmpresas.svelte`, `FaixasCapital.svelte`.
+- Base da Receita (F25-R03): `campanha/lista_base.rs` (100 por página, CSV até 50.000) e a tela `BaseReceita.svelte`
+  (rota `/base-receita`). "Criar campanha com estes filtros" passa pelo `filtrosDaBase.svelte.ts`.
+- Conferência: `crates/core/tests/base_fase25.rs`, `crates/core/tests/obras_cno.rs`, `perfil.test.ts`,
+  `faixas.test.ts`, `fase25.py` (dados fictícios direto no banco) e a revisão do CRM.
+- Depois: o JF Obras para Android (pedido do Denys, 17/12).
+
 
 ## JF Obras 1.0.0 — programa avulso das obras do CNO (17/12, pedido do Denys; entregue primeiro como "Eng Obras")
 - Fora das fases do acabamento: um `.exe` sem instalador (zip com o `JFObras.exe`, a `WebView2Loader.dll` e o

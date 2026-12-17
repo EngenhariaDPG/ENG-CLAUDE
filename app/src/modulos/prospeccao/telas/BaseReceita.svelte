@@ -56,7 +56,7 @@
   });
 
   /** Os filtros da tela (os mesmos da campanha; a lista não tira clientes nem quem está em campanha). */
-  function filtros(): Filtros {
+  function filtrosDaTela(): Filtros {
     return {
       ufs,
       setores: setoresIds,
@@ -79,7 +79,7 @@
   let espera: ReturnType<typeof setTimeout> | undefined;
   // qualquer filtro muda: volta à página 1 e pede de novo (meio segundo depois da última mudança)
   $effect(() => {
-    JSON.stringify(filtros());
+    JSON.stringify(filtrosDaTela());
     void ordem;
     pagina = 1;
     clearTimeout(espera);
@@ -90,7 +90,7 @@
     if (!ufs.length) return (lista = null);
     carregando = true;
     try {
-      lista = await chamar('campanha_base_listar', { filtros: filtros(), ordem, pagina });
+      lista = await chamar('campanha_base_listar', { filtros: filtrosDaTela(), ordem, pagina });
     } catch (e) {
       tratarErro(e);
     } finally {
@@ -103,7 +103,7 @@
   }
 
   async function exportar() {
-    const r = await executar('campanha_base_exportar', { filtros: filtros(), ordem });
+    const r = await executar('campanha_base_exportar', { filtros: filtrosDaTela(), ordem });
     if (r) {
       toast.ok(`${inteiro(r.linhas)} empresa(s) exportada(s) para ${r.arquivo}`);
       if (noDesktop) executar('sistema_abrir_pasta', { caminho: r.arquivo });
@@ -111,7 +111,7 @@
   }
 
   function criarCampanha() {
-    filtrosDaBase.filtros = { ...filtros(), excluir_clientes: true, excluir_outras_campanhas: true, manter_punidas: false };
+    filtrosDaBase.filtros = { ...filtrosDaTela(), excluir_clientes: true, excluir_outras_campanhas: true, manter_punidas: false };
     ir('/campanhas/nova?da_base=1');
   }
 

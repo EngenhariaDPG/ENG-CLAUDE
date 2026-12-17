@@ -20,7 +20,7 @@ tela; ao lado dele fica o nome da tela aberta. Esc ou um clique fora fecha. Os b
 | Hoje | o painel do dia, com a aba Agenda |
 | Vender | Entradas (quem chegou), Funil, Propostas, Carteira |
 | Clientes | Empresas (abas Lista e Mapa), Parceiros |
-| Prospectar | Campanhas (abas Personas e Setores), Licitações, Obras do CNO, Raio-X de negócios, E-mail |
+| Prospectar | Campanhas (abas Personas e Setores), Licitações, Obras do CNO, Setores da cidade, Base da Receita, Raio-X de negócios, E-mail |
 | Resultados | meta do mês, revisão da semana, mercado e motivos de compra |
 
 À direita da barra ficam a busca (Ctrl K), o Prumo (Ctrl J) e a engrenagem, que abre as **Configurações**: dados do
@@ -197,6 +197,17 @@ e-mail quando a base da Receita (CNPJ) tem a empresa. *Tenho interesse* pede o s
 cadastra a empresa pelo CNPJ e cria a oportunidade com origem "Obra nova (CNO)". Quando o responsável é pessoa física,
 o CNO não traz o CPF: descarte ou cadastre a empresa à mão. *Descartar* pede o motivo (aba Descartadas); *Reabrir*
 volta para as novas. O Hoje conta as obras novas desde a última vez que você abriu a lista.
+
+Na barra da lista (2.53): o *tamanho* pelas faixas de m² ou *Escolher os m²…* (acima de / até), *Só pessoa jurídica*
+ou *Só pessoa física* (sem CNPJ no CNO) e a *ordem* (mais novas, maior ou menor área, responsável, PJ ou PF
+primeiro). As faixas (nome e limite; a última não tem limite) ficam em *O que guardar*.
+
+**Base da Receita** (menu Prospectar, 2.53). A lista das empresas da base local da Receita, com os filtros da campanha
+nova: estados, setores, porte, só matrizes, tirar MEI, nome e o perfil (contato, idade, capital social, número de
+estabelecimentos, bairros, começo do CEP e natureza jurídica). Escolher uma *faixa de capital* preenche o mínimo e o
+máximo; as faixas ficam em Configurações › Campanhas e busca. Cada linha mostra o porte, o capital (com a faixa), a
+idade, os estabelecimentos e o contato; 100 por página, na ordem escolhida. *Exportar CSV* grava a lista inteira (até
+50.000) na pasta Exportações; *Criar campanha com estes filtros* abre a campanha nova já preenchida.
 
 **Bases públicas** (Configurações → Bases públicas, 2.48). Marque as bases e clique em *Importar ou atualizar*; o
 Raio-X de cada empresa consulta a cópia local, sem internet. As da 2.48: *Empresas punidas (CEIS e CNEP)* — a ficha da

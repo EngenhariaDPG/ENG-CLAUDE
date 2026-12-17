@@ -165,7 +165,7 @@ pub async fn exportar_csv(db: &Db, f: Filtros, ordem: Option<&str>) -> Resultado
                 .map(capitalizar)
                 .unwrap_or_default(),
             e.cnae.clone().unwrap_or_default(),
-            e.cidade.clone().unwrap_or_default(),
+            e.cidade.as_deref().map(capitalizar).unwrap_or_default(),
             e.uf.clone(),
             e.bairro.clone().unwrap_or_default(),
             receita::porte_texto(e.porte.as_deref()).to_string(),

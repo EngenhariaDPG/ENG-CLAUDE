@@ -1,6 +1,6 @@
 # Fase 25 — filtros e faixas na base da Receita e nas obras do CNO
 
-**Situação da fase:** em andamento
+**Situação da fase:** feita (17/12/2026)
 **Início:** 8b6751d
 **Versões:** Eng CRM 2.53.0
 
