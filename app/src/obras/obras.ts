@@ -1,6 +1,7 @@
 // As regras de tela do JF Obras, fora dos componentes para terem teste: o estado de cada obra (a cor no mapa e a
 // etiqueta na lista), o texto da situação e a seleção das obras para a rota.
 import type { Faixa, Filtro, Obra, Ordem, RecorteArea, SituacaoCno } from './gerado/api';
+import { faixaDe, recorteDa, recorteDaFaixa as recorteDaFaixaComum, rotuloDaFaixa as rotuloComum, type Escolha } from '$lib/faixas';
 
 /** O estado da obra para o Denys, na ordem de prioridade: descartada, interesse, visitada, nova, a visitar. */
 export type EstadoObra = 'descartada' | 'interesse' | 'visitada' | 'nova' | 'a_visitar';
@@ -98,33 +99,25 @@ export function pessoaDa(o: Obra): 'PJ' | 'PF' {
   return o.cnpj ? 'PJ' : 'PF';
 }
 
-/** Um número de m² como a tela escreve ("2.000"). */
-const m2 = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 0 });
-
-/** A faixa de tamanho da área (a primeira cujo limite cobre a área); `null` sem área. */
+/** A faixa de tamanho da área ($lib/faixas, comum ao Eng CRM); `null` sem área. */
 export function faixaDa(area: number | null | undefined, faixas: Faixa[]): string | null {
-  if (area == null || !faixas.length) return null;
-  return (faixas.find((f) => f.ate == null || area <= f.ate) ?? faixas[faixas.length - 1]).nome;
+  return faixaDe(area, faixas);
 }
 
 /** O recorte de área de uma faixa: acima do limite da anterior, até o limite dela. */
 export function recorteDaFaixa(faixas: Faixa[], i: number): RecorteArea {
-  return { acima_de: i > 0 ? (faixas[i - 1].ate ?? null) : null, ate: faixas[i]?.ate ?? null };
+  return recorteDaFaixaComum(faixas, i);
 }
 
 /** A faixa como o seletor escreve ("Média (500 a 2.000 m²)"). */
 export function rotuloDaFaixa(faixas: Faixa[], i: number): string {
-  const { acima_de, ate } = recorteDaFaixa(faixas, i);
-  const limites = acima_de == null ? `até ${m2(ate ?? 0)} m²` : ate == null ? `acima de ${m2(acima_de)} m²` : `${m2(acima_de)} a ${m2(ate)} m²`;
-  return `${faixas[i].nome} (${limites})`;
+  return rotuloComum(faixas, i, 'm²');
 }
 
 /** O tamanho escolhido nos filtros: todos, uma faixa (pelo número) ou os limites digitados. */
-export type Tamanho = { modo: 'todos' } | { modo: 'faixa'; faixa: number } | { modo: 'livre'; acima_de: number | null; ate: number | null };
+export type Tamanho = Escolha;
 
 /** O recorte que vai para o servidor (vazio = todos os tamanhos). */
 export function recorteDo(t: Tamanho, faixas: Faixa[]): RecorteArea | null {
-  if (t.modo === 'faixa') return recorteDaFaixa(faixas, t.faixa);
-  if (t.modo === 'livre' && (t.acima_de != null || t.ate != null)) return { acima_de: t.acima_de, ate: t.ate };
-  return null;
+  return recorteDa(t, faixas);
 }

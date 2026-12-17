@@ -8,6 +8,7 @@
 //! o motivo. A lista mostra o telefone e o e-mail do responsável quando a base da Receita (CNPJ) tem a empresa.
 //! No molde dos editais abertos (`crate::editais`).
 
+pub mod faixas;
 pub mod repositorio;
 #[cfg(test)]
 mod testes;
@@ -55,6 +56,8 @@ pub struct ConfigObrasCno {
     pub situacoes: Vec<Situacao>,
     /// Só as obras que começaram nos últimos tantos meses (0 = todas).
     pub meses: i64,
+    /// [F25-R01] As faixas de tamanho pela área (m²), da menor para a maior; a última não tem limite.
+    pub faixas: Vec<faixas::FaixaArea>,
 }
 
 impl Default for ConfigObrasCno {
@@ -63,6 +66,7 @@ impl Default for ConfigObrasCno {
             cidades: vec![],
             situacoes: vec![Situacao::Ativa],
             meses: 24,
+            faixas: faixas::faixas_padrao(),
         }
     }
 }
@@ -102,6 +106,7 @@ impl ConfigObrasCno {
             ));
         }
         self.meses = self.meses.clamp(0, 240);
+        self.faixas = faixas::conferir_faixas(self.faixas)?;
         Ok(self)
     }
 }
@@ -219,6 +224,15 @@ pub struct FiltroObrasCno {
     pub marcacao: Option<String>,
     /// Um texto no nome, no responsável, no endereço, na cidade ou no número.
     pub texto: Option<String>,
+    /// [F25-R01] Mais que tantos m² (vazio = sem limite; com limite, a obra sem área sai).
+    pub acima_de: Option<f64>,
+    /// [F25-R01] Até tantos m².
+    pub ate: Option<f64>,
+    /// [F25-R01] "juridica" (com CNPJ no CNO) ou "fisica" (sem); vazio = as duas.
+    pub pessoa: Option<String>,
+    /// [F25-R01] "novas", "maior_area", "menor_area", "inicio" (padrão), "responsavel", "juridica_primeiro" ou
+    /// "fisica_primeiro".
+    pub ordem: Option<String>,
 }
 
 /// A tela: a configuração, a atualização e a lista.

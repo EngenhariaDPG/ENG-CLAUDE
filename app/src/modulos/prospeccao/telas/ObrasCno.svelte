@@ -4,6 +4,8 @@
   // o arquivo aberto (300 MB) em segundo plano, com o progresso e "Parar". "Tenho interesse" vira oportunidade
   // com origem "Obra nova (CNO)"; "Descartar" guarda o motivo; "Reabrir" volta a descartada para as novas.
   // No molde de lista, como as Licitações; as abas pedem ao banco só a marcação escolhida.
+  // Fase 25 (F25-R01): o tamanho (faixas de m² da configuração ou os m² digitados), a pessoa responsável (jurídica
+  // com CNPJ no CNO, física sem) e a ordem, como no JF Obras.
   import { onDestroy, onMount } from 'svelte';
   import { chamar, executar, tratarErro } from '$lib/api';
   import { ir } from '$lib/rota.svelte';
@@ -18,6 +20,19 @@
   import MoldeLista from '$lib/ui/lista/MoldeLista.svelte';
   import FormModal from '$lib/kit/FormModal.svelte';
   import { Formulario } from '$lib/kit/formulario.svelte';
+  import { faixaDe, novaFaixa, numeroDigitado, recorteDa, rotuloDaFaixa, type Escolha } from '$lib/faixas';
+  import type { FaixaArea } from '$lib/tipos';
+
+  /** As ordens da lista (o padrão, o início mais novo, é o de antes da fase 25). */
+  const ORDENS: [string, string][] = [
+    ['inicio', 'Início mais recente'],
+    ['novas', 'Mais novas na lista'],
+    ['maior_area', 'Maior área (m²)'],
+    ['menor_area', 'Menor área (m²)'],
+    ['responsavel', 'Responsável (A a Z)'],
+    ['juridica_primeiro', 'Pessoa jurídica primeiro'],
+    ['fisica_primeiro', 'Pessoa física primeiro'],
+  ];
 
   /** As situações do CNO, na ordem em que aparecem nas escolhas. */
   const SITUACOES: Record<SituacaoCno, string> = { ativa: 'Ativa', paralisada: 'Paralisada', suspensa: 'Suspensa', encerrada: 'Encerrada', nula: 'Nula', outra: 'Outra' };
@@ -34,12 +49,28 @@
   let aba = $state('nova');
   let texto = $state('');
   let andamento = $state<Progresso | null>(null);
+  // [F25-R01] os filtros de tamanho, de pessoa e a ordem
+  let tamanho = $state<Escolha>({ modo: 'todos' });
+  let pessoa = $state('');
+  let ordem = $state('inicio');
+  const faixas = $derived(p?.config.faixas ?? []);
+  /** O valor do seletor de tamanho: "todos", "livre" ou o número da faixa. */
+  const valorTamanho = $derived(tamanho.modo === 'faixa' ? String(tamanho.faixa) : tamanho.modo);
+  function escolherTamanho(v: string) {
+    tamanho = v === 'todos' ? { modo: 'todos' } : v === 'livre' ? { modo: 'livre', acima_de: null, ate: null } : { modo: 'faixa', faixa: Number(v) };
+  }
+  function limite(campo: 'acima_de' | 'ate', t: string) {
+    if (tamanho.modo === 'livre') tamanho = { ...tamanho, [campo]: numeroDigitado(t) };
+  }
   let timer: ReturnType<typeof setTimeout> | undefined;
   onDestroy(() => clearTimeout(timer));
 
   async function carregar() {
     try {
-      p = await chamar('obra_cno_painel', { filtro: { marcacao: aba || null, texto: texto || null } });
+      const r = recorteDa(tamanho, faixas);
+      p = await chamar('obra_cno_painel', {
+        filtro: { marcacao: aba || null, texto: texto || null, acima_de: r?.acima_de ?? null, ate: r?.ate ?? null, pessoa: pessoa || null, ordem },
+      });
       andamento = p.progresso;
     } catch (e) {
       tratarErro(e);
@@ -64,6 +95,9 @@
   // a aba trocada pede a lista de novo (e a primeira carga)
   $effect(() => {
     void aba;
+    void tamanho;
+    void pessoa;
+    void ordem;
     carregar();
   });
   async function atualizar() {
@@ -83,10 +117,15 @@
 
   // ---- as escolhas: uma cidade por linha ("Juiz de Fora/MG"), as situações e os meses
   let abrirConfig = $state(false);
-  let cfg = $state({ cidades: '', situacoes: [] as SituacaoCno[], meses: 24 });
+  let cfg = $state({ cidades: '', situacoes: [] as SituacaoCno[], meses: 24, faixas: [] as FaixaArea[] });
   function editarConfig() {
     if (!p) return;
-    cfg = { cidades: p.config.cidades.map((c) => `${c.nome}/${c.uf}`).join('\n'), situacoes: [...p.config.situacoes], meses: Number(p.config.meses) };
+    cfg = {
+      cidades: p.config.cidades.map((c) => `${c.nome}/${c.uf}`).join('\n'),
+      situacoes: [...p.config.situacoes],
+      meses: Number(p.config.meses),
+      faixas: p.config.faixas.map((f) => ({ ...f })),
+    };
     abrirConfig = true;
   }
   /** "Juiz de Fora/MG", "Juiz de Fora - MG" ou "MG Juiz de Fora" → { uf, nome }. */
@@ -98,7 +137,7 @@
     return comeco ? { uf: comeco[1].toUpperCase(), nome: comeco[2].trim() } : { uf: '', nome: t };
   }
   const formConfig = new Formulario(async () => {
-    const c: ConfigObrasCno = { cidades: cfg.cidades.split('\n').filter((l) => l.trim()).map(cidade), situacoes: cfg.situacoes, meses: Number(cfg.meses) };
+    const c: ConfigObrasCno = { cidades: cfg.cidades.split('\n').filter((l) => l.trim()).map(cidade), situacoes: cfg.situacoes, meses: Number(cfg.meses), faixas: cfg.faixas };
     await chamar('obra_cno_config_salvar', { config: c });
     toast.ok('Escolhas gravadas');
     abrirConfig = false;
@@ -159,6 +198,23 @@
     {/if}
     {#if andamento?.ativo}<div class="mt-2"><BarraProgresso p={andamento} /></div>{/if}
   {/snippet}
+  {#snippet filtros()}
+    <select class="input w-64" aria-label="Tamanho da obra (m²)" value={valorTamanho} onchange={(e) => escolherTamanho(e.currentTarget.value)} data-tamanho>
+      <option value="todos">Todos os tamanhos</option>
+      {#each faixas as _, i (i)}<option value={String(i)}>{rotuloDaFaixa(faixas, i, 'm²')}</option>{/each}
+      <option value="livre">Escolher os m²…</option>
+    </select>
+    {#if tamanho.modo === 'livre'}
+      <input class="input w-28" inputmode="decimal" placeholder="Acima de m²" aria-label="Acima de quantos m²" onchange={(e) => limite('acima_de', e.currentTarget.value)} data-acima-de />
+      <input class="input w-28" inputmode="decimal" placeholder="Até m²" aria-label="Até quantos m²" onchange={(e) => limite('ate', e.currentTarget.value)} data-ate />
+    {/if}
+    <select class="input w-44" aria-label="Pessoa jurídica ou física" bind:value={pessoa} data-pessoa>
+      <option value="">PJ e PF</option><option value="juridica">Só pessoa jurídica</option><option value="fisica">Só pessoa física</option>
+    </select>
+    <select class="input w-60" aria-label="Ordem" bind:value={ordem} data-ordem>
+      {#each ORDENS as [id, rotulo] (id)}<option value={id}>{rotulo}</option>{/each}
+    </select>
+  {/snippet}
   {#snippet outras()}<button class="btn" onclick={editarConfig}>O que guardar</button>{/snippet}
   {#snippet acao()}
     {#if andamento?.ativo}
@@ -203,7 +259,7 @@
                   <div class="text-texto-3">Pessoa física (o CNO não traz o CPF)</div>
                 {/if}
               </td>
-              <td class="num t-legenda whitespace-nowrap">{o.area ? `${inteiro(Math.round(o.area))} ${unidade(o.unidade)}` : '—'}</td>
+              <td class="num t-legenda whitespace-nowrap">{o.area ? `${inteiro(Math.round(o.area))} ${unidade(o.unidade)}` : '—'}<div class="text-texto-3">{faixaDe(o.area, faixas) ?? ''}</div></td>
               <td><div class="flex flex-col items-end gap-1">
                 {#if o.marcacao === 'nova'}
                   {#if o.cnpj_responsavel}<button class="btn btn-sm" onclick={() => interesse(o)}>Tenho interesse</button>{/if}
@@ -235,6 +291,23 @@
     {#if formConfig.de('situacoes', 'x')}<p class="t-legenda text-perigo">Escolha ao menos uma situação</p>{/if}
   </div>
   <Campo rotulo="Início nos últimos (meses)" dica="0: qualquer início"><input class="input w-24" type="number" min="0" max="240" bind:value={cfg.meses} /></Campo>
+  <div class="inteiro space-y-1.5" data-faixas>
+    <div class="rotulo">Faixas de tamanho (m²)</div>
+    {#each cfg.faixas as f, i (i)}
+      <div class="flex flex-wrap items-center gap-2 t-legenda">
+        <input class="input w-44" maxlength="30" bind:value={f.nome} aria-label="Nome da faixa {i + 1}" />
+        {#if i < cfg.faixas.length - 1}
+          até <input class="input w-28" type="number" min="1" aria-label="Até quantos m² (faixa {i + 1})" value={f.ate ?? ''}
+            onchange={(e) => (f.ate = numeroDigitado(e.currentTarget.value))} /> m²
+        {:else}
+          <span class="text-texto-3">acima de {inteiro(cfg.faixas[i - 1]?.ate ?? 0)} m²</span>
+        {/if}
+        {#if cfg.faixas.length > 1}<button type="button" class="btn btn-sm btn-fantasma" onclick={() => (cfg.faixas = cfg.faixas.filter((_, k) => k !== i))}>Tirar</button>{/if}
+      </div>
+    {/each}
+    {#if cfg.faixas.length < 8}<button type="button" class="btn btn-sm" onclick={() => (cfg.faixas = novaFaixa(cfg.faixas, 1000) as FaixaArea[])}>Adicionar faixa</button>{/if}
+    {#if formConfig.de('faixas', 'x')}<p class="t-legenda text-perigo">{formConfig.de('faixas', 'Confira as faixas: os limites sobem de uma para a outra')}</p>{/if}
+  </div>
 </FormModal>
 
 <FormModal bind:aberto={abrirInteresse} titulo="Tenho interesse na obra" form={formInteresse} rotulo="Criar oportunidade">

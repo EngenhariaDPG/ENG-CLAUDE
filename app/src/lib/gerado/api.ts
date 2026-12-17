@@ -1250,7 +1250,11 @@ situacoes: Array<SituacaoCno>,
 /**
  * Só as obras que começaram nos últimos tantos meses (0 = todas).
  */
-meses: number, };
+meses: number, 
+/**
+ * [F25-R01] As faixas de tamanho pela área (m²), da menor para a maior; a última não tem limite.
+ */
+faixas: Array<FaixaArea>, };
 
 export type ConfigPrimeiraAbertura = { 
 /**
@@ -3943,6 +3947,16 @@ id?: number | null,
  */
 dados: DadosExigencia, };
 
+export type FaixaArea = { 
+/**
+ * O nome ("Pequena", "Média", "Grande").
+ */
+nome: string, 
+/**
+ * Até quantos m² (vazio = sem limite: a última faixa).
+ */
+ate?: number | null, };
+
 export type Feito = { 
 /**
  * sempre `true` (erro vem como erro)
@@ -4294,7 +4308,24 @@ marcacao?: string | null,
 /**
  * Um texto no nome, no responsável, no endereço, na cidade ou no número.
  */
-texto?: string | null, };
+texto?: string | null, 
+/**
+ * [F25-R01] Mais que tantos m² (vazio = sem limite; com limite, a obra sem área sai).
+ */
+acima_de?: number | null, 
+/**
+ * [F25-R01] Até tantos m².
+ */
+ate?: number | null, 
+/**
+ * [F25-R01] "juridica" (com CNPJ no CNO) ou "fisica" (sem); vazio = as duas.
+ */
+pessoa?: string | null, 
+/**
+ * [F25-R01] "novas", "maior_area", "menor_area", "inicio" (padrão), "responsavel", "juridica_primeiro" ou
+ * "fisica_primeiro".
+ */
+ordem?: string | null, };
 
 export type FiltroOportunidade = { 
 /**

@@ -129,6 +129,7 @@ async fn escolhas(db: &Db) {
             cidades: vec![cidade("mg", "Juiz de Fora"), cidade("MG", "JUIZ DE FORA")],
             situacoes: vec![Situacao::Ativa, Situacao::Paralisada, Situacao::Encerrada],
             meses: 24,
+            faixas: obras_cno::faixas::faixas_padrao(),
         },
     )
     .await
@@ -141,10 +142,29 @@ async fn escolhas(db: &Db) {
 async fn aba(db: &Db, marcacao: &str) -> Vec<String> {
     let f = FiltroObrasCno {
         marcacao: Some(marcacao.into()),
-        texto: None,
+        ..Default::default()
     };
     let p = obras_cno::painel(db, &f).await.unwrap();
     p.obras.into_iter().map(|o| o.cno).collect()
+}
+
+/// [F25-R01] o tamanho (m²), a pessoa e a ordem: todas as obras de exemplo têm 1.500,5 m²; a casa é de pessoa física.
+async fn f25_r01_tamanho_pessoa_e_ordem(db: &Db) {
+    let lista = |f: FiltroObrasCno| async move {
+        obras_cno::painel(db, &f).await.unwrap().obras.into_iter().map(|o| o.cno).collect::<Vec<_>>()
+    };
+    let todas = lista(FiltroObrasCno::default()).await;
+    assert!(todas.len() >= 3, "{todas:?}");
+    let pf = lista(FiltroObrasCno { pessoa: Some("fisica".into()), ..Default::default() }).await;
+    assert_eq!(pf, ["900000000003"]);
+    let pj = lista(FiltroObrasCno { pessoa: Some("juridica".into()), ..Default::default() }).await;
+    assert_eq!(pj.len(), todas.len() - 1);
+    let media = lista(FiltroObrasCno { acima_de: Some(500.0), ate: Some(2000.0), ..Default::default() }).await;
+    assert_eq!(media.len(), todas.len());
+    let grande = lista(FiltroObrasCno { acima_de: Some(2000.0), ..Default::default() }).await;
+    assert!(grande.is_empty(), "{grande:?}");
+    let pf_primeiro = lista(FiltroObrasCno { ordem: Some("fisica_primeiro".into()), ..Default::default() }).await;
+    assert_eq!(pf_primeiro[0], "900000000003");
 }
 
 /// [F9-R04] interesse, descarte e reabrir.
@@ -222,6 +242,7 @@ async fn primeira_atualizacao(db: &Db) {
     let f = FiltroObrasCno {
         marcacao: Some("nova".into()),
         texto: Some("torre a".into()),
+        ..Default::default()
     };
     let p = obras_cno::painel(db, &f).await.unwrap();
     assert_eq!((p.novas, p.obras.len()), (3, 1));
@@ -287,6 +308,7 @@ async fn f9_r03_f9_r04_obras_do_cno() {
     construtora_na_receita(&db).await;
     escolhas(&db).await;
     primeira_atualizacao(&db).await;
+    f25_r01_tamanho_pessoa_e_ordem(&db).await;
     decisoes(&db).await;
     receita_mudou(&db).await;
     let sql = "SELECT count(*) FROM auditoria WHERE entidade = 'obra_cno'";

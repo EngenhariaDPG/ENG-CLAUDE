@@ -18,6 +18,7 @@ fn f9_r03_configuracao() {
         ],
         situacoes: vec![Situacao::Ativa, Situacao::Ativa],
         meses: 500,
+        faixas: faixas::faixas_padrao(),
     }
     .conferir()
     .unwrap();

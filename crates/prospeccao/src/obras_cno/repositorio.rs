@@ -84,14 +84,20 @@ impl ObrasCno {
     /// A lista, pela marcação e pelo texto (nome, responsável, endereço, cidade), as de início mais novo primeiro.
     pub async fn listar(db: &Db, f: &FiltroObrasCno) -> Resultado<Vec<ObraNaLista>> {
         let texto = f.texto.as_deref().map(str::trim).filter(|t| !t.is_empty());
+        // [F25-R01] a área, a pessoa e a ordem: a área vai como parâmetro; a pessoa e a ordem, como texto fixo
         Ok(sqlx::query_as(&format!(
             "{SELECT} WHERE ($1::text IS NULL OR o.marcacao = $1) AND ($2::text IS NULL OR \
                eng_norm(coalesce(o.nome,'') || ' ' || coalesce(o.nome_empresarial,'') || ' ' || coalesce(o.endereco,'') \
                || ' ' || coalesce(o.municipio,'') || ' ' || o.cno) LIKE '%' || eng_norm($2) || '%') \
-             ORDER BY o.inicio DESC NULLS LAST, o.cno LIMIT 1000"
+               AND ($3::float8 IS NULL OR o.area > $3) AND ($4::float8 IS NULL OR o.area <= $4){} \
+             ORDER BY {} LIMIT 1000",
+            super::faixas::condicao_pessoa(f.pessoa.as_deref()),
+            super::faixas::ordenacao(f.ordem.as_deref())
         ))
         .bind(f.marcacao.as_deref())
         .bind(texto)
+        .bind(f.acima_de.filter(|x| x.is_finite()))
+        .bind(f.ate.filter(|x| x.is_finite()))
         .fetch_all(db)
         .await?)
     }
