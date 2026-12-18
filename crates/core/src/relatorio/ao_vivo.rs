@@ -100,6 +100,40 @@ fn alvos(cnpj: &str, e: Option<EmpresaDeTeste>, cfg: &Config) -> (dossie::Alvo, 
     (d, p)
 }
 
+/// O detalhe sem o nome da empresa de teste quando ela é a do CNPJ digitado (pode ser um cliente): o nome vira
+/// "[empresa de teste]". A CEMIG, padrão, fica como está.
+pub fn sem_o_nome(texto: &str, alvo: &dossie::Alvo) -> String {
+    let mut t = sem_identificacao(texto);
+    if alvo.cnpj.as_deref() != Some(CNPJ_PADRAO) {
+        for nome in [&alvo.razao_social, &alvo.nome] {
+            if nome.trim().len() >= 3 {
+                t = substituir_sem_caixa(&t, nome.trim(), "[empresa de teste]");
+            }
+        }
+    }
+    t
+}
+
+/// Troca `de` por `para` sem olhar maiúsculas e minúsculas.
+fn substituir_sem_caixa(texto: &str, de: &str, para: &str) -> String {
+    let (baixo, de_baixo) = (texto.to_lowercase(), de.to_lowercase());
+    // a troca só é segura quando minúsculas não mudam o tamanho do texto (sem letras especiais)
+    if baixo.len() != texto.len() {
+        return texto.replace(de, para);
+    }
+    let mut saida = String::new();
+    let mut resto = 0;
+    for (i, _) in baixo.match_indices(&de_baixo) {
+        if i >= resto {
+            saida.push_str(&texto[resto..i]);
+            saida.push_str(para);
+            resto = i + de.len();
+        }
+    }
+    saida.push_str(&texto[resto..]);
+    saida
+}
+
 /// O estado de uma consulta do dossiê: falhou é falha, bloqueado é atenção, o resto informa.
 fn estado_da_consulta(situacao: &str) -> &'static str {
     match situacao {
@@ -160,7 +194,7 @@ async fn itens_do_raio_x(
                     format!("Ao vivo: {}", nome_da_fonte(&c.fonte)),
                     estado_da_consulta(&c.situacao),
                     c.situacao.clone(),
-                    sem_identificacao(&c.detalhe),
+                    sem_o_nome(&c.detalhe, alvo),
                 )
             }));
         }
@@ -179,7 +213,7 @@ async fn itens_do_raio_x(
                 format!(
                     "{}{}{s:.0} s",
                     if c.busca_bloqueada { "o buscador pediu verificação (captcha); " } else { "" },
-                    c.avisos.iter().map(|a| sem_identificacao(a) + "; ").collect::<String>()
+                    c.avisos.iter().map(|a| sem_o_nome(a, alvo) + "; ").collect::<String>()
                 ),
             )
         }
@@ -215,7 +249,11 @@ async fn itens_das_origens(db: &Db, cfg: &Config) -> Vec<ItemRelatorio> {
     v.push(item_teste(
         "CNO: arquivo das obras na Receita",
         r.map(|(versao, bytes)| {
-            format!("{}, {}", versao.unwrap_or_else(|| "sem data".into()), super::tamanho(bytes as i64))
+            format!(
+                "{}, {}",
+                versao.unwrap_or_else(|| "sem data".into()),
+                if bytes > 0 { super::tamanho(bytes as i64) } else { "tamanho não informado".into() }
+            )
         }),
         s,
     ));
@@ -235,20 +273,27 @@ async fn itens_dos_servicos(db: &Db, cfg: &Config, ia: &Ia) -> Vec<ItemRelatorio
     let (r, s) = medir(PRAZO, radar::sondar_feeds(db, 3)).await;
     match r {
         Ok(feeds) if feeds.is_empty() => v.push(item("Radar de notícias", "info", "nenhuma busca cadastrada", "")),
-        Ok(feeds) => v.extend(feeds.into_iter().map(|(busca, r)| {
-            item_teste(&format!("Radar: {}", sem_identificacao(&busca)), r.map(|n| format!("{n} notícia(s) no feed")), s)
+        // o texto da busca pode ter o nome de um cliente: só o número da busca aparece
+        Ok(feeds) => v.extend(feeds.into_iter().enumerate().map(|(k, (_, r))| {
+            item_teste(&format!("Radar: busca {}", k + 1), r.map(|n| format!("{n} notícia(s) no feed")), s)
         })),
         Err(e) => v.push(item("Radar de notícias", "falha", "não respondeu", e)),
     }
     let (r, s) = medir(PRAZO, async {
         let http = eng_geo::cliente_http("Eng CRM")?;
-        let e = eng_geo::Endereco { cidade: Some("Juiz de Fora"), uf: Some("MG"), logradouro: None, bairro: None, cep: None };
+        let e = eng_geo::Endereco {
+            logradouro: Some("Rua Halfeld"),
+            cidade: Some("Juiz de Fora"),
+            uf: Some("MG"),
+            bairro: None,
+            cep: None,
+        };
         Ok(eng_geo::localizar(&http, &e).await?)
     })
     .await;
     v.push(item_teste(
         "Localização de endereços (OpenStreetMap)",
-        r.and_then(|p| p.map(|_| "achou Juiz de Fora".to_string()).ok_or_else(|| "não achou Juiz de Fora".to_string())),
+        r.and_then(|p| p.map(|_| "achou a Rua Halfeld em Juiz de Fora".to_string()).ok_or_else(|| "não achou a Rua Halfeld".to_string())),
         s,
     ));
     for (nome, url) in [
@@ -265,7 +310,7 @@ async fn itens_dos_servicos(db: &Db, cfg: &Config, ia: &Ia) -> Vec<ItemRelatorio
         let (r, s) = medir(Duration::from_secs(180), eng_prospeccao::fila::testar_ia(cfg, ia)).await;
         v.push(item_teste("IA local", r.map(|x| format!("respondeu a {:.1} tokens/s", x.tokens_por_segundo)), s));
     } else {
-        v.push(item("IA local", "info", "não testada", "a IA não está disponível (veja Integrações)"));
+        v.push(item("IA local", "info", "não testada", "a IA não está instalada (veja Programa e computador)"));
     }
     v
 }

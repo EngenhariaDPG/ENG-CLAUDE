@@ -1,4 +1,21 @@
-# Onde parou (17/12/2026, fase 25 entregue: CRM 2.53.0)
+# Onde parou (18/12/2026, fase 26 entregue: CRM 2.54.0)
+
+## Fase 26 — relatório de funcionamento (18/12)
+- Pedido do Denys (17/12, 21:23): um relatório do software instalado para o Claude ver se as bases, os cruzamentos e
+  as integrações funcionam. Requisitos em `docs/acabamento/fase-26.md` (F26-R01 a F26-R06).
+- Código: `crates/core/src/relatorio/` (`programa`, `bases`, `uso`, `ao_vivo`, `repositorio` só leitura) e
+  `api/relatorio.rs` (tarefa `tarefa_relatorio`, último relatório em memória). Comandos `sistema_relatorio` e
+  `sistema_relatorio_gerar {ao_vivo, cnpj}`. Tela `/relatorio-funcionamento` (atalho em Configurações › Sistema).
+- Sondagens sem download: `dossie/bases/sondagem.rs` (cada base tem `sondar()`), `eng_cno::sondar`,
+  `editais::sondar`, `radar::sondar_feeds`. Empresa de teste padrão: CEMIG (17.155.730/0001-64).
+- O arquivo `relatorio-funcionamento-AAAAMMDD-HHMM.md` vai para `<pasta de arquivos>/diagnostico`. Sem dado de
+  cliente: `sem_identificacao` tira números de 8+ algarismos e a consulta das URLs; o nome da empresa digitada vira
+  "[empresa de teste]"; o radar mostra "busca N".
+- Conferência: `relatorio::testes` (unidade), `crates/core/tests/relatorio_fase26.rs` (banco), `fase26.py` (tela,
+  arquivo, teste ao vivo em ~90 s aqui) e a revisão do CRM.
+- Próximo: o Denys roda o relatório com o teste ao vivo no computador dele e manda o arquivo; a lapidação final sai
+  dele.
+
 
 ## Fase 25 — filtros e faixas na base da Receita e nas obras do CNO (17/12)
 - Requisitos: `docs/acabamento/fase-25.md` (F25-R01 a F25-R03, todos aceitos). Pedido do Denys: levar ao CRM os

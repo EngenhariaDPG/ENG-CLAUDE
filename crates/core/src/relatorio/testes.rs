@@ -48,6 +48,7 @@ fn f26_r05_sem_identificacao() {
         "erro em https://x.gov.br/api?… BOA: 500"
     );
     assert_eq!(sem_identificacao("HTTP 429 em 2026"), "HTTP 429 em 2026");
+    assert_eq!(sem_identificacao("sem acesso (internet?): erro"), "sem acesso (internet?): erro");
     assert_eq!(sem_identificacao(&"a".repeat(300)).chars().count(), 221);
 }
 
@@ -107,4 +108,20 @@ fn f26_r06_cnpj_de_teste() {
     assert_eq!(ao_vivo::cnpj_de_teste(Some("11.222.333/0001-81")), "11222333000181");
     assert_eq!(ao_vivo::cnpj_de_teste(Some("123")), ao_vivo::CNPJ_PADRAO);
     assert_eq!(ao_vivo::cnpj_de_teste(None), ao_vivo::CNPJ_PADRAO);
+}
+
+/// [F26-R06] O nome da empresa digitada some do detalhe; o da CEMIG fica.
+#[test]
+fn f26_r06_sem_o_nome_do_cliente() {
+    let alvo = |cnpj: &str| eng_prospeccao::dossie::Alvo {
+        nome: "Padaria Boa".into(),
+        razao_social: "PADARIA BOA LTDA".into(),
+        cnpj: Some(cnpj.into()),
+        ..Default::default()
+    };
+    assert_eq!(
+        ao_vivo::sem_o_nome("Achei PADARIA BOA LTDA no diário de padaria boa", &alvo("11222333000181")),
+        "Achei [empresa de teste] no diário de [empresa de teste]"
+    );
+    assert_eq!(ao_vivo::sem_o_nome("Achei Padaria Boa", &alvo(ao_vivo::CNPJ_PADRAO)), "Achei Padaria Boa");
 }

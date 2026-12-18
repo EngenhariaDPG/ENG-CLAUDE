@@ -43,7 +43,7 @@ pub async fn itens_do_programa(db: &Db, d: &DadosDoPrograma) -> Resultado<Vec<It
     ];
     let (pg, bytes) = Relatorios::banco(db).await?;
     v.push(item(
-        "Banco de dados",
+        "Banco (versão e tamanho)",
         "ok",
         format!("PostgreSQL {pg}, {}", tamanho(bytes)),
         if d.embutido { "o banco embutido do Eng" } else { "conexão a outro PostgreSQL" },
@@ -61,7 +61,9 @@ pub async fn itens_do_programa(db: &Db, d: &DadosDoPrograma) -> Resultado<Vec<It
     ));
     v.push(item_disco(d.disco_livre));
     for (nome, ok, texto) in &d.supervisor {
-        v.push(item(nome, if *ok { "ok" } else { "falha" }, texto, ""));
+        // a IA é opcional (as campanhas seguem com modelos de mensagem): sem ela, atenção, não falha
+        let ruim = if nome == "IA local" { "atencao" } else { "falha" };
+        v.push(item(nome, if *ok { "ok" } else { ruim }, texto, ""));
     }
     v.extend(d.tarefas.iter().map(item_tarefa));
     if let Some(e) = &d.correio_erro {
@@ -143,13 +145,6 @@ pub fn itens_das_integracoes(cfg: &Config) -> Vec<ItemRelatorio> {
             ""
         },
     ));
-    let ia = eng_sistema::ia::instalacao(&cfg.ia);
-    v.push(item(
-        "IA local",
-        if ia.problema.is_none() { "ok" } else { "atencao" },
-        if ia.problema.is_none() { "instalada" } else { "não disponível" },
-        ia.problema.clone().unwrap_or_default(),
-    ));
     v.push(item(
         "E-mail (envio e leitura)",
         match (cfg.email.ativo, cfg.email.configurado()) {
@@ -174,7 +169,7 @@ fn itens_das_chaves(cfg: &Config) -> Vec<ItemRelatorio> {
     let val = &cfg.validacao;
     let mapas = &cfg.mapas;
     let chave_do_mapa = match mapas.fornecedor.as_str() {
-        "esri" => Some(tem(&mapas.esri_chave)),
+        // o Esri funciona sem chave (a chave da conta gratuita é opcional)
         "mapbox" => Some(tem(&mapas.mapbox_chave)),
         "google" => Some(tem(&mapas.google_chave)),
         _ => None,
@@ -197,7 +192,7 @@ fn itens_das_chaves(cfg: &Config) -> Vec<ItemRelatorio> {
             },
         ),
         item(
-            "Mapa (fundo das telas)",
+            "Satélite da ficha da obra",
             if chave_do_mapa == Some(false) { "falha" } else { "ok" },
             if mapas.fornecedor.is_empty() { "padrão".to_string() } else { mapas.fornecedor.clone() },
             if chave_do_mapa == Some(false) { "o fornecedor escolhido pede uma chave que falta" } else { "" },

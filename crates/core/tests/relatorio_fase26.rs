@@ -134,7 +134,7 @@ async fn f26_r01_relatorio_sem_dado_de_cliente(db: &Db) {
         ..Default::default()
     };
     let p = programa::itens_do_programa(db, &dados).await.unwrap();
-    assert!(achar(&p, "Banco de dados").valor.starts_with("PostgreSQL"));
+    assert!(achar(&p, "Banco (versão e tamanho)").valor.starts_with("PostgreSQL"));
     let (b, c) = bases::itens_das_bases(db).await.unwrap();
     let secoes = vec![
         relatorio::secao("Programa", "", p),

@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.54.0 — 2026-12-18
+
+**Fase 26: relatório de funcionamento** (`docs/acabamento/fase-26.md`, F26-R01 a F26-R06). Pedido do Denys: um
+relatório do Eng CRM instalado que mostre se as bases, os cruzamentos e as integrações funcionam.
+
+- **Tela Relatório de funcionamento** (atalho em Configurações › Sistema e na paleta): gera em segundo plano, mostra
+  as falhas e as atenções primeiro e grava `relatorio-funcionamento-AAAAMMDD-HHMM.md` na pasta de diagnóstico.
+- **O que confere:** o programa (banco, disco, supervisor, tarefas de fundo), as integrações configuradas (sem mostrar
+  chave), as bases locais (Receita por UF, obras do CNO, as 11 bases públicas, tabelas de apoio, licitações e radar),
+  os cruzamentos (municípios, CNAEs, obras, CRM e cada base pública × Receita, pela raiz do CNPJ) e o uso das fontes
+  nos Raio-X dos últimos 90 dias.
+- **Teste ao vivo** (opcional): roda as fontes do Raio-X e a busca para uma empresa de teste (CEMIG, ou o CNPJ
+  digitado), pergunta a cada portal o arquivo mais novo sem baixar e testa licitações, radar, endereços, mapa e IA.
+- O arquivo não leva dado de cliente, senha nem chave.
+
 ## 2.53.0 — 2026-12-17
 
 **Fase 25: filtros e faixas na base da Receita e nas obras do CNO** (`docs/acabamento/fase-25.md`, F25-R01 a

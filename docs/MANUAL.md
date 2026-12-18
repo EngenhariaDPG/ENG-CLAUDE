@@ -202,6 +202,12 @@ Na barra da lista (2.53): o *tamanho* pelas faixas de m² ou *Escolher os m²…
 ou *Só pessoa física* (sem CNPJ no CNO) e a *ordem* (mais novas, maior ou menor área, responsável, PJ ou PF
 primeiro). As faixas (nome e limite; a última não tem limite) ficam em *O que guardar*.
 
+**Relatório de funcionamento** (Configurações › Sistema, 2.54). Confere o que funciona e o que não funciona: o
+programa, as integrações, as bases guardadas, os cruzamentos entre elas e o uso das fontes nos Raio-X dos últimos 90
+dias. Marque *Testar as fontes na internet agora* para consultar cada fonte agora (leva alguns minutos; a empresa de
+teste é a CEMIG, ou o CNPJ que você digitar). As abas mostram só as falhas e atenções, só as falhas ou tudo. O arquivo
+`.md` fica na pasta de diagnóstico, sem dado de cliente, senha nem chave: é ele que se manda para o suporte.
+
 **Base da Receita** (menu Prospectar, 2.53). A lista das empresas da base local da Receita, com os filtros da campanha
 nova: estados, setores, porte, só matrizes, tirar MEI, nome e o perfil (contato, idade, capital social, número de
 estabelecimentos, bairros, começo do CEP e natureza jurídica). Escolher uma *faixa de capital* preenche o mínimo e o

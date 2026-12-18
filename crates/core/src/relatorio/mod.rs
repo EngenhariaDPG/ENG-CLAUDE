@@ -271,18 +271,23 @@ pub fn sem_identificacao(texto: &str) -> String {
             saida.push_str(&pedaco);
         }
     }
-    // a consulta dos endereços (?q=nome da empresa) sai inteira, até o espaço
+    // a consulta dos endereços (https://…?q=nome da empresa) sai inteira, até o espaço; o "?" do texto fica
     let mut limpo = String::new();
+    let mut palavra = String::new();
     let mut na_consulta = false;
     for c in saida.chars() {
-        if c == '?' && !na_consulta {
+        if c.is_whitespace() {
+            na_consulta = false;
+            palavra.clear();
+            limpo.push(c);
+            continue;
+        }
+        if c == '?' && !na_consulta && palavra.contains("://") {
             na_consulta = true;
             limpo.push_str("?…");
             continue;
         }
-        if na_consulta && c.is_whitespace() {
-            na_consulta = false;
-        }
+        palavra.push(c);
         if !na_consulta {
             limpo.push(c);
         }

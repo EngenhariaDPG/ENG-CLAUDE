@@ -192,10 +192,11 @@ pub async fn coletar(db: &Db, alvo: &crate::dossie::Alvo, x: &mut crate::dossie:
 }
 
 
-/// [F26-R06] O relatório de funcionamento: pede só a primeira licença da camada e confere o formato.
+/// [F26-R06] O relatório de funcionamento: pede as 200 primeiras licenças da camada e confere o formato (algumas
+/// são de pessoa física e ficam de fora da leitura; nas 200 sempre há empresa).
 pub(super) async fn sondar() -> Resultado<String> {
     let v: Value = eng_sistema::ia::http()?
-        .get(format!("{URL}&count=1"))
+        .get(format!("{URL}&count=200"))
         .timeout(std::time::Duration::from_secs(60))
         .send()
         .await
@@ -203,10 +204,14 @@ pub(super) async fn sondar() -> Resultado<String> {
         .json()
         .await
         .map_err(|e| Erro::Regra(format!("Semad: {}", e.without_url())))?;
-    if ler(&v).is_empty() {
+    let lidas = ler(&v).len();
+    if lidas == 0 {
         return Err(Erro::Regra("Semad: a camada veio vazia ou mudou de formato".into()));
     }
-    Ok("a camada das licenças responde no formato esperado".into())
+    Ok(format!(
+        "a camada responde: {lidas} licença(s) de empresa nas 200 primeiras, {} ao todo",
+        v["numberMatched"].as_u64().unwrap_or(0)
+    ))
 }
 
 #[cfg(test)]
