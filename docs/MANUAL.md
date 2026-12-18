@@ -202,6 +202,11 @@ Na barra da lista (2.53): o *tamanho* pelas faixas de m² ou *Escolher os m²…
 ou *Só pessoa física* (sem CNPJ no CNO) e a *ordem* (mais novas, maior ou menor área, responsável, PJ ou PF
 primeiro). As faixas (nome e limite; a última não tem limite) ficam em *O que guardar*.
 
+**As bases nas campanhas** (2.55). A análise e o Raio-X de cada lead cruzam o CNPJ com as bases importadas em
+Configurações › Bases públicas (sem internet). No perfil da campanha nova e na Base da Receita, *Está na base* escolhe
+quem aparece numa base (qualquer uma das marcadas) e *Não está na base* tira quem aparece (ex.: dívida ativa). Uma
+base ainda não importada aparece desligada. Se a importação de uma base falha, o erro fica na tela das bases.
+
 **Relatório de funcionamento** (Configurações › Sistema, 2.54). Confere o que funciona e o que não funciona: o
 programa, as integrações, as bases guardadas, os cruzamentos entre elas e o uso das fontes nos Raio-X dos últimos 90
 dias. Marque *Testar as fontes na internet agora* para consultar cada fonte agora (leva alguns minutos; a empresa de

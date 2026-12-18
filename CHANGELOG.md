@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.55.0 — 2026-12-18
+
+**Fase 27: as bases importadas nas campanhas** (`docs/acabamento/fase-27.md`, F27-R01 a F27-R06). Veio do
+relatório de funcionamento: o Raio-X dos leads não consultava nenhuma base importada.
+
+- **Fila das campanhas:** a análise, a nota e o Raio-X do lead cruzam o CNPJ com as bases importadas (PGFN, SIF,
+  Semad, sanções, RNTRC, Cadastur, CNES, obras do CNO, IBAMA e escolas), sem internet. A dívida e as sanções viram
+  pontos de atenção; o SIF, a licença e a obra viram evidência de necessidade (F27-R01).
+- **Público da campanha e Base da Receita:** "Está na base" ganhou a PGFN, a Semad, o IBAMA e as escolas; "Não está
+  na base" tira quem aparece (ex.: dívida ativa). Base não importada aparece desligada (F27-R06).
+- **Bases públicas:** uma base que falha não para as outras, e o erro fica na tela e no relatório (F27-R05).
+- **Windows:** o espaço livre do disco passa a ser medido (o aviso de disco cheio e a conferência antes de importar
+  a Receita não funcionavam) (F27-R02).
+- **Supervisor:** o último backup é o mais novo de verdade, automático ou manual (F27-R03).
+- **Relatório de funcionamento:** cruzamento parcial esperado é informação, não atenção (F27-R04).
+
 ## 2.54.0 — 2026-12-18
 
 **Fase 26: relatório de funcionamento** (`docs/acabamento/fase-26.md`, F26-R01 a F26-R06). Pedido do Denys: um

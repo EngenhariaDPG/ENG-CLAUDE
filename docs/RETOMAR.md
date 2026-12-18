@@ -1,4 +1,18 @@
-# Onde parou (18/12/2026, fase 26 entregue: CRM 2.54.0)
+# Onde parou (18/12/2026, fase 27 entregue: CRM 2.55.0)
+
+## Fase 27 — as bases importadas nas campanhas (18/12)
+- Veio do relatório de funcionamento do Denys (18/12, 09:04): 406 Raio-X sem nenhuma consulta de fonte. O Raio-X do
+  lead não chamava o dossiê. Aceite: "ele tem que usar nas campanhas também, lá é até mais importante".
+- `dossie::coletar_bases_locais` (PGFN, SIF, Semad, sanções, RNTRC, Cadastur, CNES, obras, IBAMA, escolas): o
+  `entrada_lead` chama; a análise da IA, a nota e o Raio-X do lead leem as evidências (F27-R01).
+- Público: `Filtros.fora_das_bases` e `BASES_DO_FILTRO` com 9 bases (`condicao_da_base` no repositório);
+  componente `FiltroBases.svelte` na campanha nova e na Base da Receita (F27-R06). Migração 0032: índices da raiz.
+- `base_publica_falha` (F27-R05): a importação segue depois de uma falha e anota o erro; tela das bases e relatório.
+- `disco::sem_prefixo_estendido` (F27-R02, o espaço livre nunca era medido no Windows); `ordenar_backups` (F27-R03).
+- Relatório: cruzamento parcial vira informação (F27-R04).
+- Conferência: `crates/core/tests/campanha_fase27.rs`, testes `f27_*` de unidade, `fase27.py`, revisão do CRM.
+- Próximo: o relatório com o teste ao vivo do computador do Denys.
+
 
 ## Fase 26 — relatório de funcionamento (18/12)
 - Pedido do Denys (17/12, 21:23): um relatório do software instalado para o Claude ver se as bases, os cruzamentos e
