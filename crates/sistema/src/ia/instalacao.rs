@@ -238,7 +238,12 @@ pub fn url_modelo(cfg: &ConfigIa, m: &Modelo) -> String {
 
 /// Cliente HTTP com o nome do Eng no `User-Agent` e tempos de espera curtos (downloads e consultas).
 pub fn http() -> Resultado<reqwest::Client> {
-    reqwest::Client::builder()
+    // F28-R01: no Windows, o TLS do Windows (os sites do governo e o antivírus que inspeciona o HTTPS); o mesmo de
+    // `rede::construtor`, escrito aqui para a IA não depender do módulo da rede
+    let b = reqwest::Client::builder();
+    #[cfg(windows)]
+    let b = b.use_native_tls();
+    b
         .connect_timeout(Duration::from_secs(20))
         .read_timeout(Duration::from_secs(90))
         .user_agent(format!("Eng/{}", crate::VERSAO))

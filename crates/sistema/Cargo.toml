@@ -34,6 +34,8 @@ tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Threading", "Win32_System_JobObjects"] }
+# fase 28 (F28-R01): os downloads do governo usam o TLS do Windows (completa a cadeia do certificado)
+reqwest = { version = "0.12", default-features = false, features = ["native-tls"] }
 
 [lints]
 workspace = true

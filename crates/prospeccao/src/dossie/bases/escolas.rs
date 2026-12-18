@@ -146,18 +146,23 @@ fn ler_zip(caminho: &std::path::Path, ano: i32, ufs: &[String]) -> Resultado<Vec
 async fn achar_ano() -> Resultado<(i32, String)> {
     let base = comum::endereco("inep_escolas", ENDERECO);
     let hoje = eng_plataforma::tempo::agora().date();
+    // F28-R02: guarda o último erro de rede, para a falha dizer a causa (antes: "não respondeu (internet?)")
+    let mut erro = None;
     for ano in (chrono::Datelike::year(&hoje) - 3..chrono::Datelike::year(&hoje)).rev() {
         let url = format!(
             "{}/microdados_censo_escolar_{ano}.zip",
             base.trim_end_matches('/')
         );
-        if comum::existe(&url).await {
-            return Ok((ano, url));
+        match comum::perguntar(&url).await {
+            Ok(true) => return Ok((ano, url)),
+            Ok(false) => {}
+            Err(e) => erro = Some(e),
         }
     }
-    Err(Erro::Regra(
-        "Censo Escolar: o INEP não respondeu (internet?)".into(),
-    ))
+    Err(Erro::Regra(match erro {
+        Some(e) => format!("Censo Escolar: o INEP não respondeu: {e}"),
+        None => "Censo Escolar: o INEP não tem o arquivo dos últimos 3 anos (o endereço mudou?)".into(),
+    }))
 }
 
 /// Baixa o censo mais novo e troca a cópia local.

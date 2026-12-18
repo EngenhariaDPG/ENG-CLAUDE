@@ -44,6 +44,20 @@ fn municipio(b: &[u8], ufs: &[String]) -> Option<i32> {
     comum::uf_aceita(ufs, comum::uf_do_codigo(m as u32)).then_some(m)
 }
 
+/// O arquivo de dentro do 7z é o dos dados? Os microdados vêm em `.txt`, `.csv` ou `.COMT` (a RAIS mais nova) e às
+/// vezes sem extensão; os documentos que podem vir junto (layout, leia-me) ficam de fora (F28-R03).
+fn e_dados(nome: &str) -> bool {
+    let n = nome.to_lowercase();
+    let arquivo = n.rsplit(['/', '\\']).next().unwrap_or(&n);
+    let documento = [".pdf", ".doc", ".docx", ".xls", ".xlsx", ".odt", ".ods", ".html", ".htm", ".md", ".rtf"]
+        .iter()
+        .any(|x| arquivo.ends_with(x))
+        || arquivo.starts_with("leia")
+        || arquivo.starts_with("layout")
+        || arquivo.starts_with("readme");
+    !documento
+}
+
 /// Lê o primeiro texto (`.txt` ou `.csv`) de dentro do 7z: `preparar` acha as colunas no cabeçalho e devolve o que
 /// faz com cada linha (os campos vêm em bytes, para não converter o que não se usa). Devolve as linhas lidas.
 pub fn ler_7z<F: FnMut(&csv::ByteRecord)>(
@@ -55,12 +69,11 @@ pub fn ler_7z<F: FnMut(&csv::ByteRecord)>(
         .map_err(|e| Erro::Regra(format!("{base}: o 7z não abriu ({e})")))?;
     let mut preparar = Some(preparar);
     let mut resultado: Option<Resultado<u64>> = None;
+    let mut nomes = Vec::new();
     a.for_each_entries(|e, r| {
-        let nome = e.name().to_lowercase();
-        if resultado.is_some()
-            || e.is_directory()
-            || !(nome.ends_with(".txt") || nome.ends_with(".csv"))
-        {
+        let nome = e.name().to_string();
+        nomes.push(nome.clone());
+        if resultado.is_some() || e.is_directory() || !e_dados(&nome) {
             std::io::copy(r, &mut std::io::sink())?;
             return Ok(true);
         }
@@ -71,7 +84,8 @@ pub fn ler_7z<F: FnMut(&csv::ByteRecord)>(
     .map_err(|e| Erro::Regra(format!("{base}: o 7z está estragado ({e})")))?;
     resultado.unwrap_or_else(|| {
         Err(Erro::Regra(format!(
-            "{base}: o 7z não tem o texto dos dados"
+            "{base}: o 7z não tem o texto dos dados (veio: {})",
+            nomes.join(", ")
         )))
     })
 }
@@ -273,6 +287,17 @@ pub(super) async fn sondar() -> Resultado<String> {
 #[cfg(test)]
 pub(crate) mod testes {
     use super::*;
+
+    /// [F28-R03] O arquivo dos dados no 7z: `.txt`, `.csv`, `.COMT` e sem extensão; os documentos ficam de fora.
+    #[test]
+    fn f28_r03_arquivo_dos_dados() {
+        for n in ["RAIS_ESTAB_PUB.txt", "RAIS_ESTAB_PUB.COMT", "CAGEDMOV202610.txt", "dados/RAIS_ESTAB_PUB", "x.csv"] {
+            assert!(e_dados(n), "{n}");
+        }
+        for n in ["Layout RAIS.xls", "leia-me.txt", "dicionario.pdf", "pasta/README"] {
+            assert!(!e_dados(n), "{n}");
+        }
+    }
 
     /// Um 7z com um texto dentro (para os testes).
     pub(crate) fn sete_z(nome: &str, dados: &[u8]) -> Vec<u8> {

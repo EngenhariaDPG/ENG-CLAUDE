@@ -213,14 +213,21 @@ pub fn campo(l: &[String], i: Option<usize>) -> &str {
 /// O arquivo existe no servidor? Pergunta com um GET e larga a resposta sem ler o corpo (o download de verdade repete
 /// a tentativa 5 vezes com espera; aqui o arquivo que ainda não saiu, como o do dia, responde 404 na hora).
 pub async fn existe(url: &str) -> bool {
-    let Ok(http) = reqwest::Client::builder()
+    matches!(perguntar(url).await, Ok(true))
+}
+
+/// [F28-R02] Como `existe`, mas diz por que não conectou: `Ok(false)` é a resposta de "não tem" (404, 403); o erro
+/// é a rede (certificado, DNS, tempo) explicada em português.
+pub async fn perguntar(url: &str) -> Result<bool, String> {
+    let http = eng_sistema::rede::construtor()
         .user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Eng")
         .timeout(std::time::Duration::from_secs(30))
         .build()
-    else {
-        return false;
-    };
-    matches!(http.get(url).send().await, Ok(r) if r.status().is_success())
+        .map_err(|e| eng_sistema::rede::explicar(&e))?;
+    match http.get(url).send().await {
+        Ok(r) => Ok(r.status().is_success()),
+        Err(e) => Err(eng_sistema::rede::explicar(&e)),
+    }
 }
 
 /// Um arquivo num portal CKAN.
@@ -279,16 +286,15 @@ pub async fn pacote_ckan(base: &str, portal: &str, conjunto: &str) -> Resultado<
         "{}/api/3/action/package_show?id={conjunto}",
         portal.trim_end_matches('/')
     );
-    let http = reqwest::Client::builder()
+    let http = eng_sistema::rede::construtor()
         .user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Eng")
         .timeout(std::time::Duration::from_secs(60))
         .build()
         .map_err(|e| Erro::Regra(format!("{base}: {e}")))?;
-    let r = http
-        .get(&url)
-        .send()
-        .await
-        .map_err(|e| Erro::Regra(format!("{base}: o portal não respondeu ({e})")))?;
+    // F28-R02: a causa de verdade (certificado, DNS, tempo) em vez de "error sending request"
+    let r = http.get(&url).send().await.map_err(|e| {
+        Erro::Regra(format!("{base}: o portal não respondeu: {}", eng_sistema::rede::explicar(&e)))
+    })?;
     if !r.status().is_success() {
         return Err(Erro::Regra(format!(
             "{base}: o portal respondeu {}",

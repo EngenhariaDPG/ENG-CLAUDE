@@ -1,4 +1,16 @@
-# Onde parou (18/12/2026, fase 27 entregue: CRM 2.55.0)
+# Onde parou (18/12/2026, fase 28 entregue: CRM 2.56.0)
+
+## Fase 28 — as importações que falharam no computador do Denys (18/12)
+- Relatório do Denys (18/12, 19:57): falharam o CTF do IBAMA ("error sending request"), o Censo Escolar ("o INEP não
+  respondeu") e a RAIS ("o 7z não tem o texto dos dados"). A CAT e o CNES importaram.
+- `eng_sistema::rede`: `construtor()` usa o TLS do Windows (schannel, completa a cadeia do certificado) e
+  `explicar()` diz a causa do erro de rede em português. Usados em `comum::pacote_ckan`, `comum::perguntar` e no
+  `ia::http` (os downloads). `reqwest` com `native-tls` só no alvo Windows (F28-R01, F28-R02).
+- `emprego::e_dados`: o 7z aceita `.txt`, `.csv`, `.COMT` e sem extensão; o erro lista os arquivos (F28-R03).
+- A PGFN caiu de 1,5 milhão para 205 mil registros porque a reimportação foi sem a dívida não previdenciária
+  (opção desmarcada); não é defeito.
+- Próximo: o Denys reimporta o IBAMA, as escolas e a RAIS e manda o relatório com o teste ao vivo.
+
 
 ## Fase 27 — as bases importadas nas campanhas (18/12)
 - Veio do relatório de funcionamento do Denys (18/12, 09:04): 406 Raio-X sem nenhuma consulta de fonte. O Raio-X do

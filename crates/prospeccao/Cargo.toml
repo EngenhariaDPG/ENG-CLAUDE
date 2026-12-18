@@ -50,3 +50,7 @@ tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
 
 [lints]
 workspace = true
+
+# fase 28 (F28-R01): no Windows, os downloads do governo usam o TLS do Windows (completa a cadeia do certificado)
+[target.'cfg(windows)'.dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["native-tls"] }

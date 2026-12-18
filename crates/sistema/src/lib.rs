@@ -24,6 +24,7 @@ pub mod painel_ia;
 pub mod parametros;
 #[cfg(windows)]
 pub mod processo_restrito;
+pub mod rede;
 pub mod servidor_postgres;
 
 /// Versão do Eng (a mesma em todos os crates do workspace).

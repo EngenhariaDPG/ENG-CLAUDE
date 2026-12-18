@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.56.0 — 2026-12-18
+
+**Fase 28: as importações que falharam** (`docs/acabamento/fase-28.md`, F28-R01 a F28-R03).
+
+- **Windows:** os downloads das bases públicas usam o TLS do Windows, o mesmo do navegador. Os sites do governo que
+  mandam o certificado pela metade (o CTF do IBAMA e o INEP, pela causa provável) passam a baixar (F28-R01).
+- **Erros de rede em português:** a falha diz se foi o certificado, o DNS, o tempo ou a conexão (F28-R02).
+- **RAIS e Novo Caged:** o 7z com o arquivo `.COMT` ou sem extensão passa a ser lido; o erro lista o que veio no
+  arquivo (F28-R03).
+
 ## 2.55.0 — 2026-12-18
 
 **Fase 27: as bases importadas nas campanhas** (`docs/acabamento/fase-27.md`, F27-R01 a F27-R06). Veio do
