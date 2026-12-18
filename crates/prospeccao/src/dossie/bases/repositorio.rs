@@ -106,6 +106,34 @@ impl Bases {
         .await?)
     }
 
+    /// [F27-R05] A última importação que falhou, por base: fonte, erro e quando.
+    pub async fn falhas(db: &Db) -> Resultado<Vec<(String, String, NaiveDateTime)>> {
+        Ok(sqlx::query_as("SELECT fonte, erro, falhou_em FROM base_publica_falha ORDER BY fonte")
+            .fetch_all(db)
+            .await?)
+    }
+
+    /// [F27-R05] Anota a importação que falhou (troca a anterior da mesma base).
+    pub async fn anotar_falha(db: &Db, fonte: &str, erro: &str) -> Resultado<()> {
+        sqlx::query(
+            "INSERT INTO base_publica_falha (fonte, erro, falhou_em) VALUES ($1, $2, LOCALTIMESTAMP(3))              ON CONFLICT (fonte) DO UPDATE SET erro = EXCLUDED.erro, falhou_em = EXCLUDED.falhou_em",
+        )
+        .bind(fonte)
+        .bind(erro)
+        .execute(db)
+        .await?;
+        Ok(())
+    }
+
+    /// [F27-R05] A importação deu certo: a falha anterior da base sai.
+    pub async fn apagar_falha(db: &Db, fonte: &str) -> Resultado<()> {
+        sqlx::query("DELETE FROM base_publica_falha WHERE fonte = $1")
+            .bind(fonte)
+            .execute(db)
+            .await?;
+        Ok(())
+    }
+
     /// A base foi importada?
     pub async fn importada(db: &Db, fonte: &str) -> Resultado<bool> {
         Ok(

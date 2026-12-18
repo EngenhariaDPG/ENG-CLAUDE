@@ -261,28 +261,43 @@ fn onde_fase25(q: &mut QueryBuilder<'_, Postgres>, f: &Filtros) {
     }
 }
 
-/// [F10-R05] "Está na base" (em qualquer uma das escolhidas, pela raiz do CNPJ) e as empresas punidas fora.
+/// [F10-R05, F27-R06] A condição "a empresa aparece na base" (pela raiz do CNPJ; o Cadastur e o CNES, pelo
+/// estabelecimento). Cada base tem o índice da raiz (migrações 0030, 0031 e 0032).
+fn condicao_da_base(b: &str) -> Option<&'static str> {
+    Some(match b {
+        "sif" => "EXISTS (SELECT 1 FROM sif_estabelecimento x WHERE left(x.cnpj, 8) = left(e.cnpj, 8))",
+        "rntrc" => "EXISTS (SELECT 1 FROM rntrc_transportador x WHERE left(x.cnpj, 8) = left(e.cnpj, 8))",
+        "cadastur" => "EXISTS (SELECT 1 FROM cadastur_hospedagem x WHERE x.cnpj = e.cnpj)",
+        "cnes_equip" => {
+            "EXISTS (SELECT 1 FROM cnes_equipamento x WHERE x.cnpj = e.cnpj \
+             OR left(x.cnpj_mantenedora, 8) = left(e.cnpj, 8))"
+        }
+        "cno" => {
+            "EXISTS (SELECT 1 FROM obra_cno x WHERE x.situacao = 'ativa' \
+             AND left(x.cnpj_responsavel, 8) = left(e.cnpj, 8))"
+        }
+        "pgfn" => "EXISTS (SELECT 1 FROM pgfn_divida x WHERE left(x.cnpj, 8) = left(e.cnpj, 8))",
+        // a Semad guarda só o começo do CNPJ quando a camada arredonda o número: vale o que tem a raiz inteira
+        "semad" => "EXISTS (SELECT 1 FROM semad_licenca x WHERE left(x.cnpj_prefixo, 8) = left(e.cnpj, 8) \
+                    AND length(x.cnpj_prefixo) >= 8)",
+        "ibama_ctf" => "EXISTS (SELECT 1 FROM ibama_ctf x WHERE left(x.cnpj, 8) = left(e.cnpj, 8))",
+        "inep_escolas" => {
+            "EXISTS (SELECT 1 FROM inep_escola x WHERE left(x.cnpj, 8) = left(e.cnpj, 8) \
+             OR left(x.cnpj_mantenedora, 8) = left(e.cnpj, 8))"
+        }
+        _ => return None,
+    })
+}
+
+/// [F10-R05] "Está na base" (em qualquer uma das escolhidas), [F27-R06] "não está na base" (em nenhuma) e as
+/// empresas punidas fora.
 fn onde_bases(q: &mut QueryBuilder<'_, Postgres>, f: &Filtros) {
-    let condicoes: Vec<&str> = f
-        .bases
-        .iter()
-        .filter_map(|b| match b.as_str() {
-            "sif" => Some("EXISTS (SELECT 1 FROM sif_estabelecimento x WHERE left(x.cnpj, 8) = left(e.cnpj, 8))"),
-            "rntrc" => Some("EXISTS (SELECT 1 FROM rntrc_transportador x WHERE left(x.cnpj, 8) = left(e.cnpj, 8))"),
-            "cadastur" => Some("EXISTS (SELECT 1 FROM cadastur_hospedagem x WHERE x.cnpj = e.cnpj)"),
-            "cnes_equip" => Some(
-                "EXISTS (SELECT 1 FROM cnes_equipamento x WHERE x.cnpj = e.cnpj \
-                 OR left(x.cnpj_mantenedora, 8) = left(e.cnpj, 8))",
-            ),
-            "cno" => Some(
-                "EXISTS (SELECT 1 FROM obra_cno x WHERE x.situacao = 'ativa' \
-                 AND left(x.cnpj_responsavel, 8) = left(e.cnpj, 8))",
-            ),
-            _ => None,
-        })
-        .collect();
+    let condicoes: Vec<&str> = f.bases.iter().filter_map(|b| condicao_da_base(b)).collect();
     if !condicoes.is_empty() {
         q.push(" AND (").push(condicoes.join(" OR ")).push(")");
+    }
+    for c in f.fora_das_bases.iter().filter_map(|b| condicao_da_base(b)) {
+        q.push(" AND NOT ").push(c);
     }
     if !f.manter_punidas {
         q.push(

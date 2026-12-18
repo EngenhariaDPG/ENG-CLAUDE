@@ -14,6 +14,7 @@
   import Vazio from '$lib/ui/Vazio.svelte';
   import MoldeLista from '$lib/ui/lista/MoldeLista.svelte';
   import PerfilEmpresas from '../PerfilEmpresas.svelte';
+  import FiltroBases from '../FiltroBases.svelte';
   import { filtrosDaBase } from '../filtrosDaBase.svelte';
   import { perfilParaFiltros, perfilVazio, type Perfil } from '../perfil';
 
@@ -35,6 +36,9 @@
   let nome = $state('');
   let portes = $state<string[]>([]);
   let perfil = $state<Perfil>(perfilVazio());
+  // [F27-R06] o público pelas bases importadas (está / não está na base)
+  let basesTem = $state<string[]>([]);
+  let basesFora = $state<string[]>([]);
   let soMatriz = $state(false);
   let tirarIndividual = $state(false);
   let faixasCapital = $state<Faixa[]>([]);
@@ -70,7 +74,8 @@
       excluir_individual: tirarIndividual,
       excluir_clientes: false,
       excluir_outras_campanhas: false,
-      bases: [],
+      bases: basesTem,
+      fora_das_bases: basesFora,
       manter_punidas: true,
       so_condominios: false,
     };
@@ -157,6 +162,7 @@
           <label class="flex items-center gap-1.5"><input type="checkbox" bind:checked={tirarIndividual} /> Tirar MEI e empresário individual</label>
         </div>
         <PerfilEmpresas bind:perfil faixas={faixasCapital} />
+        <FiltroBases bind:bases={basesTem} bind:fora={basesFora} />
       {/if}
     </section>
   {/snippet}

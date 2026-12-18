@@ -45,8 +45,18 @@ pub async fn itens_das_bases(db: &Db) -> Resultado<(Vec<ItemRelatorio>, Contagen
         },
     ));
     let importadas = bases::repositorio::Bases::listar(db).await?;
+    let falhas = bases::repositorio::Bases::falhas(db).await?;
     for (fonte, nome) in bases::conhecidas() {
-        v.push(item_da_base(fonte, nome, importadas.iter().find(|b| b.fonte == fonte)));
+        let i = importadas.iter().find(|b| b.fonte == fonte);
+        // [F27-R05] a importação que falhou depois da última que deu certo (ou sem nenhuma que deu certo)
+        let falha = falhas
+            .iter()
+            .find(|f| f.0 == fonte && i.is_none_or(|b| f.2 > b.importado_em))
+            .map(|f| (f.1.as_str(), f.2));
+        v.push(match falha {
+            Some((erro, quando)) => item_da_falha(nome, i, erro, quando),
+            None => item_da_base(fonte, nome, i),
+        });
     }
     v.extend(itens_de_apoio(&c));
     Ok((v, c))
@@ -108,6 +118,19 @@ fn item_da_base(fonte: &str, nome: &str, b: Option<&Importada>) -> ItemRelatorio
     )
 }
 
+/// [F27-R05] A base cuja última importação falhou: o erro gravado e quando.
+fn item_da_falha(nome: &str, b: Option<&Importada>, erro: &str, quando: chrono::NaiveDateTime) -> ItemRelatorio {
+    item(
+        nome,
+        "falha",
+        match b {
+            Some(b) => format!("a última importação falhou; ficou a anterior, com {} registros", milhar(b.registros)),
+            None => "a importação falhou; nunca importada".to_string(),
+        },
+        format!("{} ({})", super::sem_identificacao(erro), quando.format("%d/%m/%Y %H:%M")),
+    )
+}
+
 /// As tabelas de apoio, as licitações e o radar.
 fn itens_de_apoio(c: &Contagens) -> Vec<ItemRelatorio> {
     let minimo = |n: i64, esperado: i64| if n >= esperado { "ok" } else { "falha" };
@@ -151,7 +174,7 @@ fn itens_de_apoio(c: &Contagens) -> Vec<ItemRelatorio> {
         item(
             "Radar de notícias",
             if c.noticia_mais_nova.is_some() { "ok" } else { "atencao" },
-            format!("{} fonte(s) de notícia ativas", milhar(c.radar_fontes)),
+            format!("{} fonte(s) cadastradas, além das buscas automáticas", milhar(c.radar_fontes)),
             format!("notícia mais nova coletada: {}", quando(c.noticia_mais_nova)),
         ),
         item(
@@ -163,7 +186,8 @@ fn itens_de_apoio(c: &Contagens) -> Vec<ItemRelatorio> {
     ]
 }
 
-/// Um cruzamento: falha quando a origem tem linhas e nada cruza; atenção abaixo de `bom` por cento.
+/// Um cruzamento: falha quando a origem tem linhas e nada cruza; atenção abaixo de `bom` por cento. `bom` = 0 quer
+/// dizer que cruzar só uma parte é normal (F27-R04): acima de zero, o item só informa.
 fn item_cruzamento(nome: &str, x: Cruzamento, bom: f64, explicacao: &str) -> ItemRelatorio {
     let pct = if x.olhados > 0 { x.achados as f64 * 100.0 / x.olhados as f64 } else { 0.0 };
     item(
@@ -172,6 +196,8 @@ fn item_cruzamento(nome: &str, x: Cruzamento, bom: f64, explicacao: &str) -> Ite
             "info"
         } else if x.achados == 0 {
             "falha"
+        } else if bom <= 0.0 {
+            "info"
         } else if pct < bom {
             "atencao"
         } else {
@@ -204,14 +230,14 @@ pub async fn itens_dos_cruzamentos(db: &Db, c: &Contagens) -> Resultado<Vec<Item
         item_cruzamento(
             "Obras do CNO com o CNPJ na base da Receita",
             Relatorios::obras_na_receita(db).await?,
-            30.0,
-            "amostra; só as UFs importadas da Receita podem cruzar",
+            0.0,
+            "amostra; só as empresas ativas das UFs importadas da Receita podem cruzar",
         ),
         item_cruzamento(
             "Empresas do CRM com o CNPJ na base da Receita",
             Relatorios::empresas_na_receita(db).await?,
-            50.0,
-            "amostra; empresa de fora das UFs importadas não cruza",
+            0.0,
+            "amostra; empresa fechada ou de fora das UFs importadas não cruza",
         ),
         item_cruzamento(
             "Municípios da RAIS e das CAT na tabela de municípios",
@@ -233,13 +259,13 @@ pub async fn itens_dos_cruzamentos(db: &Db, c: &Contagens) -> Resultado<Vec<Item
     ];
     for (fonte, nome) in bases::conhecidas() {
         if let Some(x) = Relatorios::base_na_receita(db, fonte).await? {
-            // as bases sem a UF da empresa (PGFN, sanções, CAT, Semad) cruzam só a parte das UFs importadas
-            let bom = if matches!(fonte, "pgfn" | "sancoes" | "cat") { 1.0 } else { 50.0 };
+            // [F27-R04] a Receita guarda só as empresas ativas e as bases têm empresas fechadas e de outras UFs:
+            // cruzar uma parte é normal; zero é a ligação quebrada
             v.push(item_cruzamento(
                 &format!("{nome} × base da Receita"),
                 x,
-                bom,
-                "amostra de até 5.000 registros, pela raiz do CNPJ",
+                0.0,
+                "amostra de até 5.000 registros, pela raiz do CNPJ; só as empresas ativas da Receita cruzam",
             ));
         }
     }

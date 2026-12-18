@@ -78,9 +78,13 @@ pub struct Filtros {
     #[serde(default = "sim")]
     pub excluir_outras_campanhas: bool,
     /// [F10-R05] Só as empresas que estão em uma destas bases públicas (vazio = não filtra): "sif", "rntrc",
-    /// "cadastur", "cnes_equip" (com equipamento de engenharia) e "cno" (com obra ativa).
+    /// "cadastur", "cnes_equip" (com equipamento de engenharia) e "cno" (com obra ativa). [F27-R06] Também
+    /// "pgfn", "semad", "ibama_ctf" e "inep_escolas" ([`BASES_DO_FILTRO`]).
     #[serde(default)]
     pub bases: Vec<String>,
+    /// [F27-R06] Tira as empresas que estão em qualquer uma destas bases (ex.: "pgfn", quem tem dívida ativa).
+    #[serde(default)]
+    pub fora_das_bases: Vec<String>,
     /// [F10-R05] Mantém as empresas punidas (CEIS e CNEP em vigor); por padrão elas saem do público.
     #[serde(default)]
     pub manter_punidas: bool,
@@ -140,8 +144,19 @@ pub const NATUREZAS: [(&str, &str, &[(i32, i32)]); 8] = [
 /// [F23-R07] A natureza jurídica "condomínio edilício" (308-5) como a Receita grava, sem o traço.
 pub const CONDOMINIO_EDILICIO: i32 = 3085;
 
-/// [F10-R05] As bases do filtro "Está na base", na ordem da tela.
-pub const BASES_DO_FILTRO: [&str; 5] = ["sif", "rntrc", "cadastur", "cnes_equip", "cno"];
+/// [F10-R05] As bases do filtro "Está na base", na ordem da tela. [F27-R06] Com a PGFN, a Semad, o IBAMA e as
+/// escolas; as mesmas servem para "Não está na base".
+pub const BASES_DO_FILTRO: [&str; 9] = [
+    "sif",
+    "rntrc",
+    "cadastur",
+    "cnes_equip",
+    "cno",
+    "pgfn",
+    "semad",
+    "ibama_ctf",
+    "inep_escolas",
+];
 
 impl Default for Filtros {
     fn default() -> Self {
@@ -163,6 +178,7 @@ impl Default for Filtros {
             excluir_clientes: true,
             excluir_outras_campanhas: true,
             bases: Vec::new(),
+            fora_das_bases: Vec::new(),
             manter_punidas: false,
             so_condominios: false,
             capital_max: None,
@@ -211,15 +227,20 @@ impl Filtros {
             }
         }
         self.contato = self.contato.filter(|c| !c.is_empty());
-        if let Some(b) = self
-            .bases
-            .iter()
-            .find(|b| !BASES_DO_FILTRO.contains(&b.as_str()))
-        {
-            return Err(Erro::validacao("bases", format!("Base desconhecida: {b}")));
+        for (campo, lista) in [("bases", &mut self.bases), ("fora_das_bases", &mut self.fora_das_bases)] {
+            if let Some(b) = lista.iter().find(|b| !BASES_DO_FILTRO.contains(&b.as_str())) {
+                return Err(Erro::validacao(campo, format!("Base desconhecida: {b}")));
+            }
+            lista.sort_unstable();
+            lista.dedup();
         }
-        self.bases.sort_unstable();
-        self.bases.dedup();
+        // [F27-R06] a mesma base nos dois lados não deixa ninguém
+        if let Some(b) = self.bases.iter().find(|b| self.fora_das_bases.contains(b)) {
+            return Err(Erro::validacao(
+                "fora_das_bases",
+                format!("A base {b} está em \"está na base\" e em \"não está na base\""),
+            ));
+        }
         self = self.conferir_fase25()?;
         self.setores.sort_unstable();
         self.setores.dedup();

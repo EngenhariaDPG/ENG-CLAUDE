@@ -109,7 +109,7 @@ async fn f26_r04_cruzamentos(db: &Db) {
     let x = bases::itens_dos_cruzamentos(db, &c).await.unwrap();
     assert_eq!(achar(&x, "Municípios da Receita com código do IBGE").estado, "ok");
     assert_eq!(achar(&x, "Obras do CNO com o CNPJ").valor, "1 de 1 (100,0%)");
-    assert_eq!(achar(&x, "Empresas do CRM com o CNPJ").estado, "ok");
+    assert_eq!(achar(&x, "Empresas do CRM com o CNPJ").estado, "info", "cruzar uma parte é normal (F27-R04)");
     assert_eq!(achar(&x, "Dívida ativa da União (PGFN) × base").valor, "1 de 2 (50,0%)");
     assert_eq!(achar(&x, "Inspeção federal de alimentos (SIF/MAPA) × base").estado, "falha");
     assert_eq!(achar(&x, "Municípios da RAIS").estado, "info", "nada para cruzar");

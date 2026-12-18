@@ -108,6 +108,8 @@ pub const MODULOS: &[Modulo] = &[
             "raio_x",
             "cnes_estabelecimento",
             "base_publica",
+            // F27-R05: a última importação que falhou, por base
+            "base_publica_falha",
             "pgfn_divida",
             "sif_estabelecimento",
             "semad_licenca",
@@ -340,9 +342,9 @@ mod testes {
         }
         assert_eq!(
             vistas.len(),
-            107,
-            "o esquema tem 107 tabelas (2.41: + local_endereco; 2.44: + contrato_erp; 2.47: + obra_cno; 2.48: + 4 bases; \
-             2.52: + 4 bases)"
+            108,
+            "o esquema tem 108 tabelas (2.41: + local_endereco; 2.44: + contrato_erp; 2.47: + obra_cno; 2.48: + 4 bases; \
+             2.52: + 4 bases; 2.55: + base_publica_falha)"
         );
     }
 

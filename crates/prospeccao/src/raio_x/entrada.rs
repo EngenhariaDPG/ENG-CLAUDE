@@ -157,6 +157,12 @@ pub async fn entrada_lead(db: &Db, lead: &Lead) -> Resultado<Entrada> {
         e.servico_campanha = Some((id, nome));
     }
     e.obrigacoes = super::obrigacoes::da_atividade(db, e.cnae, &e.secundarios).await?;
+    // [F27-R01] as bases importadas no computador (PGFN, SIF, Semad, sanções, RNTRC, Cadastur, CNES, obras, IBAMA e
+    // escolas), sem internet: a análise da IA, a nota e o Raio-X do lead leem estas evidências e consultas
+    let mut x = crate::dossie::Extras::default();
+    crate::dossie::coletar_bases_locais(db, &super::alvo_do_dossie(&e), &mut x).await;
+    e.extras = x.evidencias;
+    e.consultas = x.consultas;
     Ok(e)
 }
 

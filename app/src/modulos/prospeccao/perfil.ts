@@ -89,3 +89,21 @@ export function aplicarFaixaDeCapital(p: Perfil, faixas: Faixa[], i: number): Pe
   const r = recorteDaFaixa(faixas, i);
   return { ...p, capital_min: r.acima_de == null ? '' : String(r.acima_de), capital_max: r.ate == null ? '' : String(r.ate) };
 }
+
+/** [F10-R05, F27-R06] As bases do público da campanha, na ordem da tela (os códigos do servidor). */
+export const BASES_FILTRO: [string, string][] = [
+  ['cno', 'Com obra ativa no CNO (construtoras)'],
+  ['semad', 'Com licença ambiental em MG (Semad)'],
+  ['ibama_ctf', 'Com atividade poluidora (CTF do IBAMA)'],
+  ['sif', 'Inspeção federal de alimentos (SIF)'],
+  ['rntrc', 'Transportadoras de carga (RNTRC)'],
+  ['cadastur', 'Hotéis e pousadas (Cadastur)'],
+  ['cnes_equip', 'Saúde com ar central, gerador ou oxigênio (CNES)'],
+  ['inep_escolas', 'Escolas privadas (Censo Escolar)'],
+  ['pgfn', 'Com dívida ativa da União (PGFN)'],
+];
+
+/** Marca ou desmarca a base na lista. */
+export function alternarBase(lista: string[], k: string): string[] {
+  return lista.includes(k) ? lista.filter((b) => b !== k) : [...lista, k];
+}

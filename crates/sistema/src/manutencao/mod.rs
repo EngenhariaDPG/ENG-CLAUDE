@@ -65,6 +65,19 @@ fn data_do_nome(nome: &str) -> Option<NaiveDate> {
     NaiveDate::parse_from_str(partes.get(1)?, "%Y%m%d").ok()
 }
 
+/// [F27-R03] A data e a hora do nome ("AAAAMMDDHHMMSS"), para ordenar os automáticos ("auto-…") junto dos manuais.
+fn chave_de_data(nome: &str) -> String {
+    let semext = nome.strip_suffix(".sql").unwrap_or(nome);
+    let partes: Vec<&str> = semext.rsplitn(3, '-').collect();
+    format!("{}{}", partes.get(1).unwrap_or(&""), partes.first().unwrap_or(&""))
+}
+
+/// Ordena do mais novo para o mais velho pela data do nome (antes, pelo nome: os automáticos, "auto-…", ficavam
+/// depois dos manuais, "eng-…", e o supervisor mostrava um manual velho como o último backup).
+fn ordenar_backups(v: &mut [ArquivoBackup]) {
+    v.sort_by(|a, b| chave_de_data(&b.nome).cmp(&chave_de_data(&a.nome)).then(b.nome.cmp(&a.nome)));
+}
+
 /// Os backups da pasta, do mais novo para o mais velho.
 pub fn listar_backups(cfg: &Config) -> Vec<ArquivoBackup> {
     let pasta = pasta_backups(cfg);
@@ -85,7 +98,7 @@ pub fn listar_backups(cfg: &Config) -> Vec<ArquivoBackup> {
                 .collect()
         })
         .unwrap_or_default();
-    v.sort_by(|a, b| b.nome.cmp(&a.nome));
+    ordenar_backups(&mut v);
     v
 }
 
@@ -610,6 +623,26 @@ fn localizar_pg_dump(configurado: Option<&str>) -> Option<PathBuf> {
 #[cfg(test)]
 mod testes {
     use super::*;
+
+    /// [F27-R03] O backup automático de hoje vem antes do manual de outubro.
+    #[test]
+    fn f27_r03_ultimo_backup_pela_data() {
+        let b = |nome: &str| ArquivoBackup {
+            nome: nome.into(),
+            automatico: nome.starts_with(PREFIXO_AUTO),
+            data: data_do_nome(nome),
+            bytes: 1,
+            caminho: String::new(),
+        };
+        let mut v = vec![
+            b("eng-eng-20261017-151119.sql"),
+            b("auto-eng-eng-20261217-020000.sql"),
+            b("auto-eng-eng-20261218-020000.sql"),
+        ];
+        ordenar_backups(&mut v);
+        assert_eq!(v[0].nome, "auto-eng-eng-20261218-020000.sql");
+        assert_eq!(v[2].nome, "eng-eng-20261017-151119.sql");
+    }
 
     #[test]
     fn versoes() {

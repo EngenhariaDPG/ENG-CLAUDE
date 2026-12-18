@@ -69,6 +69,10 @@ pub struct BasePublica {
     pub registros: i64,
     /// Versão importada (trimestre, data do arquivo).
     pub referencia: Option<String>,
+    /// [F27-R05] O erro da última importação que falhou (só quando é mais nova que a que deu certo).
+    pub falha: Option<String>,
+    /// [F27-R05] Quando a importação falhou.
+    pub falhou_em: Option<NaiveDateTime>,
 }
 
 /// As bases, na ordem da tela.
@@ -149,11 +153,15 @@ pub fn pasta() -> PathBuf {
 /// As bases e a situação de cada uma.
 pub async fn situacao(db: &Db) -> Resultado<Vec<BasePublica>> {
     let importadas = Bases::listar(db).await?;
+    let falhas = Bases::falhas(db).await?;
     Ok(BASES
         .iter()
         .map(|(fonte, nome, descricao, bytes)| {
             let i = importadas.iter().find(|b| b.fonte == *fonte);
+            let falha = falhas.iter().find(|f| f.0 == *fonte);
             BasePublica {
+                falha: falha.map(|f| f.1.clone()),
+                falhou_em: falha.map(|f| f.2),
                 fonte: (*fonte).into(),
                 nome: (*nome).into(),
                 descricao: (*descricao).into(),
@@ -187,32 +195,51 @@ pub async fn importar(
     nao_previdenciaria: bool,
     t: &Trabalho,
 ) -> Resultado<String> {
-    let mut feitos = Vec::new();
+    let (mut feitos, mut falhas) = (Vec::new(), Vec::new());
     for f in fontes {
         if t.cancelado() {
             return Err(Erro::Regra("Importação cancelada".into()));
         }
-        let n = match f.as_str() {
-            "pgfn" => pgfn::importar(db, ufs, nao_previdenciaria, t).await?,
-            "sif" => sif::importar(db, t).await?,
-            "semad" => semad::importar(db, t).await?,
-            "sancoes" => sancoes::importar(db, t).await?,
-            "rntrc" => rntrc::importar(db, t).await?,
-            "cadastur" => cadastur::importar(db, t).await?,
-            "cnes_equip" => saude_equip::importar(db, ufs, t).await?,
-            "ibama_ctf" => ibama::importar(db, ufs, t).await?,
-            "inep_escolas" => escolas::importar(db, ufs, t).await?,
-            "emprego" => emprego::importar(db, ufs, t).await?,
-            "cat" => cat::importar(db, ufs, t).await?,
+        let nome = BASES.iter().find(|b| b.0 == f).map(|b| b.1).unwrap_or(f);
+        let r = match f.as_str() {
+            "pgfn" => pgfn::importar(db, ufs, nao_previdenciaria, t).await,
+            "sif" => sif::importar(db, t).await,
+            "semad" => semad::importar(db, t).await,
+            "sancoes" => sancoes::importar(db, t).await,
+            "rntrc" => rntrc::importar(db, t).await,
+            "cadastur" => cadastur::importar(db, t).await,
+            "cnes_equip" => saude_equip::importar(db, ufs, t).await,
+            "ibama_ctf" => ibama::importar(db, ufs, t).await,
+            "inep_escolas" => escolas::importar(db, ufs, t).await,
+            "emprego" => emprego::importar(db, ufs, t).await,
+            "cat" => cat::importar(db, ufs, t).await,
             _ => continue,
         };
-        feitos.push(format!(
-            "{}: {} registros",
-            BASES.iter().find(|b| b.0 == f).map(|b| b.1).unwrap_or(f),
-            eng_plataforma::dinheiro::milhar(n)
-        ));
+        // [F27-R05] a falha fica anotada por base e a importação segue para a próxima (antes, a primeira falha
+        // parava as outras e o erro sumia)
+        match r {
+            Ok(n) => {
+                let _ = Bases::apagar_falha(db, f).await;
+                feitos.push(format!("{nome}: {} registros", eng_plataforma::dinheiro::milhar(n)));
+            }
+            Err(e) if t.cancelado() => return Err(e),
+            Err(e) => {
+                tracing::warn!("importação da base {f}: {e}");
+                let _ = Bases::anotar_falha(db, f, &e.to_string()).await;
+                falhas.push(format!("{nome}: {e}"));
+            }
+        }
     }
-    Ok(feitos.join("; "))
+    if falhas.is_empty() {
+        Ok(feitos.join("; "))
+    } else {
+        Err(Erro::Regra(format!(
+            "{}{}Falharam: {}",
+            feitos.join("; "),
+            if feitos.is_empty() { "" } else { ". " },
+            falhas.join("; ")
+        )))
+    }
 }
 
 /// Baixa um arquivo para a pasta das bases, com retomada e a barra de progresso.

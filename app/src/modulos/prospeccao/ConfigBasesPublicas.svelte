@@ -75,6 +75,10 @@
               <div class="t-legenda text-texto-3">
                 Download de cerca de {tamanho(b.download_bytes)}{#if b.importado_em} · importada em {dataHora(b.importado_em)}{b.referencia ? ` (${b.referencia})` : ''}{/if}
               </div>
+              <!-- [F27-R05] a última importação que falhou (mais nova que a que deu certo) -->
+              {#if b.falha && b.falhou_em && (!b.importado_em || b.falhou_em > b.importado_em)}
+                <div class="t-legenda text-perigo" data-falha-base={b.fonte}>A importação de {dataHora(b.falhou_em)} falhou: {b.falha}</div>
+              {/if}
             </div>
           </label>
         {/each}

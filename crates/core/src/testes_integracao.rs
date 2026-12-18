@@ -3012,9 +3012,9 @@ async fn tabelas_na_area_do_dono() {
     );
     assert_eq!(
         linhas.len(),
-        108,
-        "107 tabelas do Eng (2.41: + crm.local_endereco; 2.44: + crm.contrato_erp; 2.47: + crm.obra_cno; 2.48: + 4 bases; \
-         2.52: + 4 bases) + _sqlx_migrations"
+        109,
+        "108 tabelas do Eng (2.41: + crm.local_endereco; 2.44: + crm.contrato_erp; 2.47: + crm.obra_cno; 2.48: + 4 bases; \
+         2.52: + 4 bases; 2.55: + crm.base_publica_falha) + _sqlx_migrations"
     );
     b.fim().await;
 }

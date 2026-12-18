@@ -1,5 +1,6 @@
 <script lang="ts">
   import PerfilEmpresas from '../PerfilEmpresas.svelte';
+  import FiltroBases from '../FiltroBases.svelte';
   import { perfilDosFiltros, perfilParaFiltros, perfilVazio, type Perfil } from '../perfil';
   import { filtrosDaBase } from '../filtrosDaBase.svelte';
   import FormModal from '$lib/kit/FormModal.svelte';
@@ -49,18 +50,11 @@
     excluir_clientes: true,
     excluir_outras_campanhas: true,
     bases: [] as string[],
+    fora_das_bases: [] as string[],
     manter_punidas: false,
     // [F23-R07] só os condomínios edilícios: dispensa o setor
     so_condominios: false,
   });
-  // [F10-R05] "Está na base": as bases públicas que cruzam com a Receita pelo CNPJ (importadas em Configurações)
-  const BASES_FILTRO: [string, string][] = [
-    ['cno', 'Com obra ativa no CNO (construtoras)'],
-    ['rntrc', 'Transportadoras de carga (RNTRC)'],
-    ['cadastur', 'Hotéis e pousadas (Cadastur)'],
-    ['cnes_equip', 'Saúde com ar central, gerador ou oxigênio (CNES)'],
-    ['sif', 'Inspeção federal de alimentos (SIF)'],
-  ];
 
   // ---- abordagem
   let a = $state({
@@ -160,6 +154,7 @@
     f.excluir_individual = fl.excluir_individual;
     f.so_condominios = fl.so_condominios;
     f.bases = [...fl.bases];
+    f.fora_das_bases = [...(fl.fora_das_bases ?? [])];
     if (fl.municipios.length)
       chamar('receita_nomes', { cnaes: [], municipios: fl.municipios })
         .then((n) => (municipios = n.municipios.map((m) => ({ codigo: m.codigo, nome: `${m.nome}/${m.uf ?? ''}` }))))
@@ -237,6 +232,7 @@
       excluir_clientes: f.excluir_clientes,
       excluir_outras_campanhas: f.excluir_outras_campanhas,
       bases: f.bases,
+      fora_das_bases: f.fora_das_bases,
       manter_punidas: f.manter_punidas,
       so_condominios: f.so_condominios,
     };
@@ -474,15 +470,7 @@
             <label class="flex items-center gap-2"><input type="checkbox" bind:checked={f.manter_punidas} /> Manter as empresas punidas (CEIS e CNEP)</label>
             <label class="flex items-center gap-2" title="Natureza jurídica 308-5 na Receita: PMOC, linha de vida na cobertura e elevador"><input type="checkbox" bind:checked={f.so_condominios} data-so-condominios /> Só condomínios edilícios (dispensa o setor)</label>
           </div>
-          <div class="mt-3" data-filtro-bases>
-            <div class="rotulo">Está na base <span class="font-normal text-texto-3">(qualquer uma das marcadas; vazio = todas as empresas)</span></div>
-            <div class="mt-1 grid gap-1.5 t-texto sm:grid-cols-2">
-              {#each BASES_FILTRO as [k, v] (k)}
-                <label class="flex items-center gap-2"><input type="checkbox" checked={f.bases.includes(k)}
-                  onchange={() => (f.bases = f.bases.includes(k) ? f.bases.filter((b) => b !== k) : [...f.bases, k])} /> {v}</label>
-              {/each}
-            </div>
-          </div>
+          <FiltroBases bind:bases={f.bases} bind:fora={f.fora_das_bases} />
         </section>
       {:else if passo === 2}
         <section class="card mb-4 p-4">

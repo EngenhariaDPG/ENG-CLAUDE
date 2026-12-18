@@ -103,7 +103,7 @@ pub fn verificar(livre: u64, bytes: u64, acao: &str) -> Resultado<()> {
 
 /// Espaço livre no disco que contém `p`.
 pub fn espaco_livre(p: &Path) -> Option<u64> {
-    let p = std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    let p = sem_prefixo_estendido(std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf()));
     let discos = sysinfo::Disks::new_with_refreshed_list();
     discos
         .list()
@@ -111,6 +111,19 @@ pub fn espaco_livre(p: &Path) -> Option<u64> {
         .filter(|d| p.starts_with(d.mount_point()))
         .max_by_key(|d| d.mount_point().as_os_str().len())
         .map(|d| d.available_space())
+}
+
+/// [F27-R02] O caminho sem o prefixo `\\?\` que o `canonicalize` põe no Windows ("\\?\C:\Users\…"). Com ele, o
+/// caminho não começa com o ponto de montagem do disco ("C:\") e o espaço livre nunca era medido no Windows: o aviso
+/// de disco cheio e a conferência antes de importar a Receita ficavam desligados.
+pub fn sem_prefixo_estendido(p: std::path::PathBuf) -> std::path::PathBuf {
+    let s = p.to_string_lossy();
+    match s.strip_prefix(r"\\?\") {
+        // "\\?\UNC\servidor\pasta" é um compartilhamento de rede: volta a "\\servidor\pasta"
+        Some(r) if r.starts_with(r"UNC\") => std::path::PathBuf::from(format!(r"\\{}", &r[4..])),
+        Some(r) => std::path::PathBuf::from(r),
+        None => p,
+    }
 }
 
 /// Tamanho para a tela: "12 GB", "1,5 GB", "300 MB".
@@ -130,6 +143,21 @@ pub use eng_plataforma::erro::erro_de_disco_cheio;
 #[cfg(test)]
 mod testes {
     use super::*;
+
+    /// [F27-R02] O prefixo do Windows sai; o resto do caminho fica igual.
+    #[test]
+    fn f27_r02_caminho_sem_prefixo() {
+        use std::path::PathBuf;
+        assert_eq!(
+            sem_prefixo_estendido(PathBuf::from(r"\\?\C:\Users\denys\AppData")),
+            PathBuf::from(r"C:\Users\denys\AppData")
+        );
+        assert_eq!(
+            sem_prefixo_estendido(PathBuf::from(r"\\?\UNC\servidor\dados")),
+            PathBuf::from(r"\\servidor\dados")
+        );
+        assert_eq!(sem_prefixo_estendido(PathBuf::from("/home/x")), PathBuf::from("/home/x"));
+    }
 
     #[test]
     fn niveis_e_exigencia() {

@@ -121,6 +121,23 @@ pub fn evidencia(fonte: &str, fato: String, forca: &str, url: Option<String>) ->
     }
 }
 
+/// [F27-R01] O cruzamento do CNPJ com as bases importadas no computador (sem internet, só consultas ao banco). O
+/// dossiê inteiro usa; a fila das campanhas usa sozinho na análise e no Raio-X do lead, que não pesquisam na internet.
+pub async fn coletar_bases_locais(db: &Db, alvo: &Alvo, x: &mut Extras) {
+    bases::pgfn::coletar(db, alvo, x).await;
+    bases::sif::coletar(db, alvo, x).await;
+    bases::semad::coletar(db, alvo, x).await;
+    // fase 10 (F10-R01 a F10-R04): as bases públicas novas
+    bases::sancoes::coletar(db, alvo, x).await;
+    bases::rntrc::coletar(db, alvo, x).await;
+    bases::cadastur::coletar(db, alvo, x).await;
+    bases::saude_equip::coletar(db, alvo, x).await;
+    bases::obras::coletar(db, alvo, x).await;
+    // fase 24 (F24-R02, F24-R03): o CTF do IBAMA e as escolas do Censo Escolar
+    bases::ibama::coletar(db, alvo, x).await;
+    bases::escolas::coletar(db, alvo, x).await;
+}
+
 /// Consulta todas as fontes públicas, uma depois da outra, e devolve o que achou. O Maps é lido
 /// pelo navegador do pesquisador quando há um (o Google recusa o cliente HTTP do Eng); as redes
 /// sociais, pelo navegador das redes, só com a opção ligada.
@@ -157,18 +174,7 @@ pub async fn coletar(
     t.texto("Procurando processos no Diário de Justiça");
     djen::coletar(&http, alvo, &mut x).await;
     t.texto("Cruzando com as bases públicas (PGFN, SIF, Semad)");
-    bases::pgfn::coletar(db, alvo, &mut x).await;
-    bases::sif::coletar(db, alvo, &mut x).await;
-    bases::semad::coletar(db, alvo, &mut x).await;
-    // fase 10 (F10-R01 a F10-R04): as bases públicas novas
-    bases::sancoes::coletar(db, alvo, &mut x).await;
-    bases::rntrc::coletar(db, alvo, &mut x).await;
-    bases::cadastur::coletar(db, alvo, &mut x).await;
-    bases::saude_equip::coletar(db, alvo, &mut x).await;
-    bases::obras::coletar(db, alvo, &mut x).await;
-    // fase 24 (F24-R02, F24-R03): o CTF do IBAMA e as escolas do Censo Escolar
-    bases::ibama::coletar(db, alvo, &mut x).await;
-    bases::escolas::coletar(db, alvo, &mut x).await;
+    coletar_bases_locais(db, alvo, &mut x).await;
     // fase 23 (F23-R01, F23-R02, F23-R08): obras federais, diários oficiais e a planta do prédio
     t.texto("Procurando obras federais, diários oficiais e a planta do prédio");
     publicas::coletar(alvo, &mut x).await;

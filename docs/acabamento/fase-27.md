@@ -1,11 +1,15 @@
 # Fase 27 — o que o relatório de funcionamento mostrou
 
-**Situação da fase:** proposta (esperando o Denys)
+**Situação da fase:** em andamento
 **Início:** b58159a
 **Versões:** Eng CRM 2.55.0
 
 **Objetivo:** consertar o que o relatório do computador do Denys (18/12, 09:04, sem o teste ao vivo) mostrou. O
 código confirmou cada ponto abaixo.
+
+**Aceite do Denys (18/12, 09:08):** "ele tem que usar nas campanhas também, lá é até mais importante". As bases
+entram na fila das campanhas (análise, nota e Raio-X do lead) e no público da campanha (F27-R06). Os outros
+requisitos seguem junto.
 
 **O que o relatório mostrou:**
 - 406 Raio-X em 90 dias e nenhuma consulta de fonte gravada. 405 são de leads da fila.
@@ -14,23 +18,23 @@ código confirmou cada ponto abaixo.
 - O supervisor mostra o backup manual de 17/10 como o último backup.
 - Os cruzamentos do SIF, da Semad e do RNTRC ficam em atenção sem motivo.
 
-### F27-R01 — As bases importadas no Raio-X do lead
+### F27-R01 — As bases importadas na fila das campanhas
 
-**Situação:** proposto
+**Situação:** aceito
 
-**Requisito:** o Raio-X do lead cruza o CNPJ com as bases importadas, sem internet.
+**Requisito:** a análise e o Raio-X do lead cruzam o CNPJ com as bases importadas, sem internet.
 
 **Como fazer:**
 1. Separe do dossiê o cruzamento com as bases locais: PGFN, SIF, Semad, sanções, RNTRC, Cadastur, CNES, obras, IBAMA
    e escolas.
-2. Chame esse cruzamento no Raio-X do lead, na fila e no botão.
-3. Grave as evidências e as consultas no Raio-X do lead.
+2. Ponha as evidências das bases na entrada do lead. A análise da IA e a nota leem a entrada.
+3. Grave as evidências e as consultas no Raio-X do lead, na fila e no botão.
 
 **Como conferir:** teste de banco com um lead cujo CNPJ está na PGFN e no SIF.
 
 ### F27-R02 — O espaço livre do disco no Windows
 
-**Situação:** proposto
+**Situação:** aceito
 
 **Requisito:** o Eng mede o espaço livre do disco no Windows.
 
@@ -42,7 +46,7 @@ código confirmou cada ponto abaixo.
 
 ### F27-R03 — O último backup no supervisor
 
-**Situação:** proposto
+**Situação:** aceito
 
 **Requisito:** o supervisor mostra o backup mais novo, automático ou manual.
 
@@ -52,7 +56,7 @@ código confirmou cada ponto abaixo.
 
 ### F27-R04 — O relatório sem alarme falso
 
-**Situação:** proposto
+**Situação:** aceito
 
 **Requisito:** o relatório não marca atenção num cruzamento parcial esperado.
 
@@ -65,7 +69,7 @@ código confirmou cada ponto abaixo.
 
 ### F27-R05 — O erro da última importação de cada base
 
-**Situação:** proposto
+**Situação:** aceito
 
 **Requisito:** o relatório mostra o erro da última importação que falhou.
 
@@ -74,3 +78,17 @@ código confirmou cada ponto abaixo.
 2. Mostre o erro no relatório e na tela das bases públicas.
 
 **Como conferir:** teste de banco com uma importação que falha.
+
+### F27-R06 — O público da campanha pelas bases
+
+**Situação:** aceito
+
+**Requisito:** a campanha escolhe as empresas que aparecem ou não aparecem numa base importada.
+
+**Como fazer:**
+1. Ponha no perfil das empresas um seletor por base: indiferente, aparece ou não aparece.
+2. Compare pela raiz do CNPJ, com os índices da raiz.
+3. Use o mesmo filtro na tela Base da Receita.
+4. Mostre só as bases importadas.
+
+**Como conferir:** teste de banco com empresas dentro e fora da PGFN e da Semad, e o `fase27.py`.

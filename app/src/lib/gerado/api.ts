@@ -319,7 +319,15 @@ registros: number,
 /**
  * Versão importada (trimestre, data do arquivo).
  */
-referencia: string | null, };
+referencia: string | null, 
+/**
+ * [F27-R05] O erro da última importação que falhou (só quando é mais nova que a que deu certo).
+ */
+falha: string | null, 
+/**
+ * [F27-R05] Quando a importação falhou.
+ */
+falhou_em: string | null, };
 
 export type BasesCancelar = Record<symbol, never>;
 
@@ -4585,9 +4593,14 @@ excluir_clientes: boolean,
 excluir_outras_campanhas: boolean, 
 /**
  * [F10-R05] Só as empresas que estão em uma destas bases públicas (vazio = não filtra): "sif", "rntrc",
- * "cadastur", "cnes_equip" (com equipamento de engenharia) e "cno" (com obra ativa).
+ * "cadastur", "cnes_equip" (com equipamento de engenharia) e "cno" (com obra ativa). [F27-R06] Também
+ * "pgfn", "semad", "ibama_ctf" e "inep_escolas" ([`BASES_DO_FILTRO`]).
  */
 bases: Array<string>, 
+/**
+ * [F27-R06] Tira as empresas que estão em qualquer uma destas bases (ex.: "pgfn", quem tem dívida ativa).
+ */
+fora_das_bases: Array<string>, 
 /**
  * [F10-R05] Mantém as empresas punidas (CEIS e CNEP em vigor); por padrão elas saem do público.
  */
