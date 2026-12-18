@@ -115,6 +115,11 @@
       <p class="t-legenda text-texto-2">Deu problema? Gere o pacote de diagnóstico: versão, configuração sem senhas e os logs. Nada de dados de clientes.</p>
       <button class="btn" disabled={gerandoDiag} onclick={diagnostico}>{gerandoDiag ? 'Gerando…' : 'Gerar diagnóstico'}</button>
     </div>
+    <!-- fase 26 (F26-R01): o relatório que confere as bases, os cruzamentos e as fontes -->
+    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-borda px-4 py-3">
+      <p class="t-legenda text-texto-2">Alguma base ou fonte não funciona? O relatório de funcionamento confere as bases, os cruzamentos e as fontes da internet.</p>
+      <a class="btn" href="#/relatorio-funcionamento" data-abrir-relatorio>Relatório de funcionamento</a>
+    </div>
   {/if}
 </section>
 

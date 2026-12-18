@@ -191,6 +191,24 @@ pub async fn coletar(db: &Db, alvo: &crate::dossie::Alvo, x: &mut crate::dossie:
     }
 }
 
+
+/// [F26-R06] O relatório de funcionamento: pede só a primeira licença da camada e confere o formato.
+pub(super) async fn sondar() -> Resultado<String> {
+    let v: Value = eng_sistema::ia::http()?
+        .get(format!("{URL}&count=1"))
+        .timeout(std::time::Duration::from_secs(60))
+        .send()
+        .await
+        .map_err(|e| Erro::Regra(format!("Semad: {}", e.without_url())))?
+        .json()
+        .await
+        .map_err(|e| Erro::Regra(format!("Semad: {}", e.without_url())))?;
+    if ler(&v).is_empty() {
+        return Err(Erro::Regra("Semad: a camada veio vazia ou mudou de formato".into()));
+    }
+    Ok("a camada das licenças responde no formato esperado".into())
+}
+
 #[cfg(test)]
 mod testes {
     use super::*;

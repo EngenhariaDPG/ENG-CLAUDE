@@ -31,6 +31,8 @@ use ts_rs::TS;
 
 mod analise;
 mod feeds;
+// F26-R06: o relatório de funcionamento testa as buscas do radar sem guardar as notícias
+pub use feeds::sondar as sondar_feeds;
 mod repositorio;
 mod sugestoes;
 #[cfg(test)]

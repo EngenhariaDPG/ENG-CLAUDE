@@ -194,6 +194,14 @@ pub async fn coletar(db: &Db, alvo: &crate::dossie::Alvo, x: &mut crate::dossie:
     }
 }
 
+
+/// [F26-R06] O relatório de funcionamento: pergunta ao portal do Turismo o arquivo mais novo, sem baixar.
+pub(super) async fn sondar() -> Resultado<String> {
+    let portal = comum::endereco("cadastur", PORTAL);
+    let r = comum::recurso_ckan("Cadastur", &portal, "meios-de-hospedagem", &["XLSX", "CSV"]).await?;
+    Ok(format!("arquivo mais novo: {}", r.nome))
+}
+
 #[cfg(test)]
 mod testes {
     use super::*;

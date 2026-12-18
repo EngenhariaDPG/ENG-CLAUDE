@@ -87,6 +87,11 @@ async fn cabecalho(http: &reqwest::Client, url: &str) -> Resultado<(Option<Strin
     )))
 }
 
+/// [F26-R06] Pergunta à Receita a versão e o tamanho do `cno.zip`, sem baixar (o relatório de funcionamento).
+pub async fn sondar(url: &str) -> Resultado<(Option<String>, u64)> {
+    cabecalho(&cliente()?, url).await
+}
+
 /// Lê o registro ao lado do zip.
 fn registro(pasta: &Path) -> Option<Registro> {
     serde_json::from_slice(&std::fs::read(pasta.join("cno.json")).ok()?).ok()

@@ -174,6 +174,14 @@ pub async fn coletar(db: &Db, alvo: &crate::dossie::Alvo, x: &mut crate::dossie:
     }
 }
 
+
+/// [F26-R06] O relatório de funcionamento: pergunta ao portal da ANTT o arquivo mais novo, sem baixar.
+pub(super) async fn sondar() -> Resultado<String> {
+    let portal = comum::endereco("rntrc", PORTAL);
+    let r = comum::recurso_ckan("RNTRC", &portal, "rntrc", &["CSV"]).await?;
+    Ok(format!("arquivo mais novo: {}", r.nome))
+}
+
 #[cfg(test)]
 mod testes {
     use super::*;

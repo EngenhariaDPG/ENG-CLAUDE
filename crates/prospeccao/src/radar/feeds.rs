@@ -228,6 +228,25 @@ pub async fn coletar(db: &Db, r: &mut Resumo) -> Resultado<()> {
     Ok(())
 }
 
+/// [F26-R06] Baixa as notícias das primeiras buscas do radar, sem guardar (o relatório de funcionamento). Devolve,
+/// por busca, quantas notícias o feed trouxe ou o erro.
+pub async fn sondar(db: &Db, quantas: usize) -> Resultado<Vec<(String, std::result::Result<usize, String>)>> {
+    let http = cliente_http()?;
+    let mut saida = Vec::new();
+    for b in buscas(db).await?.into_iter().take(quantas) {
+        let url = b.rss.clone().unwrap_or_else(|| url_busca(&b.texto));
+        let r = match http.get(&url).send().await {
+            Ok(resp) if resp.status().is_success() => {
+                Ok(ler_feed(&resp.text().await.unwrap_or_default()).len())
+            }
+            Ok(resp) => Err(format!("respondeu {}", resp.status())),
+            Err(e) => Err(e.without_url().to_string()),
+        };
+        saida.push((b.texto, r));
+    }
+    Ok(saida)
+}
+
 /// Guarda a notícia (a mesma URL ou o mesmo título no mesmo dia não entram duas vezes).
 pub async fn guardar(db: &Db, it: &ItemFeed, origem: &str) -> Resultado<bool> {
     if Noticias::repetida(db, &it.titulo).await? {

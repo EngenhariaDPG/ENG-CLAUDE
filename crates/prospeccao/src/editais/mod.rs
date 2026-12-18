@@ -283,6 +283,28 @@ async fn pagina(
     Err(ultimo)
 }
 
+/// [F26-R06] Pergunta ao PNCP a primeira página da primeira UF e modalidade configuradas, sem guardar nada (o
+/// relatório de funcionamento). Devolve a frase do que veio.
+pub async fn sondar(db: &Db) -> Resultado<String> {
+    let cfg = config(db).await?.conferir()?;
+    let (Some(uf), Some(modalidade)) = (cfg.ufs.first(), cfg.modalidades.first()) else {
+        return Err(Erro::Regra("Licitações: escolha as UFs e as modalidades".into()));
+    };
+    let http = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(40))
+        .user_agent(eng_sistema::navegador::AGENTE)
+        .build()
+        .map_err(|e| Erro::Io(e.to_string()))?;
+    let v = pagina(&http, uf, *modalidade, db::hoje() + Duration::days(cfg.dias), 1)
+        .await
+        .map_err(|e| Erro::Regra(format!("PNCP: {e}")))?;
+    let lidos = ler_pagina(&v).len();
+    Ok(format!(
+        "PNCP respondeu: {lidos} edital(is) na primeira página de {uf}, {} página(s) ao todo",
+        v["totalPaginas"].as_u64().unwrap_or(if v.is_null() { 0 } else { 1 })
+    ))
+}
+
 /// Busca os editais abertos em segundo plano e guarda os que casam com as palavras.
 pub async fn buscar(db: &Db, t: &Trabalho) -> Resultado<ResultadoBuscaEditais> {
     let cfg = config(db).await?.conferir()?;

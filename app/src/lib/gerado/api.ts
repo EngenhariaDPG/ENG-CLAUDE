@@ -5388,6 +5388,24 @@ ordem: number,
  */
 opcao: number | null, };
 
+export type ItemRelatorio = { 
+/**
+ * O que foi conferido ("Base da Receita — MG").
+ */
+nome: string, 
+/**
+ * ok, atencao, falha ou info.
+ */
+estado: string, 
+/**
+ * O número ou a situação em poucas palavras ("4.512.330 estabelecimentos").
+ */
+valor: string, 
+/**
+ * O porquê do estado, o erro ou o que fazer (pode ser vazio).
+ */
+detalhe: string, };
+
 export type ItemSupervisor = { 
 /**
  * identificador da peça
@@ -8904,6 +8922,40 @@ motivo: string, };
 
 export type RedesEntrar = Record<symbol, never>;
 
+export type RelatorioFuncionamento = { 
+/**
+ * Versão do Eng CRM.
+ */
+versao: string, 
+/**
+ * Quando foi gerado.
+ */
+gerado_em: string, 
+/**
+ * O teste ao vivo das fontes foi feito.
+ */
+ao_vivo: boolean, 
+/**
+ * Quanto tempo levou.
+ */
+segundos: number, 
+/**
+ * Itens com falha.
+ */
+falhas: number, 
+/**
+ * Itens com atenção.
+ */
+atencoes: number, 
+/**
+ * As seções.
+ */
+secoes: Array<SecaoRelatorio>, 
+/**
+ * O arquivo gravado.
+ */
+arquivo: string | null, };
+
 export type Removidos = { 
 /**
  * estabelecimentos removidos
@@ -9460,6 +9512,20 @@ titulo: string,
  */
 texto: string, };
 
+export type SecaoRelatorio = { 
+/**
+ * Título da seção.
+ */
+titulo: string, 
+/**
+ * O que a seção confere, em uma frase.
+ */
+explicacao: string, 
+/**
+ * Os itens, na ordem.
+ */
+itens: Array<ItemRelatorio>, };
+
 export type Segmento = { 
 /**
  * Identificador no banco.
@@ -9828,6 +9894,18 @@ email?: ConfigEmail | null,
  */
 validacao?: ConfigValidacao | null, };
 
+export type SistemaRelatorio = Record<symbol, never>;
+
+export type SistemaRelatorioGerar = { 
+/**
+ * Testar as fontes na internet agora (leva alguns minutos).
+ */
+ao_vivo: boolean, 
+/**
+ * CNPJ da empresa de teste (vazio = a CEMIG).
+ */
+cnpj: string | null, };
+
 export type SistemaStatus = Record<symbol, never>;
 
 export type SistemaSupervisor = Record<symbol, never>;
@@ -9879,6 +9957,16 @@ avisos_com_erro: number,
 avisos: Array<AvisoRecebido>, };
 
 export type SituacaoItem = "a_entregar" | "entregue" | "renovacao" | "renovado" | "nao_renova";
+
+export type SituacaoRelatorio = { 
+/**
+ * O último relatório gerado desde que o servidor ligou.
+ */
+relatorio: RelatorioFuncionamento | null, 
+/**
+ * A geração em andamento (ou a última).
+ */
+tarefa: Progresso, };
 
 export type SituacaoSupervisor = { 
 /**
@@ -10999,6 +11087,8 @@ export interface Comandos {
   sistema_ligado: { entrada: SistemaLigado; saida: Array<FuncaoLigada> };
   sistema_preferencias: { entrada: SistemaPreferencias; saida: Preferencias };
   sistema_preferencias_salvar: { entrada: SistemaPreferenciasSalvar; saida: Preferencias };
+  sistema_relatorio: { entrada: SistemaRelatorio; saida: SituacaoRelatorio };
+  sistema_relatorio_gerar: { entrada: SistemaRelatorioGerar; saida: SituacaoRelatorio };
   sistema_status: { entrada: SistemaStatus; saida: StatusSistema };
   sistema_supervisor: { entrada: SistemaSupervisor; saida: SituacaoSupervisor };
   tarefa_adiar: { entrada: TarefaAdiar; saida: Tarefa };

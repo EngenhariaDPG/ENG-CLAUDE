@@ -159,6 +159,16 @@ pub async fn coletar(db: &Db, alvo: &crate::dossie::Alvo, x: &mut crate::dossie:
     }
 }
 
+
+/// [F26-R06] O relatório de funcionamento: o arquivo do SIF existe no portal, sem baixar.
+pub(super) async fn sondar() -> Resultado<String> {
+    if super::comum::existe(URL).await {
+        Ok("o arquivo do MAPA responde".into())
+    } else {
+        Err(Erro::Regra("SIF: o arquivo do MAPA não respondeu (endereço mudou?)".into()))
+    }
+}
+
 #[cfg(test)]
 mod testes {
     use super::*;

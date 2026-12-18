@@ -232,6 +232,33 @@ pub async fn em_vigor_do_cnpj(db: &Db, cnpj: &str) -> Resultado<Vec<String>> {
         .collect())
 }
 
+
+/// [F26-R06] O relatório de funcionamento: procura o arquivo mais novo de cada cadastro (CEIS e CNEP), sem baixar.
+pub(super) async fn sondar() -> Resultado<String> {
+    let portal = comum::endereco("sancoes", PORTAL);
+    let mut achados = Vec::new();
+    for (codigo, nome) in CADASTROS {
+        let mut dia_achado = None;
+        for atras in 0..8u64 {
+            let dia = db::hoje() - chrono::Days::new(atras);
+            let url = format!("{}/{codigo}/{}", portal.trim_end_matches('/'), dia.format("%Y%m%d"));
+            if comum::existe(&url).await {
+                dia_achado = Some(dia);
+                break;
+            }
+        }
+        match dia_achado {
+            Some(d) => achados.push(format!("{nome} de {}", d.format("%d/%m/%Y"))),
+            None => {
+                return Err(Erro::Regra(format!(
+                    "{nome}: o Portal da Transparência não tem o arquivo dos últimos 7 dias"
+                )))
+            }
+        }
+    }
+    Ok(format!("arquivos mais novos: {}", achados.join(" e ")))
+}
+
 #[cfg(test)]
 mod testes {
     use super::*;

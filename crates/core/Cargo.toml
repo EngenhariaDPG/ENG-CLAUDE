@@ -13,6 +13,9 @@ eng-base.workspace = true
 eng-crm.workspace = true
 eng-prospeccao.workspace = true
 eng-assistente.workspace = true
+# fase 26 (F26-R06): o teste ao vivo pergunta a versão do cno.zip e localiza um endereço
+eng-cno.workspace = true
+eng-geo.workspace = true
 ts-rs.workspace = true
 sqlx.workspace = true
 tokio.workspace = true

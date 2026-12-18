@@ -1,5 +1,6 @@
 import type { Rota } from '$lib/roteador';
 import Configuracoes from './telas/Configuracoes.svelte';
+import RelatorioFuncionamento from './telas/RelatorioFuncionamento.svelte';
 
 /** Rotas do módulo Sistema (configurações). */
 export const rotas: Rota[] = [
@@ -24,5 +25,12 @@ export const rotas: Rota[] = [
     secao: 'config',
     paleta: 'Tabela de obrigações por atividade (CNAE)',
     props: (_p, ctx) => ({ status: ctx?.status, onalterado: ctx?.recarregarStatus, pagina: 'obrigacoes' }),
+  },
+  // fase 26 (F26-R01): o relatório de funcionamento abre pelas Configurações › Sistema e pela paleta
+  {
+    padrao: '/relatorio-funcionamento',
+    tela: RelatorioFuncionamento,
+    secao: 'config',
+    paleta: 'Relatório de funcionamento: o que funciona e o que não funciona (bases, cruzamentos, fontes)',
   },
 ];

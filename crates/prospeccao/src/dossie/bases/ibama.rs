@@ -266,6 +266,18 @@ pub async fn coletar(db: &Db, alvo: &crate::dossie::Alvo, x: &mut crate::dossie:
     }
 }
 
+
+/// [F26-R06] O relatório de funcionamento: pergunta ao portal do IBAMA os arquivos das UFs, sem baixar.
+pub(super) async fn sondar(ufs: &[String]) -> Resultado<String> {
+    let portal = comum::endereco("ibama_ctf", PORTAL);
+    let pacote = comum::pacote_ckan("CTF do IBAMA", &portal, CONJUNTO).await?;
+    let arquivos = escolher(comum::recursos(&pacote, &["CSV"]), ufs);
+    if arquivos.is_empty() {
+        return Err(Erro::Regra("CTF do IBAMA: o portal não tem arquivo das UFs da Receita".into()));
+    }
+    Ok(format!("{} arquivo(s) das UFs da Receita no portal", arquivos.len()))
+}
+
 #[cfg(test)]
 mod testes {
     use super::*;

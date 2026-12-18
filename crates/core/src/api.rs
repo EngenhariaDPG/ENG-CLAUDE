@@ -7,6 +7,7 @@ mod integracao;
 mod ligado;
 mod prospeccao;
 mod prumo;
+mod relatorio;
 mod sistema;
 
 pub use integracao::{EstadoPorta, IntegracaoTela};
@@ -58,6 +59,9 @@ pub struct App {
     tarefa_raiox: Trabalho,
     tarefa_bases: Trabalho,
     tarefa_editais: Trabalho,
+    /// A geração do relatório de funcionamento (fase 26) e o último relatório gerado.
+    tarefa_relatorio: Trabalho,
+    relatorio: relatorio::Guardado,
     /// A tela da IA local (status, instalar, usar o modelo do Eng ERP): o painel comum aos produtos.
     painel_ia: eng_sistema::painel_ia::PainelIa,
     /// O que as tarefas do supervisor (agenda, backup, fila, atualização) fizeram por último.
@@ -170,6 +174,8 @@ impl App {
             tarefa_bases: Trabalho::default(),
             tarefa_editais: Trabalho::default(),
             tarefa_raiox: Trabalho::default(),
+            tarefa_relatorio: Trabalho::default(),
+            relatorio: Default::default(),
             supervisor: Arc::new(Mutex::new(EstadoSupervisor::default())),
             correio: Arc::new(Mutex::new(EstadoCorreio::default())),
             correio_acordar: Arc::new(tokio::sync::Notify::new()),

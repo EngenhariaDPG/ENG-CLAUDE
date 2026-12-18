@@ -168,6 +168,18 @@ pub async fn importar(db: &Db, ufs: &[String], t: &Trabalho) -> Resultado<u64> {
     Setores::substituir_acidentes(db, &lista, &referencia).await
 }
 
+
+/// [F26-R06] O relatório de funcionamento: pergunta ao portal do INSS os meses das CAT, sem baixar.
+pub(super) async fn sondar() -> Resultado<String> {
+    let portal = comum::endereco("cat", PORTAL);
+    let pacote = comum::pacote_ckan("CAT", &portal, CONJUNTO).await?;
+    let meses = escolher(comum::recursos(&pacote, &["ZIP", "CSV"]));
+    match meses.first() {
+        Some((am, _)) => Ok(format!("{} mês(es); o mais novo: {}/{}", meses.len(), &am[4..], &am[..4])),
+        None => Err(Erro::Regra("CAT: o portal não tem arquivo para baixar".into())),
+    }
+}
+
 #[cfg(test)]
 pub(crate) mod testes {
     use super::*;

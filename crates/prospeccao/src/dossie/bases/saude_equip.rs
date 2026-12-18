@@ -325,6 +325,20 @@ pub fn exemplo() -> Vec<u8> {
     z.finish().expect("zip de exemplo").into_inner()
 }
 
+
+/// [F26-R06] O relatório de funcionamento: procura a base mensal mais nova do CNES no DATASUS, sem baixar.
+pub(super) async fn sondar() -> Resultado<String> {
+    let portal = comum::endereco("cnes", PORTAL);
+    for atras in 1..5u32 {
+        let mes = db::hoje() - chrono::Months::new(atras);
+        let url = format!("{portal}BASE_DE_DADOS_CNES_{}.ZIP", mes.format("%Y%m"));
+        if comum::existe(&url).await {
+            return Ok(format!("base mais nova: {}", mes.format("%m/%Y")));
+        }
+    }
+    Err(Erro::Regra("CNES: o DATASUS não tem a base dos últimos 4 meses (endereço mudou?)".into()))
+}
+
 #[cfg(test)]
 mod testes {
     use super::*;

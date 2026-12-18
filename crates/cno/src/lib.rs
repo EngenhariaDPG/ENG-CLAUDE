@@ -22,7 +22,7 @@ pub mod baixar;
 pub mod exemplo;
 pub mod ler;
 
-pub use baixar::{baixar, Baixado};
+pub use baixar::{baixar, sondar, Baixado};
 pub use ler::{ler_cnaes, ler_obras, Linha, ObraCno};
 
 /// O endereço do `cno.zip`; `{token}` é o código de compartilhamento da pasta da Receita (o mesmo da base do

@@ -36,6 +36,7 @@ pub mod sancoes;
 pub mod saude_equip;
 pub mod semad;
 pub mod sif;
+pub mod sondagem;
 
 use chrono::NaiveDateTime;
 use eng_plataforma::erro::{Erro, Resultado};
@@ -45,6 +46,11 @@ use repositorio::Bases;
 use serde::Serialize;
 use std::path::PathBuf;
 use ts_rs::TS;
+
+/// As bases que o Eng sabe importar, na ordem da tela: código e nome (o relatório de funcionamento, F26-R03).
+pub fn conhecidas() -> Vec<(&'static str, &'static str)> {
+    BASES.iter().map(|b| (b.0, b.1)).collect()
+}
 
 /// Uma base pública que o Eng sabe importar, com a situação da cópia local.
 #[derive(Debug, Clone, Serialize, TS)]

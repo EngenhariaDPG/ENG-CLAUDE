@@ -26,6 +26,7 @@ import Vendas from './prospeccao/telas/Vendas.svelte';
 import HipoteseVer from './prospeccao/telas/HipoteseVer.svelte';
 import Radar from './prospeccao/telas/Radar.svelte';
 import Configuracoes from './sistema/telas/Configuracoes.svelte';
+import RelatorioFuncionamento from './sistema/telas/RelatorioFuncionamento.svelte';
 import Painel from './painel/telas/Painel.svelte';
 
 // O roteamento da 2.18 (a cadeia de `if` do App.svelte), caso a caso.
@@ -52,6 +53,7 @@ const CASOS: [string, unknown, Record<string, unknown>][] = [
   ['/cadastros', Cadastros, {}],
   ['/config/servicos', Configuracoes, { pagina: 'servicos' }],
   ['/config/obrigacoes', Configuracoes, { pagina: 'obrigacoes' }],
+  ['/relatorio-funcionamento', RelatorioFuncionamento, {}],
   ['/carteira', Carteira, {}],
   ['/entradas', Entradas, {}],
   ['/parceiros', Parceiros, {}],

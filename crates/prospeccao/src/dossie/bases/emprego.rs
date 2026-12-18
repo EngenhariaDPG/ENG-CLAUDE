@@ -248,6 +248,28 @@ pub async fn importar(db: &Db, ufs: &[String], t: &Trabalho) -> Resultado<u64> {
     Setores::substituir_empregos(db, &lista, &referencia).await
 }
 
+
+/// [F26-R06] O relatório de funcionamento: procura no FTP o ano mais novo da RAIS e o mês mais novo do Caged, sem baixar.
+pub(super) async fn sondar() -> Resultado<String> {
+    let base = comum::endereco("emprego", FTP);
+    tokio::task::spawn_blocking(move || {
+        let hoje = eng_plataforma::tempo::agora().date();
+        let (ano, _) = ano_da_rais(&base, hoje).ok_or_else(|| {
+            Erro::Regra("RAIS: o FTP do Ministério do Trabalho não respondeu (internet?)".into())
+        })?;
+        let caged = (1..=18u32)
+            .filter_map(|k| hoje.checked_sub_months(Months::new(k)))
+            .map(|d| format!("{:04}{:02}", d.year(), d.month()))
+            .find(|am| ftp::tamanho(&format!("{base}/NOVO CAGED/{}/{am}/CAGEDMOV{am}.7z", &am[..4])).is_some());
+        Ok(match caged {
+            Some(am) => format!("RAIS {ano}; Caged de {}/{}", &am[4..], &am[..4]),
+            None => format!("RAIS {ano}; nenhum mês do Caged achado"),
+        })
+    })
+    .await
+    .map_err(|e| Erro::Regra(format!("RAIS: {e}")))?
+}
+
 #[cfg(test)]
 pub(crate) mod testes {
     use super::*;

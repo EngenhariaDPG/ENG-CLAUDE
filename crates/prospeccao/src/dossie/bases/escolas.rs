@@ -267,6 +267,13 @@ pub async fn coletar(db: &Db, alvo: &crate::dossie::Alvo, x: &mut crate::dossie:
     }
 }
 
+
+/// [F26-R06] O relatório de funcionamento: procura o censo mais novo no INEP, sem baixar.
+pub(super) async fn sondar() -> Resultado<String> {
+    let (ano, _) = achar_ano().await?;
+    Ok(format!("censo mais novo: {ano}"))
+}
+
 #[cfg(test)]
 mod testes {
     use super::*;

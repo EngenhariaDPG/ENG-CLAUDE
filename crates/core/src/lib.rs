@@ -15,6 +15,7 @@ pub mod erro;
 pub mod painel;
 pub mod progresso;
 pub mod reacoes;
+pub mod relatorio;
 pub mod tarefas;
 pub mod varredura;
 pub mod visoes;

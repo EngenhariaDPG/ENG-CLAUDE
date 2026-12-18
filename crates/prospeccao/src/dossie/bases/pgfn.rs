@@ -272,6 +272,22 @@ pub async fn coletar(db: &Db, alvo: &crate::dossie::Alvo, x: &mut crate::dossie:
     }
 }
 
+
+/// [F26-R06] O relatório de funcionamento: pergunta à PGFN o trimestre mais novo, sem baixar.
+pub(super) async fn sondar() -> Resultado<String> {
+    let html = eng_sistema::ia::http()?
+        .get(format!("{BASE}/"))
+        .send()
+        .await
+        .map_err(|e| Erro::Regra(format!("PGFN: {}", e.without_url())))?
+        .text()
+        .await
+        .map_err(|e| Erro::Regra(format!("PGFN: {}", e.without_url())))?;
+    trimestre_mais_novo(&html)
+        .map(|t| format!("trimestre mais novo: {t}"))
+        .ok_or_else(|| Erro::Regra("PGFN: não achei nenhum trimestre na listagem".into()))
+}
+
 #[cfg(test)]
 mod testes {
     use super::*;

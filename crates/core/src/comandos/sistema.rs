@@ -40,6 +40,8 @@ impl Modulo<App> for Sistema {
         r.registrar::<SistemaBackups>(Self::NOME);
         r.registrar::<SistemaBackup>(Self::NOME);
         r.registrar::<SistemaDiagnostico>(Self::NOME);
+        r.registrar::<SistemaRelatorio>(Self::NOME);
+        r.registrar::<SistemaRelatorioGerar>(Self::NOME);
         r.registrar::<AtualizacaoStatus>(Self::NOME);
         r.registrar::<AtualizacaoVerificar>(Self::NOME);
         r.registrar::<AtualizacaoBaixar>(Self::NOME);
@@ -320,6 +322,38 @@ impl Comando<App> for SistemaDiagnostico {
     type Saida = ArquivoGerado;
     async fn executar(self, app: &App) -> Resultado<Self::Saida> {
         app.diagnostico().await
+    }
+}
+
+/// [F26-R01] O último relatório de funcionamento e a geração em andamento.
+#[derive(Debug, Deserialize, TS)]
+pub struct SistemaRelatorio {}
+
+impl Comando<App> for SistemaRelatorio {
+    const NOME: &'static str = "sistema_relatorio";
+    type Saida = crate::relatorio::SituacaoRelatorio;
+    async fn executar(self, app: &App) -> Resultado<Self::Saida> {
+        Ok(app.relatorio_ver())
+    }
+}
+
+/// [F26-R01] Gera o relatório de funcionamento em segundo plano. `ao_vivo` testa as fontes na internet agora
+/// (F26-R06); `cnpj` troca a empresa de teste (vazio = a CEMIG).
+#[derive(Debug, Deserialize, TS)]
+pub struct SistemaRelatorioGerar {
+    /// Testar as fontes na internet agora (leva alguns minutos).
+    #[serde(default)]
+    pub ao_vivo: bool,
+    /// CNPJ da empresa de teste (vazio = a CEMIG).
+    #[serde(default)]
+    pub cnpj: Option<String>,
+}
+
+impl Comando<App> for SistemaRelatorioGerar {
+    const NOME: &'static str = "sistema_relatorio_gerar";
+    type Saida = crate::relatorio::SituacaoRelatorio;
+    async fn executar(self, app: &App) -> Resultado<Self::Saida> {
+        app.relatorio_gerar(self.ao_vivo, self.cnpj).await
     }
 }
 
