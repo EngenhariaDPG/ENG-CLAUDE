@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.57.0 — 2026-12-19
+
+**Fase 30: as obras do CNO como no JF Obras e a empresa da obra** (`docs/acabamento/fase-30.md`, F30-R01 a F30-R03).
+
+- **As mesmas obras do JF Obras:** o padrão passa a qualquer início (antes, só os últimos 24 meses). A configuração
+  com o padrão antigo mudou sozinha; clique "Atualizar agora" uma vez. A tela abre na aba nova "Todas" (F30-R01).
+- **Sem o limite de 1000:** a lista mostra 200 obras por página, com o total e "Anterior"/"Próxima" (F30-R02).
+- **A empresa da obra:** "Ver a empresa (Raio-X)" mostra a empresa da base da Receita e o Raio-X dela com as bases
+  importadas, sem internet. "Raio-X completo" cadastra a empresa e abre a ficha no Raio-X (F30-R03).
+
 ## 2.56.1 — 2026-12-18
 
 **Fase 29: o IBAMA, o Querido Diário e o OpenStreetMap** (`docs/acabamento/fase-29.md`, F29-R01 a F29-R03).

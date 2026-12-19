@@ -1,6 +1,6 @@
 # Fase 30 — as obras do CNO como no JF Obras e a empresa da obra
 
-**Situação da fase:** em andamento
+**Situação da fase:** feita (19/12/2026)
 **Início:** 151f82d
 **Versões:** Eng CRM 2.57.0
 

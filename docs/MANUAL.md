@@ -198,6 +198,12 @@ cadastra a empresa pelo CNPJ e cria a oportunidade com origem "Obra nova (CNO)".
 o CNO não traz o CPF: descarte ou cadastre a empresa à mão. *Descartar* pede o motivo (aba Descartadas); *Reabrir*
 volta para as novas. O Hoje conta as obras novas desde a última vez que você abriu a lista.
 
+Desde a 2.57 (fase 30), as Obras do CNO trazem as mesmas obras do JF Obras: o padrão é qualquer início (0 meses). A
+tela abre na aba *Todas* e mostra 200 obras por página, com o total e *Anterior*/*Próxima*. Na obra de uma empresa,
+*Ver a empresa (Raio-X)* mostra a empresa da base da Receita (porte, capital, abertura, atividades, sócios e
+contatos) e o Raio-X dela com as bases importadas, sem internet. *Raio-X completo* cadastra a empresa e abre a ficha
+dela no Raio-X, que pesquisa também na internet e usa a IA.
+
 Na barra da lista (2.53): o *tamanho* pelas faixas de m² ou *Escolher os m²…* (acima de / até), *Só pessoa jurídica*
 ou *Só pessoa física* (sem CNPJ no CNO) e a *ordem* (mais novas, maior ou menor área, responsável, PJ ou PF
 primeiro). As faixas (nome e limite; a última não tem limite) ficam em *O que guardar*.

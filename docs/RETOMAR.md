@@ -1,4 +1,18 @@
-# Onde parou (18/12/2026, fase 29 entregue: CRM 2.56.1)
+# Onde parou (19/12/2026, fase 30 entregue: CRM 2.57.0)
+
+## Fase 30 — as obras do CNO como no JF Obras e a empresa da obra (19/12)
+- Pedido do Denys (18/12, 21:53): o JF Obras trazia mais obras que o CRM; o CRM parava em 1000; a obra de CNPJ deve
+  mostrar a empresa da Receita com o Raio-X.
+- Causa: `ConfigObrasCno::meses` padrão 24 (o JF Obras não corta); as abas mostravam uma marcação (abria em Novas);
+  `LIMIT 1000` em `ObrasCno::listar`.
+- F30-R01: padrão 0, migração 0033 (24 gravado → 0), aba "Todas" (marcação vazia) aberta primeiro.
+- F30-R02: `FiltroObrasCno.pagina`, `POR_PAGINA` 200, `ObrasCno::contar`; o painel traz `todas`, `total`, `pagina`.
+- F30-R03: `raio_x::do_cnpj` (entrada `entrada_cnpj` + `ApoioRaioX::da_receita`, matriz quando a filial falta;
+  regras e `coletar_bases_locais`; não grava); comandos `obra_cno_raio_x` e `obra_cno_empresa`; tela
+  `EmpresaDaObra.svelte`; `campanha::decisor_dos_socios` saiu do `Lead`.
+- Testes: `obras_cno_fase30.rs`, `fase30.py` (passou). O `fase9.py` agora preenche os 24 meses (precisa do ERP no ar).
+- Depois de instalar, o Denys precisa clicar "Atualizar agora" uma vez para trazer as obras mais antigas.
+
 
 ## Fase 29 — o IBAMA, o Querido Diário e o OpenStreetMap (18/12)
 - Relatório do Denys (18/12, 21:32): o INEP e a RAIS importaram com a 2.56. Faltaram o IBAMA (DNS), o Querido Diário
