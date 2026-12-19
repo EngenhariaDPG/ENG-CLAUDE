@@ -316,3 +316,80 @@ pub async fn entrada_empresa(
     e.fontes = fontes;
     Ok(e)
 }
+
+/// [F30-R03] O que o Raio-X sabe de um CNPJ só pela base da Receita e pelas bases importadas (sem internet). Serve
+/// para a empresa de uma obra do CNO que ainda não é lead nem empresa do CRM. `None`: o CNPJ não está na base.
+pub async fn entrada_cnpj(db: &Db, cnpj: &str) -> Resultado<Option<Entrada>> {
+    let Some(r) = ApoioRaioX::da_receita(db, cnpj).await? else {
+        return Ok(None);
+    };
+    let socios = r.socios.as_ref().map(|s| s.0.clone()).unwrap_or_default();
+    let mut e = Entrada {
+        perfil: perfil_da_receita(&r, &socios),
+        cnae: r.cnae,
+        endereco: (r.endereco.clone(), r.bairro.clone(), r.cep.clone()),
+        ..Default::default()
+    };
+    // a Receita só guarda os ativos das UFs importadas: a filial da obra pode faltar, e a matriz vale no lugar dela
+    if r.cnpj != cnpj {
+        e.alertas_contato.push(format!(
+            "O CNPJ da obra não está na base da Receita importada: estes são os dados do CNPJ {} (mesma empresa)",
+            cnpj_formatado(&r.cnpj)
+        ));
+    }
+    complemento_receita(db, &r.cnpj, &mut e).await?;
+    e.presenca = Presenca {
+        telefone: r.telefone1.clone().or_else(|| r.telefone2.clone()),
+        email: r.email.clone(),
+        contatos: Some("sem_confirmacao".into()),
+        ..Default::default()
+    };
+    e.alertas_contato
+        .push("Os contatos só aparecem na Receita (podem estar desatualizados)".into());
+    e.sem_site = true;
+    e.obrigacoes = super::obrigacoes::da_atividade(db, e.cnae, &e.secundarios).await?;
+    // as mesmas bases importadas do Raio-X do lead (F27-R01)
+    let mut x = crate::dossie::Extras::default();
+    crate::dossie::coletar_bases_locais(db, &super::alvo_do_dossie(&e), &mut x).await;
+    e.extras = x.evidencias;
+    e.consultas = x.consultas;
+    Ok(Some(e))
+}
+
+/// O perfil pela base da Receita (como o do lead: nomes sem CAIXA ALTA, os 5 primeiros sócios e o decisor).
+fn perfil_da_receita(r: &super::repositorio::DaReceita, socios: &[crate::campanha::SocioLead]) -> Perfil {
+    let fantasia = r.nome_fantasia.as_deref().filter(|f| !f.trim().is_empty());
+    Perfil {
+        nome: capitalizar(fantasia.unwrap_or(&r.razao_social)),
+        razao_social: capitalizar(&r.razao_social),
+        cnpj: Some(r.cnpj.clone()),
+        cidade: r.cidade.clone(),
+        uf: r.uf.clone(),
+        porte: Some(crate::receita::porte_texto(r.porte.as_deref()).to_string()),
+        capital_social: r.capital_social.filter(|c| !c.is_zero()),
+        abertura: r.data_abertura,
+        idade_anos: r.data_abertura.map(|d| (db::hoje() - d).num_days() / 365),
+        atividade: r.cnae_descricao.clone(),
+        socios: socios
+            .iter()
+            .take(5)
+            .map(|x| {
+                format!(
+                    "{} ({})",
+                    capitalizar(&x.nome),
+                    crate::receita::qualificacao(x.qualificacao)
+                )
+            })
+            .collect(),
+        decisor: crate::campanha::decisor_dos_socios(socios).map(|(n, q)| format!("{n} ({q})")),
+        ..Default::default()
+    }
+}
+
+/// 12345678000199 → 12.345.678/0001-99 (outro tamanho fica como veio).
+fn cnpj_formatado(c: &str) -> String {
+    if c.len() != 14 || !c.bytes().all(|b| b.is_ascii_digit()) {
+        return c.to_string();
+    }
+    format!("{}.{}.{}/{}-{}", &c[..2], &c[2..5], &c[5..8], &c[8..12], &c[12..])
+}

@@ -108,6 +108,8 @@ def crm_escolhas(pg):
     m.wait_for()
     campo(m, 'Cidades').fill('Juiz de Fora/MG')
     m.get_by_label('Paralisada').check()
+    # desde a fase 30 o padrão é qualquer início (F30-R01); este teste escolhe os 24 meses
+    campo(m, 'Início nos últimos').fill('24')
     m.get_by_role('button', name='Salvar').click()
     pg.wait_for_timeout(800)
     c = api(pg, 'obra_cno_painel')['config']

@@ -37,7 +37,7 @@ use eng_plataforma::Tx;
 use eng_sistema::config::Config;
 use eng_sistema::db::{self, Db};
 use eng_sistema::ia::{Esquema, Ia};
-pub use entrada::{entrada_empresa, entrada_lead};
+pub use entrada::{entrada_cnpj, entrada_empresa, entrada_lead};
 use repositorio::{ApoioRaioX, RaiosX};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
@@ -297,6 +297,27 @@ async fn ver(db: &Db, coluna: &str, id: i64) -> Resultado<Option<RaioXGravado>> 
             fontes: fontes.map(|f| f.0).unwrap_or_default(),
         }),
     )
+}
+
+/// [F30-R03] O Raio-X de um CNPJ pela base da Receita e pelas bases importadas: regras, sem internet, sem IA e sem
+/// gravar (a empresa da obra do CNO). `None`: o CNPJ não está na base da Receita importada.
+pub async fn do_cnpj(db: &Db, cnpj: &str) -> Resultado<Option<RaioXGravado>> {
+    let cnpj: String = cnpj.chars().filter(char::is_ascii_digit).collect();
+    if cnpj.len() != 14 {
+        return Err(Erro::validacao("cnpj", "O CNPJ tem 14 algarismos"));
+    }
+    let Some(e) = entrada_cnpj(db, &cnpj).await? else {
+        return Ok(None);
+    };
+    let cat = catalogo(db).await?;
+    let hip = hipoteses_do_cnae(db, e.cnae).await?;
+    Ok(Some(RaioXGravado {
+        id: 0,
+        origem: "regras".into(),
+        gerado_em: eng_plataforma::tempo::agora(),
+        dados: regras(&e, &cat, &hip),
+        fontes: vec![],
+    }))
 }
 
 /// O Raio-X guardado do lead.

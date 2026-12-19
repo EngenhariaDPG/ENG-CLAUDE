@@ -82,10 +82,74 @@ impl RaiosX {
     }
 }
 
+/// [F30-R03] A empresa de um CNPJ na base da Receita (o estabelecimento, a empresa, a atividade, a cidade e os
+/// sócios), para o Raio-X de quem ainda não é lead nem empresa do CRM.
+#[derive(Debug, Clone, sqlx::FromRow)]
+pub struct DaReceita {
+    /// O CNPJ achado (o pedido ou, sem ele, a matriz ou outro estabelecimento da mesma raiz).
+    pub cnpj: String,
+    /// Razão social.
+    pub razao_social: String,
+    /// Nome fantasia.
+    pub nome_fantasia: Option<String>,
+    /// O CNAE principal.
+    pub cnae: Option<i32>,
+    /// A descrição do CNAE principal.
+    pub cnae_descricao: Option<String>,
+    /// Logradouro, número e complemento.
+    pub endereco: Option<String>,
+    /// Bairro.
+    pub bairro: Option<String>,
+    /// CEP.
+    pub cep: Option<String>,
+    /// Cidade.
+    pub cidade: Option<String>,
+    /// UF.
+    pub uf: Option<String>,
+    /// O porte (código da Receita).
+    pub porte: Option<String>,
+    /// O capital social.
+    pub capital_social: Option<Decimal>,
+    /// A abertura do estabelecimento.
+    pub data_abertura: Option<chrono::NaiveDate>,
+    /// Telefones e e-mail da Receita.
+    pub telefone1: Option<String>,
+    /// O segundo telefone.
+    pub telefone2: Option<String>,
+    /// O e-mail.
+    pub email: Option<String>,
+    /// Os sócios.
+    pub socios: Option<Json<Vec<crate::campanha::SocioLead>>>,
+}
+
 /// As leituras de apoio do Raio-X (Receita, fontes, contatos, catálogo e hipóteses).
 pub struct ApoioRaioX;
 
 impl ApoioRaioX {
+    /// [F30-R03] A empresa do CNPJ na base da Receita. Sem o estabelecimento exato (a Receita importada guarda só os
+    /// ativos das UFs escolhidas), vale a matriz ou outro estabelecimento da mesma raiz.
+    pub async fn da_receita(db: &Db, cnpj: &str) -> Resultado<Option<DaReceita>> {
+        Ok(sqlx::query_as(
+            "SELECT e.cnpj, COALESCE(m.razao_social, e.nome_fantasia, e.cnpj) AS razao_social, e.nome_fantasia, \
+               e.cnae_principal AS cnae, COALESCE(c.descricao, co.descricao) AS cnae_descricao, \
+               NULLIF(CONCAT_WS(', ', NULLIF(TRIM(CONCAT_WS(' ', e.tipo_logradouro, e.logradouro)), ''), e.numero, \
+                 e.complemento), '') AS endereco, \
+               e.bairro, e.cep, mu.nome AS cidade, e.uf, m.porte, m.capital_social, e.data_inicio AS data_abertura, \
+               e.telefone1, e.telefone2, e.email, \
+               (SELECT jsonb_agg(jsonb_build_object('nome', s.nome, 'qualificacao', s.qualificacao, 'tipo', s.tipo)) \
+                  FROM receita_socio s WHERE s.cnpj_basico = e.cnpj_basico) AS socios \
+             FROM receita_estabelecimento e \
+             LEFT JOIN receita_empresa m ON m.cnpj_basico = e.cnpj_basico \
+             LEFT JOIN receita_cnae c ON c.codigo = e.cnae_principal LEFT JOIN cnae co ON co.codigo = e.cnae_principal \
+             LEFT JOIN receita_municipio mu ON mu.codigo = e.municipio \
+             WHERE e.cnpj_basico = left($1, 8)::int \
+             ORDER BY (e.cnpj = $1) DESC, e.matriz DESC, e.cnpj LIMIT 1",
+        )
+        .bind(cnpj)
+        .fetch_optional(db)
+        .await?)
+    }
+
     /// CNAEs secundários e CNPJ básico do estabelecimento na base da Receita.
     pub async fn estabelecimento(db: &Db, cnpj: &str) -> Resultado<Option<(Option<String>, i32)>> {
         Ok(sqlx::query_as(

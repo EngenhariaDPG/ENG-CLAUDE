@@ -81,25 +81,54 @@ impl ObrasCno {
         .rows_affected())
     }
 
-    /// A lista, pela marcação e pelo texto (nome, responsável, endereço, cidade), as de início mais novo primeiro.
-    pub async fn listar(db: &Db, f: &FiltroObrasCno) -> Resultado<Vec<ObraNaLista>> {
-        let texto = f.texto.as_deref().map(str::trim).filter(|t| !t.is_empty());
-        // [F25-R01] a área, a pessoa e a ordem: a área vai como parâmetro; a pessoa e a ordem, como texto fixo
-        Ok(sqlx::query_as(&format!(
-            "{SELECT} WHERE ($1::text IS NULL OR o.marcacao = $1) AND ($2::text IS NULL OR \
+    /// O WHERE da lista: a marcação ($1), o texto ($2: nome, responsável, endereço, cidade, número), a área ($3 e
+    /// $4) e a pessoa (texto fixo de `faixas::condicao_pessoa`).
+    fn onde(f: &FiltroObrasCno) -> String {
+        // [F25-R01] a área vai como parâmetro; a pessoa, como texto fixo
+        format!(
+            " WHERE ($1::text IS NULL OR o.marcacao = $1) AND ($2::text IS NULL OR \
                eng_norm(coalesce(o.nome,'') || ' ' || coalesce(o.nome_empresarial,'') || ' ' || coalesce(o.endereco,'') \
                || ' ' || coalesce(o.municipio,'') || ' ' || o.cno) LIKE '%' || eng_norm($2) || '%') \
-               AND ($3::float8 IS NULL OR o.area > $3) AND ($4::float8 IS NULL OR o.area <= $4){} \
-             ORDER BY {} LIMIT 1000",
-            super::faixas::condicao_pessoa(f.pessoa.as_deref()),
+               AND ($3::float8 IS NULL OR o.area > $3) AND ($4::float8 IS NULL OR o.area <= $4){}",
+            super::faixas::condicao_pessoa(f.pessoa.as_deref())
+        )
+    }
+
+    /// [F30-R02] Uma página da lista (`limite` obras a partir de `deslocamento`), na ordem escolhida.
+    pub async fn listar(
+        db: &Db,
+        f: &FiltroObrasCno,
+        limite: i64,
+        deslocamento: i64,
+    ) -> Resultado<Vec<ObraNaLista>> {
+        let texto = f.texto.as_deref().map(str::trim).filter(|t| !t.is_empty());
+        Ok(sqlx::query_as(&format!(
+            "{SELECT}{} ORDER BY {} LIMIT $5 OFFSET $6",
+            Self::onde(f),
             super::faixas::ordenacao(f.ordem.as_deref())
         ))
         .bind(f.marcacao.as_deref())
         .bind(texto)
         .bind(f.acima_de.filter(|x| x.is_finite()))
         .bind(f.ate.filter(|x| x.is_finite()))
+        .bind(limite)
+        .bind(deslocamento)
         .fetch_all(db)
         .await?)
+    }
+
+    /// [F30-R02] Quantas obras o filtro acha (todas as páginas).
+    pub async fn contar(db: &Db, f: &FiltroObrasCno) -> Resultado<i64> {
+        let texto = f.texto.as_deref().map(str::trim).filter(|t| !t.is_empty());
+        Ok(
+            sqlx::query_scalar(&format!("SELECT count(*) FROM crm.obra_cno o{}", Self::onde(f)))
+                .bind(f.marcacao.as_deref())
+                .bind(texto)
+                .bind(f.acima_de.filter(|x| x.is_finite()))
+                .bind(f.ate.filter(|x| x.is_finite()))
+                .fetch_one(db)
+                .await?,
+        )
     }
 
     /// Uma obra.

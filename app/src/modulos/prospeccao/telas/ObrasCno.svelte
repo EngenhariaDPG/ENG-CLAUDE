@@ -6,7 +6,9 @@
   // No molde de lista, como as Licitações; as abas pedem ao banco só a marcação escolhida.
   // Fase 25 (F25-R01): o tamanho (faixas de m² da configuração ou os m² digitados), a pessoa responsável (jurídica
   // com CNPJ no CNO, física sem) e a ordem, como no JF Obras.
-  import { onDestroy, onMount } from 'svelte';
+  // Fase 30: a aba "Todas" (F30-R01), as páginas de 200 com o total (F30-R02) e "Ver a empresa", o Raio-X da
+  // empresa responsável pela base da Receita (F30-R03).
+  import { onDestroy, onMount, untrack } from 'svelte';
   import { chamar, executar, tratarErro } from '$lib/api';
   import { ir } from '$lib/rota.svelte';
   import { toast } from '$lib/toast.svelte';
@@ -18,6 +20,7 @@
   import Carregando from '$lib/ui/Carregando.svelte';
   import Vazio from '$lib/ui/Vazio.svelte';
   import MoldeLista from '$lib/ui/lista/MoldeLista.svelte';
+  import EmpresaDaObra from '../EmpresaDaObra.svelte';
   import FormModal from '$lib/kit/FormModal.svelte';
   import { Formulario } from '$lib/kit/formulario.svelte';
   import { faixaDe, novaFaixa, numeroDigitado, recorteDa, rotuloDaFaixa, type Escolha } from '$lib/faixas';
@@ -46,7 +49,13 @@
   const numeroCno = (c: string) => (c.length === 12 ? `${c.slice(0, 2)}.${c.slice(2, 5)}.${c.slice(5, 10)}/${c.slice(10)}` : c);
 
   let p = $state<PainelObrasCno | null>(null);
-  let aba = $state('nova');
+  // [F30-R01] abre em "Todas" (marcação vazia), como o JF Obras
+  let aba = $state('');
+  // [F30-R02] a página da lista (a primeira é 1)
+  let pagina = $state(1);
+  const paginas = $derived(p ? Math.max(1, Math.ceil(p.total / p.por_pagina)) : 1);
+  // [F30-R03] a obra cuja empresa está aberta
+  let daEmpresa = $state<ObraNaLista | null>(null);
   let texto = $state('');
   let andamento = $state<Progresso | null>(null);
   // [F25-R01] os filtros de tamanho, de pessoa e a ordem
@@ -69,7 +78,7 @@
     try {
       const r = recorteDa(tamanho, faixas);
       p = await chamar('obra_cno_painel', {
-        filtro: { marcacao: aba || null, texto: texto || null, acima_de: r?.acima_de ?? null, ate: r?.ate ?? null, pessoa: pessoa || null, ordem },
+        filtro: { marcacao: aba || null, texto: texto || null, acima_de: r?.acima_de ?? null, ate: r?.ate ?? null, pessoa: pessoa || null, ordem, pagina },
       });
       andamento = p.progresso;
     } catch (e) {
@@ -92,14 +101,27 @@
     }
   }
   onMount(() => acompanhar());
-  // a aba trocada pede a lista de novo (e a primeira carga)
+  // a aba ou o filtro trocado pede a primeira página de novo (e a primeira carga)
   $effect(() => {
     void aba;
     void tamanho;
     void pessoa;
     void ordem;
-    carregar();
+    untrack(() => {
+      pagina = 1;
+      carregar();
+    });
   });
+  /** A busca nova volta para a primeira página. */
+  function buscar() {
+    pagina = 1;
+    carregar();
+  }
+  /** [F30-R02] Vai para a página `n`. */
+  function irPara(n: number) {
+    pagina = n;
+    carregar();
+  }
   async function atualizar() {
     if (!p?.config.cidades.length) return editarConfig();
     if (await executar('obra_cno_atualizar', {})) acompanhar(true);
@@ -110,6 +132,8 @@
   }
 
   const abas = $derived([
+    // [F30-R01] todas as marcações, como no JF Obras
+    { id: '', rotulo: 'Todas', contagem: p?.todas ?? 0 },
     { id: 'nova', rotulo: 'Novas', contagem: p?.novas ?? 0 },
     { id: 'interesse', rotulo: 'Com interesse', contagem: p?.interesse ?? 0 },
     { id: 'descartada', rotulo: 'Descartadas', contagem: p?.descartadas ?? 0 },
@@ -117,7 +141,7 @@
 
   // ---- as escolhas: uma cidade por linha ("Juiz de Fora/MG"), as situações e os meses
   let abrirConfig = $state(false);
-  let cfg = $state({ cidades: '', situacoes: [] as SituacaoCno[], meses: 24, faixas: [] as Faixa[] });
+  let cfg = $state({ cidades: '', situacoes: [] as SituacaoCno[], meses: 0, faixas: [] as Faixa[] });
   function editarConfig() {
     if (!p) return;
     cfg = {
@@ -187,7 +211,7 @@
 
 <MoldeLista titulo="Obras do CNO" semFicha
   explicacao="Obras das cidades escolhidas no Cadastro Nacional de Obras da Receita, com a construtora. “Tenho interesse” cria a oportunidade com origem Obra nova (CNO)."
-  bind:busca={texto} dicaBusca="Buscar obra, construtora ou CNO" onbuscar={carregar} {abas} bind:aba>
+  bind:busca={texto} dicaBusca="Buscar obra, construtora ou CNO" onbuscar={buscar} {abas} bind:aba>
   {#snippet numeros()}
     {#if p}
       <p class="t-legenda text-texto-3">
@@ -223,7 +247,7 @@
       <button class="btn btn-primario" onclick={atualizar}>Atualizar agora</button>
     {/if}
   {/snippet}
-  {#snippet resumo()}{inteiro(p?.obras.length ?? 0)} obra(s){/snippet}
+  {#snippet resumo()}{inteiro(p?.total ?? 0)} obra(s){#if paginas > 1} · página {pagina} de {inteiro(paginas)}{/if}{/snippet}
   {#if !p}
     <Carregando />
   {:else if !p.obras.length}
@@ -255,6 +279,7 @@
                   {#if o.telefone1 || o.telefone2}<div>{[o.telefone1, o.telefone2].filter(Boolean).map((t) => telefone(t)).join(' · ')}</div>{/if}
                   {#if o.email}<div>{o.email}</div>{/if}
                   {#if o.empresa_id}<a class="link" href="#/empresas/{o.empresa_id}">Já está nas empresas</a>{/if}
+                  <div><button class="link t-legenda" onclick={() => (daEmpresa = o)} data-ver-empresa>Ver a empresa (Raio-X)</button></div>
                 {:else}
                   <div class="text-texto-3">Pessoa física (o CNO não traz o CPF)</div>
                 {/if}
@@ -273,8 +298,17 @@
         </tbody>
       </table>
     </div>
+    {#if paginas > 1}
+      <div class="mt-3 flex items-center justify-end gap-2 t-legenda" data-paginas>
+        <button class="btn btn-sm" disabled={pagina <= 1} onclick={() => irPara(pagina - 1)}>Anterior</button>
+        <span>Página {pagina} de {inteiro(paginas)} · {inteiro(p.total)} obras</span>
+        <button class="btn btn-sm" disabled={pagina >= paginas} onclick={() => irPara(pagina + 1)} data-proxima>Próxima</button>
+      </div>
+    {/if}
   {/if}
 </MoldeLista>
+
+<EmpresaDaObra bind:obra={daEmpresa} />
 
 <FormModal bind:aberto={abrirConfig} titulo="O que guardar do CNO" form={formConfig} rotulo="Salvar">
   <Campo rotulo="Cidades (uma por linha)" classe="inteiro" dica="ex.: Juiz de Fora/MG; até 30 cidades, sem diferença de acento e maiúsculas" erro={formConfig.de('cidades', 'Escreva a cidade e a UF, como Juiz de Fora/MG')}>

@@ -54,7 +54,7 @@ pub struct ConfigObrasCno {
     pub cidades: Vec<CidadeCno>,
     /// As situações (padrão: só as ativas).
     pub situacoes: Vec<Situacao>,
-    /// Só as obras que começaram nos últimos tantos meses (0 = todas).
+    /// Só as obras que começaram nos últimos tantos meses (0 = todas, o padrão desde a fase 30).
     pub meses: i64,
     /// [F25-R01] As faixas de tamanho pela área (m²), da menor para a maior; a última não tem limite.
     pub faixas: Vec<faixas::FaixaArea>,
@@ -65,7 +65,8 @@ impl Default for ConfigObrasCno {
         ConfigObrasCno {
             cidades: vec![],
             situacoes: vec![Situacao::Ativa],
-            meses: 24,
+            // [F30-R01] qualquer início, como no JF Obras (antes: 24 meses; a migração 0033 trocou o gravado)
+            meses: 0,
             faixas: faixas::faixas_padrao(),
         }
     }
@@ -233,7 +234,12 @@ pub struct FiltroObrasCno {
     /// [F25-R01] "novas", "maior_area", "menor_area", "inicio" (padrão), "responsavel", "juridica_primeiro" ou
     /// "fisica_primeiro".
     pub ordem: Option<String>,
+    /// [F30-R02] A página da lista (a primeira é 1; vazio = 1).
+    pub pagina: Option<i64>,
 }
+
+/// [F30-R02] Obras por página na lista.
+pub const POR_PAGINA: i64 = 200;
 
 /// A tela: a configuração, a atualização e a lista.
 #[derive(Debug, Clone, Serialize, TS)]
@@ -251,7 +257,15 @@ pub struct PainelObrasCno {
     pub interesse: i64,
     /// Descartadas.
     pub descartadas: i64,
-    /// As obras.
+    /// [F30-R01] Todas as obras guardadas (a aba "Todas").
+    pub todas: i64,
+    /// [F30-R02] Quantas obras o filtro acha (todas as páginas).
+    pub total: i64,
+    /// [F30-R02] A página mostrada (a primeira é 1).
+    pub pagina: i64,
+    /// [F30-R02] Obras por página.
+    pub por_pagina: i64,
+    /// As obras da página.
     pub obras: Vec<ObraNaLista>,
 }
 
@@ -262,6 +276,9 @@ static TRABALHO: LazyLock<Trabalho> = LazyLock::new(Trabalho::default);
 pub async fn painel(db: &Db, f: &FiltroObrasCno) -> Resultado<PainelObrasCno> {
     let contagem: HashMap<String, i64> = ObrasCno::contagem(db).await?.into_iter().collect();
     parametros::gravar(db, CHAVE_VISTA, &momento(eng_plataforma::tempo::agora())).await?;
+    // [F30-R02] a página pedida (a primeira é 1), POR_PAGINA obras por vez, e o total do filtro
+    let pagina = f.pagina.unwrap_or(1).max(1);
+    let obras = ObrasCno::listar(db, f, POR_PAGINA, (pagina - 1) * POR_PAGINA).await?;
     Ok(PainelObrasCno {
         config: config(db).await?,
         progresso: TRABALHO.ver(),
@@ -269,7 +286,11 @@ pub async fn painel(db: &Db, f: &FiltroObrasCno) -> Resultado<PainelObrasCno> {
         novas: contagem.get("nova").copied().unwrap_or(0),
         interesse: contagem.get("interesse").copied().unwrap_or(0),
         descartadas: contagem.get("descartada").copied().unwrap_or(0),
-        obras: ObrasCno::listar(db, f).await?,
+        todas: contagem.values().sum(),
+        total: ObrasCno::contar(db, f).await?,
+        pagina,
+        por_pagina: POR_PAGINA,
+        obras,
     })
 }
 
@@ -508,6 +529,33 @@ pub async fn interesse(db: &Db, cno: &str, d: DadosInteresseObra) -> Resultado<c
     .await?;
     tx.commit().await?;
     Ok(op)
+}
+
+/// A obra e o CNPJ do responsável; erro quando a obra não existe ou é de pessoa física.
+async fn obra_com_cnpj(db: &Db, cno: &str) -> Resultado<(ObraNaLista, String)> {
+    let o = ObrasCno::buscar(db, cno)
+        .await?
+        .ok_or_else(|| Erro::NaoEncontrado("Obra do CNO".into()))?;
+    let Some(cnpj) = o.cnpj_responsavel.clone() else {
+        return Err(Erro::Regra(
+            "O responsável por esta obra é pessoa física: o CNO não traz o CPF".into(),
+        ));
+    };
+    Ok((o, cnpj))
+}
+
+/// [F30-R03] O Raio-X da empresa responsável pela obra, pela base da Receita e pelas bases importadas (sem
+/// internet, sem gravar). `None`: o CNPJ não está na base da Receita importada.
+pub async fn raio_x(db: &Db, cno: &str) -> Resultado<Option<crate::raio_x::RaioXGravado>> {
+    let (_, cnpj) = obra_com_cnpj(db, cno).await?;
+    crate::raio_x::do_cnpj(db, &cnpj).await
+}
+
+/// [F30-R03] A empresa responsável nas empresas do CRM, cadastrada agora se ainda não está (o Raio-X completo, com a
+/// internet e a IA, é feito na ficha dela).
+pub async fn empresa(db: &Db, cno: &str) -> Resultado<i64> {
+    let (o, cnpj) = obra_com_cnpj(db, cno).await?;
+    empresa_do_responsavel(db, &o, &cnpj).await
 }
 
 /// A empresa do responsável: pelo CNPJ, ou cadastrada agora (cliente em prospecção, com o telefone e o e-mail

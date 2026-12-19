@@ -1299,7 +1299,7 @@ cidades: Array<CidadeCno>,
  */
 situacoes: Array<SituacaoCno>, 
 /**
- * Só as obras que começaram nos últimos tantos meses (0 = todas).
+ * Só as obras que começaram nos últimos tantos meses (0 = todas, o padrão desde a fase 30).
  */
 meses: number, 
 /**
@@ -4446,7 +4446,11 @@ pessoa?: string | null,
  * [F25-R01] "novas", "maior_area", "menor_area", "inicio" (padrão), "responsavel", "juridica_primeiro" ou
  * "fisica_primeiro".
  */
-ordem?: string | null, };
+ordem?: string | null, 
+/**
+ * [F30-R02] A página da lista (a primeira é 1; vazio = 1).
+ */
+pagina?: number | null, };
 
 export type FiltroOportunidade = { 
 /**
@@ -6932,6 +6936,12 @@ cnos: Array<string>,
  */
 motivo?: string | null, };
 
+export type ObraCnoEmpresa = { 
+/**
+ * O número do CNO.
+ */
+cno: string, };
+
 export type ObraCnoEstado = Record<symbol, never>;
 
 export type ObraCnoInteresse = { 
@@ -6951,6 +6961,12 @@ export type ObraCnoPainel = {
 filtro?: FiltroObrasCno | null, };
 
 export type ObraCnoParar = Record<symbol, never>;
+
+export type ObraCnoRaioX = { 
+/**
+ * O número do CNO.
+ */
+cno: string, };
 
 export type ObraCnoReabrir = { 
 /**
@@ -7419,7 +7435,23 @@ interesse: number,
  */
 descartadas: number, 
 /**
- * As obras.
+ * [F30-R01] Todas as obras guardadas (a aba "Todas").
+ */
+todas: number, 
+/**
+ * [F30-R02] Quantas obras o filtro acha (todas as páginas).
+ */
+total: number, 
+/**
+ * [F30-R02] A página mostrada (a primeira é 1).
+ */
+pagina: number, 
+/**
+ * [F30-R02] Obras por página.
+ */
+por_pagina: number, 
+/**
+ * As obras da página.
  */
 obras: Array<ObraNaLista>, };
 
@@ -11006,10 +11038,12 @@ export interface Comandos {
   obra_cno_atualizar: { entrada: ObraCnoAtualizar; saida: Progresso };
   obra_cno_config_salvar: { entrada: ObraCnoConfigSalvar; saida: ConfigObrasCno };
   obra_cno_descartar: { entrada: ObraCnoDescartar; saida: number };
+  obra_cno_empresa: { entrada: ObraCnoEmpresa; saida: number };
   obra_cno_estado: { entrada: ObraCnoEstado; saida: Progresso };
   obra_cno_interesse: { entrada: ObraCnoInteresse; saida: Oportunidade };
   obra_cno_painel: { entrada: ObraCnoPainel; saida: PainelObrasCno };
   obra_cno_parar: { entrada: ObraCnoParar; saida: Progresso };
+  obra_cno_raio_x: { entrada: ObraCnoRaioX; saida: RaioXGravado | null };
   obra_cno_reabrir: { entrada: ObraCnoReabrir; saida: null };
   oportunidade_arquivar: { entrada: OportunidadeArquivar; saida: null };
   oportunidade_criar: { entrada: OportunidadeCriar; saida: Oportunidade };

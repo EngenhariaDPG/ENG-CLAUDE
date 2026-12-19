@@ -151,21 +151,7 @@ impl Lead {
 
     /// Provável decisor pelos sócios da Receita (sócio-administrador primeiro).
     pub fn decisor_receita(&self) -> Option<(String, &'static str)> {
-        let socios = self.socios.as_ref()?;
-        let ordem = [49, 5, 65, 50, 28, 16, 10, 22];
-        let mut v: Vec<&SocioLead> = socios
-            .0
-            .iter()
-            .filter(|s| s.tipo.unwrap_or(2) == 2)
-            .collect();
-        v.sort_by_key(|s| {
-            ordem
-                .iter()
-                .position(|o| Some(*o) == s.qualificacao)
-                .unwrap_or(99)
-        });
-        v.first()
-            .map(|s| (capitalizar(&s.nome), receita::qualificacao(s.qualificacao)))
+        decisor_dos_socios(&self.socios.as_ref()?.0)
     }
 
     /// A etapa como enum (desconhecida = novo).
@@ -173,6 +159,23 @@ impl Lead {
         EtapaLead::de_texto(&self.etapa).unwrap_or(EtapaLead::Novo)
     }
 }
+
+/// Provável decisor pelos sócios da Receita: a pessoa física, o sócio-administrador primeiro (o lead e o Raio-X
+/// do CNPJ, F30-R03).
+pub fn decisor_dos_socios(socios: &[SocioLead]) -> Option<(String, &'static str)> {
+    // a ordem das qualificações da Receita: sócio-administrador, administrador, diretor, presidente...
+    let ordem = [49, 5, 65, 50, 28, 16, 10, 22];
+    let mut v: Vec<&SocioLead> = socios.iter().filter(|s| s.tipo.unwrap_or(2) == 2).collect();
+    v.sort_by_key(|s| {
+        ordem
+            .iter()
+            .position(|o| Some(*o) == s.qualificacao)
+            .unwrap_or(99)
+    });
+    v.first()
+        .map(|s| (capitalizar(&s.nome), receita::qualificacao(s.qualificacao)))
+}
+
 /// O lead na lista.
 #[derive(Debug, Clone, Serialize, FromRow, TS)]
 pub struct LeadLista {

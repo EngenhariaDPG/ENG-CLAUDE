@@ -47,3 +47,11 @@ fn f9_r03_configuracao() {
     assert!(sem_situacao.conferir().is_err());
     assert_eq!(situacao_texto(Situacao::Paralisada), "paralisada");
 }
+
+/// [F30-R01] o padrão é qualquer início (como no JF Obras); a configuração gravada sem os meses também.
+#[test]
+fn f30_r01_padrao_qualquer_inicio() {
+    assert_eq!(ConfigObrasCno::default().meses, 0);
+    let c: ConfigObrasCno = serde_json::from_str(r#"{"cidades":[],"situacoes":["ativa"]}"#).unwrap();
+    assert_eq!(c.meses, 0);
+}
