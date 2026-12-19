@@ -7,6 +7,8 @@ description = "Infraestrutura do Eng Servidor (configuração, PostgreSQL embuti
 
 [dependencies]
 eng-plataforma.workspace = true
+# fase 28: a explicação dos erros de rede (eng_sistema::rede reexporta)
+eng-fontes.workspace = true
 sqlx.workspace = true
 tokio.workspace = true
 serde.workspace = true

@@ -103,7 +103,7 @@ pub async fn contratos(
         .await
         .map_err(|e| {
             Erro::Regra(format!(
-                "Portal da Transparência: sem acesso (internet?): {e}"
+                "Portal da Transparência: sem acesso: {}", crate::explicar_erro(&e)
             ))
         })?;
     match r.status().as_u16() {

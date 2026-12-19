@@ -129,6 +129,62 @@ pub fn uf_do_recurso(r: &Recurso) -> Option<&'static str> {
         .find_map(|p| comum::UFS.iter().find(|(u, _)| *u == p).map(|(u, _)| *u))
 }
 
+/// [F29-R01] O portal saiu do ar: o nome não existe mais na internet (o DNS não acha). A mensagem diz isso, para não
+/// parecer defeito do computador.
+fn fora_do_ar(e: Erro) -> Erro {
+    let t = e.to_string();
+    if t.contains("nome do site não foi achado") {
+        Erro::Regra(format!(
+            "{t}. O portal de dados abertos do IBAMA (dadosabertos.ibama.gov.br) está fora do ar: o endereço não \
+             existe na internet agora. Quando o IBAMA voltar com o portal, importe de novo."
+        ))
+    } else {
+        e
+    }
+}
+
+/// [F29-R01] Lê o arquivo baixado: o CSV de uma UF (o formato antigo) ou o zip com um CSV por UF (o portal passou a
+/// entregar assim em 2026). Do zip, só entram os CSVs das UFs da Receita, pelo nome do arquivo.
+pub fn ler_arquivo(caminho: &std::path::Path, ufs: &[String]) -> Resultado<Vec<AtividadeCtf>> {
+    let mut assinatura = [0u8; 2];
+    {
+        use std::io::Read;
+        let _ = std::fs::File::open(caminho)?.read(&mut assinatura);
+    }
+    if &assinatura != b"PK" {
+        return ler(std::fs::File::open(caminho)?, ufs);
+    }
+    let mut z = zip::ZipArchive::new(std::fs::File::open(caminho)?)
+        .map_err(|e| Erro::Regra(format!("CTF do IBAMA: o zip veio estragado ({e})")))?;
+    let mut lista = Vec::new();
+    let mut lidos = 0;
+    for i in 0..z.len() {
+        let entrada = z
+            .by_index(i)
+            .map_err(|e| Erro::Regra(format!("CTF do IBAMA: o zip veio estragado ({e})")))?;
+        let nome = entrada.name().to_string();
+        // sem a UF no nome, o arquivo entra e a leitura filtra pela coluna da UF
+        let uf = uf_do_nome(&nome);
+        if !nome.to_lowercase().ends_with(".csv") || (uf.is_some() && !comum::uf_aceita(ufs, uf)) {
+            continue;
+        }
+        lidos += 1;
+        lista.extend(ler(entrada, ufs)?);
+    }
+    if lidos == 0 {
+        return Err(Erro::Regra("CTF do IBAMA: o zip não tem o CSV das UFs da Receita".into()));
+    }
+    Ok(lista)
+}
+
+/// A UF no caminho de um arquivo do zip ("MG.csv", "pessoasJuridicas_MG.csv", "MG/pessoasJuridicas.csv"); `None`
+/// quando não dá para saber.
+fn uf_do_nome(nome: &str) -> Option<&'static str> {
+    nome.split(|c: char| !c.is_ascii_alphanumeric())
+        .filter(|p| p.len() == 2 && p.chars().all(|c| c.is_ascii_uppercase()))
+        .find_map(|p| comum::UFS.iter().find(|(u, _)| *u == p).map(|(u, _)| *u))
+}
+
 /// Os arquivos a baixar: os das UFs pedidas quando o portal separa por UF; senão o mais novo.
 pub fn escolher(recursos: Vec<Recurso>, ufs: &[String]) -> Vec<Recurso> {
     let por_uf: Vec<Recurso> = recursos
@@ -152,7 +208,9 @@ pub fn escolher(recursos: Vec<Recurso>, ufs: &[String]) -> Vec<Recurso> {
 /// Baixa os arquivos do CTF e troca a cópia local.
 pub async fn importar(db: &Db, ufs: &[String], t: &Trabalho) -> Resultado<u64> {
     let portal = comum::endereco("ibama_ctf", PORTAL);
-    let pacote = comum::pacote_ckan("CTF do IBAMA", &portal, CONJUNTO).await?;
+    let pacote = comum::pacote_ckan("CTF do IBAMA", &portal, CONJUNTO)
+        .await
+        .map_err(fora_do_ar)?;
     let arquivos = escolher(comum::recursos(&pacote, &["CSV"]), ufs);
     if arquivos.is_empty() {
         return Err(Erro::Regra(
@@ -165,10 +223,10 @@ pub async fn importar(db: &Db, ufs: &[String], t: &Trabalho) -> Resultado<u64> {
         if t.cancelado() {
             return Err(Erro::Regra("Importação cancelada".into()));
         }
-        let caminho = super::baixar(&r.url, "ibama_ctf.csv", t).await?;
+        let caminho = super::baixar(&r.url, "ibama_ctf.dados", t).await?;
         t.texto(format!("CTF do IBAMA: lendo {}", r.nome));
         let (c, u) = (caminho.clone(), ufs.to_vec());
-        let parte = tokio::task::spawn_blocking(move || ler(std::fs::File::open(&c)?, &u))
+        let parte = tokio::task::spawn_blocking(move || ler_arquivo(&c, &u))
             .await
             .map_err(|e| Erro::Regra(format!("CTF do IBAMA: {e}")))??;
         let _ = std::fs::remove_file(&caminho);
@@ -281,6 +339,39 @@ pub(super) async fn sondar(ufs: &[String]) -> Resultado<String> {
 #[cfg(test)]
 mod testes {
     use super::*;
+
+    /// [F29-R01] O zip novo do portal (um CSV por UF): só entram os CSVs das UFs pedidas.
+    #[test]
+    fn f29_r01_zip_com_um_csv_por_uf() {
+        use std::io::Write;
+        let csv = |uf: &str, cnpj: &str| {
+            format!("CNPJ;Razão Social;Categoria;Atividade;UF\n{cnpj};EMPRESA {uf};Indústria Química;Fabricação;{uf}\n")
+        };
+        let caminho = std::env::temp_dir().join(format!("ctf-{}.zip", std::process::id()));
+        {
+            let mut z = zip::ZipWriter::new(std::fs::File::create(&caminho).unwrap());
+            let o = zip::write::SimpleFileOptions::default();
+            for (nome, uf, cnpj) in [("pessoasJuridicas_MG.csv", "MG", "11222333000181"), ("SP/pessoasJuridicas.csv", "SP", "22333444000172"), ("leia-me.txt", "", "")] {
+                z.start_file(nome, o).unwrap();
+                z.write_all(if uf.is_empty() { b"texto".to_vec() } else { csv(uf, cnpj).into_bytes() }.as_slice()).unwrap();
+            }
+            z.finish().unwrap();
+        }
+        let lidas = ler_arquivo(&caminho, &["MG".into()]).unwrap();
+        assert_eq!(lidas.iter().map(|a| a.cnpj.as_str()).collect::<Vec<_>>(), ["11222333000181"]);
+        assert_eq!(uf_do_nome("SP/pessoasJuridicas.csv"), Some("SP"));
+        assert_eq!(uf_do_nome("pessoasJuridicas.csv"), None);
+        let _ = std::fs::remove_file(caminho);
+    }
+
+    /// [F29-R01] O portal fora do ar (DNS) diz que é o IBAMA, não o computador.
+    #[test]
+    fn f29_r01_portal_fora_do_ar() {
+        let e = fora_do_ar(Erro::Regra("CTF do IBAMA: o portal não respondeu: o nome do site não foi achado (internet ou DNS)".into()));
+        assert!(e.to_string().contains("está fora do ar"), "{e}");
+        let outro = fora_do_ar(Erro::Regra("CTF do IBAMA respondeu 500".into()));
+        assert!(!outro.to_string().contains("fora do ar"));
+    }
 
     /// [F24-R02] o CSV do CTF (latin1, com o código da categoria ao lado do nome): só CNPJ e só as UFs pedidas.
     #[test]

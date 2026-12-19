@@ -1,4 +1,16 @@
-# Onde parou (18/12/2026, fase 28 entregue: CRM 2.56.0)
+# Onde parou (18/12/2026, fase 29 entregue: CRM 2.56.1)
+
+## Fase 29 — o IBAMA, o Querido Diário e o OpenStreetMap (18/12)
+- Relatório do Denys (18/12, 21:32): o INEP e a RAIS importaram com a 2.56. Faltaram o IBAMA (DNS), o Querido Diário
+  ("error sending request") e o OpenStreetMap ("error decoding response body").
+- IBAMA: `dadosabertos.ibama.gov.br` não tem registro no DNS (conferido daqui em 19/12; o gov.br/ibama ainda aponta
+  para ele). O portal passou a entregar zip com um CSV por UF (blob `stibamadadosabertosprd`); `ibama::ler_arquivo`
+  lê os dois formatos e `fora_do_ar` explica o DNS (F29-R01).
+- `eng_fontes::cliente` usa o TLS do Windows; `eng_fontes::explicar_erro` (o `eng_sistema::rede::explicar`
+  reexporta) dá a causa nas fontes do Raio-X (F29-R02).
+- Overpass: `overpass.private.coffee` sem banco (página de erro com 200); entrou `maps.mail.ru`; `pedir_json` lê
+  texto e resume a página de erro; o erro junta os servidores (F29-R03).
+
 
 ## Fase 28 — as importações que falharam no computador do Denys (18/12)
 - Relatório do Denys (18/12, 19:57): falharam o CTF do IBAMA ("error sending request"), o Censo Escolar ("o INEP não

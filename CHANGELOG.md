@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.56.1 — 2026-12-18
+
+**Fase 29: o IBAMA, o Querido Diário e o OpenStreetMap** (`docs/acabamento/fase-29.md`, F29-R01 a F29-R03).
+
+- **CTF do IBAMA:** lê o zip novo do portal (um CSV por UF). Quando o portal está fora do ar (hoje o endereço não
+  existe na internet), a mensagem diz isso (F29-R01).
+- **Fontes do Raio-X:** no Windows, usam o TLS do Windows; o erro diz a causa (certificado, DNS, tempo) (F29-R02).
+- **Planta do prédio (OpenStreetMap):** um servidor novo que responde; a página de erro de um servidor com defeito
+  vira uma frase; o erro mostra cada servidor (F29-R03).
+
 ## 2.56.0 — 2026-12-18
 
 **Fase 28: as importações que falharam** (`docs/acabamento/fase-28.md`, F28-R01 a F28-R03).

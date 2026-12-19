@@ -2145,6 +2145,7 @@ dependencies = [
  "chrono",
  "csv",
  "dirs 5.0.1",
+ "eng-fontes",
  "eng-plataforma",
  "eng-protocolo",
  "flate2",

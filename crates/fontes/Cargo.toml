@@ -16,6 +16,10 @@ encoding_rs = "0.8"
 flate2 = "1"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-native-roots"] }
 
+# fase 29 (F29-R02): no Windows, as fontes usam o TLS do Windows (completa a cadeia do certificado)
+[target.'cfg(windows)'.dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["native-tls"] }
+
 [dev-dependencies]
 tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
 

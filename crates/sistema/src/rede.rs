@@ -13,51 +13,9 @@ pub fn construtor() -> reqwest::ClientBuilder {
     b
 }
 
-/// [F28-R02] O erro de rede em português, com a causa de verdade (a corrente de erros do reqwest; a mensagem de
-/// cima, "error sending request", não diz se foi o certificado, o DNS ou o tempo). O endereço sai.
-pub fn explicar(e: &reqwest::Error) -> String {
-    let mut causas = Vec::new();
-    let mut fonte: Option<&dyn std::error::Error> = std::error::Error::source(e);
-    while let Some(c) = fonte {
-        causas.push(c.to_string());
-        fonte = c.source();
-    }
-    let tudo = causas.join(": ").to_lowercase();
-    let dica = if e.is_timeout() || tudo.contains("timed out") {
-        "o site demorou demais"
-    } else if tudo.contains("certificate") || tudo.contains("certificado") || tudo.contains("unknownissuer") {
-        "o certificado do site não conferiu"
-    } else if tudo.contains("dns") || tudo.contains("resolve") || tudo.contains("no such host") || tudo.contains("nodename") {
-        "o nome do site não foi achado (internet ou DNS)"
-    } else if tudo.contains("refused") || tudo.contains("recusad") {
-        "o site recusou a conexão"
-    } else if tudo.contains("reset") || tudo.contains("closed") {
-        "a conexão caiu no meio"
-    } else if e.is_connect() {
-        "não conectou no site"
-    } else {
-        "falha de rede"
-    };
-    match causas.last() {
-        Some(c) => format!("{dica} ({c})"),
-        None => format!("{dica} ({})", e.without_url_ref()),
-    }
-}
-
-/// O texto do erro sem o endereço (o `without_url` do reqwest consome o erro).
-trait SemUrl {
-    fn without_url_ref(&self) -> String;
-}
-
-impl SemUrl for reqwest::Error {
-    fn without_url_ref(&self) -> String {
-        let s = self.to_string();
-        match s.find(" for url (") {
-            Some(i) => s[..i].to_string(),
-            None => s,
-        }
-    }
-}
+/// [F28-R02] O erro de rede em português, com a causa (a implementação está em `eng_fontes`, a caixa mais baixa que
+/// faz pedidos na internet; as fontes do Raio-X usam a mesma).
+pub use eng_fontes::explicar_erro as explicar;
 
 #[cfg(test)]
 mod testes {

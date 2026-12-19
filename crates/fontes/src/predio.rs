@@ -13,8 +13,11 @@ use serde_json::Value;
 use ts_rs::TS;
 
 /// Os servidores públicos do Overpass, na ordem: se um falha, tenta o próximo.
-const SERVIDORES: [&str; 2] = [
+const SERVIDORES: [&str; 3] = [
     "https://overpass-api.de/api/interpreter",
+    // [F29-R03] o espelho do VK (maps.mail.ru) respondeu em 19/12; o private.coffee perdeu o banco (responde uma
+    // página de erro com 200) e fica por último
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     "https://overpass.private.coffee/api/interpreter",
 ];
 /// O raio da busca em volta do ponto, em metros.
@@ -144,12 +147,18 @@ pub fn ler(v: &Value, lat: f64, lon: f64) -> Option<Predio> {
     melhor.map(|(_, _, p)| p)
 }
 
+/// O nome do servidor para a mensagem ("overpass-api.de").
+fn servidor(url: &str) -> &str {
+    url.trim_start_matches("https://").split('/').next().unwrap_or(url)
+}
+
 /// O prédio no ponto, pelo Overpass (tenta o próximo servidor quando um falha).
 pub async fn no_ponto(http: &reqwest::Client, lat: f64, lon: f64) -> Resultado<Option<Predio>> {
     let consulta = format!(
         "[out:json][timeout:25];way(around:{RAIO_M},{lat},{lon})[building];out tags geom 20;"
     );
-    let mut erro = Erro::Regra("O OpenStreetMap não respondeu".into());
+    // [F29-R03] os erros de todos os servidores (antes ficava só o do último, e o do primeiro sumia)
+    let mut erros = Vec::new();
     for s in SERVIDORES {
         match pedir_json(
             http,
@@ -160,13 +169,14 @@ pub async fn no_ponto(http: &reqwest::Client, lat: f64, lon: f64) -> Resultado<O
         .await
         {
             Ok(v) if v.get("elements").is_some() => return Ok(ler(&v, lat, lon)),
-            Ok(_) => {
-                erro = Erro::Regra("O OpenStreetMap (Overpass) respondeu fora do esperado".into())
-            }
-            Err(e) => erro = e,
+            Ok(_) => erros.push(format!("{}: respondeu fora do esperado", servidor(s))),
+            Err(e) => erros.push(format!("{}: {e}", servidor(s))),
         }
     }
-    Err(erro)
+    Err(Erro::Regra(format!(
+        "Nenhum servidor do OpenStreetMap (Overpass) respondeu. {}",
+        erros.join("; ")
+    )))
 }
 
 #[cfg(test)]

@@ -111,7 +111,7 @@ async fn texto(http: &reqwest::Client, url: &str) -> Resultado<String> {
         .get(url)
         .send()
         .await
-        .map_err(|e| Erro::Regra(format!("Common Crawl: sem acesso (internet?): {e}")))?;
+        .map_err(|e| Erro::Regra(format!("Common Crawl: sem acesso: {}", crate::explicar_erro(&e))))?;
     if !r.status().is_success() {
         return Err(Erro::Regra(format!(
             "Common Crawl respondeu {}",
@@ -152,7 +152,7 @@ pub async fn paginas(
             .header("Range", format!("bytes={}-{fim}", r.inicio))
             .send()
             .await
-            .map_err(|e| Erro::Regra(format!("Common Crawl: sem acesso (internet?): {e}")))?;
+            .map_err(|e| Erro::Regra(format!("Common Crawl: sem acesso: {}", crate::explicar_erro(&e))))?;
         let gz = resp
             .bytes()
             .await

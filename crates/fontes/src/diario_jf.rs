@@ -177,7 +177,7 @@ pub async fn buscar(
         .await
         .map_err(|e| {
             Erro::Regra(format!(
-                "Diário de Juiz de Fora: sem acesso (internet?): {e}"
+                "Diário de Juiz de Fora: sem acesso: {}", crate::explicar_erro(&e)
             ))
         })?;
     if !r.status().is_success() {
