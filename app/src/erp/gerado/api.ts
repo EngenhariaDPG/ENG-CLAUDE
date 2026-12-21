@@ -75,6 +75,8 @@ novo_fim: string | null,
  */
 itens: Array<ItemContrato> | null, };
 
+export type Agrupar = "cliente" | "obra" | "equipamento" | "mes";
+
 export type Ajustes = { 
 /**
  * Quantos dias antes o Hoje e o sininho avisam (7 por padrão).
@@ -2767,6 +2769,22 @@ export type EquipamentoVer = {
  */
 id: number, };
 
+export type EquipamentoVistorias = { 
+/**
+ * O período, os filtros e o agrupamento.
+ */
+filtro: FiltroVistorias, };
+
+export type EquipamentoVistoriasRelatorio = { 
+/**
+ * O período, os filtros e o agrupamento da tela.
+ */
+filtro: FiltroVistorias, 
+/**
+ * Junta o relatório completo de cada vistoria depois do resumo.
+ */
+completos: boolean, };
+
 export type EscritorioV1 = { 
 /**
  * Razão social.
@@ -3141,6 +3159,32 @@ contratos: number,
  */
 empresa_mudou: boolean, };
 
+export type FiltroVistorias = { 
+/**
+ * O primeiro dia.
+ */
+de: string, 
+/**
+ * O último dia.
+ */
+ate: string, 
+/**
+ * Só deste cliente.
+ */
+parceiro_id?: number | null, 
+/**
+ * Só desta obra.
+ */
+obra_id?: number | null, 
+/**
+ * Só deste equipamento.
+ */
+equipamento_id?: number | null, 
+/**
+ * O agrupamento (vazio = cliente).
+ */
+agrupar: Agrupar, };
+
 export type FinanceiroAFaturar = Record<symbol, never>;
 
 export type FinanceiroProjeto = { 
@@ -3274,6 +3318,20 @@ fabricante: string,
 vram_mb: number, };
 
 export type Gravidade = "baixa" | "media" | "alta";
+
+export type GrupoVistorias = { 
+/**
+ * A chave do grupo (o id, ou "2026-12" no mês).
+ */
+chave: string, 
+/**
+ * O título ("Locadora Exemplo", "dezembro de 2026").
+ */
+titulo: string, 
+/**
+ * As vistorias, da mais nova para a mais antiga.
+ */
+vistorias: Array<VistoriaNaLista>, };
 
 export type Hardware = { 
 /**
@@ -5291,6 +5349,16 @@ atrasados: Array<ResumoProjeto>,
  */
 etapas: Array<EtapaAviso>, };
 
+export type PainelVistorias = { 
+/**
+ * Os grupos, na ordem da tela.
+ */
+grupos: Array<GrupoVistorias>, 
+/**
+ * Os totais.
+ */
+totais: TotaisVistorias, };
+
 export type Parceiro = { 
 /**
  * Id.
@@ -5982,6 +6050,20 @@ pdf: string,
  * O nome do arquivo ("relatorio-obra-INS-2026-0001.pdf").
  */
 nome: string, };
+
+export type RelatorioVistorias = { 
+/**
+ * O PDF como `data:application/pdf;base64,…`.
+ */
+pdf: string, 
+/**
+ * O nome do arquivo ("vistorias-2026-12-01-a-2026-12-31.pdf").
+ */
+nome: string, 
+/**
+ * Quantas vistorias entraram.
+ */
+vistorias: number, };
 
 export type Renovacao = { 
 /**
@@ -7361,6 +7443,28 @@ horas: string,
  */
 avisos: Array<string>, };
 
+export type TotaisVistorias = { 
+/**
+ * Vistorias.
+ */
+vistorias: number, 
+/**
+ * Equipamentos diferentes.
+ */
+equipamentos: number, 
+/**
+ * Itens não conformes.
+ */
+nao_conformes: number, 
+/**
+ * Pendências que abriram.
+ */
+pendencias_abertas: number, 
+/**
+ * Pendências corrigidas.
+ */
+pendencias_corrigidas: number, };
+
 export type Unidade = "dias" | "semanas" | "meses";
 
 export type UnidadeServico = "servico" | "mes" | "visita" | "hora" | "metro" | "metro_quadrado" | "ponto" | "unidade";
@@ -7386,6 +7490,72 @@ obs: string | null,
  * O serviço do catálogo de onde veio (para agrupar no relatório).
  */
 servico: string | null, };
+
+export type VistoriaNaLista = { 
+/**
+ * O id da inspeção.
+ */
+id: number, 
+/**
+ * O código (INS-2026-0001).
+ */
+codigo: string, 
+/**
+ * O dia.
+ */
+data: string, 
+/**
+ * O equipamento.
+ */
+equipamento_id: number, 
+/**
+ * Como o RT chama o equipamento ("Elevador 3").
+ */
+equipamento: string, 
+/**
+ * O tipo do equipamento.
+ */
+tipo: string, 
+/**
+ * O cliente (a locadora).
+ */
+parceiro_id: number, 
+/**
+ * O nome do cliente.
+ */
+cliente: string, 
+/**
+ * A obra.
+ */
+obra_id: number, 
+/**
+ * O nome da obra.
+ */
+obra: string, 
+/**
+ * O RT no dia.
+ */
+rt_nome: string | null, 
+/**
+ * Itens conformes.
+ */
+conformes: number, 
+/**
+ * Itens não conformes.
+ */
+nao_conformes: number, 
+/**
+ * Itens que não se aplicam.
+ */
+nao_se_aplica: number, 
+/**
+ * Pendências que abriram nesta vistoria.
+ */
+pendencias_abertas: number, 
+/**
+ * Pendências corrigidas nesta vistoria.
+ */
+pendencias_corrigidas: number, };
 
 /** Cada comando tipado: o que a tela manda e o que volta. */
 export interface Comandos {
@@ -7472,6 +7642,8 @@ export interface Comandos {
   equipamento_tipo_listar: { entrada: EquipamentoTipoListar; saida: Array<TipoEquipamento> };
   equipamento_tipo_salvar: { entrada: EquipamentoTipoSalvar; saida: TipoEquipamento };
   equipamento_ver: { entrada: EquipamentoVer; saida: EquipamentoCompleto };
+  equipamento_vistorias: { entrada: EquipamentoVistorias; saida: PainelVistorias };
+  equipamento_vistorias_relatorio: { entrada: EquipamentoVistoriasRelatorio; saida: RelatorioVistorias };
   financeiro_a_faturar: { entrada: FinanceiroAFaturar; saida: Array<Origem> };
   financeiro_sincronizar: { entrada: FinanceiroSincronizar; saida: ResultadoSincronizacao };
   financeiro_situacao: { entrada: FinanceiroSituacao; saida: Array<SituacaoOrigem> };

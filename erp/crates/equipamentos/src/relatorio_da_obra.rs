@@ -21,18 +21,7 @@ pub async fn gerar(db: &Db, inspecao_id: i64) -> Resultado<(String, String)> {
         .resumo
         .dados
         .relatorio_so_da_obra;
-    // a transação só lê; cai fora sem commit
-    let mut tx = db.begin().await?;
-    let (Montado { dados, .. }, modelo) = montar_gravada(&mut tx, db, &i).await?;
-    let dados = if so_da_obra {
-        dados.so_da_obra()
-    } else {
-        dados
-    };
-    let layout = modelo.map(|m| m.relatorio).unwrap_or_else(Layout::padrao);
-    let pdf = tokio::task::spawn_blocking(move || relatorio::gerar_com(&dados, &layout))
-        .await
-        .map_err(|e| Erro::Regra(e.to_string()))??;
+    let pdf = pdf_da_inspecao(db, &i, so_da_obra).await?;
     let nome = format!("relatorio-obra-{}.pdf", i.resumo.codigo);
     Ok((
         format!(
@@ -41,4 +30,25 @@ pub async fn gerar(db: &Db, inspecao_id: i64) -> Resultado<(String, String)> {
         ),
         nome,
     ))
+}
+
+/// O PDF da inspeção gravada, montado de novo com o modelo dela: o completo ou, com `so_da_obra`, só a parte da
+/// obra. Serve ao relatório da obra e ao relatório de vistorias do período (fase 31, F31-R02).
+pub(crate) async fn pdf_da_inspecao(
+    db: &Db,
+    i: &inspecoes::InspecaoCompleta,
+    so_da_obra: bool,
+) -> Resultado<Vec<u8>> {
+    // a transação só lê; cai fora sem commit
+    let mut tx = db.begin().await?;
+    let (Montado { dados, .. }, modelo) = montar_gravada(&mut tx, db, i).await?;
+    let dados = if so_da_obra {
+        dados.so_da_obra()
+    } else {
+        dados
+    };
+    let layout = modelo.map(|m| m.relatorio).unwrap_or_else(Layout::padrao);
+    tokio::task::spawn_blocking(move || relatorio::gerar_com(&dados, &layout))
+        .await
+        .map_err(|e| Erro::Regra(e.to_string()))?
 }

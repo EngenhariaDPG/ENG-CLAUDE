@@ -32,6 +32,10 @@
 //! | [`cno_repositorio`] | O SQL da conferência no CNO (migração 0014) |
 //! | [`comandos`] | Os comandos `equipamento_*` e `obra_*` que as telas chamam |
 //! | [`comandos_mudancas`] | Os comandos `campo_mudanca*` da lista "Vindos do celular" |
+//! | [`vistorias`] | A aba Vistorias (fase 31): as vistorias do período agrupadas por cliente, obra, equipamento ou mês |
+//! | [`vistorias_repositorio`] | O SQL da aba Vistorias (só leitura) |
+//! | [`relatorio_vistorias`] | O relatório de vistorias do período: o resumo e, se pedido, cada vistoria completa |
+//! | [`comandos_vistorias`] | Os comandos `equipamento_vistorias*` |
 
 pub mod agenda;
 pub mod campo;
@@ -41,8 +45,10 @@ pub mod cno;
 pub mod cno_repositorio;
 pub mod comandos;
 pub mod comandos_laudos;
+pub mod comandos_lugar;
 pub mod comandos_modelos;
 pub mod comandos_mudancas;
+pub mod comandos_vistorias;
 pub mod imagens;
 pub mod inspecoes;
 pub mod inspecoes_correcao;
@@ -51,7 +57,6 @@ pub mod laudos;
 pub mod laudos_repositorio;
 /// O lugar da obra e o Raio-X da obra (fase 22).
 pub mod lugar;
-pub mod comandos_lugar;
 pub mod modelo;
 pub mod modelos;
 pub mod modelos_repositorio;
@@ -63,10 +68,13 @@ pub mod mudancas_servico;
 pub mod obras;
 pub mod relatorio_da_obra;
 pub mod relatorio_inspecao;
+pub mod relatorio_vistorias;
 pub mod repositorio;
 pub mod servico;
 pub mod temas;
 pub mod tipos;
+pub mod vistorias;
+pub mod vistorias_repositorio;
 
 // o que roda também no celular mora no `eng-erp-inspecao-base` (fase 8, etapa E1); os caminhos de antes
 // (`crate::inspecao`, `crate::pdf`…) continuam valendo por estas reexportações

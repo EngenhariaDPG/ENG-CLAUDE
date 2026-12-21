@@ -28,6 +28,7 @@ import Equipamentos from './telas/Equipamentos.svelte';
 import Equipamento from './telas/Equipamento.svelte';
 import InspecaoDoEquipamento from './telas/InspecaoDoEquipamento.svelte';
 import CalendarioInspecoes from './telas/CalendarioInspecoes.svelte';
+import Vistorias from './telas/Vistorias.svelte';
 import Obras from './telas/Obras.svelte';
 import VindosDoCelular from './telas/VindosDoCelular.svelte';
 import Obra from './telas/Obra.svelte';
@@ -108,6 +109,8 @@ export const ROTAS: RotaErp[] = [
     aba: { grupo: '/equipamentos', rotulo: 'Lista', ordem: 1 },
   },
   { padrao: '/equipamentos/calendario', tela: CalendarioInspecoes, secao: 'equipamentos', aba: { grupo: '/equipamentos', rotulo: 'Calendário', ordem: 2 } },
+  // fase 31 (F31-R01): as vistorias do período, agrupadas, e o relatório do período
+  { padrao: '/equipamentos/vistorias', tela: Vistorias, secao: 'equipamentos', aba: { grupo: '/equipamentos', rotulo: 'Vistorias', ordem: 2.5 } },
   { padrao: '/obras', tela: Obras, secao: 'equipamentos', aba: { grupo: '/equipamentos', rotulo: 'Obras', ordem: 3 } },
   // F8-R13: a importação do que o Eng Campo criou ou mudou na rua
   { padrao: '/equipamentos/do-celular', tela: VindosDoCelular, secao: 'equipamentos', aba: { grupo: '/equipamentos', rotulo: 'Vindos do celular', ordem: 4 } },

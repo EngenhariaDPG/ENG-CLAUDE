@@ -12,9 +12,11 @@
 pub mod blocos;
 pub mod exemplo;
 pub mod imagem;
+pub mod juntar;
 pub mod layout;
 pub mod metricas;
 pub mod relatorio;
+pub mod vistorias;
 
 use eng_plataforma::erro::{Erro, Resultado};
 use imagem::Imagem;
@@ -424,3 +426,7 @@ fn montar(paginas: Vec<Vec<Operation>>, imagens: &[Imagem]) -> Resultado<Vec<u8>
 #[cfg(test)]
 #[path = "testes.rs"]
 mod testes;
+
+#[cfg(test)]
+#[path = "vistorias_testes.rs"]
+mod vistorias_testes;
