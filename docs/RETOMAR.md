@@ -1,4 +1,19 @@
-# Onde parou (19/12/2026, fase 30 entregue: CRM 2.57.0)
+# Onde parou (21/12/2026, fase 31 entregue: ERP 1.26.0)
+
+## Fase 31 — a aba Vistorias do ERP e o relatório do período (21/12)
+- Pedido do Denys: aba que agrupa as vistorias e gera relatório de todas por período. Respostas: agrupar por
+  cliente, obra, equipamento e mês (troca na tela); relatório só resumo ou resumo + completos (escolha na hora);
+  filtros por datas, cliente, obra e equipamento.
+- Back-end: `erp/crates/equipamentos/src/vistorias.rs` (agrupar, totais, conferir), `vistorias_repositorio.rs` (SQL,
+  pendências pela regra de `inspecoes::passou`), `relatorio_vistorias.rs`, `comandos_vistorias.rs`
+  (`equipamento_vistorias`, `equipamento_vistorias_relatorio`). `relatorio_da_obra::pdf_da_inspecao` serve aos dois.
+- PDF: `inspecao-base/src/pdf/vistorias.rs` (o resumo) e `pdf/juntar.rs` (junta PDFs; copia Resources/MediaBox
+  herdados para a página). Máximo de 120 vistorias com os completos.
+- Tela: `app/src/erp/telas/Vistorias.svelte`, `equipamentos/RelatorioVistorias.svelte`, `equipamentos/vistorias.ts`.
+- Testes: `f31_*` (inspecao-base, equipamentos), `erp/crates/nucleo/tests/vistorias.rs`, `vistorias.test.ts`,
+  `fase31.py` (passou). Clippy 1.97 acusa avisos antigos (checklist.rs, modelo_checklist.rs, eng-cno ler.rs,
+  lugar_da_obra.rs), fora desta fase. A revisão acusa a ficha da obra com três botões em destaque (fase 22).
+
 
 ## Fase 30 — as obras do CNO como no JF Obras e a empresa da obra (19/12)
 - Pedido do Denys (18/12, 21:53): o JF Obras trazia mais obras que o CRM; o CRM parava em 1000; a obra de CNPJ deve

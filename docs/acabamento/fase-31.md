@@ -1,6 +1,6 @@
 # Fase 31 — a aba Vistorias do ERP e o relatório do período
 
-**Situação da fase:** em andamento
+**Situação da fase:** feita (21/12/2026)
 **Início:** 625687f
 **Versões:** Eng ERP 1.26.0
 

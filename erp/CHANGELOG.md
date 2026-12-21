@@ -1,5 +1,15 @@
 # Changelog do Eng ERP
 
+## 1.26.0 — 2026-12-21
+
+Fase 31 do acabamento (`docs/acabamento/fase-31.md`, F31-R01 e F31-R02). Pedido do Denys: uma aba que agrupa as
+vistorias e gera o relatório de todas as vistorias por período.
+
+- **Equipamentos → Vistorias:** as vistorias do período (o mês atual ao abrir), com os filtros por cliente, obra e
+  equipamento, a busca e os totais. As abas agrupam por cliente, obra, equipamento ou mês. A linha abre a vistoria.
+- **Relatório do período:** um PDF com o resumo (a empresa, o RT, o período, os filtros, os totais e uma tabela por
+  grupo) ou com o resumo e o relatório completo de cada vistoria logo depois, num arquivo só.
+
 ## 1.25.0 — 2026-12-17 (com o Eng CRM 2.52.0)
 
 Fase 24 do acabamento, segunda entrega (F24-R07 na ficha da obra).

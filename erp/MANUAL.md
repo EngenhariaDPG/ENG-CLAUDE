@@ -55,6 +55,13 @@ obra da construtora que alugou. O ERP marca as inspeções e o celular faz o res
    (conforme, não conforme, não se aplica), anote, fotografe, acrescente ou tire itens. As pendências abertas aparecem
    no começo, para "Corrigido" ou "Ainda pendente". Ao concluir, o ERP gera o **relatório em PDF** e guarda nos
    documentos da locadora; a ficha do equipamento lista as inspeções, as fotos e o PDF.
+6. **As vistorias do período (1.26):** em **Equipamentos → Vistorias**, escolha o período (abre no mês atual; o
+   "Período rápido" tem este mês, o mês passado, os últimos 3 meses e o ano) e, se quiser, o cliente, a obra ou o
+   equipamento. As abas agrupam **por cliente, por obra, por equipamento ou por mês**; no alto ficam os totais
+   (vistorias, equipamentos, itens não conformes, pendências abertas e corrigidas). A linha abre a vistoria. As
+   arquivadas ficam de fora. **Relatório do período** gera um PDF com o período, os filtros e o agrupamento da tela:
+   **só o resumo** (os totais e uma tabela por grupo) ou **o resumo e o relatório completo de cada vistoria** (até
+   120 vistorias), com o **Baixar**.
 
 ### O Eng Campo (o celular Android)
 
