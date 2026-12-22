@@ -1,4 +1,17 @@
-# Onde parou (21/12/2026, fase 31 entregue: ERP 1.26.0)
+# Onde parou (22/12/2026, fase 32 entregue: Eng Campo 1.11.0 + ERP 1.26.1)
+
+## Fase 32 — os dados do celular para um computador novo (22/12)
+- O Denys formatou o computador (banco e cofre do ERP perdidos). Os cadastros estavam no Eng Campo como mudanças já
+  marcadas "enviadas" (o ERP antigo nunca aceitou). Ao parear com o ERP novo, "0 para enviar".
+- **A chave do APK** tinha sumido deste ambiente; o Denys mandou de volta (22/12): `/tmp/claude-0/segredos/
+  eng-campo.{jks,properties}`, certificado SHA-256 832c1407…adbb1 (confere com o 1.10). **Guardar fora daqui.**
+- Celular: `app/src/campo/recuperacao.ts` (paraReenviar, citaOComputadorAntigo, montarCopia, anteriorAGuardar),
+  `nucleo.svelte.ts` (`reenviarTudo`, `copiaDeSeguranca`, `dados-anterior` em `baixar`), Ajustes.
+- ERP: `equipamentos/src/fotos_perdidas.rs` (a vistoria sem as fotos fora do cofre, nota nas observações).
+- Build do APK num ambiente novo: o Kotlin não acha `TauriActivity` se o build script do `tauri` ficou no cache;
+  apagar `target-android/*/release/{build,.fingerprint}/tauri-*` e gerar de novo.
+- Testes: `recuperacao.test.ts`, `f32_r04_*`, `fase32.py` (o ERP é zerado no meio, como a formatação).
+
 
 ## Fase 31 — a aba Vistorias do ERP e o relatório do período (21/12)
 - Pedido do Denys: aba que agrupa as vistorias e gera relatório de todas por período. Respostas: agrupar por

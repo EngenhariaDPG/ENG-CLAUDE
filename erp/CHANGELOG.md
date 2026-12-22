@@ -1,5 +1,19 @@
 # Changelog do Eng ERP
 
+## 1.26.1 — 2026-12-22 (com o Eng Campo 1.11.0)
+
+Fase 32 do acabamento (`docs/acabamento/fase-32.md`, F32-R01 a F32-R04). O Denys formatou o computador; os cadastros
+estavam só no celular.
+
+- **Eng Campo 1.11 → Ajustes → Enviar tudo para um computador novo:** manda de novo ao ERP pareado agora tudo o que
+  o celular guarda, mesmo o que já tinha ido para o computador antigo. No ERP: Equipamentos → Vindos do celular →
+  Aceitar tudo. A mudança que cita um cadastro que só o computador antigo tinha fica no celular, com o motivo.
+- **Eng Campo 1.11 → Ajustes → Cópia de segurança:** tudo o que o celular guarda num arquivo JSON (sem a chave do
+  pareamento), aberto no compartilhar do Android.
+- **Eng Campo 1.11:** antes de a sincronia trocar a cópia do celular por uma com menos cadastros (um ERP vazio), a
+  cópia de agora fica guardada.
+- **ERP:** a vistoria que cita fotos do cofre do computador antigo entra sem elas; as observações dizem quantas.
+
 ## 1.26.0 — 2026-12-21
 
 Fase 31 do acabamento (`docs/acabamento/fase-31.md`, F31-R01 e F31-R02). Pedido do Denys: uma aba que agrupa as

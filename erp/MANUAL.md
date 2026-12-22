@@ -65,6 +65,11 @@ obra da construtora que alugou. O ERP marca as inspeções e o celular faz o res
 
 ### O Eng Campo (o celular Android)
 
+**Computador novo ou formatado (Eng Campo 1.11):** pareie o celular com o Eng ERP novo e, no celular, vá em
+**Ajustes → Enviar tudo para um computador novo**. No computador, **Equipamentos → Vindos do celular → Aceitar
+tudo**. Antes, gere a **Cópia de segurança** (Ajustes) e guarde o arquivo no Drive. As fotos das vistorias que já
+tinham ido para o computador antigo não voltam: a vistoria entra sem elas, com a nota nas observações.
+
 1. Instale o **Eng Campo** pelo arquivo `.apk` (o Android pede para permitir "instalar apps desconhecidos").
 2. No computador: **Configurações → Eng Campo (celular) → Ligar o servidor de campo.** Aparece um código QR. O celular
    e o computador precisam estar no mesmo Wi-Fi; se o Windows perguntar, deixe o Eng ERP usar a rede privada.

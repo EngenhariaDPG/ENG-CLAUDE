@@ -1,6 +1,6 @@
 # Fase 32 — os dados do celular para um computador novo
 
-**Situação da fase:** em andamento
+**Situação da fase:** feita (22/12/2026)
 **Início:** 48b0f50
 **Versões:** Eng Campo 1.11.0 e Eng ERP 1.26.1
 
