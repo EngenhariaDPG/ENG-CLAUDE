@@ -22,15 +22,20 @@
 //
 // Fase 16 (F16-R01): o histórico de cada equipamento vem na cópia; o PDF de cada inspeção ou laudo desce do ERP na
 // primeira vez que o Denys abre (`documentoDoHistorico`) e fica guardado para abrir sem internet.
+//
+// Fase 32 (F32-R01 a F32-R03): o computador formatado. "Enviar tudo para um computador novo" (`reenviarTudo`) manda de
+// novo as mudanças já marcadas como enviadas; a cópia de segurança (`copiaDeSeguranca`) junta tudo num arquivo; a
+// sincronia guarda a cópia anterior (`dados-anterior`) quando a nova traria menos cadastros (`recuperacao.ts`).
 
 import type {
   ArquivoNoCampo, ComecoInspecao, DadosCampo, EquipamentoNoCampo, FotoInspecao, InspecaoCompleta, MudancaCampo, NovaInspecao,
 } from '../erp/gerado/api';
 import type { ServicoInspecao } from '../erp/ui/inspecao/servico';
-import { apagar, chaves, gravar, ler, todos } from './armazem';
+import { apagar, chaves, entradas, gravar, ler, todos, type Loja } from './armazem';
 import { correcaoNaFila, type InspecaoNaLista } from './inspecoes';
 import { comLocais } from './modelos';
 import { comProntos, dadosLocais, type Inicio } from './prontos';
+import { anteriorAGuardar, citaOComputadorAntigo, montarCopia, nomeDaCopia, paraReenviar, type CopiaDeSeguranca } from './recuperacao';
 import { agoraLocal, inspecaoEspera, montarVisao, resolvedor, resolvidas, type MudancaNaFila, type Visao } from './visao';
 
 /** O que o QR do ERP traz. */
@@ -163,6 +168,9 @@ export async function comecarSemComputador(i: Inicio): Promise<void> {
  */
 async function baixar(): Promise<{ recusadas: MudancaNaFila[]; arquivosComErro: number }> {
   const d = await pedir<DadosCampo>('/campo/dados');
+  // F32-R03: um ERP vazio (o computador formatado) ou outro não apaga a cópia de agora sem deixar a anterior guardada
+  const anterior = anteriorAGuardar(base, d, await ler<DadosCampo>('estado', 'dados-anterior'));
+  if (anterior) await gravar('estado', 'dados-anterior', anterior);
   base = d;
   await gravar('estado', 'dados', d);
   const { aceitas, recusadas } = resolvidas(d, campo.mudancas);
@@ -468,3 +476,33 @@ export const servicoDoCampo: ServicoInspecao = {
     return { resumo: { codigo: 'a enviar', data: nova.data } } as unknown as InspecaoCompleta;
   },
 };
+
+/**
+ * [F32-R01] "Enviar tudo para um computador novo": as mudanças já marcadas como enviadas (o computador antigo
+ * recebeu, mas ele se foi) voltam a não enviadas e a sincronia manda tudo ao ERP pareado agora. No ERP, o Denys
+ * aceita em Equipamentos → Vindos do celular. Pareie com o ERP novo antes.
+ */
+export async function reenviarTudo(): Promise<ResultadoSincronia> {
+  if (!campo.pareamento) throw new Error('Pareie com o Eng ERP do computador novo antes (Ajustes → Parear de novo)');
+  for (const m of campo.mudancas) {
+    const r = paraReenviar($state.snapshot(m) as MudancaNaFila);
+    // a que cita um cadastro que só o computador antigo tinha fica no celular, com o motivo (não vai errado)
+    const antigos = citaOComputadorAntigo(r, campo.dados);
+    if (antigos.length) {
+      r.enviada = true;
+      r.erro = `Não foi: cita ${antigos.join(', ')} do computador antigo. Refaça no celular depois que o ERP novo tiver o cadastro.`;
+    }
+    await gravar('mudancas', r.uuid, r);
+  }
+  campo.mudancas = ordenar(await todos<MudancaNaFila>('mudancas'));
+  refazer();
+  return sincronizar();
+}
+
+/** [F32-R02] A cópia de segurança de tudo o que o celular guarda (sem a chave do pareamento) e o nome do arquivo. */
+export async function copiaDeSeguranca(app: string): Promise<{ nome: string; copia: CopiaDeSeguranca }> {
+  const nomes: Loja[] = ['estado', 'fila', 'mudancas', 'fotos', 'arquivos'];
+  const lojas = Object.fromEntries(await Promise.all(nomes.map(async (l) => [l, await entradas(l)] as const))) as Record<Loja, [string, unknown][]>;
+  const agora = new Date();
+  return { nome: nomeDaCopia(agora), copia: montarCopia(lojas, agora.toISOString(), app) };
+}

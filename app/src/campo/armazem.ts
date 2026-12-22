@@ -45,5 +45,11 @@ export const gravar = (loja: Loja, chave: string, valor: unknown) => operar(loja
 export const apagar = (loja: Loja, chave: string) => operar(loja, 'readwrite', (s) => s.delete(chave)).then(() => {});
 /** Todos os valores da loja. */
 export const todos = <T>(loja: Loja) => operar<T[]>(loja, 'readonly', (s) => s.getAll());
+/** [F32-R02] Os pares chave → valor da loja (a cópia de segurança; as duas listas vêm na mesma ordem das chaves). */
+export async function entradas(loja: Loja): Promise<[string, unknown][]> {
+  const ks = await operar<IDBValidKey[]>(loja, 'readonly', (s) => s.getAllKeys());
+  const vs = await operar<unknown[]>(loja, 'readonly', (s) => s.getAll());
+  return ks.map((k, i) => [String(k), vs[i]]);
+}
 /** As chaves da loja. */
 export const chaves = (loja: Loja) => operar<IDBValidKey[]>(loja, 'readonly', (s) => s.getAllKeys()).then((l) => l.map(String));

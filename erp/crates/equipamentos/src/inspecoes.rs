@@ -168,6 +168,8 @@ pub async fn registrar_na_transacao(
     if let Some(id) = Inspecoes::por_uuid(tx, &n.uuid).await? {
         return Ok(id);
     }
+    // F32-R04: a vistoria que volta de um celular depois de o computador ser formatado cita fotos do cofre antigo
+    let n = crate::fotos_perdidas::sem_as_perdidas(n);
     Equipamentos::travar(tx, n.equipamento_id).await?;
     let estadia_id = Inspecoes::estadia_na_data(tx, n.equipamento_id, n.data)
         .await?

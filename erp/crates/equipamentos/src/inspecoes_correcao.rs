@@ -71,6 +71,8 @@ pub async fn corrigir_na_transacao(
         },
         l.data,
     )?;
+    // F32-R04: as fotos que ficaram no computador antigo saem (a correção vem de um celular que pareou de novo)
+    let n = crate::fotos_perdidas::sem_as_perdidas(n);
     let antes = Versao {
         itens: &l.itens.0,
         observacoes: &l.observacoes,

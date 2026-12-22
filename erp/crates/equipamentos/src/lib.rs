@@ -15,6 +15,7 @@
 //! | [`pdf`] | O gerador de PDF (Helvetica WinAnsi, fotos JPEG/PNG) e o relatório de inspeção — do `eng-erp-inspecao-base` |
 //! | [`relatorio_da_obra`] | O relatório da obra (fase 18): completo ou só a parte dela, gerado na hora |
 //! | [`relatorio_inspecao`] | O PDF de cada inspeção no cofre e nos documentos da locadora (na transação dela) |
+//! | [`fotos_perdidas`] | A vistoria sem as fotos que ficaram no computador antigo (fase 32) |
 //! | [`repositorio`] | Todo o SQL do schema `equipamento` |
 //! | [`servico`] | O equipamento: lista, ficha, obras, checklist |
 //! | [`obras`] | A obra: lista, ficha com os equipamentos |
@@ -67,6 +68,7 @@ pub mod mudancas_repositorio;
 pub mod mudancas_servico;
 pub mod obras;
 pub mod relatorio_da_obra;
+pub mod fotos_perdidas;
 pub mod relatorio_inspecao;
 pub mod relatorio_vistorias;
 pub mod repositorio;
