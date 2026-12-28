@@ -41,6 +41,29 @@ $LINHA_OBRAS_APK
 Publicado em $(date +%d/%m/%Y). O que mudou em cada versão: \`CHANGELOG.md\` (Eng CRM), \`erp/CHANGELOG.md\` (Eng ERP) e
 \`erp/complementos/financeiro/CHANGELOG.md\` (Financeiro), no ramo \`main\`.
 TXT
+# versoes.json: o que o Eng Launcher lê (o fluxo "Atualizar o catálogo" do eng_luncher passa a cada 30 min). Cada
+# programa pelo id do catálogo do launcher, com a versão, o SHA-256, o tamanho e o endereço público do arquivo neste
+# ramo. Assim um programa novo chega ao launcher sem instalar launcher novo e sem mexer no eng_luncher.
+RAW="https://raw.githubusercontent.com/EngenhariaDPG/ENG-CLAUDE/instaladores"
+python3 - "$D" "$RAW" \
+  "eng-crm=$(versao "$CRM")=EngCRM-setup.exe" \
+  "eng-erp=$(versao "$ERP")=EngERP-setup.exe" \
+  "eng-erp-financeiro=$(versao "$FIN")=EngERPFinanceiro-setup.exe" \
+  ${CAMPO:+"eng-campo-android=$(versao "$CAMPO")=EngCampo.apk"} \
+  ${OBRAS:+"jf-obras=$(versao "$OBRAS")=JFObras.zip"} \
+  ${OBRAS_APK:+"jf-obras-android=$(versao "$OBRAS_APK")=JFObras.apk"} <<'PY'
+import datetime, hashlib, json, os, sys
+pasta, raw, itens = sys.argv[1], sys.argv[2], sys.argv[3:]
+programas = {}
+for item in itens:
+    ident, versao, arquivo = item.split("=", 2)
+    caminho = os.path.join(pasta, arquivo)
+    h = hashlib.sha256(open(caminho, "rb").read()).hexdigest()
+    programas[ident] = {"versao": versao, "arquivo": arquivo, "sha256": h,
+                        "tamanho": os.path.getsize(caminho), "url": f"{raw}/{arquivo}"}
+saida = {"formato": 1, "publicado_em": datetime.date.today().isoformat(), "programas": programas}
+open(os.path.join(pasta, "versoes.json"), "w").write(json.dumps(saida, ensure_ascii=False, indent=2) + "\n")
+PY
 # o fluxo do GitHub Actions que copia os arquivos para a área de Releases vai junto no ramo
 mkdir -p "$D/.github/workflows"
 cp "$AQUI/release-instaladores.yml" "$D/.github/workflows/release-instaladores.yml"
