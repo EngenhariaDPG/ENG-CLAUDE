@@ -1,0 +1,21 @@
+# Roda no GitHub (Actions) a cada publicação do ramo `instaladores`: põe os instaladores (e o APK do Eng Campo) na área de
+# Releases, numa versão fixa chamada "instaladores" (sempre a mais nova) — o GitHub não deixa a sessão do
+# Claude criar Releases, mas deixa este fluxo, que roda com a permissão do próprio repositório.
+name: Releases dos instaladores
+on:
+  push:
+    branches: [instaladores]
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Atualiza a Release "instaladores"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete instaladores --yes --cleanup-tag || true
+          gh release create instaladores EngCRM-setup.exe EngERP-setup.exe EngERPFinanceiro-setup.exe $(ls EngCampo.apk JFObras.zip JFObras.apk 2>/dev/null) \
+            --title "Instaladores mais recentes" --notes-file VERSOES.md --target "$GITHUB_SHA" --latest

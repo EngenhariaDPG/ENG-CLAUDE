@@ -1,0 +1,48 @@
+{
+  "formato": 1,
+  "publicado_em": "2026-12-28",
+  "programas": {
+    "eng-crm": {
+      "versao": "2.57.0",
+      "arquivo": "EngCRM-setup.exe",
+      "sha256": "d0c0c86f19d1b4c8bc0ffceb74d4e5d4b4bd32458656ccb54090976ecba556fb",
+      "tamanho": 18205382,
+      "url": "https://raw.githubusercontent.com/EngenhariaDPG/ENG-CLAUDE/instaladores/EngCRM-setup.exe"
+    },
+    "eng-erp": {
+      "versao": "1.26.1",
+      "arquivo": "EngERP-setup.exe",
+      "sha256": "6922a0ba84db622a751d48b5fd7347cb7cb1aa6a30b29e1ad48a13bb5161b6b3",
+      "tamanho": 13548497,
+      "url": "https://raw.githubusercontent.com/EngenhariaDPG/ENG-CLAUDE/instaladores/EngERP-setup.exe"
+    },
+    "eng-erp-financeiro": {
+      "versao": "1.6.0",
+      "arquivo": "EngERPFinanceiro-setup.exe",
+      "sha256": "b0479223e9387349d5fbfabfe178c8d88b8e6879ccadf11fd4384acf1b87dc4c",
+      "tamanho": 1903505,
+      "url": "https://raw.githubusercontent.com/EngenhariaDPG/ENG-CLAUDE/instaladores/EngERPFinanceiro-setup.exe"
+    },
+    "eng-campo-android": {
+      "versao": "1.11.0",
+      "arquivo": "EngCampo.apk",
+      "sha256": "4eecf201280c30717b4ff0c58df6f0d3467c8edce6d6fc238e07699fe5dad793",
+      "tamanho": 11912710,
+      "url": "https://raw.githubusercontent.com/EngenhariaDPG/ENG-CLAUDE/instaladores/EngCampo.apk"
+    },
+    "jf-obras": {
+      "versao": "1.0.0",
+      "arquivo": "JFObras.zip",
+      "sha256": "d9a32f676248e57606ca6bd01e19523f4da4550bfe77a77084605d276d46266e",
+      "tamanho": 5204993,
+      "url": "https://raw.githubusercontent.com/EngenhariaDPG/ENG-CLAUDE/instaladores/JFObras.zip"
+    },
+    "jf-obras-android": {
+      "versao": "1.0.0",
+      "arquivo": "JFObras.apk",
+      "sha256": "af11ee527c449be68e8bfff172c41e3133d2f877492add32708a0a6ac8c9d06a",
+      "tamanho": 11648287,
+      "url": "https://raw.githubusercontent.com/EngenhariaDPG/ENG-CLAUDE/instaladores/JFObras.apk"
+    }
+  }
+}
